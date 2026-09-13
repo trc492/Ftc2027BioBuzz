@@ -32,8 +32,12 @@ import ftclib.driverio.FtcMatchInfo;
 import ftclib.robotcore.FtcOpMode;
 import ftclib.sensor.FtcRobotBattery;
 import ftclib.vision.FtcLimelightVision;
+import teamcode.autotasks.TaskAutoPickup;
+import teamcode.autotasks.TaskAutoShoot;
 import teamcode.indicators.LEDIndicator;
 import teamcode.subsystems.DriveBase;
+import teamcode.subsystems.Intake;
+import teamcode.subsystems.Shooter;
 import teamcode.vision.Vision;
 import trclib.motor.TrcMotor;
 import trclib.motor.TrcServo;
@@ -43,6 +47,8 @@ import trclib.robotcore.TrcDbgTrace;
 import trclib.robotcore.TrcEvent;
 import trclib.robotcore.TrcRobot;
 import trclib.sensor.TrcDigitalInput;
+import trclib.subsystem.TrcRollerIntake;
+import trclib.subsystem.TrcShooter;
 import trclib.subsystem.TrcSubsystem;
 import trclib.vision.TrcVisionRelocalize;
 import trclib.vision.TrcVisionTargetInfo;
@@ -80,10 +86,16 @@ public class Robot
     //
     // Other subsystems.
     //
+    public Shooter shooterSubsystem;
+    public TrcShooter shooter;
+    public Intake intakeSubsystem;
+    public TrcRollerIntake intake;
 
     //
     // Auto Tasks.
     //
+    public TaskAutoShoot autoShootTask;
+    public TaskAutoPickup autoPickupTask;
 
     /**
      * Constructor: Create an instance of the object.
@@ -133,6 +145,18 @@ public class Robot
             if (RobotParams.Preferences.useSubsystems)
             {
                 // Create subsystems.
+                if (RobotParams.Preferences.useShooter)
+                {
+                    // Note: Since shooter depends on Intake, Intake subsystem must instantiate before shooter.
+                    shooterSubsystem = new Shooter(this);
+                    shooter = shooterSubsystem.getShooter();
+                }
+
+                if (RobotParams.Preferences.useIntake)
+                {
+                    intakeSubsystem = new Intake(this);
+                    intake = intakeSubsystem.getIntake();
+                }
 
                 // Zero calibrate all subsystems only in Auto or if TeleOp is run standalone without prior Auto.
                 // There is no reason to zero calibrate again if Auto was run right before TeleOp.

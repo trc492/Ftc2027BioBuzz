@@ -222,6 +222,11 @@ public class FtcTeleOp extends FtcOpMode
                 if (RobotParams.Preferences.useSubsystems)
                 {
                     // Analog control of subsystems.
+                    if (robot.shooterSubsystem != null)
+                    {
+                        robot.shooterSubsystem.subsystemControl(
+                            driverAltFunc, driverGamepad.getLeftStickY(true), driverGamepad.getRightStickX(true));
+                    }
                 }
             }
         }
@@ -267,6 +272,14 @@ public class FtcTeleOp extends FtcOpMode
         switch (button)
         {
             case A:
+                if (robot.shooterSubsystem != null)
+                {
+                    robot.shooterSubsystem.subsystemAction(pressed, driverAltFunc);
+                }
+                else if (robot.intakeSubsystem != null)
+                {
+                    robot.intakeSubsystem.subsystemAction(pressed, driverAltFunc);
+                }
                 break;
 
             case B:
@@ -291,9 +304,51 @@ public class FtcTeleOp extends FtcOpMode
                 break;
 
             case DpadUp:
+                if (robot.shooter != null)
+                {
+                    if (pressed)
+                    {
+                        robot.shooterSubsystem.shooter1Velocity.upValue();
+                        Dashboard.TuneShootTable.shootMotor1Velocity =
+                            robot.shooterSubsystem.shooter1Velocity.getValue();
+                        robot.globalTracer.traceInfo(moduleName, ">>>>> Shooter velocity up");
+                    }
+                }
+                break;
+
             case DpadDown:
+                if (robot.shooter != null)
+                {
+                    if (pressed)
+                    {
+                        robot.shooterSubsystem.shooter1Velocity.downValue();
+                        Dashboard.TuneShootTable.shootMotor1Velocity =
+                            robot.shooterSubsystem.shooter1Velocity.getValue();
+                        robot.globalTracer.traceInfo(moduleName, ">>>>> Shooter velocity down");
+                    }
+                }
+                break;
+
             case DpadLeft:
+                if (robot.shooter != null)
+                {
+                    if (pressed)
+                    {
+                        robot.shooterSubsystem.shooter1Velocity.downIncrement();
+                        robot.globalTracer.traceInfo(moduleName, ">>>>> Shooter velocity increment down");
+                    }
+                }
+                break;
+
             case DpadRight:
+                if (robot.shooter != null)
+                {
+                    if (pressed)
+                    {
+                        robot.shooterSubsystem.shooter1Velocity.upIncrement();
+                        robot.globalTracer.traceInfo(moduleName, ">>>>> Shooter velocity increment up");
+                    }
+                }
                 break;
 
             case Back:
