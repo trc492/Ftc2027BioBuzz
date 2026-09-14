@@ -373,7 +373,7 @@ public class FtcTeleOp extends FtcOpMode
                 break;
 
             case DpadRight:
-                if (robot.shooter != null)
+                if (robot.shooterSubsystem != null)
                 {
                     if (pressed)
                     {

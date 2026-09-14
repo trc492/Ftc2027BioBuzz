@@ -193,7 +193,7 @@ public class Intake extends TrcSubsystem<Intake.Action>
                 if (robot.autoPickupTask.isActive())
                 {
                     robot.autoPickupTask.cancel();
-                    intake.tracer.traceInfo(instanceName, ">>>>> Cancel Auto Pickup");
+                    intake.tracer.traceInfo(instanceName, ">>>>> Cancel Auto Pickup.");
                 }
                 else
                 {
@@ -202,7 +202,7 @@ public class Intake extends TrcSubsystem<Intake.Action>
                     robot.autoPickupTask.autoPickup(
                         instanceName, null, FtcAuto.autoChoices.alliance, useVision);
                     intake.tracer.traceInfo(
-                        instanceName, ">>>>> Auto Pickup (useVision=" + useVision + ")");
+                        instanceName, ">>>>> Auto Pickup (useVision=" + useVision + ").");
                 }
                 break;
 
@@ -210,12 +210,12 @@ public class Intake extends TrcSubsystem<Intake.Action>
                 if (intake.isAutoActive())
                 {
                     intake.cancel();
-                    intake.tracer.traceInfo(instanceName, ">>>>> Cancel Sensor Intake");
+                    intake.tracer.traceInfo(instanceName, ">>>>> Cancel Sensor Intake.");
                 }
                 else
                 {
                     intake.autoIntake(instanceName);
-                    intake.tracer.traceInfo(instanceName, ">>>>> Sensor Intake");
+                    intake.tracer.traceInfo(instanceName, ">>>>> Sensor Intake.");
                 }
                 break;
 
@@ -223,12 +223,12 @@ public class Intake extends TrcSubsystem<Intake.Action>
                 if (intake.getPower() == 0.0)
                 {
                     intake.setPower(Params.INTAKE_POWER);
-                    intake.tracer.traceInfo(instanceName, ">>>>> Manual Intake");
+                    intake.tracer.traceInfo(instanceName, ">>>>> Manual Intake.");
                 }
                 else
                 {
                     intake.cancel();
-                    intake.tracer.traceInfo(instanceName, ">>>>> Cancel Manual Intake");
+                    intake.tracer.traceInfo(instanceName, ">>>>> Cancel Manual Intake.");
                 }
                 break;
 
@@ -241,7 +241,7 @@ public class Intake extends TrcSubsystem<Intake.Action>
      * This method is called to perform the subsystem tune action.
      *
      * @param action specifies the subsystem tune action to perform.
-     * @param tuneSubsystemName specifies the subsystem object name to tune.
+     * @param tuneSubsystemName specifies the subsystem object to tune.
      */
     public void tuneSubsystem(TuneAction action, String tuneSubsystemName)
     {

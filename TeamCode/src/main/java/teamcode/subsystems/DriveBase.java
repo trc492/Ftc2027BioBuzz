@@ -434,7 +434,7 @@ public class DriveBase extends TrcSubsystem<DriveBase.Action>
      * This method is called to perform the subsystem tune action.
      *
      * @param action specifies the subsystem tune action to perform.
-     * @param tuneSubsystemName specifies the subsystem object name to tune.
+     * @param tuneSubsystemName specifies the subsystem object to tune.
      */
     public void tuneSubsystem(TuneAction action, String tuneSubsystemName)
     {

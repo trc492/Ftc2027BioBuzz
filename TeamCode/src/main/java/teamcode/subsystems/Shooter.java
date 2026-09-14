@@ -545,40 +545,40 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
      * This method is called to perform subsystem tuning action.
      *
      * @param action specifies the subsystem tuning action to perform.
-     * @param subsystemObjName specifies the subsystem object to be tuned.
+     * @param tuneSubsystemName specifies the subsystem object to tune.
      */
     @Override
-    public void tuneSubsystem(TuneAction action, String subsystemObjName)
+    public void tuneSubsystem(TuneAction action, String tuneSubsystemName)
     {
         Double target = null;
 
-        if (subsystemObjName.equalsIgnoreCase(ShooterMotorParams.MOTOR1_NAME))
+        if (tuneSubsystemName.equalsIgnoreCase(ShooterMotorParams.MOTOR1_NAME))
         {
             target = action == TuneAction.SetNextTuneTargetUp?
                 shooter1Velocity.upValue(): shooter1Velocity.downValue();
             shooter.setShooterMotorRPM(target, null);
         }
         else if (shooter.shooterMotor2 != null &&
-                 subsystemObjName.equalsIgnoreCase(ShooterMotorParams.MOTOR2_NAME))
+                 tuneSubsystemName.equalsIgnoreCase(ShooterMotorParams.MOTOR2_NAME))
         {
             target = action == TuneAction.SetNextTuneTargetUp?
                 shooter2Velocity.upValue(): shooter2Velocity.downValue();
             shooter.setShooterMotorRPM(null, target);
         }
         else if (shooter.panMotor != null &&
-                 subsystemObjName.equalsIgnoreCase(PanMotorParams.MOTOR_NAME))
+                 tuneSubsystemName.equalsIgnoreCase(PanMotorParams.MOTOR_NAME))
         {
             target = action == TuneAction.SetNextTuneTargetUp?
                 shooter.panMotor.presetPositionUp(null, null): shooter.panMotor.presetPositionDown(null, null);
         }
         else if (shooter.tiltMotor != null &&
-                 subsystemObjName.equalsIgnoreCase(TiltMotorParams.MOTOR_NAME))
+                 tuneSubsystemName.equalsIgnoreCase(TiltMotorParams.MOTOR_NAME))
         {
             target = action == TuneAction.SetNextTuneTargetUp?
                 shooter.tiltMotor.presetPositionUp(null, null): shooter.tiltMotor.presetPositionDown(null, null);
         }
         else if (launcher != null &&
-                 subsystemObjName.equalsIgnoreCase(LauncherParams.SERVO_NAME))
+                 tuneSubsystemName.equalsIgnoreCase(LauncherParams.SERVO_NAME))
         {
             target = action == TuneAction.SetNextTuneTargetUp? LauncherParams.LAUNCH_POS: LauncherParams.REST_POS;
             launcher.setPosition(target);
