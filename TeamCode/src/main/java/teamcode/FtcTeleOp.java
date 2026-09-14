@@ -30,6 +30,9 @@ import ftclib.drivebase.FtcSwerveBase;
 import ftclib.driverio.FtcGamepad;
 import ftclib.robotcore.FtcOpMode;
 import teamcode.indicators.RumbleIndicator;
+import teamcode.subsystems.DriveBase;
+import teamcode.subsystems.Intake;
+import teamcode.subsystems.Shooter;
 import teamcode.vision.Vision;
 import trclib.robotcore.TrcDbgTrace;
 import trclib.robotcore.TrcRobot;
@@ -274,19 +277,55 @@ public class FtcTeleOp extends FtcOpMode
             case A:
                 if (robot.shooterSubsystem != null)
                 {
-                    robot.shooterSubsystem.subsystemAction(pressed, driverAltFunc);
+                    if (pressed)
+                    {
+                        if (robot.autoShootTask != null)
+                        {
+                            robot.shooterSubsystem.subsystemAction(Shooter.Action.ToggleAutoShoot, !driverAltFunc);
+                        }
+                        else
+                        {
+                            robot.shooterSubsystem.subsystemAction(Shooter.Action.ToggleManualShoot, null);
+                        }
+                    }
                 }
                 else if (robot.intakeSubsystem != null)
                 {
-                    robot.intakeSubsystem.subsystemAction(pressed, driverAltFunc);
+                    if (pressed)
+                    {
+                        if (robot.autoPickupTask != null)
+                        {
+                            robot.intakeSubsystem.subsystemAction(Intake.Action.ToggleAutoPickup, !driverAltFunc);
+                        }
+                        else
+                        {
+                            if (driverAltFunc)
+                            {
+                                robot.intakeSubsystem.subsystemAction(Intake.Action.ToggleManualIntake, null);
+                            }
+                            else
+                            {
+                                robot.intakeSubsystem.subsystemAction(Intake.Action.ToggleSensorIntake, null);
+                            }
+                        }
+                    }
                 }
                 break;
 
             case B:
-                if (robot.robotDriveBase != null && pressed)
+                if (robot.robotDriveBase != null)
                 {
-                    // Set drive orientation mode.
-                    robot.robotDriveBase.subsystemAction(pressed, driverAltFunc);
+                    if (pressed)
+                    {
+                        if (driverAltFunc)
+                        {
+                            robot.robotDriveBase.subsystemAction(DriveBase.Action.ToggleGyroAssist, null);
+                        }
+                        else
+                        {
+                            robot.robotDriveBase.subsystemAction(DriveBase.Action.ToggleDriveMode, null);
+                        }
+                    }
                 }
                 break;
 
@@ -304,38 +343,31 @@ public class FtcTeleOp extends FtcOpMode
                 break;
 
             case DpadUp:
-                if (robot.shooter != null)
+                if (robot.shooterSubsystem != null)
                 {
                     if (pressed)
                     {
-                        robot.shooterSubsystem.shooter1Velocity.upValue();
-                        Dashboard.TuneShootTable.shootMotor1Velocity =
-                            robot.shooterSubsystem.shooter1Velocity.getValue();
-                        robot.globalTracer.traceInfo(moduleName, ">>>>> Shooter velocity up");
+                        robot.shooterSubsystem.subsystemAction(Shooter.Action.IncShooterVelocity, null);
                     }
                 }
                 break;
 
             case DpadDown:
-                if (robot.shooter != null)
+                if (robot.shooterSubsystem != null)
                 {
                     if (pressed)
                     {
-                        robot.shooterSubsystem.shooter1Velocity.downValue();
-                        Dashboard.TuneShootTable.shootMotor1Velocity =
-                            robot.shooterSubsystem.shooter1Velocity.getValue();
-                        robot.globalTracer.traceInfo(moduleName, ">>>>> Shooter velocity down");
+                        robot.shooterSubsystem.subsystemAction(Shooter.Action.DecShooterVelocity, null);
                     }
                 }
                 break;
 
             case DpadLeft:
-                if (robot.shooter != null)
+                if (robot.shooterSubsystem != null)
                 {
                     if (pressed)
                     {
-                        robot.shooterSubsystem.shooter1Velocity.downIncrement();
-                        robot.globalTracer.traceInfo(moduleName, ">>>>> Shooter velocity increment down");
+                        robot.shooterSubsystem.subsystemAction(Shooter.Action.DecShooterVelIncrement, null);
                     }
                 }
                 break;
@@ -345,8 +377,7 @@ public class FtcTeleOp extends FtcOpMode
                 {
                     if (pressed)
                     {
-                        robot.shooterSubsystem.shooter1Velocity.upIncrement();
-                        robot.globalTracer.traceInfo(moduleName, ">>>>> Shooter velocity increment up");
+                        robot.shooterSubsystem.subsystemAction(Shooter.Action.IncShooterVelIncrement, null);
                     }
                 }
                 break;
