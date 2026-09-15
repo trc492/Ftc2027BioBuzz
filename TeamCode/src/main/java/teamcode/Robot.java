@@ -424,6 +424,30 @@ public class Robot
     }   //setRelocalizationMode
 
     /**
+     * This method returns the relative pose from the shooter to the target.
+     *
+     * @return relative pose from the shooter to the target.
+     */
+    public TrcPose2D getShooterToTargetPose()
+    {
+        TrcPose2D goalFieldPose =
+            FtcAuto.autoChoices.alliance == FtcAuto.Alliance.Red?
+                RobotParams.Game.RED_GOAL_POSE: RobotParams.Game.BLUE_GOAL_POSE;
+
+        TrcPose2D robotFieldPose = robotBase.driveBase.getFieldPosition();
+        TrcPose2D shooterFieldPose = robotFieldPose.addRelativePose(Shooter.robotToShooterPose);
+
+        TrcPose2D targetPose = goalFieldPose.relativeTo(shooterFieldPose);
+        // targetPose angle should be the robot's bearing to target.
+        targetPose.angle = Math.toDegrees(Math.atan2(targetPose.x, targetPose.y));
+        globalTracer.traceDebug(
+            moduleName, "robotPose=%s, shooterPose=%s, goalPose=%s, targetPose=%s",
+            robotFieldPose, shooterFieldPose, goalFieldPose, targetPose);
+
+        return targetPose;
+    }   //getShooterDistanceToTarget
+
+    /**
      * This method sets the robot's starting position according to the autonomous choices.
      *
      * @param autoChoices specifies all the auto choices.

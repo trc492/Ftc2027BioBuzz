@@ -44,6 +44,7 @@ import trclib.motor.TrcMotor;
 import trclib.pathdrive.TrcPose2D;
 import trclib.robotcore.TrcDbgTrace;
 import trclib.robotcore.TrcRobot;
+import trclib.subsystem.TrcShooter.AimInfo;
 import trclib.subsystem.TrcSubsystem;
 import trclib.timer.TrcElapsedTimer;
 import trclib.timer.TrcTimer;
@@ -74,7 +75,8 @@ public class FtcTest extends FtcTeleOp
         TuneDriveBasePid,
         TuneSubsystem,
         VisionTest,
-        SwerveCalibration
+        SwerveCalibration,
+        TuneShootTable
     }   //enum Test
 
     /**
@@ -128,6 +130,7 @@ public class FtcTest extends FtcTeleOp
             testMenu.addChoice("Tune Subsystem", Test.TuneSubsystem, false);
             testMenu.addChoice("Vision test", Test.VisionTest, false);
             testMenu.addChoice("Calibrate Swerve Steering", Test.SwerveCalibration, false);
+            testMenu.addChoice("Tune Shoot Table", Test.TuneShootTable, false);
             //
             // Link Value Menus to their children.
             //
@@ -565,6 +568,17 @@ public class FtcTest extends FtcTeleOp
                 }
                 break;
 
+            case TuneShootTable:
+                if (robot.vision != null && slowPeriodicLoop)
+                {
+                    TrcPose2D targetPose = robot.getShooterToTargetPose();
+                    if (targetPose != null)
+                    {
+                        Dashboard.TuneShootTable.targetDistance = Math.hypot(targetPose.x, targetPose.y);
+                    }
+                }
+                break;
+
             default:
                 break;
         }
@@ -572,7 +586,8 @@ public class FtcTest extends FtcTeleOp
         // Call super.runPeriodic only if you need TeleOp control of the robot for some tests.
         //
         if (testChoices.test == Test.SubsystemsTest || testChoices.test == Test.TuneSubsystem ||
-            testChoices.test == Test.VisionTest || testChoices.test == Test.DriveSpeedTest)
+            testChoices.test == Test.TuneShootTable || testChoices.test == Test.VisionTest ||
+            testChoices.test == Test.DriveSpeedTest)
         {
             super.periodic(elapsedTime, true);
         }
@@ -645,6 +660,37 @@ public class FtcTest extends FtcTeleOp
         switch (button)
         {
             case A:
+                if (testChoices.test == Test.TuneShootTable && robot.shooterSubsystem != null)
+                {
+                    if (pressed)
+                    {
+                        if (robot.shooter.isActive())
+                        {
+                            if (robot.shooter.shooterMotor1.isVelocityOnTarget())
+                            {
+                                // Shooter is ready, go shoot.
+                                robot.shooterSubsystem.shoot(moduleName, null, null);
+                            }
+                            else
+                            {
+                                robot.globalTracer.traceInfo(moduleName, "Shooter not up to speed yet.");
+                            }
+                        }
+                        else
+                        {
+                            AimInfo aimInfo = new AimInfo(
+                                Dashboard.TuneShootTable.shootMotor1Velocity, null,
+                                robot.shooter.panMotor != null? Dashboard.TuneShootTable.panAngle: null,
+                                robot.shooter.tiltMotor != null? Dashboard.TuneShootTable.tiltAngle: null);
+                            robot.shooter.aimShooter(moduleName, aimInfo);
+                            robot.globalTracer.traceInfo(
+                                moduleName, "Shooter is not active, start it up and aim.");
+                        }
+                    }
+                    passToTeleOp = false;
+                }
+                break;
+
             case B:
             case X:
             case Y:
@@ -874,6 +920,32 @@ public class FtcTest extends FtcTeleOp
                             fpsMeterEnabled = !fpsMeterEnabled;
                             robot.vision.setFpsMeterEnabled(fpsMeterEnabled);
                             robot.globalTracer.traceInfo(moduleName, "fpsMeterEnabled = %s", fpsMeterEnabled);
+                        }
+                        passToTeleOp = false;
+                    }
+                }
+                else if (testChoices.test == Test.TuneShootTable)
+                {
+                    if (robot.shooterSubsystem != null)
+                    {
+                        if (pressed)
+                        {
+                            if (!driverAltFunc)
+                            {
+                                // Update shooter velocity, pan, tilt and start it up to aim.
+                                AimInfo aimInfo = new AimInfo(
+                                    Dashboard.TuneShootTable.shootMotor1Velocity, null,
+                                    robot.shooter.panMotor != null?
+                                        Dashboard.TuneShootTable.panAngle: null,
+                                    robot.shooter.tiltMotor != null?
+                                        Dashboard.TuneShootTable.tiltAngle: null);
+                                robot.shooter.aimShooter(moduleName, aimInfo);
+                            }
+                            else
+                            {
+                                // Shutdown shooter.
+                                robot.shooter.cancel(moduleName);
+                            }
                         }
                         passToTeleOp = false;
                     }

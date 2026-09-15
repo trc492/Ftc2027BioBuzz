@@ -128,6 +128,10 @@ public class RobotParams
         //
         // Game element locations.
         //
+        public static final TrcPose2D RED_GOAL_POSE             =
+            new TrcPose2D(-Field.halfFieldInches, Field.halfFieldInches, 0.0);
+        public static final TrcPose2D BLUE_GOAL_POSE            =
+            new TrcPose2D(-Field.halfFieldInches, -Field.halfFieldInches, 0.0);
     }   //class Game
 
     /**
