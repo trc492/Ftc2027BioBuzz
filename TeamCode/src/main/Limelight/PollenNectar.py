@@ -29,7 +29,8 @@ COLOR_CONFIGS = {
     'Red': {
         'id': 2,
         'type': 'Nectar',
-        'hsv_min': (0, 60, 0),     'hsv_max': (25, 255, 255),
+        'hsv_min1': (0, 80, 60),    'hsv_max1': (20, 255, 255),
+        'hsv_min2': (160, 50, 100), 'hsv_max2': (180, 255, 255),
         'ui_color': (0, 0, 255)  
     },
     'Blue': {
@@ -103,11 +104,17 @@ def runPipeline(image, llrobot):
     for color_name in colors_to_process:
         config = COLOR_CONFIGS[color_name]
         
-        color_mask = cv2.inRange(hsv, config['hsv_min'], config['hsv_max'])
         if color_name == 'Yellow':
+            color_mask = cv2.inRange(hsv, config['hsv_min'], config['hsv_max'])
             color_mask = cv2.morphologyEx(color_mask, cv2.MORPH_OPEN, KERNEL_POLLEN)
             color_mask = cv2.morphologyEx(color_mask, cv2.MORPH_CLOSE, KERNEL_POLLEN)
+        elif color_name == 'Red':
+            mask1 = cv2.inRange(hsv, config['hsv_min1'], config['hsv_max1'])
+            mask2 = cv2.inRange(hsv, config['hsv_min2'], config['hsv_max2'])
+            color_mask = cv2.bitwise_or(mask1, mask2)
+            color_mask = cv2.morphologyEx(color_mask, cv2.MORPH_CLOSE, KERNEL_NECTAR)
         else:
+            color_mask = cv2.inRange(hsv, config['hsv_min'], config['hsv_max'])
             color_mask = cv2.morphologyEx(color_mask, cv2.MORPH_CLOSE, KERNEL_NECTAR)
             
         if cv2.countNonZero(color_mask) > 0:
