@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 Titan Robotics Club (http://www.titanrobotics.com)
+ * Copyright (c) 2026 Titan Robotics Club (http://www.titanrobotics.com)
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -34,7 +34,8 @@ import ftclib.driverio.FtcMatchInfo;
 import ftclib.driverio.FtcMenu;
 import ftclib.driverio.FtcValueMenu;
 import ftclib.robotcore.FtcOpMode;
-import teamcode.autocommands.CmdAuto;
+import teamcode.autocommands.CmdBioBuzzAuto;
+import teamcode.vision.Vision;
 import trclib.command.CmdPidDrive;
 import trclib.command.CmdPurePursuitDrive;
 import trclib.command.CmdTimedDrive;
@@ -67,7 +68,7 @@ public class FtcAuto extends FtcOpMode
 
     public enum AutoStrategy
     {
-        StartPosLeftAuto,
+        BioBuzzAuto,
         PurePursuitDrive,
         PidDrive,
         TimedDrive,
@@ -148,7 +149,7 @@ public class FtcAuto extends FtcOpMode
             startPosMenu.addChoice("Start Position Left", AutoStartPos.Left, true, strategyMenu);
             startPosMenu.addChoice("Start Position Right", AutoStartPos.Right, false, strategyMenu);
 
-            strategyMenu.addChoice("Left Auto", AutoStrategy.StartPosLeftAuto, false, useVisionMenu);
+            strategyMenu.addChoice("BioBuzz Auto", AutoStrategy.BioBuzzAuto, false, useVisionMenu);
             strategyMenu.addChoice("PurePursuit Drive", AutoStrategy.PurePursuitDrive, false, xTargetMenu);
             strategyMenu.addChoice("PID Drive", AutoStrategy.PidDrive, false, xTargetMenu);
             strategyMenu.addChoice("Timed Drive", AutoStrategy.TimedDrive, false, timedDrivePowerMenu);
@@ -270,12 +271,12 @@ public class FtcAuto extends FtcOpMode
         // Create and initialize robot object.
         //
         robot = new Robot(TrcRobot.getRunMode());
+        Robot.matchInfo = FtcMatchInfo.getMatchInfo();
         //
         // Open trace log.
         //
         if (RobotParams.Preferences.useTraceLog)
         {
-            Robot.matchInfo = FtcMatchInfo.getMatchInfo();
             String filePrefix = String.format(
                 Locale.US, "%s%02d_Auto", Robot.matchInfo.matchType, Robot.matchInfo.matchNumber);
             TrcDbgTrace.openTraceLog(RobotParams.Robot.logFolderPath, filePrefix);
@@ -286,10 +287,10 @@ public class FtcAuto extends FtcOpMode
         //
         switch (autoChoices.strategy)
         {
-            case StartPosLeftAuto:
+            case BioBuzzAuto:
                 if (robot.robotBase != null)
                 {
-                    autoCommand = new CmdAuto(robot, autoChoices);
+                    autoCommand = new CmdBioBuzzAuto(robot, autoChoices);
                 }
                 break;
 
@@ -326,30 +327,20 @@ public class FtcAuto extends FtcOpMode
                 break;
         }
 
-//        if (robot.vision != null)
-//        {
-//            // If necessary, enable vision early so we can detect target before match starts.
-//            // Only enable the necessary vision for that purpose.
-//            if (robot.vision.limelightVision != null)
-//            {
-//                robot.globalTracer.traceInfo(moduleName, "Enabling LimelightAprilTagVision.");
-//                robot.vision.setLimelightVisionEnabled(Vision.LimelightPipelineType.AprilTag, true);
-//            }
-//
-//            if (robot.vision.frontCamAprilTagVision != null)
-//            {
-//                robot.globalTracer.traceInfo(moduleName, "Enabling frontCamAprilTagVision.");
-//                robot.vision.setWebcamAprilTagVisionEnabled(true);
-//            }
-//
-//            if (robot.vision.backCamColorBlobVision != null)
-//            {
-//                robot.globalTracer.traceInfo(moduleName, "Enabling backCamColorBlobVision.");
-//                robot.vision.setColorBlobVisionEnabled(
-//                    autoChoices.alliance == Alliance.Red? Vision.ColorBlobType.RedBlob: Vision.ColorBlobType.BlueBlob,
-//                    true);
-//            }
-//        }
+        if (robot.vision != null)
+        {
+            if (robot.vision.limelightVision != null)
+            {
+                robot.globalTracer.traceInfo(moduleName, "Enabling LimelightColorBlobVision.");
+                robot.vision.setLimelightVisionEnabled(Vision.LimelightPipelineType.ColorBlob, true);
+            }
+
+            if (robot.vision.aprilTagWebcamVision != null)
+            {
+                robot.globalTracer.traceInfo(moduleName, "Enabling AprilTagWebcamVision.");
+                robot.vision.setAprilTagWebcamVisionEnabled(true);
+            }
+        }
     }   //robotInit
 
     //

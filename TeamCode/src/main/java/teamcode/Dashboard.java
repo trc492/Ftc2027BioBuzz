@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 Titan Robotics Club (http://www.titanrobotics.com)
+ * Copyright (c) 2026 Titan Robotics Club (http://www.titanrobotics.com)
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -25,11 +25,9 @@ package teamcode;
 import com.acmerobotics.dashboard.config.Config;
 
 import teamcode.subsystems.DriveBase;
-import teamcode.vision.Vision;
 import trclib.controller.TrcPidController;
 import trclib.drivebase.TrcDriveBase;
 import trclib.driverio.TrcGameController;
-import trclib.vision.TrcOpenCvColorBlobPipeline;
 
 /**
  * This class creates the robot object that consists of sensors, indicators, drive base and all the subsystems.
@@ -47,7 +45,7 @@ public class Dashboard
     @Config
     public static class SubsystemDrivebase
     {
-        public static TrcDriveBase.BaseParams driveBaseParams = DriveBase.MecanumRobotInfo.baseParams;
+        public static TrcDriveBase.BaseParams driveBaseParams = DriveBase.DecodeRobotInfo.baseParams;
         public static TrcGameController.DriveMode driveMode = TrcGameController.DriveMode.Arcade;
         public static TrcDriveBase.DriveOrientation driveOrientation  = TrcDriveBase.DriveOrientation.Robot;
         public static double driveSlowScale = 0.3;
@@ -56,11 +54,11 @@ public class Dashboard
         public static double turnNormalScale = 0.5;
     }   //class SubsystemDrivebase
 
-    @Config
-    public static class SubsystemVision
-    {
-        public static TrcOpenCvColorBlobPipeline.PipelineParams colorBlobVision = Vision.colorBlobPipelineParams;
-    }   //class SubsystemVision
+//    @Config
+//    public static class SubsystemVision
+//    {
+//        public static TrcOpenCvColorBlobPipeline.PipelineParams colorBlobVision = Vision.colorBlobPipelineParams;
+//    }   //class SubsystemVision
 
     @Config
     public static class TuneSubsystem

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 Titan Robotics Club (http://www.titanrobotics.com)
+ * Copyright (c) 2026 Titan Robotics Club (http://www.titanrobotics.com)
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -32,9 +32,9 @@ import trclib.timer.TrcTimer;
 /**
  * This class implements an autonomous strategy.
  */
-public class CmdAuto implements TrcRobot.RobotCommand
+public class CmdBioBuzzAuto implements TrcRobot.RobotCommand
 {
-    private static final String moduleName = CmdAuto.class.getSimpleName();
+    private static final String moduleName = CmdBioBuzzAuto.class.getSimpleName();
 
     private enum State
     {
@@ -54,7 +54,7 @@ public class CmdAuto implements TrcRobot.RobotCommand
      * @param robot specifies the robot object for providing access to various global objects.
      * @param autoChoices specifies the autoChoices object.
      */
-    public CmdAuto(Robot robot, AutoChoices autoChoices)
+    public CmdBioBuzzAuto(Robot robot, AutoChoices autoChoices)
     {
         this.robot = robot;
         this.autoChoices = autoChoices;
@@ -62,7 +62,7 @@ public class CmdAuto implements TrcRobot.RobotCommand
         timer = new TrcTimer(moduleName);
         event = new TrcEvent(moduleName);
         sm = new TrcStateMachine<>(moduleName);
-    }   //CmdAuto
+    }   //CmdBioBuzzAuto
 
     //
     // Implements the TrcRobot.RobotCommand interface.
@@ -150,4 +150,4 @@ public class CmdAuto implements TrcRobot.RobotCommand
         return !sm.isEnabled();
     }   //cmdPeriodic
 
-}   //class CmdAuto
+}   //class CmdBioBuzzAuto

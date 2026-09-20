@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 Titan Robotics Club (http://www.titanrobotics.com)
+ * Copyright (c) 2026 Titan Robotics Club (http://www.titanrobotics.com)
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -226,7 +226,7 @@ public class TaskAutoPickup extends TrcAutoTask<TaskAutoPickup.State>
                 TrcVisionTargetInfo<FtcLimelightVision.DetectedObject> object =
                     robot.vision.getLimelightDetectedObject(
                         FtcLimelightVision.ResultType.Python,
-                        taskParams.alliance == FtcAuto.Alliance.Red? LEDIndicator.RED_BLOB: LEDIndicator.BLUE_BLOB,
+                        taskParams.alliance == FtcAuto.Alliance.Red? LEDIndicator.RED_NECTAR: LEDIndicator.BLUE_NECTAR,
                         null, -1);
                 if (object != null)
                 {
@@ -273,5 +273,5 @@ public class TaskAutoPickup extends TrcAutoTask<TaskAutoPickup.State>
                 break;
         }
     }   //runTaskState
- 
+
 }   //class TaskAutoPickup

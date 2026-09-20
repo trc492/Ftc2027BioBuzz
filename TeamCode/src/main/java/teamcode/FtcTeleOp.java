@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 Titan Robotics Club (http://www.titanrobotics.com)
+ * Copyright (c) 2026 Titan Robotics Club (http://www.titanrobotics.com)
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -33,7 +33,6 @@ import teamcode.indicators.RumbleIndicator;
 import teamcode.subsystems.DriveBase;
 import teamcode.subsystems.Intake;
 import teamcode.subsystems.Shooter;
-import teamcode.vision.Vision;
 import trclib.robotcore.TrcDbgTrace;
 import trclib.robotcore.TrcRobot;
 import trclib.timer.TrcTimer;
@@ -131,17 +130,12 @@ public class FtcTeleOp extends FtcOpMode
         //
         // Enable AprilTag vision for re-localization.
         //
-        if (robot.vision != null)
+        if (RobotParams.Preferences.visionRelocalizeEnabled && robot.vision != null)
         {
-            if (robot.vision.frontCamAprilTagVision != null)
+            if (robot.vision.aprilTagWebcamVision != null)
             {
                 robot.globalTracer.traceInfo(moduleName, "Enabling WebCam AprilTagVision.");
-                robot.vision.setWebcamAprilTagVisionEnabled(true);
-            }
-            else if (robot.vision.limelightVision != null)
-            {
-                robot.globalTracer.traceInfo(moduleName, "Enabling Limelight AprilTagVision.");
-                robot.vision.setLimelightVisionEnabled(Vision.LimelightPipelineType.AprilTag, true);
+                robot.vision.setAprilTagWebcamVisionEnabled(true);
             }
         }
         //
@@ -205,19 +199,6 @@ public class FtcTeleOp extends FtcOpMode
                         Dashboard.SubsystemDrivebase.driveMode, true, drivePowerScale, turnPowerScale);
 
                     robot.robotDriveBase.subsystemControl(driverAltFunc, inputs);
-                    // Check for EndGame warning.
-                    if (elapsedTime > RobotParams.Game.ENDGAME_THRESHOLD)
-                    {
-                        if (driverRumble != null)
-                        {
-                            driverRumble.setRumblePattern(RumbleIndicator.ENDGAME_DEADLINE);
-                        }
-
-                        if (operatorRumble != null)
-                        {
-                            operatorRumble.setRumblePattern(RumbleIndicator.ENDGAME_DEADLINE);
-                        }
-                    }
                 }
                 //
                 // Other subsystems.
@@ -275,6 +256,8 @@ public class FtcTeleOp extends FtcOpMode
         switch (button)
         {
             case A:
+                // This code is for testing subsystems one at a time.
+                // Replace this code for real competition control.
                 if (robot.shooterSubsystem != null)
                 {
                     if (pressed)
@@ -313,6 +296,7 @@ public class FtcTeleOp extends FtcOpMode
                 break;
 
             case B:
+                // Toggle Field/Robot drive modes.
                 if (robot.robotDriveBase != null)
                 {
                     if (pressed)
@@ -343,6 +327,7 @@ public class FtcTeleOp extends FtcOpMode
                 break;
 
             case DpadUp:
+                // This is for testing/tuning Shooter subsystem, replace this code for competition control.
                 if (robot.shooterSubsystem != null)
                 {
                     if (pressed)
@@ -353,6 +338,7 @@ public class FtcTeleOp extends FtcOpMode
                 break;
 
             case DpadDown:
+                // This is for testing/tuning Shooter subsystem, replace this code for competition control.
                 if (robot.shooterSubsystem != null)
                 {
                     if (pressed)
@@ -363,6 +349,7 @@ public class FtcTeleOp extends FtcOpMode
                 break;
 
             case DpadLeft:
+                // This is for testing/tuning Shooter subsystem, replace this code for competition control.
                 if (robot.shooterSubsystem != null)
                 {
                     if (pressed)
@@ -373,6 +360,7 @@ public class FtcTeleOp extends FtcOpMode
                 break;
 
             case DpadRight:
+                // This is for testing/tuning Shooter subsystem, replace this code for competition control.
                 if (robot.shooterSubsystem != null)
                 {
                     if (pressed)
@@ -399,8 +387,21 @@ public class FtcTeleOp extends FtcOpMode
             case Start:
                 if (pressed)
                 {
-                    robot.setRelocalizationMode(
-                        driverAltFunc? Robot.RelocalizationMode.Continuous: Robot.RelocalizationMode.OneShot);
+                    if (!operatorAltFunc)
+                    {
+                        robot.cancelAll();
+                        robot.globalTracer.traceInfo(moduleName, ">>>>> Cancel All");
+//                        robot.setRelocalizationMode(
+//                            driverAltFunc? Robot.RelocalizationMode.Continuous: Robot.RelocalizationMode.OneShot);
+                    }
+                    else
+                    {
+                        Dashboard.DashboardParams.alliance =
+                            Dashboard.DashboardParams.alliance == FtcAuto.Alliance.Blue?
+                                FtcAuto.Alliance.Red: FtcAuto.Alliance.Blue;
+                        robot.globalTracer.traceInfo(
+                            moduleName, ">>>>> Toggle alliance: alliance=" + Dashboard.DashboardParams.alliance);
+                    }
                 }
                 break;
 
@@ -436,12 +437,6 @@ public class FtcTeleOp extends FtcOpMode
                 break;
 
             case RightBumper:
-                if (pressed && operatorAltFunc)
-                {
-                    toggleDashboardUpdateMode();
-                }
-                break;
-
             case DpadUp:
             case DpadDown:
             case DpadLeft:
@@ -458,19 +453,8 @@ public class FtcTeleOp extends FtcOpMode
             case Start:
                 if (pressed)
                 {
-                    if (operatorAltFunc)
-                    {
-                        Dashboard.DashboardParams.alliance =
-                            Dashboard.DashboardParams.alliance == FtcAuto.Alliance.Blue?
-                                FtcAuto.Alliance.Red: FtcAuto.Alliance.Blue;
-                        robot.globalTracer.traceInfo(
-                            moduleName, ">>>>> Toggle alliance: alliance=" + Dashboard.DashboardParams.alliance);
-                    }
-                    else
-                    {
-                        robot.cancelAll();
-                        robot.globalTracer.traceInfo(moduleName, ">>>>> Cancel All");
-                    }
+                    robot.cancelAll();
+                    robot.globalTracer.traceInfo(moduleName, ">>>>> Cancel All");
                 }
                 break;
 

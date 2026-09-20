@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 Titan Robotics Club (http://www.titanrobotics.com)
+ * Copyright (c) 2026 Titan Robotics Club (http://www.titanrobotics.com)
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -38,16 +38,19 @@ public class LEDIndicator
     private static final String moduleName = LEDIndicator.class.getSimpleName();
     // LED device names.
     public static final String STATUS_LED_NAME = "StatusLED";
-    public static final String COLOR_BLOB_LED_NAME = "ColorBlobLED";
+    public static final String INTAKE_LED_NAME = "IntakewLED";
+    public static final String SHOOTER_LED_NAME = "ShooterLED";
     // LED pattern names.
-    public static final String APRILTAG_FOUND = "AprilTagFound";
-    public static final String RED_BLOB = "RedBlob";
-    public static final String BLUE_BLOB = "BlueBlob";
-    public static final String RED_APRILTAG = "RedAprilTag";
-    public static final String BLUE_APRILTAG = "BlueAprilTag";
+    public static final String YELLOW_POLLEN = "YellowPollen";
+    public static final String RED_NECTAR = "RedNectar";
+    public static final String BLUE_NECTAR = "BlueNectar";
+    public static final String RED_LEFT_HIVE = "RedLeftHive";
+    public static final String RED_RIGHT_HIVE = "RedRightHive";
+    public static final String BLUE_LEFT_HIVE = "BlueLeftHive";
+    public static final String BLUE_RIGHT_HIVE = "BlueRightHive";
     public static final String NOT_FOUND = "NotFound";
-    public static final String SEARCHING_RED_APRILTAG = "SearchingRedAprilTag";
-    public static final String SEARCHING_BLUE_APRILTAG = "SearchingBlueAprilTag";
+    public static final String SEARCHING_RED_HIVE = "SearchingRedHive";
+    public static final String SEARCHING_BLUE_HIVE = "SearchingBlueHive";
     public static final String DRIVE_FIELD_MODE = "FieldMode";
     public static final String DRIVE_ROBOT_MODE = "RobotMode";
     public static final String DRIVE_INVERTED_MODE = "InvertedMode";
@@ -56,11 +59,13 @@ public class LEDIndicator
     public final TrcPriorityIndicator.Pattern[] statusLEDPatternPriorities =
     {
         // Highest priority.
-        new TrcPriorityIndicator.Pattern(RED_APRILTAG, TrcRevBlinkin.RevLedPattern.SolidRed, 0.5, 0.0),
-        new TrcPriorityIndicator.Pattern(BLUE_APRILTAG, TrcRevBlinkin.RevLedPattern.SolidBlue, 0.5, 0.0),
+        new TrcPriorityIndicator.Pattern(RED_LEFT_HIVE, TrcRevBlinkin.RevLedPattern.SolidRed, 0.5, 0.0),
+        new TrcPriorityIndicator.Pattern(RED_RIGHT_HIVE, TrcRevBlinkin.RevLedPattern.SolidRed, 0.5, 0.0),
+        new TrcPriorityIndicator.Pattern(BLUE_LEFT_HIVE, TrcRevBlinkin.RevLedPattern.SolidBlue, 0.5, 0.0),
+        new TrcPriorityIndicator.Pattern(BLUE_RIGHT_HIVE, TrcRevBlinkin.RevLedPattern.SolidBlue, 0.5, 0.0),
         new TrcPriorityIndicator.Pattern(NOT_FOUND, TrcRevBlinkin.RevLedPattern.SolidYellow, 0.5, 0.0),
-        new TrcPriorityIndicator.Pattern(SEARCHING_RED_APRILTAG, TrcRevBlinkin.RevLedPattern.SolidRed, 0.5, 0.0),
-        new TrcPriorityIndicator.Pattern(SEARCHING_BLUE_APRILTAG, TrcRevBlinkin.RevLedPattern.SolidBlue, 0.5, 0.0),
+        new TrcPriorityIndicator.Pattern(SEARCHING_RED_HIVE, TrcRevBlinkin.RevLedPattern.SolidRed, 0.5, 0.0),
+        new TrcPriorityIndicator.Pattern(SEARCHING_BLUE_HIVE, TrcRevBlinkin.RevLedPattern.SolidBlue, 0.5, 0.0),
         new TrcPriorityIndicator.Pattern(DRIVE_FIELD_MODE, TrcRevBlinkin.RevLedPattern.SolidAqua, 0.5, 0.0),
         new TrcPriorityIndicator.Pattern(DRIVE_ROBOT_MODE, TrcRevBlinkin.RevLedPattern.SolidWhite, 0.5, 0.0),
         new TrcPriorityIndicator.Pattern(DRIVE_INVERTED_MODE, TrcRevBlinkin.RevLedPattern.SolidOrange, 0.5, 0.0),
@@ -71,15 +76,17 @@ public class LEDIndicator
     public final TrcPriorityIndicator.Pattern[] colorBlobLEDPatternPriorities =
     {
         // Highest priority.
-        new TrcPriorityIndicator.Pattern(RED_BLOB, TrcGobildaIndicatorLight.GobildaLedPattern.Red, 0.25, 0.25),
-        new TrcPriorityIndicator.Pattern(BLUE_BLOB, TrcGobildaIndicatorLight.GobildaLedPattern.Blue, 0.25, 0.25),
+        new TrcPriorityIndicator.Pattern(YELLOW_POLLEN, TrcGobildaIndicatorLight.GobildaLedPattern.Yellow, 0.25, 0.25),
+        new TrcPriorityIndicator.Pattern(RED_NECTAR, TrcGobildaIndicatorLight.GobildaLedPattern.Red, 0.25, 0.25),
+        new TrcPriorityIndicator.Pattern(BLUE_NECTAR, TrcGobildaIndicatorLight.GobildaLedPattern.Blue, 0.25, 0.25),
         new TrcPriorityIndicator.Pattern(OFF, TrcGobildaIndicatorLight.GobildaLedPattern.Black)
         // Lowest priority.
     };
 
     public final TrcDbgTrace tracer;
     private TrcPriorityIndicator statusIndicator = null;
-    private TrcPriorityIndicator colorBlobIndicator = null;
+    private TrcPriorityIndicator intakeIndicator = null;
+    private TrcPriorityIndicator shooterIndicator = null;
 
     /**
      * Constructor: Create an instance of the object.
@@ -108,17 +115,31 @@ public class LEDIndicator
                     }
                     break;
 
-                case COLOR_BLOB_LED_NAME:
-                    if (colorBlobIndicator != null)
+                case INTAKE_LED_NAME:
+                    if (intakeIndicator != null)
                     {
-                        throw new IllegalArgumentException("colorBlobIndicator already exists.");
+                        throw new IllegalArgumentException("intakeIndicator already exists.");
                     }
                     else
                     {
                         tracer.traceInfo(moduleName, "Creating " + indicatorName);
-                        colorBlobIndicator = new FtcGobildaIndicatorLight(indicatorName);
-                        colorBlobIndicator.setPatternPriorities(colorBlobLEDPatternPriorities);
-                        colorBlobIndicator.reset();
+                        intakeIndicator = new FtcGobildaIndicatorLight(indicatorName);
+                        intakeIndicator.setPatternPriorities(colorBlobLEDPatternPriorities);
+                        intakeIndicator.reset();
+                    }
+                    break;
+
+                case SHOOTER_LED_NAME:
+                    if (shooterIndicator != null)
+                    {
+                        throw new IllegalArgumentException("shooterIndicator already exists.");
+                    }
+                    else
+                    {
+                        tracer.traceInfo(moduleName, "Creating " + indicatorName);
+                        shooterIndicator = new FtcGobildaIndicatorLight(indicatorName);
+                        shooterIndicator.setPatternPriorities(colorBlobLEDPatternPriorities);
+                        shooterIndicator.reset();
                     }
                     break;
             }
@@ -135,9 +156,14 @@ public class LEDIndicator
             statusIndicator.reset();
         }
 
-        if (colorBlobIndicator != null)
+        if (intakeIndicator != null)
         {
-            colorBlobIndicator.reset();
+            intakeIndicator.reset();
+        }
+
+        if (shooterIndicator != null)
+        {
+            shooterIndicator.reset();
         }
     }   //reset
 
@@ -155,31 +181,47 @@ public class LEDIndicator
     }   //setStatusPattern
 
     /**
-     * This method clears all vision detected states.
+     * This method clears all vision AprilTag detected states.
      */
     public void setAprilTagPatternsOff()
     {
         if (statusIndicator != null)
         {
-            statusIndicator.setPatternState(RED_APRILTAG, false);
-            statusIndicator.setPatternState(BLUE_APRILTAG, false);
+            statusIndicator.setPatternState(RED_LEFT_HIVE, false);
+            statusIndicator.setPatternState(RED_RIGHT_HIVE, false);
+            statusIndicator.setPatternState(BLUE_LEFT_HIVE, false);
+            statusIndicator.setPatternState(BLUE_RIGHT_HIVE, false);
             statusIndicator.setPatternState(NOT_FOUND, false);
         }
     }   //setAprilTagPatternsOff
 
     /**
-     * This method sets the ColorBlob LED pattern state.
+     * This method sets the Intake LED pattern state.
      *
      * @param colorBlobName specifies the colorblob name.
      * @param on specifies true to turn it ON, false to turn if OFF.
      */
-    public void setColorBlobPatternState(String colorBlobName, boolean on)
+    public void setIntakePatternState(String colorBlobName, boolean on)
     {
-        if (colorBlobIndicator != null)
+        if (intakeIndicator != null)
         {
-            colorBlobIndicator.setPatternState(colorBlobName, on);
+            intakeIndicator.setPatternState(colorBlobName, on);
         }
-    }   //setColorBlobPatternState
+    }   //setIntakePatternState
+
+    /**
+     * This method sets the Shooter LED pattern state.
+     *
+     * @param colorBlobName specifies the colorblob name.
+     * @param on specifies true to turn it ON, false to turn if OFF.
+     */
+    public void setShooterPatternState(String colorBlobName, boolean on)
+    {
+        if (intakeIndicator != null)
+        {
+            shooterIndicator.setPatternState(colorBlobName, on);
+        }
+    }   //setShooterPatternState
 
     /**
      * This method sets the statusLED to indicate the drive orientation mode of the robot.

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 Titan Robotics Club (http://www.titanrobotics.com)
+ * Copyright (c) 2026 Titan Robotics Club (http://www.titanrobotics.com)
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -22,9 +22,6 @@
 
 package teamcode.subsystems;
 
-import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
-
-import ftclib.drivebase.FtcDifferentialBase;
 import ftclib.drivebase.FtcMecanumBase;
 import ftclib.drivebase.FtcRobotBase;
 import ftclib.drivebase.FtcSwerveBase;
@@ -41,7 +38,6 @@ import trclib.controller.TrcPidController;
 import trclib.dataprocessor.TrcUtil;
 import trclib.drivebase.TrcDriveBase;
 import trclib.drivebase.TrcDriveBase.MotorIndex;
-import trclib.drivebase.TrcSwerveDrive;
 import trclib.motor.TrcMotor;
 import trclib.robotcore.TrcEvent;
 import trclib.subsystem.TrcSubsystem;
@@ -67,79 +63,16 @@ public class DriveBase extends TrcSubsystem<DriveBase.Action>
      */
     public enum RobotType
     {
-        // Generic Swerve Drive Base Robot
-        SwerveRobot,
-        // Generic Mecanum Drive Base Robot
-        MecanumRobot,
-        // Generic Differential Drive Base Robot
-        DifferentialRobot,
+        BioBuzzRobot,
+        DecodeRobot,
         // This is useful for developing Vision code where all you need is a Robot Controller and camera.
         VisionOnly
     }   //enum RobotType
 
     /**
-     * This class contains the Swerve Robot Parameters.
+     * This class contains the 2027 BioBuzz Drive Base Parameters.
      */
-    public static class SwerveRobotInfo extends FtcSwerveBase.SwerveInfo
-    {
-        private static final TrcPidController.PidCoefficients drivePidCoeffs =
-            new TrcPidController.PidCoefficients(0.035, 0.0, 0.0, 0.0, 0.0);
-        private static final TrcPidController.PidCoefficients turnPidCoeffs =
-            new TrcPidController.PidCoefficients(0.018, 0.0, 0.0, 0.0, 0.0);
-        private static final TrcPidController.PidCoefficients velPidCoeffs =
-            new TrcPidController.PidCoefficients(0.0, 0.0, 0.0, 0.0125, 0.0);
-        private static final TrcPidController.PidCoefficients steerPidCoeffs =
-            new TrcPidController.PidCoefficients(0.0054, 0.0, 0.00039, 0.0, 0.0);
-
-        public static TrcDriveBase.BaseParams baseParams = new TrcDriveBase.BaseParams()
-            .setPidTolerances(2.0, 2.0)
-            .setXPidParams(drivePidCoeffs, 0.5)
-            .setYPidParams(drivePidCoeffs, 0.5)
-            .setTurnPidParams(turnPidCoeffs, 0.25)
-            .setVelocityPidParams(velPidCoeffs)
-            .setMotionProfileParams(30.0, 150.0, 150.0);
-        public static TrcSwerveDrive.SwerveParams swerveParams = new TrcSwerveDrive.SwerveParams()
-            .setSteerMotorPidParams(
-                new TrcMotor.PidParams()
-                    .setPidCoefficients(steerPidCoeffs)
-                    .setPidControlParams(1.0, true));
-
-        public SwerveRobotInfo()
-        {
-            this.setBaseParams(baseParams)
-                .setRobotInfo(
-                    RobotType.SwerveRobot.toString(), RobotParams.Robot.ROBOT_WIDTH, RobotParams.Robot.ROBOT_LENGTH,
-                    336.0*TrcUtil.INCHES_PER_MM, 336.0*TrcUtil.INCHES_PER_MM)
-                .setDriveMotorInfo(
-                    FtcMotorActuator.MotorType.DcMotor,
-                    new String[] {"flDriveMotor", "frDriveMotor", "blDriveMotor", "brDriveMotor"},
-                    new boolean[] {true, false, true, false})
-                    .setPinpointOdometry(
-                        "pinpointOdo", 0.0, -24.0 * 8, GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD,
-                        true, false, -180.0, 180.0)
-                    .setPidStallDetectionEnabled(true)
-                    .setPidDriveParams(false)
-                    .setPurePursuitDriveParams(6.0, true, false)
-                    .setVisionInfo(Vision.frontCamInfo, null, Vision.limelightInfo)
-                    .setIndicators(LEDIndicator.STATUS_LED_NAME, LEDIndicator.COLOR_BLOB_LED_NAME);
-            this.setSwerveParams(swerveParams)
-                .setSteerEncoderInfo(
-                    new String[] {"flSteerEncoder", "frSteerEncoder", "blSteerEncoder", "brSteerEncoder"},
-                    new boolean[] {false, false, false, false},
-                    new double[] {0.7333581066135926, 0.244980314089807, 0.1889143994691428, 0.49038870456389433},
-                    RobotParams.Robot.steerZeroCalFile)
-                .setSteerMotorInfo(
-                    FtcMotorActuator.MotorType.CRServo,
-                    new String[] {"flSteerServo", "frSteerServo", "blSteerServo", "brSteerServo"},
-                    new boolean[] {false, false, false, false})
-                .setSwerveModuleNames(new String[] {"flWheel", "frWheel", "blWheel", "brWheel"});
-        }   //SwerveRobotInfo
-    }   //class SwerveRobotInfo
-
-    /**
-     * This class contains the Mecanum Robot Parameters.
-     */
-    public static class MecanumRobotInfo extends FtcRobotBase.RobotInfo
+    public static class BioBuzzRobotInfo extends FtcRobotBase.RobotInfo
     {
         private static final TrcPidController.PidCoefficients xDrivePidCoeffs =
             new TrcPidController.PidCoefficients(0.06, 0.0, 0.0001, 0.0, 0.0);
@@ -155,14 +88,13 @@ public class DriveBase extends TrcSubsystem<DriveBase.Action>
             .setXPidParams(xDrivePidCoeffs, 1.0)
             .setYPidParams(yDrivePidCoeffs, 1.0)
             .setTurnPidParams(turnPidCoeffs, 0.5)
-            .setVelocityPidParams(velPidCoeffs)
-            .setMotionProfileParams(30.0, 150.0, 150.0);
+            .setVelocityPidParams(velPidCoeffs);
 
-        public MecanumRobotInfo()
+        public BioBuzzRobotInfo()
         {
             this.setBaseParams(baseParams)
                 .setRobotInfo(
-                    RobotType.MecanumRobot.toString(), RobotParams.Robot.ROBOT_WIDTH, RobotParams.Robot.ROBOT_LENGTH,
+                    RobotType.BioBuzzRobot.toString(), RobotParams.Robot.ROBOT_LENGTH, RobotParams.Robot.ROBOT_WIDTH,
                     336.0*TrcUtil.INCHES_PER_MM, 336.0*TrcUtil.INCHES_PER_MM)
                 .setDriveMotorInfo(
                     FtcMotorActuator.MotorType.DcMotor,
@@ -174,51 +106,62 @@ public class DriveBase extends TrcSubsystem<DriveBase.Action>
                 .setPidStallDetectionEnabled(true)
                 .setPidDriveParams(false)
                 .setPurePursuitDriveParams(6.0, true, false)
-                .setVisionInfo(Vision.frontCamInfo, null, Vision.limelightInfo)
+                .setVisionInfo(Vision.aprilTagWebcamInfo, null, Vision.limelightInfo)
                 .setIndicators(
-                    LEDIndicator.STATUS_LED_NAME, LEDIndicator.COLOR_BLOB_LED_NAME);
-        }   //MecanumRobotInfo
-    }   //class MecanumRobotInfo
+                    LEDIndicator.STATUS_LED_NAME, LEDIndicator.INTAKE_LED_NAME, LEDIndicator.SHOOTER_LED_NAME);
+        }   //BioBuzzRobotInfo
+    }   //class BioBuzzRobotInfo
 
     /**
-     * This class contains the Differential Robot Parameters.
+     * This class contains the 2026 Decode Drive Base Parameters.
      */
-    public static class DifferentialRobotInfo extends FtcRobotBase.RobotInfo
+    public static class DecodeRobotInfo extends FtcRobotBase.RobotInfo
     {
-        private static final TrcPidController.PidCoefficients drivePidCoeffs =
-            new TrcPidController.PidCoefficients(0.035, 0.0, 0.0, 0.0, 0.0);
+//        private static final double DRIVE_MOTOR_MAX_VEL = 2500.0;
+//        private static final double DRIVE_MOTOR_VEL_PID_TOLERANCE = 10.0;
+
+        private static final TrcPidController.PidCoefficients driveMotorVelPidCoeffs =
+            new TrcPidController.PidCoefficients(0.0001, 0.0, 0.0, 0.5);
+        private static final TrcPidController.PidCoefficients xDrivePidCoeffs =
+            new TrcPidController.PidCoefficients(0.06, 0.0, 0.0001, 0.0, 0.0);
+        private static final TrcPidController.PidCoefficients yDrivePidCoeffs =
+            new TrcPidController.PidCoefficients(0.025, 0.02, 0.003, 0.0, 5.0);
         private static final TrcPidController.PidCoefficients turnPidCoeffs =
-            new TrcPidController.PidCoefficients(0.018, 0.0, 0.0, 0.0, 0.0);
+            new TrcPidController.PidCoefficients(0.04, 0.0, 0.002, 0.0, 0.0);
         private static final TrcPidController.PidCoefficients velPidCoeffs =
-            new TrcPidController.PidCoefficients(0.0, 0.0, 0.0, 0.0125, 0.0);
+            new TrcPidController.PidCoefficients(0.0, 0.0, 0.0, 0.0, 0.0);
 
         public static TrcDriveBase.BaseParams baseParams = new TrcDriveBase.BaseParams()
+//            .setDriveMotorVelocityControl(
+//                DRIVE_MOTOR_MAX_VEL, driveMotorVelPidCoeffs, DRIVE_MOTOR_VEL_PID_TOLERANCE, true)
             .setPidTolerances(2.0, 2.0)
-            .setYPidParams(drivePidCoeffs, 0.5)
-            .setTurnPidParams(turnPidCoeffs, 0.25)
-            .setVelocityPidParams(velPidCoeffs)
-            .setMotionProfileParams(30.0, 150.0, 150.0);
+            .setXPidParams(xDrivePidCoeffs, 1.0)
+            .setYPidParams(yDrivePidCoeffs, 1.0)
+            .setTurnPidParams(turnPidCoeffs, 0.5)
+            .setVelocityPidParams(velPidCoeffs);
+//            .setDriveCharacteristics(80.0, 10000.0, 10000.0, 80.0);
 
-        public DifferentialRobotInfo()
+        public DecodeRobotInfo()
         {
             this.setBaseParams(baseParams)
                 .setRobotInfo(
-                    RobotType.DifferentialRobot.toString(), RobotParams.Robot.ROBOT_WIDTH, RobotParams.Robot.ROBOT_LENGTH,
+                    RobotType.DecodeRobot.toString(), RobotParams.Robot.ROBOT_LENGTH, RobotParams.Robot.ROBOT_WIDTH,
                     336.0*TrcUtil.INCHES_PER_MM, 336.0*TrcUtil.INCHES_PER_MM)
-                .setIMUInfo(
-                    "imu",
-                    RevHubOrientationOnRobot.LogoFacingDirection.UP,
-                    RevHubOrientationOnRobot.UsbFacingDirection.FORWARD)
                 .setDriveMotorInfo(
                     FtcMotorActuator.MotorType.DcMotor,
-                    new String[] {"flDriveMotor", "frDriveMotor"},
-                    new boolean[] {true, false})
-                .setMotorOdometry(0.02166184604662450653409090909091)
+                    new String[] {"flDriveMotor", "frDriveMotor", "blDriveMotor", "brDriveMotor"},
+                    new boolean[] {true, false, true, false})
+                .setPinpointOdometry(
+                    "pinpointOdo", 0.0, -24.0 * 8, GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD,
+                    true, true, -180.0, 180.0)
                 .setPidStallDetectionEnabled(true)
                 .setPidDriveParams(false)
-                .setPurePursuitDriveParams(6.0, true, false);
-        }   //DifferentialRobotInfo
-    }   //class DifferentialRobotInfo
+                .setPurePursuitDriveParams(6.0, true, false)
+                .setVisionInfo(Vision.aprilTagWebcamInfo, null, Vision.limelightInfo)
+                .setIndicators(
+                    LEDIndicator.STATUS_LED_NAME, LEDIndicator.INTAKE_LED_NAME, LEDIndicator.SHOOTER_LED_NAME);
+        }   //DecodeRobotInfo
+    }   //class DecodeRobotInfo
 
     /**
      * This class contains the VisionOnly Parameters. This is for tuning vision with only the Control Hub and no
@@ -229,7 +172,7 @@ public class DriveBase extends TrcSubsystem<DriveBase.Action>
         public VisionOnlyInfo()
         {
             this.setRobotInfo(RobotType.VisionOnly.toString())
-                .setVisionInfo(Vision.frontCamInfo, Vision.backCamInfo, Vision.limelightInfo);
+                .setVisionInfo(Vision.aprilTagWebcamInfo, Vision.limelightInfo);
         }   //VisionOnlyInfo
     }   //class VisionOnlyInfo
 
@@ -251,19 +194,14 @@ public class DriveBase extends TrcSubsystem<DriveBase.Action>
         dashboard = FtcDashboard.getInstance();
         switch (RobotParams.Preferences.robotType)
         {
-            case SwerveRobot:
-                robotInfo = new SwerveRobotInfo();
-                robotBase = RobotParams.Preferences.useDriveBase? new FtcSwerveBase((SwerveRobotInfo) robotInfo): null;
-                break;
-
-            case MecanumRobot:
-                robotInfo = new MecanumRobotInfo();
+            case BioBuzzRobot:
+                robotInfo = new BioBuzzRobotInfo();
                 robotBase = RobotParams.Preferences.useDriveBase? new FtcMecanumBase(robotInfo): null;
                 break;
 
-            case DifferentialRobot:
-                robotInfo = new DifferentialRobotInfo();
-                robotBase = RobotParams.Preferences.useDriveBase? new FtcDifferentialBase(robotInfo): null;
+            case DecodeRobot:
+                robotInfo = new DecodeRobotInfo();
+                robotBase = RobotParams.Preferences.useDriveBase? new FtcMecanumBase(robotInfo): null;
                 break;
 
             case VisionOnly:

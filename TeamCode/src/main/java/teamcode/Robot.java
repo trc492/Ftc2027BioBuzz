@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 Titan Robotics Club (http://www.titanrobotics.com)
+ * Copyright (c) 2026 Titan Robotics Club (http://www.titanrobotics.com)
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -32,6 +32,7 @@ import ftclib.driverio.FtcMatchInfo;
 import ftclib.robotcore.FtcOpMode;
 import ftclib.sensor.FtcRobotBattery;
 import ftclib.vision.FtcLimelightVision;
+import ftclib.vision.FtcVisionAprilTag;
 import teamcode.autotasks.TaskAutoPickup;
 import teamcode.autotasks.TaskAutoShoot;
 import teamcode.indicators.LEDIndicator;
@@ -70,7 +71,7 @@ public class Robot
     public final TrcDbgTrace globalTracer = TrcDbgTrace.getGlobalTracer();
     public final FtcOpMode opMode;
     public final FtcDashboard dashboard;
-    public static FtcMatchInfo matchInfo = null;
+    public static FtcMatchInfo matchInfo = null;    // Initialized by FtcAuto.
     // Robot Drive.
     public DriveBase robotDriveBase;
     public FtcRobotBase.RobotInfo robotInfo;
@@ -90,7 +91,6 @@ public class Robot
     public TrcShooter shooter;
     public Intake intakeSubsystem;
     public TrcRollerIntake intake;
-
     //
     // Auto Tasks.
     //
@@ -122,10 +122,7 @@ public class Robot
             new LEDIndicator(robotInfo.indicatorNames): null;
 
         // Create and initialize Vision subsystem.
-        if (RobotParams.Preferences.useVision && robotInfo.camInfos != null &&
-            (RobotParams.Preferences.useLimelightVision ||
-             RobotParams.Preferences.useWebcamAprilTagVision ||
-             RobotParams.Preferences.useColorBlobVision))
+        if (RobotParams.Preferences.useVision && robotInfo.camInfos != null && robotInfo.camInfos.length > 0)
         {
             vision = new Vision(this);
             if (RobotParams.Preferences.visionRelocalizeEnabled && robotBase != null)
@@ -156,12 +153,18 @@ public class Robot
                     intakeSubsystem = new Intake(this);
                     intake = intakeSubsystem.getIntake();
                 }
-
                 // Zero calibrate all subsystems only in Auto or if TeleOp is run standalone without prior Auto.
                 // There is no reason to zero calibrate again if Auto was run right before TeleOp.
                 if (runMode == TrcRobot.RunMode.AUTO_MODE || FtcAuto.autoChoices.alliance == null)
                 {
                     zeroCalibrate(null, null);
+                }
+
+                if (FtcAuto.autoChoices.alliance == null)
+                {
+                    // We are running standalone TeleOp or Test, so we did not run AutoChoice menus to determine the alliance.
+                    // Use Dashboard to get the alliance color.
+                    FtcAuto.autoChoices.alliance = Dashboard.DashboardParams.alliance;
                 }
             }
         }
@@ -196,9 +199,6 @@ public class Robot
     {
         if (robotBase != null)
         {
-            //
-            // Since the IMU gyro is giving us cardinal heading, we need to enable its cardinal to cartesian converter.
-            //
             if (robotBase.gyro != null)
             {
                 robotBase.gyro.setEnabled(true);
@@ -212,14 +212,14 @@ public class Robot
             robotBase.driveBase.setOdometryEnabled(true);
             if (runMode == TrcRobot.RunMode.TELEOP_MODE && endOfAutoRobotPose != null)
             {
-                // We had a previous autonomous run that saved the robot position at the end, use it.
+                // We had a previous autonomous run that saved the robot position at the end, restore it.
                 robotBase.driveBase.setFieldPosition(endOfAutoRobotPose);
                 globalTracer.traceInfo(moduleName, "Restore saved RobotPose=" + endOfAutoRobotPose);
             }
             // Consume it so it's no longer valid for next run.
             endOfAutoRobotPose = null;
         }
-
+        // Start performance timers.
         TrcDigitalInput.setElapsedTimerEnabled(true);
         TrcMotor.setElapsedTimerEnabled(true);
         TrcServo.setElapsedTimerEnabled(true);
@@ -262,18 +262,18 @@ public class Robot
                 vision.setLimelightVisionEnabled(Vision.LimelightPipelineType.AprilTag, false);
             }
 
-            if (vision.isWebcamAprilTagVisionEnabled())
+            if (vision.isAprilTagWebcamVisionEnabled())
             {
                 globalTracer.traceInfo(moduleName, "Disabling Webcam AprilTagVision.");
-                vision.setWebcamAprilTagVisionEnabled(false);
+                vision.setAprilTagWebcamVisionEnabled(false);
             }
 
-            if (vision.backCamColorBlobVision != null)
-            {
-                globalTracer.traceInfo(moduleName, "Disabling ColorBlobVision.");
-                vision.setColorBlobVisionEnabled(Vision.ColorBlobType.Any, false);
-            }
-
+//            if (vision.isColorBlobWebcamVisionEnabled(null))
+//            {
+//                globalTracer.traceInfo(moduleName, "Disabling Webcam ColorBlobVision.");
+//                vision.setColorBlobWebcamVisionEnabled(null, false);
+//            }
+//
             vision.close();
        }
 
@@ -308,7 +308,7 @@ public class Robot
      */
     public void periodic(double elapsedTime, boolean slowPeriodicLoop)
     {
-        if (relocalizationMode != RelocalizationMode.Disabled)
+        if (relocalizationMode != RelocalizationMode.Disabled && trcVisionRelocalize != null)
         {
             if (relocalizeRobot() && relocalizationMode == RelocalizationMode.OneShot)
             {
@@ -360,53 +360,61 @@ public class Robot
      */
     private boolean relocalizeRobot()
     {
-        boolean seenAprilTag = false;
         TrcPose2D robotPose = robotBase.driveBase.getFieldPosition();
-        long currTimestampMilli = System.currentTimeMillis();
-        trcVisionRelocalize.addTimedPose(currTimestampMilli, robotPose);
-        // Assume we are using Limelight to detect AprilTag.
-        double limelightYaw = -robotPose.angle;
-        limelightYaw = (limelightYaw + 180.0) % 360.0;
-        if (limelightYaw < 0) limelightYaw += 360.0;
-        limelightYaw -= 180.0;
-        vision.limelightVision.updateRobotHeading(limelightYaw);
-        TrcVisionTargetInfo<FtcLimelightVision.DetectedObject> aprilTagObj =
-            vision.getLimelightDetectedObject(FtcLimelightVision.ResultType.Fiducial, null, null, -1);
+        double currTimestampSec = System.nanoTime()/1_000_000_000.0;
+        trcVisionRelocalize.addTimedPose(currTimestampSec, robotPose);
 
-        if (aprilTagObj != null)
+        String visionId = null;
+        TrcPose2D visionPose = null;
+        double visionTimestampSec = 0.0;
+        if (vision.isAprilTagWebcamVisionEnabled())
         {
-            seenAprilTag = true;
+            TrcVisionTargetInfo<FtcVisionAprilTag.DetectedObject> aprilTagObj =
+                vision.getWebcamDetectedCluster(null, -1);
+            if (aprilTagObj != null)
+            {
+                visionId = (String) aprilTagObj.detectedObj.id;
+                visionPose = aprilTagObj.detectedObj.robotPose;
+                visionTimestampSec = aprilTagObj.detectedObj.timestampSec;
+            }
+        }
+        else
+        {
+            // Using Limelight MT2 for relocalization.
+            double limelightYaw = -robotPose.angle;
+            limelightYaw = (limelightYaw + 180.0) % 360.0;
+            if (limelightYaw < 0) limelightYaw += 360.0;
+            limelightYaw -= 180.0;
+            vision.limelightVision.updateRobotHeading(limelightYaw);
+
+            TrcVisionTargetInfo<FtcLimelightVision.DetectedObject> aprilTagObj =
+                vision.getLimelightDetectedObject(FtcLimelightVision.ResultType.Fiducial, null, null, -1);
+            if (aprilTagObj != null)
+            {
+                int aprilTagId = (int) aprilTagObj.detectedObj.objId;
+                visionId = RobotParams.Game.getAprilTagClusterName(aprilTagId);
+                visionPose = aprilTagObj.detectedObj.robotPose;
+                visionTimestampSec = aprilTagObj.detectedObj.timestampSec;
+            }
+        }
+
+        if (visionPose != null)
+        {
             TrcPose2D robotVel = robotBase.driveBase.getRobotVelocity();
             TrcPose2D relocalizedPose =
                 Math.hypot(robotVel.x, robotVel.y) > 0.01 || Math.abs(robotVel.angle) > 1.0?
-                    trcVisionRelocalize.getRelocalizedPose(
-                        aprilTagObj.detectedObj.timestamp, aprilTagObj.detectedObj.robotPose, robotPose):
-                    aprilTagObj.detectedObj.robotPose;
+                    trcVisionRelocalize.getRelocalizedPose(visionTimestampSec, visionPose, robotPose):
+                    visionPose;
 
             robotBase.driveBase.setFieldPosition(relocalizedPose);
             globalTracer.traceDebug(
                 moduleName,
-                "VisionRelocalize: TimeMilli=%d, Relocalize %s->%s, VisionPose[%d](time=%d, pose=%s)",
-                currTimestampMilli, robotPose, relocalizedPose, (int)aprilTagObj.detectedObj.objId,
-                (long)aprilTagObj.detectedObj.timestamp, aprilTagObj.detectedObj.robotPose);
+                "VisionRelocalize: currTime=%f, Relocalize %s->%s, VisionPose[%s](time=%d, pose=%s)",
+                currTimestampSec, robotPose, relocalizedPose, visionId, visionTimestampSec, visionPose);
+            return true;
         }
 
-        if (ledIndicator != null)
-        {
-            ledIndicator.setStatusPattern(LEDIndicator.RED_APRILTAG, false);
-            ledIndicator.setStatusPattern(LEDIndicator.BLUE_APRILTAG, false);
-            if (seenAprilTag)
-            {
-                ledIndicator.setStatusPattern(
-                    (int) aprilTagObj.detectedObj.objId == RobotParams.Game.RED_APRILTAG_ID?
-                        LEDIndicator.RED_APRILTAG:
-                    (int) aprilTagObj.detectedObj.objId == RobotParams.Game.BLUE_APRILTAG_ID?
-                        LEDIndicator.BLUE_APRILTAG: LEDIndicator.NOT_FOUND,
-                    true);
-            }
-        }
-
-        return seenAprilTag;
+        return false;
     }   //relocalizeRobot
 
     /**
@@ -430,14 +438,24 @@ public class Robot
      */
     public TrcPose2D getShooterToTargetPose()
     {
-        TrcPose2D goalFieldPose =
-            FtcAuto.autoChoices.alliance == FtcAuto.Alliance.Red?
-                RobotParams.Game.RED_GOAL_POSE: RobotParams.Game.BLUE_GOAL_POSE;
-
         TrcPose2D robotFieldPose = robotBase.driveBase.getFieldPosition();
-        TrcPose2D shooterFieldPose = robotFieldPose.addRelativePose(Shooter.robotToShooterPose);
+        TrcPose2D goalFieldPose;
+        TrcPose2D shooterFieldPose;
+        TrcPose2D targetPose;
 
-        TrcPose2D targetPose = goalFieldPose.relativeTo(shooterFieldPose);
+        if (FtcAuto.autoChoices.alliance == FtcAuto.Alliance.Red)
+        {
+            goalFieldPose = robotFieldPose.x < 0.0?
+                RobotParams.Game.redLeftHiveAprilTags.pose: RobotParams.Game.redRightHiveAprilTags.pose;
+        }
+        else
+        {
+            goalFieldPose = robotFieldPose.x < 0.0?
+                RobotParams.Game.blueRightHiveAprilTags.pose: RobotParams.Game.blueLeftHiveAprilTags.pose;
+        }
+
+        shooterFieldPose = robotFieldPose.addRelativePose(Shooter.robotToShooterPose);
+        targetPose = goalFieldPose.relativeTo(shooterFieldPose);
         // targetPose angle should be the robot's bearing to target.
         targetPose.angle = Math.toDegrees(Math.atan2(targetPose.x, targetPose.y));
         globalTracer.traceDebug(
@@ -458,7 +476,7 @@ public class Robot
             autoChoices.alliance, false,
             autoChoices.startPos == FtcAuto.AutoStartPos.Left?
                 RobotParams.Game.STARTPOSE_BLUE_LEFT: RobotParams.Game.STARTPOSE_BLUE_RIGHT);
-            robotBase.driveBase.setFieldPosition(startPose);
+        robotBase.driveBase.setFieldPosition(startPose);
     }   //setRobotStartPosition
 
     /**

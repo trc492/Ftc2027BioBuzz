@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 Titan Robotics Club (http://www.titanrobotics.com)
+ * Copyright (c) 2026 Titan Robotics Club (http://www.titanrobotics.com)
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -24,6 +24,11 @@ package teamcode;
 
 import android.annotation.SuppressLint;
 
+import androidx.annotation.NonNull;
+
+import java.util.Arrays;
+
+import teamcode.indicators.LEDIndicator;
 import teamcode.subsystems.DriveBase.RobotType;
 import trclib.pathdrive.TrcPose2D;
 
@@ -41,7 +46,7 @@ public class RobotParams
     public static class Preferences
     {
         // Global config
-        public static final RobotType robotType                 = RobotType.MecanumRobot;
+        public static final RobotType robotType                 = RobotType.DecodeRobot;
         public static final boolean inCompetition               = false;
         public static final boolean useTraceLog                 = true;
         public static final boolean useLoopPerformanceMonitor   = true;
@@ -54,11 +59,11 @@ public class RobotParams
         // Vision
         public static final boolean useVision                   = false;
         public static final boolean showVisionStatus            = false;
-        public static final boolean visionRelocalizeEnabled     = true;
-        public static final boolean useLimelightVision          = false;
-        public static final boolean useWebCam                   = false;
-        public static final boolean useWebcamAprilTagVision     = false;
-        public static final boolean useColorBlobVision          = false;
+        public static final boolean visionRelocalizeEnabled     = false;
+        public static final boolean useLimelightVision          = true;
+        public static final boolean useWebCam                   = true;
+        public static final boolean useWebcamAprilTagVision     = true;
+        public static final boolean useWebcamColorBlobVision    = false;
         public static final boolean useSolvePnp                 = false;
         public static final boolean showVisionView              = false;    // For both HDMI and Dashboard
         public static final boolean showVisionStat              = false;    // For HDMI
@@ -104,34 +109,117 @@ public class RobotParams
         //
         public static final double AUTO_PERIOD                  = 30.0;     // 30 seconds auto period
         public static final double TELEOP_PERIOD                = 120.0;    // 2 minutes teleop period
-        public static final double PARKING_TIME                 = 10.0;
-        public static final double ENDGAME_THRESHOLD            = TELEOP_PERIOD - PARKING_TIME;
         //
         // AprilTag locations.
         //
-        public static final TrcPose2D[] aprilTagPoses           = new TrcPose2D[]
+        public static class HiveAprilTags
         {
-            new TrcPose2D(0.0, 0.0, 0.0),   // TagId 1
-            new TrcPose2D(0.0, 0.0, 0.0),   // TagId 2
-            new TrcPose2D(0.0, 0.0, 0.0),   // TagId 3
-            new TrcPose2D(0.0, 0.0, 0.0)    // TagId 4
-        };
-        public static final int BLUE_APRILTAG_ID                = 20;
-        public static final int RED_APRILTAG_ID                 = 24;
+            String name;
+            TrcPose2D pose;
+            int[] aprilTagIds;
+
+            HiveAprilTags(String name, TrcPose2D pose, int[] aprilTagIds)
+            {
+                this.name = name;
+                this.pose = pose;
+                this.aprilTagIds = aprilTagIds;
+            }   //HiveAprilTags
+
+            @NonNull
+            public String toString()
+            {
+                return "name=" + name + ", pose=" + pose + ", aprilTagIds=" + Arrays.toString(aprilTagIds);
+            }   //toString
+        }   //class HiveAprilTags
+
+        public static final HiveAprilTags redLeftHiveAprilTags  =
+            new HiveAprilTags(
+                LEDIndicator.RED_LEFT_HIVE,
+                new TrcPose2D(-0.5*Field.fullTileInches, -0.5*Field.fullTileInches, 90.0),
+                new int[] {30, 31, 32, 33});
+        public static final HiveAprilTags redRightHiveAprilTags =
+            new HiveAprilTags(
+                LEDIndicator.RED_RIGHT_HIVE,
+                new TrcPose2D(0.5*Field.fullTileInches, -0.5*Field.fullTileInches, -90.0),
+                new int[] {34, 35, 36, 37});
+        public static final HiveAprilTags blueLeftHiveAprilTags =
+            new HiveAprilTags(
+                LEDIndicator.BLUE_LEFT_HIVE,
+                new TrcPose2D(0.5*Field.fullTileInches, 0.5*Field.fullTileInches, -90.0),
+                new int[] {38, 39, 40, 41});
+        public static final HiveAprilTags blueRightHiveAprilTags=
+            new HiveAprilTags(
+                LEDIndicator.BLUE_RIGHT_HIVE,
+                new TrcPose2D(-0.5*Field.fullTileInches, 0.5*Field.fullTileInches, 90.0),
+                new int[] {42, 43, 44, 45});
+
+        /**
+         * This method checks if the given AprilTag ID is part of the given Hive cluster.
+         *
+         * @param hiveAprilTags specifies the hive cluster.
+         * @param aprilTagId specifies the AprilTags to match.
+         * @return hive cluster name if it has a match, null if no match.
+         */
+        private static String matchHiveAprilTagIds(HiveAprilTags hiveAprilTags, int aprilTagId)
+        {
+            String clusterName = null;
+
+            for (int i = 0; i < hiveAprilTags.aprilTagIds.length; i++)
+            {
+                if (aprilTagId == hiveAprilTags.aprilTagIds[i])
+                {
+                    clusterName = hiveAprilTags.name;
+                    break;
+                }
+            }
+
+            return clusterName;
+        }   //matchHiveAprilTagIds
+
+        /**
+         * This method matches the give AprilTag ID to the AprilTag clusters and return the corresponding cluster name.
+         *
+         * @param aprilTagId specifies the AprilTag ID to match.
+         * @return name of the matching AprilTag cluster.
+         */
+        public static String getAprilTagClusterName(int aprilTagId)
+        {
+            String clusterName = matchHiveAprilTagIds(redLeftHiveAprilTags, aprilTagId);
+
+            if (clusterName == null)
+            {
+                clusterName = matchHiveAprilTagIds(redRightHiveAprilTags, aprilTagId);
+            }
+
+            if (clusterName == null)
+            {
+                clusterName = matchHiveAprilTagIds(blueLeftHiveAprilTags, aprilTagId);
+            }
+
+            if (clusterName == null)
+            {
+                clusterName = matchHiveAprilTagIds(blueRightHiveAprilTags, aprilTagId);
+            }
+
+            return clusterName;
+        }   //getAprilTagClusterName
         //
         // Robot starting locations.
         //
-        public static final double STARTPOS_X                       = 1.5 * Field.fullTileInches;
-        public static final double STARTPOS_Y                       = Field.halfFieldInches - Robot.ROBOT_LENGTH/2.0;
-        public static final TrcPose2D STARTPOSE_BLUE_LEFT           = new TrcPose2D(STARTPOS_X, STARTPOS_Y, 180.0);
-        public static final TrcPose2D STARTPOSE_BLUE_RIGHT          = new TrcPose2D(-STARTPOS_X, STARTPOS_Y, 180.0);
+        public static final double STARTPOS_BLUE_LEFT_X             = Field.halfFieldInches - Robot.ROBOT_LENGTH/2.0;
+        public static final double STARTPOS_BLUE_RIGHT_X            = -Field.halfFieldInches - Robot.ROBOT_LENGTH/2.0;
+        public static final double STARTPOS_BLUE_Y                  = 0.5*Field.fullTileInches;
+        public static final TrcPose2D STARTPOSE_BLUE_LEFT           =
+            new TrcPose2D(STARTPOS_BLUE_LEFT_X, STARTPOS_BLUE_Y, -90.0);
+        public static final TrcPose2D STARTPOSE_BLUE_RIGHT          =
+            new TrcPose2D(STARTPOS_BLUE_RIGHT_X, STARTPOS_BLUE_Y, 90.0);
         //
         // Game element locations.
         //
-        public static final TrcPose2D RED_GOAL_POSE             =
-            new TrcPose2D(-Field.halfFieldInches, Field.halfFieldInches, 0.0);
-        public static final TrcPose2D BLUE_GOAL_POSE            =
-            new TrcPose2D(-Field.halfFieldInches, -Field.halfFieldInches, 0.0);
+        public static final TrcPose2D BLUE_LEFT_FLOWER_PICKUP       =
+            new TrcPose2D(Field.fullFieldInches - 0.5*Field.fullTileInches, Field.fullTileInches, 90.0);
+        public static final TrcPose2D BLUE_WALL_FLOWER_PICKUP       =
+            new TrcPose2D(-Field.fullTileInches, Field.fullFieldInches - 0.5*Field.fullTileInches, 0.0);
     }   //class Game
 
     /**
@@ -142,7 +230,7 @@ public class RobotParams
         public static final double fullFieldInches              = 141.24;
         public static final double halfFieldInches              = fullFieldInches/2.0;
         public static final double fullTileInches               = fullFieldInches/6.0;
-        public static final boolean mirroredField               = true;
+        public static final boolean mirroredField               = false;
     }   //class Field
 
     /**

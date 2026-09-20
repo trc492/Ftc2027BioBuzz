@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 Titan Robotics Club (http://www.titanrobotics.com)
+ * Copyright (c) 2026 Titan Robotics Club (http://www.titanrobotics.com)
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -202,7 +202,7 @@ public class FtcTest extends FtcTeleOp
     private boolean tuneDriveAtEndPoint = false;
     // Vision.
     private boolean fpsMeterEnabled = false;
-    private Vision.ColorBlobType testVisionColorBlobType = Vision.ColorBlobType.Any;
+//    private Vision.ColorBlobType testVisionColorBlobType = null;
 
     //
     // Overrides FtcOpMode abstract method.
@@ -309,7 +309,6 @@ public class FtcTest extends FtcTeleOp
                             testChoices.turnTarget));
                     robot.robotBase.purePursuitDrive.setTraceLevel(
                         TrcDbgTrace.MsgLevel.INFO, logEvents, debugPid, false);
-//                    robot.dashboard.disableDashboardUpdate();
                 }
                 break;
 
@@ -326,30 +325,29 @@ public class FtcTest extends FtcTeleOp
                             testChoices.driveYTarget*12.0,
                             testChoices.turnTarget));
                     robot.robotBase.pidDrive.setTraceLevel(TrcDbgTrace.MsgLevel.INFO, logEvents, debugPid, false);
-//                    robot.dashboard.disableDashboardUpdate();
                 }
                 break;
 
             case VisionTest:
                 if (robot.vision != null)
                 {
-                    if (robot.vision.frontCamAprilTagVision != null)
+                    if (robot.vision.aprilTagWebcamVision != null)
                     {
                         robot.globalTracer.traceInfo(moduleName, "Enabling AprilTagVision for Webcam.");
-                        robot.vision.setWebcamAprilTagVisionEnabled(true);
+                        robot.vision.setAprilTagWebcamVisionEnabled(true);
                     }
 
                     if (robot.vision.limelightVision != null)
                     {
-                        robot.globalTracer.traceInfo(moduleName, "Enabling AprilTagVision for Limelight.");
-                        robot.vision.setLimelightVisionEnabled(Vision.LimelightPipelineType.AprilTag, true);
+                        robot.globalTracer.traceInfo(moduleName, "Enabling ColorBlobVision for Limelight.");
+                        robot.vision.setLimelightVisionEnabled(Vision.LimelightPipelineType.ColorBlob, true);
                     }
-
-                    if (robot.vision.backCamColorBlobVision != null)
-                    {
-                        robot.globalTracer.traceInfo(moduleName, "Enabling ColorBlobVision.");
-                        robot.vision.setColorBlobVisionEnabled(Vision.ColorBlobType.Any, true);
-                    }
+//
+//                    if (robot.vision.colorBlobWebcamVision != null)
+//                    {
+//                        robot.globalTracer.traceInfo(moduleName, "Enabling ColorBlobVision for Webcam.");
+//                        robot.vision.setColorBlobWebcamVisionEnabled(null, true);
+//                    }
                 }
                 break;
 
@@ -732,21 +730,21 @@ public class FtcTest extends FtcTeleOp
                 {
                     if (pressed)
                     {
-                        if (robot.vision.backCamColorBlobVision != null)
-                        {
-                            // Set display to next intermediate Mat in the pipeline.
-                            if (robot.vision.isColorBlobVisionEnabled(Vision.ColorBlobType.Any))
-                            {
-                                robot.vision.backCamColorBlobVision.getVisionProcessor().getPipeline().setNextVideoOutput();
-                            }
-                        }
-                        else if (robot.vision.isLimelightVisionEnabled())
+                        if (robot.vision.isLimelightVisionEnabled())
                         {
                             int pipelineIndex = (robot.vision.limelightVision.getPipeline() + 1) %
                                                 Vision.NUM_LIMELIGHT_PIPELINES;
                             robot.vision.limelightVision.setPipeline(pipelineIndex);
                             robot.globalTracer.traceInfo(moduleName, "Switch Limelight pipeline to " + pipelineIndex);
                         }
+//                        else if (robot.vision.colorBlobWebcamVision != null)
+//                        {
+//                            // Set display to next intermediate Mat in the pipeline.
+//                            if (robot.vision.isColorBlobWebcamVisionEnabled(null))
+//                            {
+//                                robot.vision.colorBlobWebcamVision.getVisionProcessor().getPipeline().setNextVideoOutput();
+//                            }
+//                        }
                     }
                     passToTeleOp = false;
                 }
@@ -824,30 +822,30 @@ public class FtcTest extends FtcTeleOp
                     }
                     passToTeleOp = false;
                 }
-                else if (testChoices.test == Test.VisionTest && robot.vision != null &&
-                         robot.vision.backCamColorBlobVision != null)
-                {
-                    if (pressed)
-                    {
-                        if (testVisionColorBlobType == Vision.ColorBlobType.Any)
-                        {
-                            testVisionColorBlobType = Vision.ColorBlobType.RedBlob;
-                        }
-                        else if (testVisionColorBlobType == Vision.ColorBlobType.RedBlob)
-                        {
-                            testVisionColorBlobType = Vision.ColorBlobType.BlueBlob;
-                        }
-                        else
-                        {
-                            testVisionColorBlobType = Vision.ColorBlobType.Any;
-                        }
-
-                        robot.globalTracer.traceInfo(
-                            moduleName, ">>>>> Switch ColorBlob Vision to %s", testVisionColorBlobType);
-                        robot.vision.setColorBlobVisionEnabled(testVisionColorBlobType, true);
-                    }
-                    passToTeleOp = false;
-                }
+//                else if (testChoices.test == Test.VisionTest && robot.vision != null &&
+//                         robot.vision.colorBlobWebcamVision != null)
+//                {
+//                    if (pressed)
+//                    {
+//                        if (testVisionColorBlobType == null)
+//                        {
+//                            testVisionColorBlobType = Vision.ColorBlobType.Yellow;
+//                        }
+//                        else if (testVisionColorBlobType == Vision.ColorBlobType.Yellow)
+//                        {
+//                            testVisionColorBlobType = Vision.ColorBlobType.Blue;
+//                        }
+//                        else
+//                        {
+//                            testVisionColorBlobType = null;
+//                        }
+//
+//                        robot.globalTracer.traceInfo(
+//                            moduleName, ">>>>> Switch ColorBlob Vision to %s", testVisionColorBlobType);
+//                        robot.vision.setColorBlobWebcamVisionEnabled(testVisionColorBlobType, true);
+//                    }
+//                    passToTeleOp = false;
+//                }
                 break;
 
             case Back:
