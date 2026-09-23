@@ -66,6 +66,26 @@ public class FtcAuto extends FtcOpMode
         Right
     }   //enum AutoStartPos
 
+    public enum ParkPos
+    {
+        Left,
+        Middle,
+        Right
+    }   //enum ParkPos
+
+    public enum ScorePos
+    {
+        Close,
+        Middle,
+        Far
+    }   //enum ScorePos
+
+    public enum DriveLane
+    {
+        Side,
+        Hive
+    }   //enum DriveLane
+
     public enum AutoStrategy
     {
         BioBuzzAuto,
@@ -101,7 +121,10 @@ public class FtcAuto extends FtcOpMode
         private final FtcValueMenu timedDriveTimeMenu;
         // Game specific choice menus.
         private final FtcChoiceMenu<Boolean> useVisionMenu;
-        private final FtcChoiceMenu<Boolean> scorePreloadMenu;
+        private final FtcChoiceMenu<Boolean> partnerCanScoreMenu;
+        private final FtcChoiceMenu<DriveLane> driveLaneMenu;
+        private final FtcChoiceMenu<ScorePos> scorePosMenu;
+        private final FtcChoiceMenu<ParkPos> parkPosMenu;
         // Standard auto choices.
         public Alliance alliance = null;
         public AutoStartPos startPos = null;
@@ -117,7 +140,10 @@ public class FtcAuto extends FtcOpMode
         public String purePursuitPathFile = null;
         // Game specific choices.
         public boolean useVision = false;
-        public boolean scorePreload = false;
+        public boolean partnerCanScore = false;
+        public DriveLane driveLane = DriveLane.Side;
+        public ScorePos scorePos = ScorePos.Close;
+        public ParkPos parkPos = ParkPos.Left;
 
         public AutoChoices()
         {
@@ -139,31 +165,45 @@ public class FtcAuto extends FtcOpMode
             timedDriveTimeMenu = new FtcValueMenu("Drive time:", timedDrivePowerMenu, 0.0, 30.0, 1.0, 5.0, " %.0f sec");
             // Game specific choice menus.
             useVisionMenu = new FtcChoiceMenu<>("Use Vision:", strategyMenu);
-            scorePreloadMenu = new FtcChoiceMenu<>("Score Preloads:", useVisionMenu);
+            partnerCanScoreMenu = new FtcChoiceMenu<>("Partner Can Score:", useVisionMenu);
+            driveLaneMenu = new FtcChoiceMenu<>("Drive Lane:", partnerCanScoreMenu);
+            scorePosMenu = new FtcChoiceMenu<>("Score Position:", driveLaneMenu);
+            parkPosMenu = new FtcChoiceMenu<>("Park Position:", scorePosMenu);
             //
             // Populate choice menus.
             //
             allianceMenu.addChoice("Red", Alliance.Red, true, startPosMenu);
             allianceMenu.addChoice("Blue", Alliance.Blue, false, startPosMenu);
 
-            startPosMenu.addChoice("Start Position Left", AutoStartPos.Left, true, strategyMenu);
-            startPosMenu.addChoice("Start Position Right", AutoStartPos.Right, false, strategyMenu);
+            startPosMenu.addChoice("Start Position Left", AutoStartPos.Left, true, startDelayMenu);
+            startPosMenu.addChoice("Start Position Right", AutoStartPos.Right, false, startDelayMenu);
 
             strategyMenu.addChoice("BioBuzz Auto", AutoStrategy.BioBuzzAuto, false, useVisionMenu);
-            strategyMenu.addChoice("PurePursuit Drive", AutoStrategy.PurePursuitDrive, false, xTargetMenu);
+            strategyMenu.addChoice("PurePursuit Drive", AutoStrategy.PurePursuitDrive, false, ppDrivePathMenu);
             strategyMenu.addChoice("PID Drive", AutoStrategy.PidDrive, false, xTargetMenu);
             strategyMenu.addChoice("Timed Drive", AutoStrategy.TimedDrive, false, timedDrivePowerMenu);
             strategyMenu.addChoice("Do nothing", AutoStrategy.DoNothing, true);
 
-            ppDrivePathMenu.addChoice("Path 1", PurePursuitDrivePath.Path1, true);
-            ppDrivePathMenu.addChoice("Path 2", PurePursuitDrivePath.Path2, false);
+            ppDrivePathMenu.addChoice("Path 1", PurePursuitDrivePath.Path1, true, xTargetMenu);
+            ppDrivePathMenu.addChoice("Path 2", PurePursuitDrivePath.Path2, false, xTargetMenu);
 
             // Game specific choices.
-            useVisionMenu.addChoice("true", Boolean.TRUE, true, scorePreloadMenu);
-            useVisionMenu.addChoice("false", Boolean.FALSE, false, scorePreloadMenu);
+            useVisionMenu.addChoice("Yes", Boolean.TRUE, true, partnerCanScoreMenu);
+            useVisionMenu.addChoice("No", Boolean.FALSE, false, partnerCanScoreMenu);
 
-            scorePreloadMenu.addChoice("true", Boolean.TRUE, true);
-            scorePreloadMenu.addChoice("false", Boolean.FALSE, false);
+            partnerCanScoreMenu.addChoice("Yes", Boolean.TRUE, true, driveLaneMenu);
+            partnerCanScoreMenu.addChoice("No", Boolean.FALSE, false, driveLaneMenu);
+
+            driveLaneMenu.addChoice("Side Lane", DriveLane.Side, true, scorePosMenu);
+            driveLaneMenu.addChoice("Under Hive", DriveLane.Hive, false, scorePosMenu);
+
+            scorePosMenu.addChoice("Close", ScorePos.Close, true, parkPosMenu);
+            scorePosMenu.addChoice("Middle", ScorePos.Middle, false, parkPosMenu);
+            scorePosMenu.addChoice("Far", ScorePos.Far, false, parkPosMenu);
+
+            parkPosMenu.addChoice("Left", ParkPos.Left, true);
+            parkPosMenu.addChoice("Middle", ParkPos.Middle, false);
+            parkPosMenu.addChoice("Right", ParkPos.Right, false);
             //
             // Link Value Menus to their children.
             //
@@ -214,7 +254,10 @@ public class FtcAuto extends FtcOpMode
             }
             // Game specific choices.
             useVision = useVisionMenu.getCurrentChoiceObject();
-            scorePreload = scorePreloadMenu.getCurrentChoiceObject();
+            partnerCanScore = partnerCanScoreMenu.getCurrentChoiceObject();
+            driveLane = driveLaneMenu.getCurrentChoiceObject();
+            scorePos = scorePosMenu.getCurrentChoiceObject();
+            parkPos = parkPosMenu.getCurrentChoiceObject();
 
             // Update Dashboard with AutoChoice alliance.
             Dashboard.DashboardParams.alliance = autoChoices.alliance;
@@ -245,7 +288,10 @@ public class FtcAuto extends FtcOpMode
                    "ppPathFile=\"" + purePursuitPathFile + "\" " +
                    // Game specific choices.
                    "useVision=" + useVision + " " +
-                   "scorePreload=" + scorePreload;
+                   "partnerCanScore=" + partnerCanScore + " " +
+                   "driveLane=" + driveLane + " " +
+                   "scorePosition=" + scorePos + " " +
+                   "parkPosition=" + parkPos;
         }   //toString
     }   //class AutoChoices
 
