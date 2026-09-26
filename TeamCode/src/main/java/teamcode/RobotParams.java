@@ -249,6 +249,18 @@ public class RobotParams
             new TrcPose2D(0.0, 0.0, 0.0),
             new TrcPose2D(0.0, 0.0, 0.0)
         };
+        public static final TrcPose2D[] BLUE_SIDE_DRIVE_TO_RIGHT_SIDE_PATH =
+        {
+            new TrcPose2D(0.0, 0.0, 0.0),
+            new TrcPose2D(0.0, 0.0, 0.0),
+            new TrcPose2D(0.0, 0.0, 0.0)
+        };
+        public static final TrcPose2D[] BLUE_HIVE_DRIVE_TO_RIGHT_SIDE_PATH =
+        {
+            new TrcPose2D(0.0, 0.0, 0.0),
+            new TrcPose2D(0.0, 0.0, 0.0),
+            new TrcPose2D(0.0, 0.0, 0.0)
+        };
 
     }   //class Game
 

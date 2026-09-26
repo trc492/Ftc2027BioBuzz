@@ -49,7 +49,11 @@ public class CmdBioBuzzAuto implements TrcRobot.RobotCommand
         SCORE_GARDEN_POLLEN,
         PICKUP_LEFT_SIDE_FLOWER,
         DRIVE_TO_FLOWER_SCORE_POS,
-        SCORE_FLOWER_POLLEN,
+        SCORE_LEFT_FLOWER,
+        PICKUP_WALL_FLOWER,
+        DRIVE_TO_RIGHT_SIDE,
+        DRIVE_TO_RIGHT_SCORE_POS,
+        SCORE_WALL_FLOWER,
         GO_TO_PARK,
         DONE
     }   //enum State
@@ -205,14 +209,18 @@ public class CmdBioBuzzAuto implements TrcRobot.RobotCommand
                     break;
 
                 case SCORE_GARDEN_POLLEN:
+                    // Partner can shoot: pick up the wall flower and continue on to the right side.
+                    // Partner can't shoot: pick up the left side flower to score a second set of pollen.
+                    State nextPickupState =
+                        autoChoices.partnerCanScore? State.PICKUP_WALL_FLOWER: State.PICKUP_LEFT_SIDE_FLOWER;
                     if (robot.autoShootTask != null)
                     {
                         robot.autoShootTask.autoShoot(null, event, autoChoices.useVision, null);
-                        sm.waitForEvents(State.PICKUP_LEFT_SIDE_FLOWER, event);
+                        sm.waitForEvents(nextPickupState, event);
                     }
                     else
                     {
-                        sm.setState(State.PICKUP_LEFT_SIDE_FLOWER);
+                        sm.setState(nextPickupState);
                     }
                     break;
 
@@ -242,10 +250,53 @@ public class CmdBioBuzzAuto implements TrcRobot.RobotCommand
                             robot.robotInfo.baseParams.profiledMaxDriveAcceleration,
                             robot.robotInfo.baseParams.profiledMaxDriveDeceleration, null,
                             robot.adjustPoseByAlliance(autoChoices.alliance, flowerScorePos));
-                    sm.waitForEvents(State.SCORE_FLOWER_POLLEN, event);
+                    sm.waitForEvents(State.SCORE_LEFT_FLOWER, event);
                     break;
 
-                case SCORE_FLOWER_POLLEN:
+                case PICKUP_WALL_FLOWER:
+                    if (robot.intake != null)
+                    {
+                        robot.intake.autoIntake(null, pickupEvent, 0.0);
+                    }
+                    robot.robotBase.purePursuitDrive.start(
+                            event, 0.0, false,
+                            robot.robotInfo.baseParams.profiledMaxDriveVelocity,
+                            robot.robotInfo.baseParams.profiledMaxDriveAcceleration,
+                            robot.robotInfo.baseParams.profiledMaxDriveDeceleration, null,
+                            robot.adjustPoseByAlliance(autoChoices.alliance, RobotParams.Game.BLUE_WALL_FLOWER_PICKUP));
+                    sm.waitForEvents(
+                        State.DRIVE_TO_RIGHT_SIDE, false, event, robot.intake != null? pickupEvent: null);
+                    break;
+
+                case DRIVE_TO_RIGHT_SIDE:
+                    TrcPose2D[] driveToRightSidePath =
+                            autoChoices.driveLane == FtcAuto.DriveLane.Side ?
+                                    RobotParams.Game.BLUE_SIDE_DRIVE_TO_RIGHT_SIDE_PATH : RobotParams.Game.BLUE_HIVE_DRIVE_TO_RIGHT_SIDE_PATH;
+                    robot.robotBase.purePursuitDrive.start(
+                            event, 0.0, false,
+                            robot.robotInfo.baseParams.profiledMaxDriveVelocity,
+                            robot.robotInfo.baseParams.profiledMaxDriveAcceleration,
+                            robot.robotInfo.baseParams.profiledMaxDriveDeceleration, null,
+                            robot.adjustPathByAlliance(autoChoices.alliance, false, false, driveToRightSidePath));
+                    sm.waitForEvents(State.DRIVE_TO_RIGHT_SCORE_POS, event);
+                    break;
+
+                case DRIVE_TO_RIGHT_SCORE_POS:
+                    TrcPose2D rightScorePos =
+                            autoChoices.scorePos == FtcAuto.ScorePos.Close ? RobotParams.Game.BLUE_CLOSE_SCORE_POS :
+                                    autoChoices.scorePos == FtcAuto.ScorePos.Middle ? RobotParams.Game.BLUE_MIDDLE_SCORE_POS :
+                                    RobotParams.Game.BLUE_FAR_SCORE_POS;
+                    robot.robotBase.purePursuitDrive.start(
+                            event, 0.0, false,
+                            robot.robotInfo.baseParams.profiledMaxDriveVelocity,
+                            robot.robotInfo.baseParams.profiledMaxDriveAcceleration,
+                            robot.robotInfo.baseParams.profiledMaxDriveDeceleration, null,
+                            robot.adjustPoseByAlliance(autoChoices.alliance, rightScorePos));
+                    sm.waitForEvents(State.SCORE_WALL_FLOWER, event);
+                    break;
+
+                case SCORE_LEFT_FLOWER:
+                case SCORE_WALL_FLOWER:
                     if (robot.autoShootTask != null)
                     {
                         robot.autoShootTask.autoShoot(null, event, autoChoices.useVision, null);
