@@ -22,8 +22,11 @@
 
 package teamcode.autocommands;
 
+import teamcode.FtcAuto;
 import teamcode.FtcAuto.AutoChoices;
 import teamcode.Robot;
+import teamcode.RobotParams;
+import trclib.pathdrive.TrcPose2D;
 import trclib.robotcore.TrcEvent;
 import trclib.robotcore.TrcRobot;
 import trclib.robotcore.TrcStateMachine;
@@ -39,6 +42,15 @@ public class CmdBioBuzzAutoLeft implements TrcRobot.RobotCommand
     private enum State
     {
         START,
+        SCORE_PRELOAD,
+        PICKUP_LEFT_FLOWER,
+        DRIVE_TO_LEFT_FLOWER_SCORE_POS,
+        SCORE_LEFT_FLOWER,
+        PICKUP_MIDDLE_FLOWER,
+        DRIVE_TO_RIGHT_SIDE,
+        DRIVE_TO_RIGHT_SCORE_POS,
+        SCORE_MIDDLE_FLOWER,
+        GO_TO_PARK,
         DONE
     }   //enum State
 
@@ -46,6 +58,7 @@ public class CmdBioBuzzAutoLeft implements TrcRobot.RobotCommand
     private final AutoChoices autoChoices;
     private final TrcTimer timer;
     private final TrcEvent event;
+    private final TrcEvent pickupEvent;
     private final TrcStateMachine<State> sm;
 
     /**
@@ -61,6 +74,7 @@ public class CmdBioBuzzAutoLeft implements TrcRobot.RobotCommand
 
         timer = new TrcTimer(moduleName);
         event = new TrcEvent(moduleName);
+        pickupEvent = new TrcEvent(moduleName + ".pickupEvent");
         sm = new TrcStateMachine<>(moduleName);
     }   //CmdBioBuzzAutoLeft
 
@@ -128,12 +142,133 @@ public class CmdBioBuzzAutoLeft implements TrcRobot.RobotCommand
                     {
                         robot.globalTracer.traceInfo(moduleName, "***** Do delay " + autoChoices.startDelay + "s.");
                         timer.set(autoChoices.startDelay, event);
-                        sm.waitForEvents(State.DONE, event);
+                        sm.waitForEvents(State.SCORE_PRELOAD, event);
                     }
                     else
                     {
-                        sm.setState(State.DONE);
+                        sm.setState(State.SCORE_PRELOAD);
                     }
+                    break;
+
+                case SCORE_PRELOAD:
+                    if (robot.autoShootTask != null)
+                    {
+                        robot.autoShootTask.autoShoot(null, event, autoChoices.useVision, null);
+                        sm.waitForEvents(State.PICKUP_LEFT_FLOWER, event);
+                    }
+                    else
+                    {
+                        sm.setState(State.PICKUP_LEFT_FLOWER);
+                    }
+                    break;
+
+                case PICKUP_LEFT_FLOWER:
+                    if (robot.intake != null)
+                    {
+                        robot.intake.autoIntake(null, pickupEvent, 0.0);
+                    }
+                    robot.robotBase.purePursuitDrive.start(
+                            event, 0.0, false,
+                            robot.robotInfo.baseParams.profiledMaxDriveVelocity,
+                            robot.robotInfo.baseParams.profiledMaxDriveAcceleration,
+                            robot.robotInfo.baseParams.profiledMaxDriveDeceleration, null,
+                            robot.adjustPoseByAlliance(autoChoices.alliance, RobotParams.Game.BLUE_LEFT_FLOWER_PICKUP));
+                    sm.waitForEvents(
+                        State.DRIVE_TO_LEFT_FLOWER_SCORE_POS, false, event, robot.intake != null? pickupEvent: null);
+                    break;
+
+                case DRIVE_TO_LEFT_FLOWER_SCORE_POS:
+                    TrcPose2D leftFlowerScorePos =
+                            autoChoices.scorePos == FtcAuto.ScorePos.Close ? RobotParams.Game.BLUE_LEFT_CLOSE_SCORE_POS :
+                                    autoChoices.scorePos == FtcAuto.ScorePos.Middle ? RobotParams.Game.BLUE_LEFT_MIDDLE_SCORE_POS :
+                                    RobotParams.Game.BLUE_LEFT_FAR_SCORE_POS;
+                    robot.robotBase.purePursuitDrive.start(
+                            event, 0.0, false,
+                            robot.robotInfo.baseParams.profiledMaxDriveVelocity,
+                            robot.robotInfo.baseParams.profiledMaxDriveAcceleration,
+                            robot.robotInfo.baseParams.profiledMaxDriveDeceleration, null,
+                            robot.adjustPoseByAlliance(autoChoices.alliance, leftFlowerScorePos));
+                    sm.waitForEvents(State.SCORE_LEFT_FLOWER, event);
+                    break;
+
+                case SCORE_LEFT_FLOWER:
+                    if (robot.autoShootTask != null)
+                    {
+                        robot.autoShootTask.autoShoot(null, event, autoChoices.useVision, null);
+                        sm.waitForEvents(State.PICKUP_MIDDLE_FLOWER, event);
+                    }
+                    else
+                    {
+                        sm.setState(State.PICKUP_MIDDLE_FLOWER);
+                    }
+                    break;
+
+                case PICKUP_MIDDLE_FLOWER:
+                    if (robot.intake != null)
+                    {
+                        robot.intake.autoIntake(null, pickupEvent, 0.0);
+                    }
+                    robot.robotBase.purePursuitDrive.start(
+                            event, 0.0, false,
+                            robot.robotInfo.baseParams.profiledMaxDriveVelocity,
+                            robot.robotInfo.baseParams.profiledMaxDriveAcceleration,
+                            robot.robotInfo.baseParams.profiledMaxDriveDeceleration, null,
+                            robot.adjustPoseByAlliance(autoChoices.alliance, RobotParams.Game.BLUE_MIDDLE_FLOWER_PICKUP));
+                    sm.waitForEvents(
+                        State.DRIVE_TO_RIGHT_SIDE, false, event, robot.intake != null? pickupEvent: null);
+                    break;
+
+                case DRIVE_TO_RIGHT_SIDE:
+                    TrcPose2D[] driveToRightSidePath =
+                            autoChoices.driveLane == FtcAuto.DriveLane.Side ?
+                                    RobotParams.Game.BLUE_SIDE_DRIVE_TO_RIGHT_SIDE_PATH : RobotParams.Game.BLUE_HIVE_DRIVE_TO_RIGHT_SIDE_PATH;
+                    robot.robotBase.purePursuitDrive.start(
+                            event, 0.0, false,
+                            robot.robotInfo.baseParams.profiledMaxDriveVelocity,
+                            robot.robotInfo.baseParams.profiledMaxDriveAcceleration,
+                            robot.robotInfo.baseParams.profiledMaxDriveDeceleration, null,
+                            robot.adjustPathByAlliance(autoChoices.alliance, false, false, driveToRightSidePath));
+                    sm.waitForEvents(State.DRIVE_TO_RIGHT_SCORE_POS, event);
+                    break;
+
+                case DRIVE_TO_RIGHT_SCORE_POS:
+                    TrcPose2D rightScorePos =
+                            autoChoices.scorePos == FtcAuto.ScorePos.Close ? RobotParams.Game.BLUE_RIGHT_CLOSE_SCORE_POS :
+                                    autoChoices.scorePos == FtcAuto.ScorePos.Middle ? RobotParams.Game.BLUE_RIGHT_MIDDLE_SCORE_POS :
+                                    RobotParams.Game.BLUE_RIGHT_FAR_SCORE_POS;
+                    robot.robotBase.purePursuitDrive.start(
+                            event, 0.0, false,
+                            robot.robotInfo.baseParams.profiledMaxDriveVelocity,
+                            robot.robotInfo.baseParams.profiledMaxDriveAcceleration,
+                            robot.robotInfo.baseParams.profiledMaxDriveDeceleration, null,
+                            robot.adjustPoseByAlliance(autoChoices.alliance, rightScorePos));
+                    sm.waitForEvents(State.SCORE_MIDDLE_FLOWER, event);
+                    break;
+
+                case SCORE_MIDDLE_FLOWER:
+                    if (robot.autoShootTask != null)
+                    {
+                        robot.autoShootTask.autoShoot(null, event, autoChoices.useVision, null);
+                        sm.waitForEvents(State.GO_TO_PARK, event);
+                    }
+                    else
+                    {
+                        sm.setState(State.GO_TO_PARK);
+                    }
+                    break;
+
+                case GO_TO_PARK:
+                    TrcPose2D parkPose =
+                            autoChoices.parkPos == FtcAuto.ParkPos.Left ? RobotParams.Game.BLUE_LEFT_PARK_POS :
+                                    autoChoices.parkPos == FtcAuto.ParkPos.Middle ? RobotParams.Game.BLUE_MIDDLE_PARK_POS :
+                                    RobotParams.Game.BLUE_RIGHT_PARK_POS;
+                    robot.robotBase.purePursuitDrive.start(
+                            event, 0.0, false,
+                            robot.robotInfo.baseParams.profiledMaxDriveVelocity,
+                            robot.robotInfo.baseParams.profiledMaxDriveAcceleration,
+                            robot.robotInfo.baseParams.profiledMaxDriveDeceleration, null,
+                            robot.adjustPoseByAlliance(autoChoices.alliance, parkPose));
+                    sm.waitForEvents(State.DONE, event);
                     break;
 
                 case DONE:

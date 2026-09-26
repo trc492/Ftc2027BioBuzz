@@ -217,17 +217,24 @@ public class RobotParams
         // Game element locations.
         //
         public static final TrcPose2D BLUE_LEFT_FLOWER_PICKUP       =
-            new TrcPose2D(Field.fullFieldInches - 0.5*Field.fullTileInches, Field.fullTileInches, 90.0);
-        public static final TrcPose2D BLUE_WALL_FLOWER_PICKUP       =
-            new TrcPose2D(-Field.fullTileInches, Field.fullFieldInches - 0.5*Field.fullTileInches, 0.0);
+            new TrcPose2D(Field.halfFieldInches - 0.5*Field.fullTileInches, Field.fullTileInches, 90.0);
+        public static final TrcPose2D BLUE_MIDDLE_FLOWER_PICKUP     =
+            new TrcPose2D(-Field.fullTileInches, Field.halfFieldInches - 0.5*Field.fullTileInches, 0.0);
         public static final TrcPose2D BLUE_GARDEN_PICKUP            =
             new TrcPose2D(0.0, 0.0, 0.0);
 
-        public static final TrcPose2D BLUE_CLOSE_SCORE_POS          =
+        public static final TrcPose2D BLUE_LEFT_CLOSE_SCORE_POS     =
                 new TrcPose2D(0.0, 0.0, 0.0);
-        public static final TrcPose2D BLUE_MIDDLE_SCORE_POS         =
+        public static final TrcPose2D BLUE_LEFT_MIDDLE_SCORE_POS    =
                 new TrcPose2D(0.0, 0.0, 0.0);
-        public static final TrcPose2D BLUE_FAR_SCORE_POS            =
+        public static final TrcPose2D BLUE_LEFT_FAR_SCORE_POS       =
+                new TrcPose2D(0.0, 0.0, 0.0);
+
+        public static final TrcPose2D BLUE_RIGHT_CLOSE_SCORE_POS    =
+                new TrcPose2D(0.0, 0.0, 0.0);
+        public static final TrcPose2D BLUE_RIGHT_MIDDLE_SCORE_POS   =
+                new TrcPose2D(0.0, 0.0, 0.0);
+        public static final TrcPose2D BLUE_RIGHT_FAR_SCORE_POS      =
                 new TrcPose2D(0.0, 0.0, 0.0);
 
         public static final TrcPose2D BLUE_LEFT_PARK_POS            =
