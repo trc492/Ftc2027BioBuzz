@@ -70,7 +70,6 @@ public class FtcAuto extends FtcOpMode
     public enum ParkPos
     {
         Left,
-        Middle,
         Right
     }   //enum ParkPos
 
@@ -203,7 +202,6 @@ public class FtcAuto extends FtcOpMode
             scorePosMenu.addChoice("Far", ScorePos.Far, false, parkPosMenu);
 
             parkPosMenu.addChoice("Left", ParkPos.Left, true);
-            parkPosMenu.addChoice("Middle", ParkPos.Middle, false);
             parkPosMenu.addChoice("Right", ParkPos.Right, false);
             //
             // Link Value Menus to their children.

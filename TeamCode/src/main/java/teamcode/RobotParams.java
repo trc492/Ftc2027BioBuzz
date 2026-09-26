@@ -239,8 +239,6 @@ public class RobotParams
 
         public static final TrcPose2D BLUE_LEFT_PARK_POS            =
                 new TrcPose2D(0.0, 0.0, 0.0);
-        public static final TrcPose2D BLUE_MIDDLE_PARK_POS          =
-                new TrcPose2D(0.0, 0.0, 0.0);
         public static final TrcPose2D BLUE_RIGHT_PARK_POS           =
                 new TrcPose2D(0.0, 0.0, 0.0);
 

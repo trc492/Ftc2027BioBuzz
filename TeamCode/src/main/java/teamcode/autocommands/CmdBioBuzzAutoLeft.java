@@ -259,9 +259,8 @@ public class CmdBioBuzzAutoLeft implements TrcRobot.RobotCommand
 
                 case GO_TO_PARK:
                     TrcPose2D parkPose =
-                            autoChoices.parkPos == FtcAuto.ParkPos.Left ? RobotParams.Game.BLUE_LEFT_PARK_POS :
-                                    autoChoices.parkPos == FtcAuto.ParkPos.Middle ? RobotParams.Game.BLUE_MIDDLE_PARK_POS :
-                                    RobotParams.Game.BLUE_RIGHT_PARK_POS;
+                            autoChoices.parkPos == FtcAuto.ParkPos.Left ?
+                                RobotParams.Game.BLUE_LEFT_PARK_POS : RobotParams.Game.BLUE_RIGHT_PARK_POS;
                     robot.robotBase.purePursuitDrive.start(
                             event, 0.0, false,
                             robot.robotInfo.baseParams.profiledMaxDriveVelocity,
