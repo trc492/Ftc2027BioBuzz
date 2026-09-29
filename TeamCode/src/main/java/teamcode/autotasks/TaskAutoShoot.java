@@ -32,8 +32,8 @@ import teamcode.indicators.LEDIndicator;
 import teamcode.subsystems.Shooter;
 import teamcode.vision.Vision;
 import trclib.dataprocessor.TrcLookupTable;
-import trclib.dataprocessor.TrcUtil;
 import trclib.dataprocessor.TrcLookupTable.Interpolation;
+import trclib.dataprocessor.TrcUtil;
 import trclib.pathdrive.TrcPose2D;
 import trclib.robotcore.TrcAutoTask;
 import trclib.robotcore.TrcEvent;
@@ -41,7 +41,6 @@ import trclib.robotcore.TrcOwnershipMgr;
 import trclib.robotcore.TrcRobot;
 import trclib.robotcore.TrcTaskMgr;
 import trclib.timer.TrcTimer;
-import trclib.vision.TrcVisionTargetInfo;
 
 /**
  * This class implements auto-assist task.
@@ -215,16 +214,15 @@ public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
 
             case FIND_APRILTAG:
                 // Use vision to determine the appropriate AprilTag location.
-                TrcVisionTargetInfo<FtcLimelightVision.DetectedObject> object =
-                    robot.vision.getLimelightDetectedObject(
-                        FtcLimelightVision.ResultType.Fiducial, taskParams.aprilTagIds, null, -1);
-                if (object != null)
+                FtcLimelightVision.TargetInfo target = robot.vision.getLimelightDetectedTarget(
+                    FtcLimelightVision.ResultType.Fiducial, taskParams.aprilTagIds, null, -1);
+                if (target != null)
                 {
-                    int aprilTagId = (int) object.detectedObj.objId;
+                    int aprilTagId = (int) target.objId;
+                    aprilTagPose = target.getTargetPose();
                     tracer.traceInfo(
                         moduleName,
-                        "***** Vision found AprilTag " + aprilTagId + ": aprilTagPose=" + object.objPose);
-                    aprilTagPose = object.objPose;
+                        "***** Vision found AprilTag " + aprilTagId + ": aprilTagPose=" + aprilTagPose);
                     sm.setState(State.AIM_AND_SHOOT);
                 }
                 else if (visionExpiredTime == null)

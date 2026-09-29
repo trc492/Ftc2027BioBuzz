@@ -8,9 +8,9 @@ import time
 # =========================================================================
 
 # --- LIMELIGHT 3A CALIBRATION (RESCALED FOR 640x480) ---
-HORIZONTAL_FOV = 54.505  
-VERTICAL_FOV = 42.239  
-FOCAL_LENGTH = 621.205  # EXACTLY halved for 640x480 resolution
+HORIZONTAL_FOV = 54.505
+VERTICAL_FOV = 42.239
+FOCAL_LENGTH = 622.001  # From calibration file for Logitech C920 640x480
 
 # --- OBJECT TARGET TYPES CONFIGURATION (HALVED RADIUS BOUNDS) ---
 TARGET_TYPES = {
@@ -36,8 +36,8 @@ COLOR_CONFIGS = {
     'Blue': {
         'id': 3,
         'type': 'Nectar',
-        'hsv_min': (100, 100, 100),
-        'hsv_max': (140, 255, 255),
+        'hsv_min': (90, 140, 25),
+        'hsv_max': (130, 255, 255),
         'ui_color': (255, 0, 0)  
     }
 }

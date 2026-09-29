@@ -67,25 +67,6 @@ public class FtcAuto extends FtcOpMode
         Right
     }   //enum AutoStartPos
 
-    public enum ParkPos
-    {
-        Left,
-        Right
-    }   //enum ParkPos
-
-    public enum ScorePos
-    {
-        Close,
-        Middle,
-        Far
-    }   //enum ScorePos
-
-    public enum DriveLane
-    {
-        Side,
-        Hive
-    }   //enum DriveLane
-
     public enum AutoStrategy
     {
         BioBuzzAuto,
@@ -101,30 +82,49 @@ public class FtcAuto extends FtcOpMode
         Path2
     }   //enum PurePursuitDrivePath
 
+    public enum DriveLane
+    {
+        Side,
+        Hive
+    }   //enum DriveLane
+
+    public enum ScorePos
+    {
+        Close,
+        Middle,
+        Far
+    }   //enum ScorePos
+
+    public enum ParkPos
+    {
+        Left,
+        Right
+    }   //enum ParkPos
+
     /**
      * This class stores the autonomous menu choices.
      */
     public static class AutoChoices
     {
         // Standard choice menus.
-        private final FtcChoiceMenu<Alliance> allianceMenu;
-        private final FtcChoiceMenu<AutoStartPos> startPosMenu;
-        private final FtcValueMenu startDelayMenu;
-        private final FtcChoiceMenu<AutoStrategy> strategyMenu;
-        private final FtcChoiceMenu<PurePursuitDrivePath> ppDrivePathMenu;
-        private final FtcValueMenu xTargetMenu;
-        private final FtcValueMenu yTargetMenu;
-        private final FtcValueMenu turnTargetMenu;
-        private final FtcValueMenu drivePowerMenu;
-        private final FtcValueMenu turnPowerMenu;
-        private final FtcValueMenu timedDrivePowerMenu;
-        private final FtcValueMenu timedDriveTimeMenu;
+        private FtcChoiceMenu<Alliance> allianceMenu;
+        private FtcChoiceMenu<AutoStartPos> startPosMenu;
+        private FtcValueMenu startDelayMenu;
+        private FtcChoiceMenu<AutoStrategy> strategyMenu;
+        private FtcChoiceMenu<PurePursuitDrivePath> ppDrivePathMenu;
+        private FtcValueMenu xTargetMenu;
+        private FtcValueMenu yTargetMenu;
+        private FtcValueMenu turnTargetMenu;
+        private FtcValueMenu drivePowerMenu;
+        private FtcValueMenu turnPowerMenu;
+        private FtcValueMenu timedDrivePowerMenu;
+        private FtcValueMenu timedDriveTimeMenu;
         // Game specific choice menus.
-        private final FtcChoiceMenu<Boolean> useVisionMenu;
-        private final FtcChoiceMenu<Boolean> partnerCanScoreMenu;
-        private final FtcChoiceMenu<DriveLane> driveLaneMenu;
-        private final FtcChoiceMenu<ScorePos> scorePosMenu;
-        private final FtcChoiceMenu<ParkPos> parkPosMenu;
+        private FtcChoiceMenu<Boolean> useVisionMenu;
+        private FtcChoiceMenu<Boolean> partnerCanScoreMenu;
+        private FtcChoiceMenu<DriveLane> driveLaneMenu;
+        private FtcChoiceMenu<ScorePos> scorePosMenu;
+        private FtcChoiceMenu<ParkPos> parkPosMenu;
         // Standard auto choices.
         public Alliance alliance = null;
         public AutoStartPos startPos = null;
@@ -145,7 +145,12 @@ public class FtcAuto extends FtcOpMode
         public ScorePos scorePos = ScorePos.Close;
         public ParkPos parkPos = ParkPos.Left;
 
-        public AutoChoices()
+        /**
+         * This method creates all the AutoChoices menus. This method must be called after FtcDashboard is created.
+         * This means this method cannot be called before FtcOpMode.runOpMode is called. In other words, don't call
+         * this during static object instantiation time.
+         */
+        private void createMenus()
         {
             //
             // Construct menus.
@@ -184,8 +189,8 @@ public class FtcAuto extends FtcOpMode
             strategyMenu.addChoice("Timed Drive", AutoStrategy.TimedDrive, false, timedDrivePowerMenu);
             strategyMenu.addChoice("Do nothing", AutoStrategy.DoNothing, true);
 
-            ppDrivePathMenu.addChoice("Path 1", PurePursuitDrivePath.Path1, true, xTargetMenu);
-            ppDrivePathMenu.addChoice("Path 2", PurePursuitDrivePath.Path2, false, xTargetMenu);
+            ppDrivePathMenu.addChoice("Path 1", PurePursuitDrivePath.Path1, true);
+            ppDrivePathMenu.addChoice("Path 2", PurePursuitDrivePath.Path2, false);
 
             // Game specific choices.
             useVisionMenu.addChoice("Yes", Boolean.TRUE, true, partnerCanScoreMenu);
@@ -212,13 +217,17 @@ public class FtcAuto extends FtcOpMode
             turnTargetMenu.setChildMenu(drivePowerMenu);
             drivePowerMenu.setChildMenu(turnPowerMenu);
             timedDrivePowerMenu.setChildMenu(timedDriveTimeMenu);
-        }   //AutoChoices
+        }   //createMenus
 
         /**
          * This method displays the Auto Choice menus for selection and stores the choices.
          */
         private void fetchChoices(FtcDashboard dashboard)
         {
+            if (allianceMenu == null)
+            {
+                createMenus();
+            }
             //
             // Traverse menus.
             //
@@ -280,17 +289,17 @@ public class FtcAuto extends FtcOpMode
                    "xDistance=" + xDriveDistance + " ft " +
                    "yDistance=" + yDriveDistance + " ft " +
                    "turnDegrees=" + turnAngle + " deg " +
-                   "drivePower=" + drivePower + "\" " +
-                   "turnPower=" + turnPower + "\" " +
-                   "timedDrivePower=" + timedDrivePower + "\" " +
+                   "drivePower=" + drivePower + " " +
+                   "turnPower=" + turnPower + " " +
+                   "timedDrivePower=" + timedDrivePower + " " +
                    "timedDriveTime=" + timedDriveTime + " sec " +
                    "ppPathFile=\"" + purePursuitPathFile + "\" " +
                    // Game specific choices.
                    "useVision=" + useVision + " " +
                    "partnerCanScore=" + partnerCanScore + " " +
-                   "driveLane=" + driveLane + " " +
-                   "scorePosition=" + scorePos + " " +
-                   "parkPosition=" + parkPos;
+                   "driveLane=\"" + driveLane + "\" " +
+                   "scorePosition=\"" + scorePos + "\" " +
+                   "parkPosition=\"" + parkPos + "\" ";
         }   //toString
     }   //class AutoChoices
 
@@ -335,9 +344,8 @@ public class FtcAuto extends FtcOpMode
             case BioBuzzAuto:
                 if (robot.robotBase != null)
                 {
-                    autoCommand =
-                        autoChoices.startPos == AutoStartPos.Left?
-                            new CmdBioBuzzAutoLeft(robot, autoChoices): new CmdBioBuzzAutoRight(robot, autoChoices);
+                    autoCommand = autoChoices.startPos == AutoStartPos.Left?
+                        new CmdBioBuzzAutoLeft(robot, autoChoices): new CmdBioBuzzAutoRight(robot, autoChoices);
                 }
                 break;
 
@@ -378,15 +386,28 @@ public class FtcAuto extends FtcOpMode
         {
             if (robot.vision.limelightVision != null)
             {
-                robot.globalTracer.traceInfo(moduleName, "Enabling LimelightColorBlobVision.");
-                robot.vision.setLimelightVisionEnabled(Vision.LimelightPipelineType.ColorBlob, true);
+                if (!RobotParams.Preferences.useWebcamAprilTagVision)
+                {
+                    robot.globalTracer.traceInfo(moduleName, "Enabling LimelightVision for AprilTag.");
+                    robot.vision.setLimelightVisionEnabled(Vision.LimelightPipelineType.AprilTag, true);
+                }
+                else
+                {
+                    robot.globalTracer.traceInfo(moduleName, "Enabling LimelightVision for ColorBlob.");
+                    robot.vision.setLimelightVisionEnabled(Vision.LimelightPipelineType.ColorBlob, true);
+                }
             }
 
             if (robot.vision.aprilTagWebcamVision != null)
             {
-                robot.globalTracer.traceInfo(moduleName, "Enabling AprilTagWebcamVision.");
+                robot.globalTracer.traceInfo(moduleName, "Enabling WebcamVision for AprilTag.");
                 robot.vision.setAprilTagWebcamVisionEnabled(true);
             }
+//            else if (robot.vision.colorBlobWebcamVision != null)
+//            {
+//                robot.globalTracer.traceInfo(moduleName, "Enabling WebcamVision for ColorBlob.");
+//                robot.vision.setColorBlobWebcamVisionEnabled(null, true);
+//            }
         }
     }   //robotInit
 

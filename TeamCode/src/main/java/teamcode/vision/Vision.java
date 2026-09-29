@@ -29,6 +29,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 import org.firstinspires.ftc.robotcore.external.navigation.Position;
 import org.firstinspires.ftc.vision.VisionProcessor;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
+import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -47,7 +48,6 @@ import trclib.pathdrive.TrcPose3D;
 import trclib.robotcore.TrcDbgTrace;
 import trclib.vision.TrcOpenCvColorBlobPipeline;
 import trclib.vision.TrcVision;
-import trclib.vision.TrcVisionTargetInfo;
 
 /**
  * This class implements AprilTag/Eocv/Limelight Vision for the game season. It creates and initializes all the vision
@@ -131,6 +131,8 @@ public class Vision
         }   //fromId
     }   //enum LimelightPipelineType
 
+    public static final double POLLEN_DIAMETER = 2.8;
+    public static final double NECTAR_DIAMETER = 3.6;
 //    // Warning: EOCV converts camera stream to RGBA whereas Desktop OpenCV converts it to BGRA. Therefore, the correct
 //    // color conversion must be RGBA (or RGB) to whatever color space you want to convert.
 //    // HSV Color Space.
@@ -194,7 +196,8 @@ public class Vision
             if (camInfo == limelightInfo && RobotParams.Preferences.useLimelightVision)
             {
                 tracer.traceInfo(moduleName, "Starting LimelightVision for ColorBlob...");
-                limelightVision = new FtcLimelightVision(camInfo, this::getLimelightTargetGroundOffset);
+                limelightVision = new FtcLimelightVision(
+                    camInfo, this::getLimelightTargetKnownWidth, this::getLimelightTargetGroundOffset);
                 setLimelightPipeline(LimelightPipelineType.ColorBlob);
             }
             else if (camInfo == aprilTagWebcamInfo && RobotParams.Preferences.useWebCam &&
@@ -400,38 +403,38 @@ public class Vision
      * @param lineNum specifies the dashboard line number to display the detected object info, -1 to disable printing.
      * @return detected Limelight object info.
      */
-    public TrcVisionTargetInfo<FtcLimelightVision.DetectedObject> getLimelightDetectedObject(
+    public FtcLimelightVision.TargetInfo getLimelightDetectedTarget(
         FtcLimelightVision.ResultType resultType, Object matchIds,
-        Comparator<? super TrcVisionTargetInfo<FtcLimelightVision.DetectedObject>> comparator, int lineNum)
+        Comparator<? super FtcLimelightVision.TargetInfo> comparator, int lineNum)
     {
-        TrcVisionTargetInfo<FtcLimelightVision.DetectedObject> limelightInfo = null;
+        FtcLimelightVision.TargetInfo targetInfo = null;
         LimelightPipelineType pipelineType;
 
         if (limelightVision != null &&
             (pipelineType = LimelightPipelineType.fromId(limelightVision.getPipeline())) != null)
         {
-            String objectName = null;
+            String targetName = null;
 
-            limelightInfo = limelightVision.getBestDetectedTargetInfo(resultType, matchIds, comparator);
-            if (limelightInfo != null)
+            targetInfo = limelightVision.getBestDetectedTarget(resultType, matchIds, comparator);
+            if (targetInfo != null)
             {
                 switch (pipelineType)
                 {
                     case AprilTag:
-                        objectName = RobotParams.Game.getAprilTagClusterName((int) limelightInfo.detectedObj.objId);
+                        targetName = RobotParams.Game.getAprilTagClusterName((int) targetInfo.objId);
                         if (robot.ledIndicator != null)
                         {
                             robot.ledIndicator.setAprilTagPatternsOff();
-                            robot.ledIndicator.setStatusPattern(objectName, true);
+                            robot.ledIndicator.setStatusPattern(targetName, true);
                         }
                         break;
 
                     case ColorBlob:
                     case NeuralNet:
-                        objectName = (String) limelightInfo.detectedObj.objId;
+                        targetName = (String) targetInfo.objId;
                         if (robot.ledIndicator != null)
                         {
-                            robot.ledIndicator.setIntakePatternState(objectName, true);
+                            robot.ledIndicator.setIntakePatternState(targetName, true);
                         }
                         break;
 
@@ -444,12 +447,12 @@ public class Vision
             {
                 robot.dashboard.displayPrintf(
                     lineNum, "%s(pipeline=%s): %s",
-                    objectName, pipelineType, limelightInfo != null? limelightInfo: "Not found.");
+                    targetName, pipelineType, targetInfo != null? targetInfo: "Not found.");
             }
         }
 
-        return limelightInfo;
-    }   //getLimelightDetectedObject
+        return targetInfo;
+    }   //getLimelightDetectedTarget
 
     /**
      * This method enables/disables the Vision Processor.
@@ -503,17 +506,16 @@ public class Vision
      * @param lineNum specifies the dashboard line number to display the detected object info, -1 to disable printing.
      * @return detected AprilTag object info.
      */
-    public TrcVisionTargetInfo<FtcVisionAprilTag.DetectedObject> getWebcamDetectedAprilTag(
-        int[] aprilTagIds, int lineNum)
+    public FtcVisionAprilTag.TargetInfo getWebcamDetectedAprilTag(int[] aprilTagIds, int lineNum)
     {
-        TrcVisionTargetInfo<FtcVisionAprilTag.DetectedObject> aprilTagInfo =
-            aprilTagWebcamVision.getBestDetectedAprilTagInfo(aprilTagIds, null);
+        FtcVisionAprilTag.TargetInfo aprilTagInfo = aprilTagWebcamVision.getBestDetectedSingle(aprilTagIds, null);
 
         if (aprilTagInfo != null && robot.ledIndicator != null)
         {
+            int id = ((AprilTagSingleDetection)aprilTagInfo.aprilTagDetection).id;
             robot.ledIndicator.setAprilTagPatternsOff();
             robot.ledIndicator.setStatusPattern(
-                RobotParams.Game.getAprilTagClusterName((int) aprilTagInfo.detectedObj.id), true);
+                RobotParams.Game.getAprilTagClusterName(id), true);
         }
 
         if (lineNum != -1)
@@ -532,16 +534,15 @@ public class Vision
      * @param lineNum specifies the dashboard line number to display the detected object info, -1 to disable printing.
      * @return detected AprilTag obj info.
      */
-    public TrcVisionTargetInfo<FtcVisionAprilTag.DetectedObject> getWebcamDetectedCluster(
-        String clusterName, int lineNum)
+    public FtcVisionAprilTag.TargetInfo getWebcamDetectedCluster(String clusterName, int lineNum)
     {
-        TrcVisionTargetInfo<FtcVisionAprilTag.DetectedObject> aprilTagInfo =
-            aprilTagWebcamVision.getBestDetectedClusterInfo(clusterName, null);
+        FtcVisionAprilTag.TargetInfo aprilTagInfo =
+            aprilTagWebcamVision.getBestDetectedCluster(clusterName, null);
 
         if (aprilTagInfo != null && robot.ledIndicator != null)
         {
             robot.ledIndicator.setAprilTagPatternsOff();
-            robot.ledIndicator.setStatusPattern((String) aprilTagInfo.detectedObj.id, true);
+            robot.ledIndicator.setStatusPattern((String) aprilTagInfo.label, true);
         }
 
         if (lineNum != -1)
@@ -699,14 +700,13 @@ public class Vision
      *        pose is the camera field pose.
      * @return robot field location.
      */
-    public TrcPose2D getRobotFieldPose(
-        TrcVisionTargetInfo<FtcVisionAprilTag.DetectedObject> aprilTagInfo, TrcPose3D camPose3d)
+    public TrcPose2D getRobotFieldPose(FtcVisionAprilTag.TargetInfo aprilTagInfo, TrcPose3D camPose3d)
     {
         TrcPose2D robotPose = null;
 
-        if (aprilTagInfo != null && aprilTagInfo.detectedObj.aprilTagDetection.robotPose != null)
+        if (aprilTagInfo != null && aprilTagInfo.aprilTagDetection.robotPose != null)
         {
-            Pose3D cameraFieldPose3d = aprilTagInfo.detectedObj.aprilTagDetection.robotPose;
+            Pose3D cameraFieldPose3d = aprilTagInfo.aprilTagDetection.robotPose;
             Position position = cameraFieldPose3d.getPosition();
             double ftcYaw = cameraFieldPose3d.getOrientation().getYaw();
 
@@ -732,7 +732,7 @@ public class Vision
 
             tracer.traceInfo(
                 moduleName,
-                "robotPose3d=" + aprilTagInfo.detectedObj.aprilTagDetection.robotPose +
+                "robotPose3d=" + aprilTagInfo.aprilTagDetection.robotPose +
                     ", camPose3d=" + camPose3d +
                     ", trcRobotPose=" + robotPose);
         }
@@ -755,7 +755,7 @@ public class Vision
         if (isAprilTagWebcamVisionEnabled())
         {
             // Find any AprilTag in view.
-            TrcVisionTargetInfo<FtcVisionAprilTag.DetectedObject> aprilTagInfo = getWebcamDetectedAprilTag(null, -1);
+            FtcVisionAprilTag.TargetInfo aprilTagInfo = getWebcamDetectedAprilTag(null, -1);
 
             if (aprilTagInfo != null)
             {
@@ -765,12 +765,12 @@ public class Vision
         else if (isLimelightVisionEnabled() &&
             LimelightPipelineType.fromId(limelightVision.getPipeline()) == LimelightPipelineType.AprilTag)
         {
-            TrcVisionTargetInfo<FtcLimelightVision.DetectedObject> aprilTagInfo =
-                getLimelightDetectedObject(FtcLimelightVision.ResultType.Fiducial, null, null, -1);
+            FtcLimelightVision.TargetInfo aprilTagInfo =
+                getLimelightDetectedTarget(FtcLimelightVision.ResultType.Fiducial, null, null, -1);
 
             if (aprilTagInfo != null)
             {
-                robotPose = aprilTagInfo.detectedObj.robotPose;
+                robotPose = aprilTagInfo.getRobotPose();
             }
         }
 
@@ -799,19 +799,52 @@ public class Vision
     }   //setDashboardStreamEnabled
 
     /**
-     * This method returns the Limelight target Z offset from ground.
+     * This method is called to get the target's real world width so that vision can accurately calculate the
+     * target position from the camera.
      *
-     * @param resultType specifies the detected object result type.
-     * @return target ground offset.
+     * @param targetType specifies the detected target type.
+     * @return target real world width in inches, null if not supported or unknown.
      */
-    private double getLimelightTargetGroundOffset(FtcLimelightVision.ResultType resultType)
+    private Double getLimelightTargetKnownWidth(Object targetType)
     {
+        ColorBlobType colorBlobType = ColorBlobType.fromId((int) targetType);
+        Double width;
+
+        switch (colorBlobType)
+        {
+            case Yellow:
+                width = POLLEN_DIAMETER;
+                break;
+
+            case Red:
+            case Blue:
+                width = NECTAR_DIAMETER;
+                break;
+
+            default:
+                width = null;
+                break;
+        }
+
+        return width;
+    }   //getLimelightTargetKnownWidth
+
+    /**
+     * This method is called to get the target offset from ground so that vision can accurately calculate the
+     * target position from the camera.
+     *
+     * @param targetType specifies the detected target type.
+     * @return target ground offset in inches.
+     */
+    private double getLimelightTargetGroundOffset(Object targetType)
+    {
+        FtcLimelightVision.ResultType resultType = (FtcLimelightVision.ResultType) targetType;
         double offset;
 
         switch (resultType)
         {
             case Fiducial:
-                offset = 29.5;  //TODO: determine correct value.
+                offset = RobotParams.Game.APRILTAG_CLUSTER_Z;
                 break;
 
             case Python:
@@ -831,32 +864,31 @@ public class Vision
      * @param context specifies the expected color blob type.
      * @return true if it matches expectation, false otherwise.
      */
-    public boolean colorBlobFilter(
-        TrcVisionTargetInfo<TrcOpenCvColorBlobPipeline.DetectedObject> colorBlobInfo, Object context)
+    public boolean colorBlobFilter(TrcOpenCvColorBlobPipeline.TargetInfo colorBlobInfo, Object context)
     {
         ColorBlobType colorBlobType = (ColorBlobType) context;
         boolean match = false;
 
         if (colorBlobType == null)
         {
-            match = colorBlobInfo.detectedObj.label.equals(LEDIndicator.YELLOW_POLLEN) ||
-                    colorBlobInfo.detectedObj.label.equals(LEDIndicator.RED_NECTAR) ||
-                    colorBlobInfo.detectedObj.label.equals(LEDIndicator.BLUE_NECTAR);
+            match = colorBlobInfo.label.equals(LEDIndicator.YELLOW_POLLEN) ||
+                    colorBlobInfo.label.equals(LEDIndicator.RED_NECTAR) ||
+                    colorBlobInfo.label.equals(LEDIndicator.BLUE_NECTAR);
         }
         else
         {
             switch (colorBlobType)
             {
                 case Yellow:
-                    match = colorBlobInfo.detectedObj.label.equals(LEDIndicator.YELLOW_POLLEN);
+                    match = colorBlobInfo.label.equals(LEDIndicator.YELLOW_POLLEN);
                     break;
 
                 case Red:
-                    match = colorBlobInfo.detectedObj.label.equals(LEDIndicator.RED_NECTAR);
+                    match = colorBlobInfo.label.equals(LEDIndicator.RED_NECTAR);
                     break;
 
                 case Blue:
-                    match = colorBlobInfo.detectedObj.label.equals(LEDIndicator.BLUE_NECTAR);
+                    match = colorBlobInfo.label.equals(LEDIndicator.BLUE_NECTAR);
                     break;
             }
         }
@@ -873,10 +905,9 @@ public class Vision
      *         if a has higher distance than b.
      */
     public int compareDistanceY(
-        TrcVisionTargetInfo<TrcOpenCvColorBlobPipeline.DetectedObject> a,
-        TrcVisionTargetInfo<TrcOpenCvColorBlobPipeline.DetectedObject> b)
+        TrcOpenCvColorBlobPipeline.TargetInfo a, TrcOpenCvColorBlobPipeline.TargetInfo b)
     {
-        return (int)((b.objPose.y - a.objPose.y)*100);
+        return (int)((b.getTargetDistance() - a.getTargetDistance())*100);
     }   //compareDistanceY
 
     /**

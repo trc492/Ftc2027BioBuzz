@@ -33,6 +33,7 @@ import teamcode.indicators.RumbleIndicator;
 import teamcode.subsystems.DriveBase;
 import teamcode.subsystems.Intake;
 import teamcode.subsystems.Shooter;
+import teamcode.vision.Vision;
 import trclib.robotcore.TrcDbgTrace;
 import trclib.robotcore.TrcRobot;
 import trclib.timer.TrcTimer;
@@ -95,10 +96,7 @@ public class FtcTeleOp extends FtcOpMode
 
         drivePowerScale = Dashboard.SubsystemDrivebase.driveNormalScale;
         turnPowerScale = Dashboard.SubsystemDrivebase.turnNormalScale;
-        if (robot.robotDriveBase != null)
-        {
-            robot.robotDriveBase.setDriveOrientation(Dashboard.SubsystemDrivebase.driveOrientation);
-        }
+        robot.robotDriveBase.setDriveOrientation(Dashboard.SubsystemDrivebase.driveOrientation);
     }   //robotInit
 
     //
@@ -134,8 +132,13 @@ public class FtcTeleOp extends FtcOpMode
         {
             if (robot.vision.aprilTagWebcamVision != null)
             {
-                robot.globalTracer.traceInfo(moduleName, "Enabling WebCam AprilTagVision.");
+                robot.globalTracer.traceInfo(moduleName, "Enabling WebCamVision for AprilTag.");
                 robot.vision.setAprilTagWebcamVisionEnabled(true);
+            }
+            else if (robot.vision.limelightVision != null)
+            {
+                robot.globalTracer.traceInfo(moduleName, "Enabling LimelightVision for AprilTag.");
+                robot.vision.setLimelightVisionEnabled(Vision.LimelightPipelineType.AprilTag, true);
             }
         }
         //

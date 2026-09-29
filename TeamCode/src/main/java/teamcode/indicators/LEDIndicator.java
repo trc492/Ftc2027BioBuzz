@@ -44,10 +44,10 @@ public class LEDIndicator
     public static final String YELLOW_POLLEN = "YellowPollen";
     public static final String RED_NECTAR = "RedNectar";
     public static final String BLUE_NECTAR = "BlueNectar";
-    public static final String RED_LEFT_HIVE = "RedLeftHive";
-    public static final String RED_RIGHT_HIVE = "RedRightHive";
-    public static final String BLUE_LEFT_HIVE = "BlueLeftHive";
-    public static final String BLUE_RIGHT_HIVE = "BlueRightHive";
+    public static final String RED_LEFT_HIVE = "RED SCORING";
+    public static final String RED_RIGHT_HIVE = "RED AUDIENCE";
+    public static final String BLUE_LEFT_HIVE = "BLUE AUDIENCE";
+    public static final String BLUE_RIGHT_HIVE = "BLUE SCORING";
     public static final String NOT_FOUND = "NotFound";
     public static final String SEARCHING_RED_HIVE = "SearchingRedHive";
     public static final String SEARCHING_BLUE_HIVE = "SearchingBlueHive";

@@ -52,7 +52,6 @@ import trclib.subsystem.TrcRollerIntake;
 import trclib.subsystem.TrcShooter;
 import trclib.subsystem.TrcSubsystem;
 import trclib.vision.TrcVisionRelocalize;
-import trclib.vision.TrcVisionTargetInfo;
 
 /**
  * This class creates the robot object that consists of sensors, indicators, drive base and all the subsystems.
@@ -369,13 +368,13 @@ public class Robot
         double visionTimestampSec = 0.0;
         if (vision.isAprilTagWebcamVisionEnabled())
         {
-            TrcVisionTargetInfo<FtcVisionAprilTag.DetectedObject> aprilTagObj =
+            FtcVisionAprilTag.TargetInfo aprilTagInfo =
                 vision.getWebcamDetectedCluster(null, -1);
-            if (aprilTagObj != null)
+            if (aprilTagInfo != null)
             {
-                visionId = (String) aprilTagObj.detectedObj.id;
-                visionPose = aprilTagObj.detectedObj.robotPose;
-                visionTimestampSec = aprilTagObj.detectedObj.timestampSec;
+                visionId = aprilTagInfo.label;
+                visionPose = aprilTagInfo.getRobotPose();
+                visionTimestampSec = aprilTagInfo.timestampSec;
             }
         }
         else
@@ -387,14 +386,14 @@ public class Robot
             limelightYaw -= 180.0;
             vision.limelightVision.updateRobotHeading(limelightYaw);
 
-            TrcVisionTargetInfo<FtcLimelightVision.DetectedObject> aprilTagObj =
-                vision.getLimelightDetectedObject(FtcLimelightVision.ResultType.Fiducial, null, null, -1);
-            if (aprilTagObj != null)
+            FtcLimelightVision.TargetInfo aprilTagInfo =
+                vision.getLimelightDetectedTarget(FtcLimelightVision.ResultType.Fiducial, null, null, -1);
+            if (aprilTagInfo != null)
             {
-                int aprilTagId = (int) aprilTagObj.detectedObj.objId;
+                int aprilTagId = (int) aprilTagInfo.objId;
                 visionId = RobotParams.Game.getAprilTagClusterName(aprilTagId);
-                visionPose = aprilTagObj.detectedObj.robotPose;
-                visionTimestampSec = aprilTagObj.detectedObj.timestampSec;
+                visionPose = aprilTagInfo.getRobotPose();
+                visionTimestampSec = aprilTagInfo.timestampSec;
             }
         }
 
@@ -446,12 +445,14 @@ public class Robot
         if (FtcAuto.autoChoices.alliance == FtcAuto.Alliance.Red)
         {
             goalFieldPose = robotFieldPose.x < 0.0?
-                RobotParams.Game.redLeftHiveAprilTags.pose: RobotParams.Game.redRightHiveAprilTags.pose;
+                RobotParams.Game.redLeftHiveAprilTags.trcPose3d.toPose2D():
+                RobotParams.Game.redRightHiveAprilTags.trcPose3d.toPose2D();
         }
         else
         {
             goalFieldPose = robotFieldPose.x < 0.0?
-                RobotParams.Game.blueRightHiveAprilTags.pose: RobotParams.Game.blueLeftHiveAprilTags.pose;
+                RobotParams.Game.blueRightHiveAprilTags.trcPose3d.toPose2D():
+                RobotParams.Game.blueLeftHiveAprilTags.trcPose3d.toPose2D();
         }
 
         shooterFieldPose = robotFieldPose.addRelativePose(Shooter.robotToShooterPose);

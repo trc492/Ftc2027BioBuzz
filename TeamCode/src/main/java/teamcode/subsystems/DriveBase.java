@@ -243,18 +243,21 @@ public class DriveBase extends TrcSubsystem<DriveBase.Action>
      */
     public void setDriveOrientation(TrcDriveBase.DriveOrientation orientation)
     {
-        robot.globalTracer.traceInfo(instanceName, "driveOrientation=" + orientation);
-        robotBase.driveBase.setDriveOrientation(orientation, false);
-
-        if (orientation == TrcDriveBase.DriveOrientation.Field)
+        if (robotBase != null)
         {
-            robot.robotBase.driveBase.setFieldForwardHeading(
-                Dashboard.DashboardParams.alliance == FtcAuto.Alliance.Red? 0.0: 180.0);
-        }
+            robot.globalTracer.traceInfo(instanceName, "driveOrientation=" + orientation);
+            robotBase.driveBase.setDriveOrientation(orientation, false);
 
-        if (robot.ledIndicator != null)
-        {
-            robot.ledIndicator.setDriveOrientation(orientation);
+            if (orientation == TrcDriveBase.DriveOrientation.Field)
+            {
+                robot.robotBase.driveBase.setFieldForwardHeading(
+                    Dashboard.DashboardParams.alliance == FtcAuto.Alliance.Red? 0.0: 180.0);
+            }
+
+            if (robot.ledIndicator != null)
+            {
+                robot.ledIndicator.setDriveOrientation(orientation);
+            }
         }
     }   //setDriveOrientation
 

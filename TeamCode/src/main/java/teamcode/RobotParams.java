@@ -31,6 +31,7 @@ import java.util.Arrays;
 import teamcode.indicators.LEDIndicator;
 import teamcode.subsystems.DriveBase.RobotType;
 import trclib.pathdrive.TrcPose2D;
+import trclib.pathdrive.TrcPose3D;
 
 /**
  * This class contains robot constants and parameters.
@@ -57,17 +58,17 @@ public class RobotParams
         public static final boolean useLED                      = false;
         public static final boolean useRumble                   = false;
         // Vision
-        public static final boolean useVision                   = false;
-        public static final boolean showVisionStatus            = false;
+        public static final boolean useVision                   = true;
+        public static final boolean showVisionStatus            = true;
         public static final boolean visionRelocalizeEnabled     = false;
         public static final boolean useLimelightVision          = true;
         public static final boolean useWebCam                   = true;
         public static final boolean useWebcamAprilTagVision     = true;
         public static final boolean useWebcamColorBlobVision    = false;
         public static final boolean useSolvePnp                 = false;
-        public static final boolean showVisionView              = false;    // For both HDMI and Dashboard
-        public static final boolean showVisionStat              = false;    // For HDMI
-        public static final boolean streamWebcamToDashboard     = false;
+        public static final boolean showVisionView              = true;     // For both HDMI and Dashboard
+        public static final boolean showVisionStat              = true;     // For HDMI
+        public static final boolean streamWebcamToDashboard     = true;
         // Subsystem Switches
         public static final boolean useSubsystems               = true;
         // Drive Base Subsystem
@@ -115,42 +116,45 @@ public class RobotParams
         public static class HiveAprilTags
         {
             String name;
-            TrcPose2D pose;
+            TrcPose3D trcPose3d;
             int[] aprilTagIds;
 
-            HiveAprilTags(String name, TrcPose2D pose, int[] aprilTagIds)
+            HiveAprilTags(String name, TrcPose3D pose, int[] aprilTagIds)
             {
                 this.name = name;
-                this.pose = pose;
+                this.trcPose3d = pose;
                 this.aprilTagIds = aprilTagIds;
             }   //HiveAprilTags
 
             @NonNull
             public String toString()
             {
-                return "name=" + name + ", pose=" + pose + ", aprilTagIds=" + Arrays.toString(aprilTagIds);
+                return "name=" + name + ", pose=" + trcPose3d + ", aprilTagIds=" + Arrays.toString(aprilTagIds);
             }   //toString
         }   //class HiveAprilTags
 
+        private static final double APRILTAG_CLUSTER_X          = 13.106;
+        private static final double APRILTAG_CLUSTER_Y          = 12.75;
+        public static final double APRILTAG_CLUSTER_Z           = 49.787;
         public static final HiveAprilTags redLeftHiveAprilTags  =
             new HiveAprilTags(
                 LEDIndicator.RED_LEFT_HIVE,
-                new TrcPose2D(-0.5*Field.fullTileInches, -0.5*Field.fullTileInches, 90.0),
+                new TrcPose3D(-APRILTAG_CLUSTER_X, -APRILTAG_CLUSTER_Y, APRILTAG_CLUSTER_Z),
                 new int[] {30, 31, 32, 33});
         public static final HiveAprilTags redRightHiveAprilTags =
             new HiveAprilTags(
                 LEDIndicator.RED_RIGHT_HIVE,
-                new TrcPose2D(0.5*Field.fullTileInches, -0.5*Field.fullTileInches, -90.0),
+                new TrcPose3D(APRILTAG_CLUSTER_X, -APRILTAG_CLUSTER_Y, APRILTAG_CLUSTER_Z),
                 new int[] {34, 35, 36, 37});
         public static final HiveAprilTags blueLeftHiveAprilTags =
             new HiveAprilTags(
                 LEDIndicator.BLUE_LEFT_HIVE,
-                new TrcPose2D(0.5*Field.fullTileInches, 0.5*Field.fullTileInches, -90.0),
+                new TrcPose3D(APRILTAG_CLUSTER_X, APRILTAG_CLUSTER_Y, APRILTAG_CLUSTER_Z),
                 new int[] {38, 39, 40, 41});
         public static final HiveAprilTags blueRightHiveAprilTags=
             new HiveAprilTags(
                 LEDIndicator.BLUE_RIGHT_HIVE,
-                new TrcPose2D(-0.5*Field.fullTileInches, 0.5*Field.fullTileInches, 90.0),
+                new TrcPose3D(-APRILTAG_CLUSTER_X, APRILTAG_CLUSTER_Y, APRILTAG_CLUSTER_Z),
                 new int[] {42, 43, 44, 45});
 
         /**
@@ -220,27 +224,28 @@ public class RobotParams
             new TrcPose2D(Field.halfFieldInches - 0.5*Field.fullTileInches, Field.fullTileInches, 90.0);
         public static final TrcPose2D BLUE_MIDDLE_FLOWER_PICKUP     =
             new TrcPose2D(-Field.fullTileInches, Field.halfFieldInches - 0.5*Field.fullTileInches, 0.0);
+
         public static final TrcPose2D BLUE_GARDEN_PICKUP            =
-            new TrcPose2D(0.0, 0.0, 0.0);
+            new TrcPose2D(-Field.halfFieldInches + 0.5*Robot.ROBOT_WIDTH, 2.0*Field.fullTileInches, 0.0);
 
         public static final TrcPose2D BLUE_LEFT_CLOSE_SCORE_POS     =
-                new TrcPose2D(0.0, 0.0, 0.0);
+            new TrcPose2D(0.0, 0.0, 0.0);
         public static final TrcPose2D BLUE_LEFT_MIDDLE_SCORE_POS    =
-                new TrcPose2D(0.0, 0.0, 0.0);
+            new TrcPose2D(0.0, 0.0, 0.0);
         public static final TrcPose2D BLUE_LEFT_FAR_SCORE_POS       =
-                new TrcPose2D(0.0, 0.0, 0.0);
+            new TrcPose2D(0.0, 0.0, 0.0);
 
         public static final TrcPose2D BLUE_RIGHT_CLOSE_SCORE_POS    =
-                new TrcPose2D(0.0, 0.0, 0.0);
+            new TrcPose2D(0.0, 0.0, 0.0);
         public static final TrcPose2D BLUE_RIGHT_MIDDLE_SCORE_POS   =
-                new TrcPose2D(0.0, 0.0, 0.0);
+            new TrcPose2D(0.0, 0.0, 0.0);
         public static final TrcPose2D BLUE_RIGHT_FAR_SCORE_POS      =
-                new TrcPose2D(0.0, 0.0, 0.0);
+            new TrcPose2D(0.0, 0.0, 0.0);
 
         public static final TrcPose2D BLUE_LEFT_PARK_POS            =
-                new TrcPose2D(0.0, 0.0, 0.0);
+            new TrcPose2D(0.0, 0.0, 0.0);
         public static final TrcPose2D BLUE_RIGHT_PARK_POS           =
-                new TrcPose2D(0.0, 0.0, 0.0);
+            new TrcPose2D(0.0, 0.0, 0.0);
 
         public static final TrcPose2D[] BLUE_SIDE_DRIVE_TO_LEFT_SIDE_PATH =
         {

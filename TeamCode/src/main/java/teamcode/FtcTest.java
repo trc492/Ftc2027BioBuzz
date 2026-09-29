@@ -85,14 +85,14 @@ public class FtcTest extends FtcTeleOp
     private static class TestChoices
     {
         // Standard choice menus.
-        private final FtcChoiceMenu<Test> testMenu;
-        private final FtcValueMenu xTargetMenu;
-        private final FtcValueMenu yTargetMenu;
-        private final FtcValueMenu turnTargetMenu;
-        private final FtcValueMenu drivePowerMenu;
-        private final FtcValueMenu turnPowerMenu;
-        private final FtcValueMenu timedDrivePowerMenu;
-        private final FtcValueMenu timedDriveTimeMenu;
+        private FtcChoiceMenu<Test> testMenu;
+        private FtcValueMenu xTargetMenu;
+        private FtcValueMenu yTargetMenu;
+        private FtcValueMenu turnTargetMenu;
+        private FtcValueMenu drivePowerMenu;
+        private FtcValueMenu turnPowerMenu;
+        private FtcValueMenu timedDrivePowerMenu;
+        private FtcValueMenu timedDriveTimeMenu;
 
         private Test test = Test.SubsystemsTest;
         private double driveXTarget = 0.0;
@@ -103,7 +103,12 @@ public class FtcTest extends FtcTeleOp
         private double timedDrivePower = 0.0;
         private double timedDriveTime = 0.0;
 
-        public TestChoices()
+        /**
+         * This method creates all the TestChoices menus. This method must be called after FtcDashboard is created.
+         * This means this method cannot be called before FtcOpMode.runOpMode is called. In other words, don't call
+         * this during static object instantiation time.
+         */
+        private void createMenus()
         {
             //
             // Construct menus.
@@ -139,13 +144,17 @@ public class FtcTest extends FtcTeleOp
             turnTargetMenu.setChildMenu(drivePowerMenu);
             drivePowerMenu.setChildMenu(turnPowerMenu);
             timedDrivePowerMenu.setChildMenu(timedDriveTimeMenu);
-        }   //TestChoices
+        }   //createMenus
 
         /**
          * This method displays the Auto Choice menus for selection and stores the choices.
          */
         private void fetchChoices(FtcDashboard dashboard)
         {
+            if (testMenu == null)
+            {
+                createMenus();
+            }
             //
             // Traverse menus.
             //
