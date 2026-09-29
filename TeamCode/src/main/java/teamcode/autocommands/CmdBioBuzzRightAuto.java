@@ -39,19 +39,20 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
 {
     private static final String moduleName = CmdBioBuzzRightAuto.class.getSimpleName();
 
-    private enum State // Needs WAIT_FOR_TIP state coded
+    private enum State
     {
         START,
-        WAIT_FOR_TIP,
         SCORE_PRELOAD,
         PICKUP_GARDEN,
         DRIVE_TO_LEFT_SIDE,
+        WAIT_FOR_TIP,
         DRIVE_TO_GARDEN_SCORE_POS,
         SCORE_GARDEN_POLLEN,
         PICKUP_LEFT_SIDE_FLOWER,
         DRIVE_TO_FLOWER_SCORE_POS,
         SCORE_LEFT_FLOWER,
         PICKUP_MIDDLE_FLOWER,
+        CHECK_TIME_PERMITS,
         DRIVE_TO_RIGHT_SIDE,
         DRIVE_TO_RIGHT_SCORE_POS,
         SCORE_MIDDLE_FLOWER,
@@ -64,6 +65,7 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
     private final TrcTimer timer;
     private final TrcEvent event;
     private final TrcEvent pickupEvent;
+    private final TrcEvent tipDetectedEvent;
     private final TrcStateMachine<State> sm;
 
     /**
@@ -80,6 +82,7 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
         timer = new TrcTimer(moduleName);
         event = new TrcEvent(moduleName);
         pickupEvent = new TrcEvent(moduleName + ".pickupEvent");
+        tipDetectedEvent = new TrcEvent(moduleName + ".tipDetectedEvent");
         sm = new TrcStateMachine<>(moduleName);
     }   //CmdBioBuzzRightAuto
 
@@ -155,9 +158,6 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
                     }
                     break;
 
-                case WAIT_FOR_TIP:
-                    break;
-
                 case SCORE_PRELOAD:
                     if (robot.autoShootTask != null)
                     {
@@ -195,7 +195,15 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
                             robot.robotInfo.baseParams.profiledMaxDriveAcceleration,
                             robot.robotInfo.baseParams.profiledMaxDriveDeceleration, null,
                             robot.adjustPathByAlliance(autoChoices.alliance, false, false, driveToLeftSidePath));
-                    sm.waitForEvents(State.DRIVE_TO_GARDEN_SCORE_POS, event);
+                    sm.waitForEvents(State.WAIT_FOR_TIP, event);
+                    break;
+
+                case WAIT_FOR_TIP:
+                    // TODO: signal tipDetectedEvent from vision once ready.
+                    tipDetectedEvent.clear();
+                    sm.waitForEvents(
+                        State.DRIVE_TO_GARDEN_SCORE_POS, false, false, RobotParams.Game.TIP_WAIT_TIMEOUT,
+                        tipDetectedEvent);
                     break;
 
                 case DRIVE_TO_GARDEN_SCORE_POS:
@@ -268,13 +276,14 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
                             robot.robotInfo.baseParams.profiledMaxDriveAcceleration,
                             robot.robotInfo.baseParams.profiledMaxDriveDeceleration, null,
                             robot.adjustPoseByAlliance(autoChoices.alliance, RobotParams.Game.BLUE_MIDDLE_FLOWER_PICKUP));
-                    // Adding a if statement for if time permits from strategy document.
-                    if (elapsedTime < 20.0){ // To tune, based on real runs of how long it takes us to get to this point.
                     sm.waitForEvents(
-                        State.DRIVE_TO_RIGHT_SIDE, false, event, robot.intake != null? pickupEvent: null); }
-                    else {
-                        sm.waitForEvents(
-                                State.GO_TO_PARK, true, event, robot.intake != null? pickupEvent: null); }
+                        State.CHECK_TIME_PERMITS, false, event, robot.intake != null? pickupEvent: null);
+                    break;
+
+                case CHECK_TIME_PERMITS:
+                    sm.setState(
+                        RobotParams.Game.AUTO_PERIOD - elapsedTime > RobotParams.Game.MIN_TIME_TO_PARK?
+                            State.DRIVE_TO_RIGHT_SIDE: State.GO_TO_PARK);
                     break;
 
                 case DRIVE_TO_RIGHT_SIDE:
