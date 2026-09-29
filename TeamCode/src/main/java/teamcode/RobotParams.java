@@ -110,6 +110,8 @@ public class RobotParams
         //
         public static final double AUTO_PERIOD                  = 30.0;     // 30 seconds auto period
         public static final double TELEOP_PERIOD                = 120.0;    // 2 minutes teleop period
+        public static final double MIN_TIME_TO_PARK             = 0.0;      // min time left to cycle instead of park
+        public static final double TIP_WAIT_TIMEOUT             = 0.0;      // max time to wait for tipping
         //
         // AprilTag locations.
         //

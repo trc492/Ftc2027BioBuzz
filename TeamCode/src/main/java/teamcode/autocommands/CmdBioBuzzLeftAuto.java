@@ -39,7 +39,7 @@ public class CmdBioBuzzLeftAuto implements TrcRobot.RobotCommand
 {
     private static final String moduleName = CmdBioBuzzLeftAuto.class.getSimpleName();
 
-    private enum State  // Needs a WAIT_FOR_TIP state coded
+    private enum State
     {
         START,
         WAIT_FOR_TIP,
@@ -48,6 +48,7 @@ public class CmdBioBuzzLeftAuto implements TrcRobot.RobotCommand
         DRIVE_TO_LEFT_FLOWER_SCORE_POS,
         SCORE_LEFT_FLOWER,
         PICKUP_MIDDLE_FLOWER,
+        CHECK_TIME_PERMITS,
         DRIVE_TO_RIGHT_SIDE,
         DRIVE_TO_RIGHT_SCORE_POS,
         SCORE_MIDDLE_FLOWER,
@@ -60,6 +61,7 @@ public class CmdBioBuzzLeftAuto implements TrcRobot.RobotCommand
     private final TrcTimer timer;
     private final TrcEvent event;
     private final TrcEvent pickupEvent;
+    private final TrcEvent tipDetectedEvent;
     private final TrcStateMachine<State> sm;
 
     /**
@@ -76,6 +78,7 @@ public class CmdBioBuzzLeftAuto implements TrcRobot.RobotCommand
         timer = new TrcTimer(moduleName);
         event = new TrcEvent(moduleName);
         pickupEvent = new TrcEvent(moduleName + ".pickupEvent");
+        tipDetectedEvent = new TrcEvent(moduleName + ".tipDetectedEvent");
         sm = new TrcStateMachine<>(moduleName);
     }   //CmdBioBuzzLeftAuto
 
@@ -143,15 +146,19 @@ public class CmdBioBuzzLeftAuto implements TrcRobot.RobotCommand
                     {
                         robot.globalTracer.traceInfo(moduleName, "***** Do delay " + autoChoices.startDelay + "s.");
                         timer.set(autoChoices.startDelay, event);
-                        sm.waitForEvents(State.SCORE_PRELOAD, event);
+                        sm.waitForEvents(State.WAIT_FOR_TIP, event);
                     }
                     else
                     {
-                        sm.setState(State.SCORE_PRELOAD);
+                        sm.setState(State.WAIT_FOR_TIP);
                     }
                     break;
 
                 case WAIT_FOR_TIP:
+                    // TODO: signal tipDetectedEvent from vision once ready.
+                    tipDetectedEvent.clear();
+                    sm.waitForEvents(
+                        State.SCORE_PRELOAD, false, false, RobotParams.Game.TIP_WAIT_TIMEOUT, tipDetectedEvent);
                     break;
 
                 case SCORE_PRELOAD:
@@ -218,13 +225,14 @@ public class CmdBioBuzzLeftAuto implements TrcRobot.RobotCommand
                             robot.robotInfo.baseParams.profiledMaxDriveAcceleration,
                             robot.robotInfo.baseParams.profiledMaxDriveDeceleration, null,
                             robot.adjustPoseByAlliance(autoChoices.alliance, RobotParams.Game.BLUE_MIDDLE_FLOWER_PICKUP));
-                    // Adding a if statement for if time permits from strategy document.
-                    if (elapsedTime < 20.0){ // To tune, based on real runs of how long it takes us to get to this point.
                     sm.waitForEvents(
-                        State.DRIVE_TO_RIGHT_SIDE, false, event, robot.intake != null? pickupEvent: null); }
-                    else{
-                        sm.waitForEvents(
-                                State.GO_TO_PARK, true, event, robot.intake != null? pickupEvent: null); }
+                        State.CHECK_TIME_PERMITS, false, event, robot.intake != null? pickupEvent: null);
+                    break;
+
+                case CHECK_TIME_PERMITS:
+                    sm.setState(
+                        RobotParams.Game.AUTO_PERIOD - elapsedTime > RobotParams.Game.MIN_TIME_TO_PARK?
+                            State.DRIVE_TO_RIGHT_SIDE: State.GO_TO_PARK);
                     break;
 
                 case DRIVE_TO_RIGHT_SIDE:
