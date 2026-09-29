@@ -39,9 +39,10 @@ public class CmdBioBuzzAutoRight implements TrcRobot.RobotCommand
 {
     private static final String moduleName = CmdBioBuzzAutoRight.class.getSimpleName();
 
-    private enum State
+    private enum State // Needs WAIT_FOR_TIP state coded
     {
         START,
+        WAIT_FOR_TIP,
         SCORE_PRELOAD,
         PICKUP_GARDEN,
         DRIVE_TO_LEFT_SIDE,
@@ -154,6 +155,9 @@ public class CmdBioBuzzAutoRight implements TrcRobot.RobotCommand
                     }
                     break;
 
+                case WAIT_FOR_TIP:
+                    break;
+
                 case SCORE_PRELOAD:
                     if (robot.autoShootTask != null)
                     {
@@ -264,8 +268,13 @@ public class CmdBioBuzzAutoRight implements TrcRobot.RobotCommand
                             robot.robotInfo.baseParams.profiledMaxDriveAcceleration,
                             robot.robotInfo.baseParams.profiledMaxDriveDeceleration, null,
                             robot.adjustPoseByAlliance(autoChoices.alliance, RobotParams.Game.BLUE_MIDDLE_FLOWER_PICKUP));
+                    // Adding a if statement for if time permits from strategy document.
+                    if (elapsedTime < 20.0){ // To tune, based on real runs of how long it takes us to get to this point.
                     sm.waitForEvents(
-                        State.DRIVE_TO_RIGHT_SIDE, false, event, robot.intake != null? pickupEvent: null);
+                        State.DRIVE_TO_RIGHT_SIDE, false, event, robot.intake != null? pickupEvent: null); }
+                    else {
+                        sm.waitForEvents(
+                                State.GO_TO_PARK, true, event, robot.intake != null? pickupEvent: null); }
                     break;
 
                 case DRIVE_TO_RIGHT_SIDE:
