@@ -34,8 +34,8 @@ import ftclib.driverio.FtcMatchInfo;
 import ftclib.driverio.FtcMenu;
 import ftclib.driverio.FtcValueMenu;
 import ftclib.robotcore.FtcOpMode;
-import teamcode.autocommands.CmdBioBuzzAutoLeft;
-import teamcode.autocommands.CmdBioBuzzAutoRight;
+import teamcode.autocommands.CmdBioBuzzLeftAuto;
+import teamcode.autocommands.CmdBioBuzzRightAuto;
 import teamcode.vision.Vision;
 import trclib.command.CmdPidDrive;
 import trclib.command.CmdPurePursuitDrive;
@@ -345,7 +345,7 @@ public class FtcAuto extends FtcOpMode
                 if (robot.robotBase != null)
                 {
                     autoCommand = autoChoices.startPos == AutoStartPos.Left?
-                        new CmdBioBuzzAutoLeft(robot, autoChoices): new CmdBioBuzzAutoRight(robot, autoChoices);
+                        new CmdBioBuzzLeftAuto(robot, autoChoices): new CmdBioBuzzRightAuto(robot, autoChoices);
                 }
                 break;
 

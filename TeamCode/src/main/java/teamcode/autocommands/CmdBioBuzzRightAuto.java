@@ -35,9 +35,9 @@ import trclib.timer.TrcTimer;
 /**
  * This class implements the autonomous strategy for the Right start position.
  */
-public class CmdBioBuzzAutoRight implements TrcRobot.RobotCommand
+public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
 {
-    private static final String moduleName = CmdBioBuzzAutoRight.class.getSimpleName();
+    private static final String moduleName = CmdBioBuzzRightAuto.class.getSimpleName();
 
     private enum State // Needs WAIT_FOR_TIP state coded
     {
@@ -72,7 +72,7 @@ public class CmdBioBuzzAutoRight implements TrcRobot.RobotCommand
      * @param robot specifies the robot object for providing access to various global objects.
      * @param autoChoices specifies the autoChoices object.
      */
-    public CmdBioBuzzAutoRight(Robot robot, AutoChoices autoChoices)
+    public CmdBioBuzzRightAuto(Robot robot, AutoChoices autoChoices)
     {
         this.robot = robot;
         this.autoChoices = autoChoices;
@@ -81,7 +81,7 @@ public class CmdBioBuzzAutoRight implements TrcRobot.RobotCommand
         event = new TrcEvent(moduleName);
         pickupEvent = new TrcEvent(moduleName + ".pickupEvent");
         sm = new TrcStateMachine<>(moduleName);
-    }   //CmdBioBuzzAutoRight
+    }   //CmdBioBuzzRightAuto
 
     //
     // Implements the TrcRobot.RobotCommand interface.
@@ -344,4 +344,4 @@ public class CmdBioBuzzAutoRight implements TrcRobot.RobotCommand
         return !sm.isEnabled();
     }   //cmdPeriodic
 
-}   //class CmdBioBuzzAutoRight
+}   //class CmdBioBuzzRightAuto
