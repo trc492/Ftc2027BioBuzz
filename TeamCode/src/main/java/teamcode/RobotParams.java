@@ -226,6 +226,8 @@ public class RobotParams
             new TrcPose2D(46.5, Field.fullTileInches, 90.0);                  // (46.5, 23.54, 90.0)
         public static final TrcPose2D BLUE_LEFT_FLOWER_PICKUP       =
             new TrcPose2D(Field.halfFieldInches - 0.5*Field.fullTileInches, Field.fullTileInches, 90.0); // (58.85, 23.54, 90.0)
+        public static final TrcPose2D BLUE_MIDDLE_FLOWER_APPROACH   =
+            new TrcPose2D(30.0, 42.0, 90.0);                                  // (30.0, 42.0, 90.0)
         public static final TrcPose2D BLUE_MIDDLE_FLOWER_PICKUP     =
             new TrcPose2D(-Field.fullTileInches, Field.halfFieldInches - 0.5*Field.fullTileInches, 0.0); // (-23.54, 58.85, 0.0)
 
