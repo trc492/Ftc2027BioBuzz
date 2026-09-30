@@ -445,14 +445,14 @@ public class Robot
         if (FtcAuto.autoChoices.alliance == FtcAuto.Alliance.Red)
         {
             goalFieldPose = robotFieldPose.x < 0.0?
-                RobotParams.Game.redLeftHiveAprilTags.trcPose3d.toPose2D():
-                RobotParams.Game.redRightHiveAprilTags.trcPose3d.toPose2D();
+                RobotParams.Game.redLeftHiveAprilTags.trcPose3d.toTrcPose2D():
+                RobotParams.Game.redRightHiveAprilTags.trcPose3d.toTrcPose2D();
         }
         else
         {
             goalFieldPose = robotFieldPose.x < 0.0?
-                RobotParams.Game.blueRightHiveAprilTags.trcPose3d.toPose2D():
-                RobotParams.Game.blueLeftHiveAprilTags.trcPose3d.toPose2D();
+                RobotParams.Game.blueRightHiveAprilTags.trcPose3d.toTrcPose2D():
+                RobotParams.Game.blueLeftHiveAprilTags.trcPose3d.toTrcPose2D();
         }
 
         shooterFieldPose = robotFieldPose.addRelativePose(Shooter.robotToShooterPose);
