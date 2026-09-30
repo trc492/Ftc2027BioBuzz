@@ -52,6 +52,7 @@ public class CmdBioBuzzLeftAuto implements TrcRobot.RobotCommand
         DRIVE_TO_RIGHT_SIDE,
         DRIVE_TO_RIGHT_SCORE_POS,
         SCORE_MIDDLE_FLOWER,
+        DRIVE_TO_PARK_SIDE,
         GO_TO_PARK,
         DONE
     }   //enum State
@@ -183,6 +184,7 @@ public class CmdBioBuzzLeftAuto implements TrcRobot.RobotCommand
                             robot.robotInfo.baseParams.profiledMaxDriveVelocity,
                             robot.robotInfo.baseParams.profiledMaxDriveAcceleration,
                             robot.robotInfo.baseParams.profiledMaxDriveDeceleration, null,
+                            robot.adjustPoseByAlliance(autoChoices.alliance, RobotParams.Game.BLUE_LEFT_FLOWER_APPROACH),
                             robot.adjustPoseByAlliance(autoChoices.alliance, RobotParams.Game.BLUE_LEFT_FLOWER_PICKUP));
                     sm.waitForEvents(
                         State.DRIVE_TO_LEFT_FLOWER_SCORE_POS, false, event, robot.intake != null? pickupEvent: null);
@@ -219,11 +221,15 @@ public class CmdBioBuzzLeftAuto implements TrcRobot.RobotCommand
                     {
                         robot.intake.autoIntake(null, pickupEvent, 0.0);
                     }
+                    TrcPose2D[] clearHivePath =
+                            autoChoices.driveLane == FtcAuto.DriveLane.Side ?
+                                    RobotParams.Game.BLUE_SIDE_DRIVE_TO_LEFT_SIDE_PATH : RobotParams.Game.BLUE_HIVE_DRIVE_TO_LEFT_SIDE_PATH;
                     robot.robotBase.purePursuitDrive.start(
                             event, 0.0, false,
                             robot.robotInfo.baseParams.profiledMaxDriveVelocity,
                             robot.robotInfo.baseParams.profiledMaxDriveAcceleration,
                             robot.robotInfo.baseParams.profiledMaxDriveDeceleration, null,
+                            robot.adjustPoseByAlliance(autoChoices.alliance, clearHivePath[clearHivePath.length - 1]),
                             robot.adjustPoseByAlliance(autoChoices.alliance, RobotParams.Game.BLUE_MIDDLE_FLOWER_PICKUP));
                     sm.waitForEvents(
                         State.CHECK_TIME_PERMITS, false, event, robot.intake != null? pickupEvent: null);
@@ -236,15 +242,12 @@ public class CmdBioBuzzLeftAuto implements TrcRobot.RobotCommand
                     break;
 
                 case DRIVE_TO_RIGHT_SIDE:
-                    TrcPose2D[] driveToRightSidePath =
-                            autoChoices.driveLane == FtcAuto.DriveLane.Side ?
-                                    RobotParams.Game.BLUE_SIDE_DRIVE_TO_RIGHT_SIDE_PATH : RobotParams.Game.BLUE_HIVE_DRIVE_TO_RIGHT_SIDE_PATH;
                     robot.robotBase.purePursuitDrive.start(
                             event, 0.0, false,
                             robot.robotInfo.baseParams.profiledMaxDriveVelocity,
                             robot.robotInfo.baseParams.profiledMaxDriveAcceleration,
                             robot.robotInfo.baseParams.profiledMaxDriveDeceleration, null,
-                            robot.adjustPathByAlliance(autoChoices.alliance, false, false, driveToRightSidePath));
+                            robot.adjustPoseByAlliance(autoChoices.alliance, RobotParams.Game.BLUE_DRIVE_TO_RIGHT_SIDE_POS));
                     sm.waitForEvents(State.DRIVE_TO_RIGHT_SCORE_POS, event);
                     break;
 
@@ -266,12 +269,25 @@ public class CmdBioBuzzLeftAuto implements TrcRobot.RobotCommand
                     if (robot.autoShootTask != null)
                     {
                         robot.autoShootTask.autoShoot(null, event, autoChoices.useVision, null);
-                        sm.waitForEvents(State.GO_TO_PARK, event);
+                        sm.waitForEvents(State.DRIVE_TO_PARK_SIDE, event);
                     }
                     else
                     {
-                        sm.setState(State.GO_TO_PARK);
+                        sm.setState(State.DRIVE_TO_PARK_SIDE);
                     }
+                    break;
+
+                case DRIVE_TO_PARK_SIDE:
+                    TrcPose2D[] parkSidePath =
+                            autoChoices.driveLane == FtcAuto.DriveLane.Side ?
+                                    RobotParams.Game.BLUE_SIDE_DRIVE_TO_LEFT_SIDE_PATH : RobotParams.Game.BLUE_HIVE_DRIVE_TO_LEFT_SIDE_PATH;
+                    robot.robotBase.purePursuitDrive.start(
+                            event, 0.0, false,
+                            robot.robotInfo.baseParams.profiledMaxDriveVelocity,
+                            robot.robotInfo.baseParams.profiledMaxDriveAcceleration,
+                            robot.robotInfo.baseParams.profiledMaxDriveDeceleration, null,
+                            robot.adjustPathByAlliance(autoChoices.alliance, false, false, parkSidePath));
+                    sm.waitForEvents(State.GO_TO_PARK, event);
                     break;
 
                 case GO_TO_PARK:
