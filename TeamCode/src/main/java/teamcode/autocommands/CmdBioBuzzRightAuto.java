@@ -53,7 +53,6 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
         SCORE_LEFT_FLOWER,
         PICKUP_MIDDLE_FLOWER,
         CHECK_TIME_PERMITS,
-        DRIVE_TO_RIGHT_SIDE,
         DRIVE_TO_RIGHT_SCORE_POS,
         SCORE_MIDDLE_FLOWER,
         DRIVE_TO_PARK_SIDE,
@@ -272,9 +271,7 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
                     {
                         robot.intake.autoIntake(null, pickupEvent, 0.0);
                     }
-                    TrcPose2D[] clearHivePath =
-                            autoChoices.driveLane == FtcAuto.DriveLane.Side ?
-                                    RobotParams.Game.BLUE_SIDE_DRIVE_TO_LEFT_SIDE_PATH : RobotParams.Game.BLUE_HIVE_DRIVE_TO_LEFT_SIDE_PATH;
+                    TrcPose2D[] clearHivePath = RobotParams.Game.BLUE_SIDE_DRIVE_TO_LEFT_SIDE_PATH;
                     robot.robotBase.purePursuitDrive.start(
                             event, 0.0, false,
                             robot.robotInfo.baseParams.profiledMaxDriveVelocity,
@@ -289,17 +286,7 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
                 case CHECK_TIME_PERMITS:
                     sm.setState(
                         RobotParams.Game.AUTO_PERIOD - elapsedTime > RobotParams.Game.MIN_TIME_TO_PARK?
-                            State.DRIVE_TO_RIGHT_SIDE: State.GO_TO_PARK);
-                    break;
-
-                case DRIVE_TO_RIGHT_SIDE:
-                    robot.robotBase.purePursuitDrive.start(
-                            event, 0.0, false,
-                            robot.robotInfo.baseParams.profiledMaxDriveVelocity,
-                            robot.robotInfo.baseParams.profiledMaxDriveAcceleration,
-                            robot.robotInfo.baseParams.profiledMaxDriveDeceleration, null,
-                            robot.adjustPoseByAlliance(autoChoices.alliance, RobotParams.Game.BLUE_DRIVE_TO_RIGHT_SIDE_POS));
-                    sm.waitForEvents(State.DRIVE_TO_RIGHT_SCORE_POS, event);
+                            State.DRIVE_TO_RIGHT_SCORE_POS: State.GO_TO_PARK);
                     break;
 
                 case DRIVE_TO_RIGHT_SCORE_POS:

@@ -264,8 +264,6 @@ public class RobotParams
             new TrcPose2D(0.0, 0.0, 90.0),                                    // (0.0, 0.0, 90.0)
             new TrcPose2D(30.0, 0.0, 90.0)                                    // (30.0, 0.0, 90.0)
         };
-        public static final TrcPose2D BLUE_DRIVE_TO_RIGHT_SIDE_POS  =
-            new TrcPose2D(-35.0, 35.0, 0.0);                                  // (-35.0, 35.0, 0.0)
 
     }   //class Game
 
