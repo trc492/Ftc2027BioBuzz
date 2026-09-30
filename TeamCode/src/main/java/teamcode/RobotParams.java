@@ -212,66 +212,57 @@ public class RobotParams
         //
         // Robot starting locations.
         //
-        public static final double STARTPOS_BLUE_LEFT_X             = Field.halfFieldInches - Robot.ROBOT_LENGTH/2.0;
-        public static final double STARTPOS_BLUE_RIGHT_X            = -Field.halfFieldInches - Robot.ROBOT_LENGTH/2.0;
-        public static final double STARTPOS_BLUE_Y                  = 0.5*Field.fullTileInches;
+        public static final double STARTPOS_BLUE_LEFT_X             = Field.halfFieldInches - Robot.ROBOT_LENGTH/2.0;     // 61.62
+        public static final double STARTPOS_BLUE_RIGHT_X            = -Field.halfFieldInches + Robot.ROBOT_LENGTH/2.0;   // -61.62
+        public static final double STARTPOS_BLUE_Y                  = 0.5*Field.fullTileInches;                          // 11.77
         public static final TrcPose2D STARTPOSE_BLUE_LEFT           =
-            new TrcPose2D(STARTPOS_BLUE_LEFT_X, STARTPOS_BLUE_Y, -90.0);
+            new TrcPose2D(STARTPOS_BLUE_LEFT_X, STARTPOS_BLUE_Y, 90.0);       // (61.62, 11.77, 90.0)
         public static final TrcPose2D STARTPOSE_BLUE_RIGHT          =
-            new TrcPose2D(STARTPOS_BLUE_RIGHT_X, STARTPOS_BLUE_Y, 90.0);
+            new TrcPose2D(STARTPOS_BLUE_RIGHT_X, STARTPOS_BLUE_Y, 0.0);       // (-61.62, 11.77, 0.0)
         //
         // Game element locations.
         //
+        public static final TrcPose2D BLUE_LEFT_FLOWER_APPROACH     =
+            new TrcPose2D(46.5, Field.fullTileInches, 90.0);                  // (46.5, 23.54, 90.0)
         public static final TrcPose2D BLUE_LEFT_FLOWER_PICKUP       =
-            new TrcPose2D(Field.halfFieldInches - 0.5*Field.fullTileInches, Field.fullTileInches, 90.0);
+            new TrcPose2D(Field.halfFieldInches - 0.5*Field.fullTileInches, Field.fullTileInches, 90.0); // (58.85, 23.54, 90.0)
         public static final TrcPose2D BLUE_MIDDLE_FLOWER_PICKUP     =
-            new TrcPose2D(-Field.fullTileInches, Field.halfFieldInches - 0.5*Field.fullTileInches, 0.0);
+            new TrcPose2D(-Field.fullTileInches, Field.halfFieldInches - 0.5*Field.fullTileInches, 0.0); // (-23.54, 58.85, 0.0)
 
         public static final TrcPose2D BLUE_GARDEN_PICKUP            =
-            new TrcPose2D(-Field.halfFieldInches + 0.5*Robot.ROBOT_WIDTH, 2.0*Field.fullTileInches, 0.0);
+            new TrcPose2D(-Field.halfFieldInches + 0.5*Robot.ROBOT_WIDTH,
+                          Field.halfFieldInches - 0.5*Robot.ROBOT_LENGTH, 0.0); // (-61.62, 61.62, 0.0)
 
         public static final TrcPose2D BLUE_LEFT_CLOSE_SCORE_POS     =
-            new TrcPose2D(0.0, 0.0, 0.0);
+            new TrcPose2D(34.5, 0.5*Field.fullTileInches, 90.0);              // (34.5, 11.77, 90.0)
         public static final TrcPose2D BLUE_LEFT_MIDDLE_SCORE_POS    =
-            new TrcPose2D(0.0, 0.0, 0.0);
+            new TrcPose2D(46.5, 0.5*Field.fullTileInches, 90.0);              // (46.5, 11.77, 90.0)
         public static final TrcPose2D BLUE_LEFT_FAR_SCORE_POS       =
-            new TrcPose2D(0.0, 0.0, 0.0);
+            new TrcPose2D(58.5, 0.5*Field.fullTileInches, 90.0);              // (58.5, 11.77, 90.0)
 
         public static final TrcPose2D BLUE_RIGHT_CLOSE_SCORE_POS    =
-            new TrcPose2D(0.0, 0.0, 0.0);
+            new TrcPose2D(-34.5, 0.5*Field.fullTileInches, 0.0);              // (-34.5, 11.77, 0.0)
         public static final TrcPose2D BLUE_RIGHT_MIDDLE_SCORE_POS   =
-            new TrcPose2D(0.0, 0.0, 0.0);
+            new TrcPose2D(-46.5, 0.5*Field.fullTileInches, 0.0);              // (-46.5, 11.77, 0.0)
         public static final TrcPose2D BLUE_RIGHT_FAR_SCORE_POS      =
-            new TrcPose2D(0.0, 0.0, 0.0);
+            new TrcPose2D(-58.5, 0.5*Field.fullTileInches, 0.0);              // (-58.5, 11.77, 0.0)
 
         public static final TrcPose2D BLUE_LEFT_PARK_POS            =
-            new TrcPose2D(0.0, 0.0, 0.0);
+            new TrcPose2D(Field.halfFieldInches - 24.0, Field.halfFieldInches - 11.0, 90.0); // (46.62, 59.62, 90.0)
         public static final TrcPose2D BLUE_RIGHT_PARK_POS           =
-            new TrcPose2D(0.0, 0.0, 0.0);
+            new TrcPose2D(Field.halfFieldInches - 47.0, Field.halfFieldInches - 11.0, 90.0); // (23.62, 59.62, 90.0)
 
         public static final TrcPose2D[] BLUE_SIDE_DRIVE_TO_LEFT_SIDE_PATH =
         {
-            new TrcPose2D(0.0, 0.0, 0.0),
-            new TrcPose2D(0.0, 0.0, 0.0),
-            new TrcPose2D(0.0, 0.0, 0.0)
+            new TrcPose2D(-35.0, 42.0, 90.0),                                 // (-35.0, 42.0, 90.0)
+            new TrcPose2D(-5.0, 42.0, 90.0),                                  // (-5.0, 42.0, 90.0)
+            new TrcPose2D(30.0, 42.0, 90.0)                                   // (30.0, 42.0, 90.0)
         };
         public static final TrcPose2D[] BLUE_HIVE_DRIVE_TO_LEFT_SIDE_PATH =
         {
-            new TrcPose2D(0.0, 0.0, 0.0),
-            new TrcPose2D(0.0, 0.0, 0.0),
-            new TrcPose2D(0.0, 0.0, 0.0)
-        };
-        public static final TrcPose2D[] BLUE_SIDE_DRIVE_TO_RIGHT_SIDE_PATH =
-        {
-            new TrcPose2D(0.0, 0.0, 0.0),
-            new TrcPose2D(0.0, 0.0, 0.0),
-            new TrcPose2D(0.0, 0.0, 0.0)
-        };
-        public static final TrcPose2D[] BLUE_HIVE_DRIVE_TO_RIGHT_SIDE_PATH =
-        {
-            new TrcPose2D(0.0, 0.0, 0.0),
-            new TrcPose2D(0.0, 0.0, 0.0),
-            new TrcPose2D(0.0, 0.0, 0.0)
+            new TrcPose2D(-35.0, 0.0, 90.0),                                  // (-35.0, 0.0, 90.0)
+            new TrcPose2D(0.0, 0.0, 90.0),                                    // (0.0, 0.0, 90.0)
+            new TrcPose2D(30.0, 0.0, 90.0)                                    // (30.0, 0.0, 90.0)
         };
 
     }   //class Game
