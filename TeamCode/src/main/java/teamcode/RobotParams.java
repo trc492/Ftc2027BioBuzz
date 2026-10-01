@@ -61,7 +61,7 @@ public class RobotParams
         public static final boolean useVision                   = true;
         public static final boolean showVisionStatus            = true;
         public static final boolean visionRelocalizeEnabled     = false;
-        public static final boolean useLimelightVision          = true;
+        public static final boolean useLimelightVision          = false;
         public static final boolean useWebCam                   = true;
         public static final boolean useWebcamAprilTagVision     = true;
         public static final boolean useWebcamColorBlobVision    = false;
@@ -72,7 +72,7 @@ public class RobotParams
         // Subsystem Switches
         public static final boolean useSubsystems               = true;
         // Drive Base Subsystem
-        public static final boolean useDriveBase                = false;
+        public static final boolean useDriveBase                = true;
         public static final boolean showDriveBaseStatus         = false;
         public static final boolean showPidDrive                = false;
         public static final boolean showDriveBaseGraph          = false;

@@ -258,7 +258,7 @@ public class Robot
             if (vision.isLimelightVisionEnabled())
             {
                 globalTracer.traceInfo(moduleName, "Disabling LimelightVision.");
-                vision.setLimelightVisionEnabled(Vision.LimelightPipelineType.AprilTag, false);
+                vision.setLimelightVisionEnabled(null);
             }
 
             if (vision.isAprilTagWebcamVisionEnabled())

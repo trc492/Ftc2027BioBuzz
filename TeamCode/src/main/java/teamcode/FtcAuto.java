@@ -389,12 +389,12 @@ public class FtcAuto extends FtcOpMode
                 if (!RobotParams.Preferences.useWebcamAprilTagVision)
                 {
                     robot.globalTracer.traceInfo(moduleName, "Enabling LimelightVision for AprilTag.");
-                    robot.vision.setLimelightVisionEnabled(Vision.LimelightPipelineType.AprilTag, true);
+                    robot.vision.setLimelightVisionEnabled(Vision.LimelightPipelineType.AprilTag);
                 }
                 else
                 {
                     robot.globalTracer.traceInfo(moduleName, "Enabling LimelightVision for ColorBlob.");
-                    robot.vision.setLimelightVisionEnabled(Vision.LimelightPipelineType.ColorBlob, true);
+                    robot.vision.setLimelightVisionEnabled(Vision.LimelightPipelineType.ColorBlob);
                 }
             }
 

@@ -138,7 +138,7 @@ public class FtcTeleOp extends FtcOpMode
             else if (robot.vision.limelightVision != null)
             {
                 robot.globalTracer.traceInfo(moduleName, "Enabling LimelightVision for AprilTag.");
-                robot.vision.setLimelightVisionEnabled(Vision.LimelightPipelineType.AprilTag, true);
+                robot.vision.setLimelightVisionEnabled(Vision.LimelightPipelineType.AprilTag);
             }
         }
         //

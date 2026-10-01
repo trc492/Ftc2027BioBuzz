@@ -201,7 +201,7 @@ public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
                 else if (robot.vision != null && robot.vision.limelightVision != null)
                 {
                     tracer.traceInfo(moduleName, "***** Using AprilTag Vision.");
-                    robot.vision.setLimelightPipeline(Vision.LimelightPipelineType.AprilTag);
+                    robot.vision.setLimelightVisionEnabled(Vision.LimelightPipelineType.AprilTag);
                     visionExpiredTime = null;
                     sm.setState(State.FIND_APRILTAG);
                 }

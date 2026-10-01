@@ -349,7 +349,7 @@ public class FtcTest extends FtcTeleOp
                     if (robot.vision.limelightVision != null)
                     {
                         robot.globalTracer.traceInfo(moduleName, "Enabling ColorBlobVision for Limelight.");
-                        robot.vision.setLimelightVisionEnabled(Vision.LimelightPipelineType.ColorBlob, true);
+                        robot.vision.setLimelightVisionEnabled(Vision.LimelightPipelineType.ColorBlob);
                     }
 //
 //                    if (robot.vision.colorBlobWebcamVision != null)
@@ -743,8 +743,10 @@ public class FtcTest extends FtcTeleOp
                         {
                             int pipelineIndex = (robot.vision.limelightVision.getPipeline() + 1) %
                                                 Vision.NUM_LIMELIGHT_PIPELINES;
-                            robot.vision.limelightVision.setPipeline(pipelineIndex);
-                            robot.globalTracer.traceInfo(moduleName, "Switch Limelight pipeline to " + pipelineIndex);
+                            Vision.LimelightPipelineType pipelineType =
+                                Vision.LimelightPipelineType.fromId(pipelineIndex);
+                            robot.vision.setLimelightVisionEnabled(pipelineType);
+                            robot.globalTracer.traceInfo(moduleName, "Switch Limelight pipeline to " + pipelineType);
                         }
 //                        else if (robot.vision.colorBlobWebcamVision != null)
 //                        {

@@ -209,7 +209,7 @@ public class TaskAutoPickup extends TrcAutoTask<TaskAutoPickup.State>
                 else if (robot.vision != null && robot.vision.limelightVision != null)
                 {
                     tracer.traceInfo(moduleName, "***** Using Limelight ColorBlob Vision.");
-                    robot.vision.setLimelightPipeline(Vision.LimelightPipelineType.ColorBlob);
+                    robot.vision.setLimelightVisionEnabled(Vision.LimelightPipelineType.ColorBlob);
                     visionExpiredTime = null;
                     sm.setState(State.FIND_OBJ);
                 }

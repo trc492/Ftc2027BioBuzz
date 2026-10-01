@@ -198,7 +198,6 @@ public class Vision
                 tracer.traceInfo(moduleName, "Starting LimelightVision for ColorBlob...");
                 limelightVision = new FtcLimelightVision(
                     camInfo, this::getLimelightTargetKnownWidth, this::getLimelightTargetGroundOffset);
-                setLimelightPipeline(LimelightPipelineType.ColorBlob);
             }
             else if (camInfo == aprilTagWebcamInfo && RobotParams.Preferences.useWebCam &&
                      RobotParams.Preferences.useWebcamAprilTagVision)
@@ -350,21 +349,26 @@ public class Vision
     /**
      * This method enables/disables Limelight vision for the specified pipeline.
      *
-     * @param pipelineType specifies the limelight pipeline type to be selected, ignore if disabled.
-     * @param enabled specifies true to enable, false to disable.
+     * @param pipelineType specifies the limelight pipeline type to be enabled, null to disable.
      */
-    public void setLimelightVisionEnabled(LimelightPipelineType pipelineType, boolean enabled)
+    public void setLimelightVisionEnabled(LimelightPipelineType pipelineType)
     {
-        if (limelightVision != null && enabled ^ limelightVision.isVisionEnabled())
+        if (limelightVision != null)
         {
-            if (enabled)
+            if (pipelineType == null)
             {
-                setLimelightPipeline(pipelineType);
+                limelightVision.setVisionEnabled(-1);
+                limelightVision.setStatusResultType(null);
+                tracer.traceInfo(moduleName, "Disable Limelight Vision.");
             }
-            limelightVision.setVisionEnabled(enabled);
-            tracer.traceInfo(
-                moduleName, "Pipeline %s is %s: running=%s",
-                pipelineType, enabled? "enabled": "disabled", limelightVision.limelight.isRunning());
+            else
+            {
+                limelightVision.setVisionEnabled(pipelineType.id);
+                limelightVision.setStatusResultType(
+                    pipelineType == LimelightPipelineType.AprilTag? FtcLimelightVision.ResultType.Fiducial:
+                    pipelineType == LimelightPipelineType.ColorBlob? FtcLimelightVision.ResultType.Python: null);
+                tracer.traceInfo(moduleName, "Enable Limelight Vision for " + pipelineType);
+            }
         }
     }   //setLimelightVisionEnabled
 
@@ -377,22 +381,6 @@ public class Vision
     {
         return limelightVision != null && limelightVision.isVisionEnabled();
     }   //isLimelightVisionEnabled
-
-    /**
-     * This method sets the Limelight pipeline.
-     *
-     * @param pipelineType specifies the pipeline type.
-     */
-    public void setLimelightPipeline(LimelightPipelineType pipelineType)
-    {
-        if (limelightVision != null && limelightVision.isVisionEnabled())
-        {
-            limelightVision.setPipeline(pipelineType.id);
-            limelightVision.setStatusResultType(
-                pipelineType == LimelightPipelineType.AprilTag? FtcLimelightVision.ResultType.Fiducial:
-                pipelineType == LimelightPipelineType.ColorBlob? FtcLimelightVision.ResultType.Python: null);
-        }
-    }   //setLimelightPipeline
 
     /**
      * This method calls Limelight vision to detect the object.
@@ -807,7 +795,8 @@ public class Vision
      */
     private Double getLimelightTargetKnownWidth(Object targetType)
     {
-        ColorBlobType colorBlobType = ColorBlobType.fromId((int) targetType);
+        double targetId = (Double) targetType;
+        ColorBlobType colorBlobType = ColorBlobType.fromId((int) targetId);
         Double width;
 
         switch (colorBlobType)
@@ -833,27 +822,13 @@ public class Vision
      * This method is called to get the target offset from ground so that vision can accurately calculate the
      * target position from the camera.
      *
-     * @param targetType specifies the detected target type.
+     * @param targetId specifies the detected target ID.
      * @return target ground offset in inches.
      */
-    private double getLimelightTargetGroundOffset(Object targetType)
+    private double getLimelightTargetGroundOffset(Object targetId)
     {
-        FtcLimelightVision.ResultType resultType = (FtcLimelightVision.ResultType) targetType;
-        double offset;
-
-        switch (resultType)
-        {
-            case Fiducial:
-                offset = RobotParams.Game.APRILTAG_CLUSTER_Z;
-                break;
-
-            case Python:
-            default:
-                offset = 0.0;
-                break;
-        }
-
-        return offset;
+        // If targetId is an integer, it's the AprilTag ID, otherwise, it's either pollen or nectar ID string.
+        return targetId instanceof Integer? RobotParams.Game.APRILTAG_CLUSTER_Z: 0.0;
     }   //getLimelightTargetGroundOffset
 
     /**
