@@ -115,72 +115,115 @@ public class RobotParams
         //
         // AprilTag locations.
         //
-        public static class HiveAprilTags
+        public static class HiveCluster
         {
             String name;
             TrcPose3D trcPose3d;
             int[] aprilTagIds;
 
-            HiveAprilTags(String name, TrcPose3D pose, int[] aprilTagIds)
+            HiveCluster(String name, TrcPose3D pose, int[] aprilTagIds)
             {
                 this.name = name;
                 this.trcPose3d = pose;
                 this.aprilTagIds = aprilTagIds;
-            }   //HiveAprilTags
+            }   //HiveCluster
 
             @NonNull
             public String toString()
             {
                 return "name=" + name + ", pose=" + trcPose3d + ", aprilTagIds=" + Arrays.toString(aprilTagIds);
             }   //toString
-        }   //class HiveAprilTags
+        }   //class HiveCluster
 
         private static final double APRILTAG_CLUSTER_X          = 13.106;
         private static final double APRILTAG_CLUSTER_Y          = 12.75;
         public static final double APRILTAG_CLUSTER_Z           = 49.787;
-        public static final HiveAprilTags redLeftHiveAprilTags  =
-            new HiveAprilTags(
-                LEDIndicator.RED_LEFT_HIVE,
-                new TrcPose3D(-APRILTAG_CLUSTER_X, -APRILTAG_CLUSTER_Y, APRILTAG_CLUSTER_Z),
+        public static final double APRILTAG_PITCH_UP            = -60.0;    // Down is -120.0
+        public static final double APRILTAG_YAW_AUDIENCE        = 90.0;
+        public static final double APRILTAG_YAW_SCORING         = -90.0;
+        public static final double HIVE_HEIGHT_UP_THRESHOLD     = 48.0;
+
+        public static final HiveCluster redScoringCluster  =
+            new HiveCluster(
+                LEDIndicator.RED_SCORING_HIVE,
+                new TrcPose3D(
+                    -APRILTAG_CLUSTER_X, -APRILTAG_CLUSTER_Y, APRILTAG_CLUSTER_Z,
+                    APRILTAG_PITCH_UP, 0.0, APRILTAG_YAW_SCORING),
                 new int[] {30, 31, 32, 33});
-        public static final HiveAprilTags redRightHiveAprilTags =
-            new HiveAprilTags(
-                LEDIndicator.RED_RIGHT_HIVE,
-                new TrcPose3D(APRILTAG_CLUSTER_X, -APRILTAG_CLUSTER_Y, APRILTAG_CLUSTER_Z),
+        public static final HiveCluster redAudienceCluster =
+            new HiveCluster(
+                LEDIndicator.RED_AUDIENCE_HIVE,
+                new TrcPose3D(
+                    APRILTAG_CLUSTER_X, -APRILTAG_CLUSTER_Y, APRILTAG_CLUSTER_Z,
+                    APRILTAG_PITCH_UP, 0.0, APRILTAG_YAW_AUDIENCE),
                 new int[] {34, 35, 36, 37});
-        public static final HiveAprilTags blueLeftHiveAprilTags =
-            new HiveAprilTags(
-                LEDIndicator.BLUE_LEFT_HIVE,
-                new TrcPose3D(APRILTAG_CLUSTER_X, APRILTAG_CLUSTER_Y, APRILTAG_CLUSTER_Z),
+        public static final HiveCluster blueAudienceCluster =
+            new HiveCluster(
+                LEDIndicator.BLUE_AUDIENCE_HIVE,
+                new TrcPose3D(
+                    APRILTAG_CLUSTER_X, APRILTAG_CLUSTER_Y, APRILTAG_CLUSTER_Z,
+                    APRILTAG_PITCH_UP, 0.0, APRILTAG_YAW_AUDIENCE),
                 new int[] {38, 39, 40, 41});
-        public static final HiveAprilTags blueRightHiveAprilTags=
-            new HiveAprilTags(
-                LEDIndicator.BLUE_RIGHT_HIVE,
-                new TrcPose3D(-APRILTAG_CLUSTER_X, APRILTAG_CLUSTER_Y, APRILTAG_CLUSTER_Z),
+        public static final HiveCluster blueScoringCluster=
+            new HiveCluster(
+                LEDIndicator.BLUE_SCORING_HIVE,
+                new TrcPose3D(
+                    -APRILTAG_CLUSTER_X, APRILTAG_CLUSTER_Y, APRILTAG_CLUSTER_Z,
+                    APRILTAG_PITCH_UP, 0.0, APRILTAG_YAW_SCORING),
                 new int[] {42, 43, 44, 45});
+
+        /**
+         * This method returns the cluster 3D field pose matching the given cluster name.
+         *
+         * @param clusterName specifies the cluster name to match.
+         * @return 3D cluster field pose.
+         */
+        public static TrcPose3D getClusterPose(String clusterName)
+        {
+            HiveCluster hiveCluster = null;
+
+            if (clusterName.equals(redScoringCluster.name))
+            {
+                hiveCluster = redScoringCluster;
+            }
+            else if (clusterName.equals(redAudienceCluster.name))
+            {
+                hiveCluster = redAudienceCluster;
+            }
+            else if (clusterName.equals(blueAudienceCluster.name))
+            {
+                hiveCluster = blueAudienceCluster;
+            }
+            else if (clusterName.equals(blueScoringCluster.name))
+            {
+                hiveCluster = blueScoringCluster;
+            }
+
+            return hiveCluster != null? hiveCluster.trcPose3d: null;
+        }   //getClusterPose
 
         /**
          * This method checks if the given AprilTag ID is part of the given Hive cluster.
          *
-         * @param hiveAprilTags specifies the hive cluster.
+         * @param hiveCluster specifies the hive cluster.
          * @param aprilTagId specifies the AprilTags to match.
          * @return hive cluster name if it has a match, null if no match.
          */
-        private static String matchHiveAprilTagIds(HiveAprilTags hiveAprilTags, int aprilTagId)
+        private static String matchHiveCluster(HiveCluster hiveCluster, int aprilTagId)
         {
             String clusterName = null;
 
-            for (int i = 0; i < hiveAprilTags.aprilTagIds.length; i++)
+            for (int i = 0; i < hiveCluster.aprilTagIds.length; i++)
             {
-                if (aprilTagId == hiveAprilTags.aprilTagIds[i])
+                if (aprilTagId == hiveCluster.aprilTagIds[i])
                 {
-                    clusterName = hiveAprilTags.name;
+                    clusterName = hiveCluster.name;
                     break;
                 }
             }
 
             return clusterName;
-        }   //matchHiveAprilTagIds
+        }   //matchHiveCluster
 
         /**
          * This method matches the give AprilTag ID to the AprilTag clusters and return the corresponding cluster name.
@@ -188,27 +231,27 @@ public class RobotParams
          * @param aprilTagId specifies the AprilTag ID to match.
          * @return name of the matching AprilTag cluster.
          */
-        public static String getAprilTagClusterName(int aprilTagId)
+        public static String getClusterName(int aprilTagId)
         {
-            String clusterName = matchHiveAprilTagIds(redLeftHiveAprilTags, aprilTagId);
+            String clusterName = matchHiveCluster(redScoringCluster, aprilTagId);
 
             if (clusterName == null)
             {
-                clusterName = matchHiveAprilTagIds(redRightHiveAprilTags, aprilTagId);
+                clusterName = matchHiveCluster(redAudienceCluster, aprilTagId);
             }
 
             if (clusterName == null)
             {
-                clusterName = matchHiveAprilTagIds(blueLeftHiveAprilTags, aprilTagId);
+                clusterName = matchHiveCluster(blueAudienceCluster, aprilTagId);
             }
 
             if (clusterName == null)
             {
-                clusterName = matchHiveAprilTagIds(blueRightHiveAprilTags, aprilTagId);
+                clusterName = matchHiveCluster(blueScoringCluster, aprilTagId);
             }
 
             return clusterName;
-        }   //getAprilTagClusterName
+        }   //getClusterName
         //
         // Robot starting locations.
         //

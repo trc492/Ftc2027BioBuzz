@@ -25,8 +25,6 @@ package teamcode.vision;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
-import org.firstinspires.ftc.robotcore.external.navigation.Position;
 import org.firstinspires.ftc.vision.VisionProcessor;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
@@ -63,11 +61,11 @@ public class Vision
     public static final TrcVision.CameraInfo limelightInfo = new TrcVision.CameraInfo()
         .setCameraInfo("Limelight3a", 640, 480)
         .setCameraFOV(54.505, 42.239)
-        .setCameraPose(0.0, 0.0, 16.361, 0.0, 18.0, 0.0);
+        .setCameraPose(0.0, 0.0, 16.361, 18.0, 10.0, 0.0);
     // AprilTag webcam properties
     public static final TrcVision.CameraInfo aprilTagWebcamInfo = new TrcVision.CameraInfo()
         .setCameraInfo("Webcam 1", 640, 480)
-        .setCameraPose(-4.25, 5.5, 10.608, -2.0, -32.346629699, 0.0);
+        .setCameraPose(0.0, 0.0, 17.0, 18.0, 0.0, 0.0);
 //    // ColorBlob webcam properties
 //    public static final TrcVision.CameraInfo colorBlobWebcamInfo = new TrcVision.CameraInfo()
 //        .setCameraInfo("Webcam 2", 640, 480)
@@ -409,7 +407,7 @@ public class Vision
                 switch (pipelineType)
                 {
                     case AprilTag:
-                        targetName = RobotParams.Game.getAprilTagClusterName((int) targetInfo.objId);
+                        targetName = RobotParams.Game.getClusterName((int) targetInfo.objId);
                         if (robot.ledIndicator != null)
                         {
                             robot.ledIndicator.setAprilTagPatternsOff();
@@ -503,7 +501,7 @@ public class Vision
             int id = ((AprilTagSingleDetection)aprilTagInfo.aprilTagDetection).id;
             robot.ledIndicator.setAprilTagPatternsOff();
             robot.ledIndicator.setStatusPattern(
-                RobotParams.Game.getAprilTagClusterName(id), true);
+                RobotParams.Game.getClusterName(id), true);
         }
 
         if (lineNum != -1)
@@ -541,6 +539,27 @@ public class Vision
 
         return aprilTagInfo;
     }   //getWebcamDetectedAprilTag
+
+    /**
+     * Determines whether the active hive cluster is tipped up or down.
+     * Evaluates the tag's true transformed height in robot space,
+     * ensuring immunity to camera angles and distance shifts.
+     *
+     * @return true if the hive is tipped UP, false if it is tipped DOWN.
+     */
+    public boolean isHiveTippedUp(FtcVisionAprilTag.TargetInfo targetInfo)
+    {
+        boolean tippedUp = true; // Default fallback state
+
+        if (targetInfo.aprilTagDetection.ftcPose != null)
+        {
+            TrcPose3D targetPose3D = targetInfo.cameraInfo.camPose.addRelativePose(
+                FtcVisionAprilTag.ftcPoseToTrcPose3D(targetInfo.aprilTagDetection.ftcPose));
+            tippedUp = targetPose3D.z > RobotParams.Game.HIVE_HEIGHT_UP_THRESHOLD;
+        }
+
+        return tippedUp;
+    }   //isHiveTippedUp
 
 //    /**
 //     * This method enables/disables ColorBlob Webcam Vision for the specified ColorBlob type.
@@ -681,62 +700,12 @@ public class Vision
 //    }   //getWebcamDetectedColorBlob
 
     /**
-     * This method calculates the robot's absolute field location with the detected AprilTagInfo.
-     *
-     * @param aprilTagInfo specifies the detected AprilTag info.
-     * @param camPose3d specifies the camera pose on the robot, can be null if not provided in which case the returned
-     *        pose is the camera field pose.
-     * @return robot field location.
-     */
-    public TrcPose2D getRobotFieldPose(FtcVisionAprilTag.TargetInfo aprilTagInfo, TrcPose3D camPose3d)
-    {
-        TrcPose2D robotPose = null;
-
-        if (aprilTagInfo != null && aprilTagInfo.aprilTagDetection.robotPose != null)
-        {
-            Pose3D cameraFieldPose3d = aprilTagInfo.aprilTagDetection.robotPose;
-            Position position = cameraFieldPose3d.getPosition();
-            double ftcYaw = cameraFieldPose3d.getOrientation().getYaw();
-
-            if (camPose3d != null)
-            {
-                double robotFtcYawDeg = ftcYaw + camPose3d.yaw;
-                double robotFtcYawRad = Math.toRadians(robotFtcYawDeg);
-                double cosYaw = Math.cos(robotFtcYawRad);
-                double sinYaw = Math.sin(robotFtcYawRad);
-                double robotToCamFieldX = camPose3d.x * sinYaw + camPose3d.y * cosYaw;
-                double robotToCamFieldY = -camPose3d.x * cosYaw + camPose3d.y * sinYaw;
-                double robotFieldX = position.x - robotToCamFieldX;
-                double robotFieldY = position.y - robotToCamFieldY;
-                double robotTrcHeading = (90.0 - ftcYaw) - camPose3d.yaw;
-
-                robotPose = new TrcPose2D(robotFieldX, robotFieldY, robotTrcHeading);
-            }
-            else
-            {
-                // If camPose3d is null, return the raw camera field pose translated to TrcLib convention
-                robotPose = new TrcPose2D(position.x, position.y, 90.0 - ftcYaw);
-            }
-
-            tracer.traceInfo(
-                moduleName,
-                "robotPose3d=" + aprilTagInfo.aprilTagDetection.robotPose +
-                    ", camPose3d=" + camPose3d +
-                    ", trcRobotPose=" + robotPose);
-        }
-
-        return robotPose;
-    }   //getRobotFieldPose
-
-    /**
      * This method uses vision to find an AprilTag and uses the AprilTag's absolute field location and its relative
      * position from the camera to calculate the robot's absolute field location.
      *
-     * @param camPose3d specifies the camera pose on the robot, can be null if not provided in which case the returned
-     *        pose is the camera field pose.
      * @return robot field location.
      */
-    public TrcPose2D getRobotFieldPose(TrcPose3D camPose3d)
+    public TrcPose2D getRobotFieldPose()
     {
         TrcPose2D robotPose = null;
 
@@ -747,7 +716,8 @@ public class Vision
 
             if (aprilTagInfo != null)
             {
-                robotPose = getRobotFieldPose(aprilTagInfo, camPose3d);
+                TrcPose3D clusterPose = RobotParams.Game.getClusterPose(aprilTagInfo.label);
+                robotPose = aprilTagInfo.getRobotPose(clusterPose);
             }
         }
         else if (isLimelightVisionEnabled() &&
@@ -758,7 +728,7 @@ public class Vision
 
             if (aprilTagInfo != null)
             {
-                robotPose = aprilTagInfo.getRobotPose();
+                robotPose = aprilTagInfo.getRobotPose(null);
             }
         }
 
@@ -827,6 +797,7 @@ public class Vision
      */
     private double getLimelightTargetGroundOffset(Object targetId)
     {
+        // TODO: Fix this code to return true height of Cluster. Should we???
         // If targetId is an integer, it's the AprilTag ID, otherwise, it's either pollen or nectar ID string.
         return targetId instanceof Integer? RobotParams.Game.APRILTAG_CLUSTER_Z: 0.0;
     }   //getLimelightTargetGroundOffset

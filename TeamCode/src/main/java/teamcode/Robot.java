@@ -363,6 +363,7 @@ public class Robot
         double currTimestampSec = System.nanoTime()/1_000_000_000.0;
         trcVisionRelocalize.addTimedPose(currTimestampSec, robotPose);
 
+        //TODO: fix this, add code to check tipping state.
         String visionId = null;
         TrcPose2D visionPose = null;
         double visionTimestampSec = 0.0;
@@ -373,7 +374,7 @@ public class Robot
             if (aprilTagInfo != null)
             {
                 visionId = aprilTagInfo.label;
-                visionPose = aprilTagInfo.getRobotPose();
+                visionPose = aprilTagInfo.getRobotPose(null);
                 visionTimestampSec = aprilTagInfo.timestampSec;
             }
         }
@@ -391,8 +392,8 @@ public class Robot
             if (aprilTagInfo != null)
             {
                 int aprilTagId = (int) aprilTagInfo.objId;
-                visionId = RobotParams.Game.getAprilTagClusterName(aprilTagId);
-                visionPose = aprilTagInfo.getRobotPose();
+                visionId = RobotParams.Game.getClusterName(aprilTagId);
+                visionPose = aprilTagInfo.getRobotPose(null);
                 visionTimestampSec = aprilTagInfo.timestampSec;
             }
         }
@@ -445,14 +446,14 @@ public class Robot
         if (FtcAuto.autoChoices.alliance == FtcAuto.Alliance.Red)
         {
             goalFieldPose = robotFieldPose.x < 0.0?
-                RobotParams.Game.redLeftHiveAprilTags.trcPose3d.toTrcPose2D():
-                RobotParams.Game.redRightHiveAprilTags.trcPose3d.toTrcPose2D();
+                RobotParams.Game.redScoringCluster.trcPose3d.toTrcPose2D():
+                RobotParams.Game.redAudienceCluster.trcPose3d.toTrcPose2D();
         }
         else
         {
             goalFieldPose = robotFieldPose.x < 0.0?
-                RobotParams.Game.blueRightHiveAprilTags.trcPose3d.toTrcPose2D():
-                RobotParams.Game.blueLeftHiveAprilTags.trcPose3d.toTrcPose2D();
+                RobotParams.Game.blueScoringCluster.trcPose3d.toTrcPose2D():
+                RobotParams.Game.blueAudienceCluster.trcPose3d.toTrcPose2D();
         }
 
         shooterFieldPose = robotFieldPose.addRelativePose(Shooter.robotToShooterPose);
