@@ -560,11 +560,9 @@ public class Vision
     {
         boolean tippedUp = true; // Default fallback state
 
-        if (targetInfo.aprilTagDetection.ftcPose != null)
+        if (targetInfo.targetPose3d != null)
         {
-            TrcPose3D targetPose3D = targetInfo.cameraInfo.camPose.addRelativePose(
-                FtcVisionAprilTag.ftcPoseToTrcPose3D(targetInfo.aprilTagDetection.ftcPose));
-            tippedUp = targetPose3D.z > RobotParams.Game.HIVE_HEIGHT_UP_THRESHOLD;
+            tippedUp = targetInfo.targetPose3d.z > RobotParams.Game.HIVE_HEIGHT_UP_THRESHOLD;
         }
 
         return tippedUp;
