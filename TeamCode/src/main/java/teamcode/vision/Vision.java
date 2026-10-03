@@ -22,6 +22,8 @@
 
 package teamcode.vision;
 
+import androidx.annotation.NonNull;
+
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
@@ -38,12 +40,16 @@ import ftclib.vision.FtcEocvColorBlobProcessor;
 import ftclib.vision.FtcLimelightVision;
 import ftclib.vision.FtcVision;
 import ftclib.vision.FtcVisionAprilTag;
+import teamcode.FtcAuto;
 import teamcode.Robot;
 import teamcode.RobotParams;
 import teamcode.indicators.LEDIndicator;
 import trclib.pathdrive.TrcPose2D;
 import trclib.pathdrive.TrcPose3D;
 import trclib.robotcore.TrcDbgTrace;
+import trclib.robotcore.TrcEvent;
+import trclib.sensor.TrcTrigger;
+import trclib.sensor.TrcTriggerDigitalSource;
 import trclib.vision.TrcOpenCvColorBlobPipeline;
 import trclib.vision.TrcVision;
 
@@ -175,6 +181,9 @@ public class Vision
 //    private FtcEocvColorBlobProcessor colorBlobWebcamProcessor;
     public FtcVision ftcVision;
 
+    private boolean lastHiveTippedUp = true;
+    private final TrcTriggerDigitalSource hiveTipTrigger;
+
     /**
      * Constructor: Create an instance of the object.
      *
@@ -256,6 +265,7 @@ public class Vision
                 ftcVision.setProcessorEnabled(processor, false);
             }
         }
+        hiveTipTrigger = new TrcTriggerDigitalSource(moduleName + ".hiveTipTrigger", this::getHiveTippedState);
 
         FtcDashboard.getInstance().addStatusUpdate(moduleName, this::updateStatus);
     }   //Vision
@@ -560,6 +570,45 @@ public class Vision
 
         return tippedUp;
     }   //isHiveTippedUp
+
+    private boolean getHiveTippedState()
+    {
+        if (aprilTagWebcamVision != null)
+        {
+            String clusterName = getClusterName();
+            FtcVisionAprilTag.TargetInfo targetInfo = aprilTagWebcamVision.getBestDetectedCluster(clusterName, null);
+            if (targetInfo != null)
+            {
+                lastHiveTippedUp = isHiveTippedUp(targetInfo);
+            }
+        }
+        return lastHiveTippedUp;
+    }
+
+    private String getClusterName() {
+        String clusterName;
+        FtcAuto.Alliance alliance = FtcAuto.autoChoices.alliance;
+        TrcPose2D robotPose = robot.robotBase.driveBase.getFieldPosition();
+        if (robotPose.x < 0)
+        {
+            clusterName = alliance == FtcAuto.Alliance.Red ? LEDIndicator.RED_SCORING_HIVE : LEDIndicator.BLUE_SCORING_HIVE;
+        }
+        else
+        {
+            clusterName = alliance == FtcAuto.Alliance.Red ? LEDIndicator.RED_AUDIENCE_HIVE : LEDIndicator.BLUE_AUDIENCE_HIVE;
+        }
+        return clusterName;
+    }
+
+    public void enableHiveTipTrigger(TrcEvent event)
+    {
+        hiveTipTrigger.enableTrigger(TrcTrigger.TriggerMode.OnActive, event);
+    }
+
+    public void disableHiveTipTrigger()
+    {
+        hiveTipTrigger.disableTrigger();
+    }
 
 //    /**
 //     * This method enables/disables ColorBlob Webcam Vision for the specified ColorBlob type.
