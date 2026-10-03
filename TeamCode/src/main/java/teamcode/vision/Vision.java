@@ -559,10 +559,11 @@ public class Vision
     public boolean isHiveTippedUp(FtcVisionAprilTag.TargetInfo targetInfo)
     {
         boolean tippedUp = true; // Default fallback state
+        TrcPose3D targetPose3d = targetInfo.getTargetPose3d();
 
-        if (targetInfo.targetPose3d != null)
+        if (targetPose3d != null)
         {
-            tippedUp = targetInfo.targetPose3d.z > RobotParams.Game.HIVE_HEIGHT_UP_THRESHOLD;
+            tippedUp = targetPose3d.z > RobotParams.Game.HIVE_HEIGHT_UP_THRESHOLD;
         }
 
         return tippedUp;
