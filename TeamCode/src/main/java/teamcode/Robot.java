@@ -374,7 +374,7 @@ public class Robot
             if (aprilTagInfo != null)
             {
                 visionId = aprilTagInfo.label;
-                visionPose = aprilTagInfo.getRobotPose(null);
+                visionPose = aprilTagInfo.getRobotPose();
                 visionTimestampSec = aprilTagInfo.timestampSec;
             }
         }
@@ -393,7 +393,7 @@ public class Robot
             {
                 int aprilTagId = (int) aprilTagInfo.objId;
                 visionId = RobotParams.Game.getClusterName(aprilTagId);
-                visionPose = aprilTagInfo.getRobotPose(null);
+                visionPose = aprilTagInfo.getRobotPose();
                 visionTimestampSec = aprilTagInfo.timestampSec;
             }
         }

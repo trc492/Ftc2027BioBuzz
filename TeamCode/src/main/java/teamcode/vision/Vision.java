@@ -203,7 +203,7 @@ public class Vision
             {
                 tracer.traceInfo(moduleName, "Starting LimelightVision for ColorBlob...");
                 limelightVision = new FtcLimelightVision(
-                    camInfo, this::getLimelightTargetKnownWidth, this::getLimelightTargetGroundOffset);
+                    camInfo, null, this::getLimelightTargetKnownWidth, this::getLimelightTargetGroundOffset);
             }
             else if (camInfo == aprilTagWebcamInfo && RobotParams.Preferences.useWebCam &&
                      RobotParams.Preferences.useWebcamAprilTagVision)
@@ -217,7 +217,7 @@ public class Vision
                     .setDrawCubeProjectionEnabled(false)
                     .setOutputUnits(DistanceUnit.INCH, AngleUnit.DEGREES);
                 aprilTagWebcamVision = new FtcVisionAprilTag(
-                    aprilTagParams, AprilTagProcessor.TagFamily.TAG_36h11, camInfo);
+                    aprilTagParams, AprilTagProcessor.TagFamily.TAG_36h11, camInfo, this::getClusterFieldPose);
                 aprilTagWebcamProcessor = aprilTagWebcamVision.getVisionProcessor();
                 visionProcessorsList.add(aprilTagWebcamProcessor);
             }
@@ -270,7 +270,7 @@ public class Vision
     }   //Vision
 
     /**
-     * This method closes the vision portal and is normally called at the end of an opmode.
+     * This method closes the vision portal and is normally called at the end of an OpMode.
      */
     public void close()
     {
@@ -334,7 +334,7 @@ public class Vision
 //    }   //setActiveWebcam
 
     /**
-     * This method displays the exposure settings on the dashboard. This helps tuning camera exposure.
+     * This method displays the exposure settings on the dashboard. This will help tuning camera exposure.
      *
      * @param lineNum specifies the dashboard line number to display the info.
      */
@@ -537,7 +537,7 @@ public class Vision
         if (aprilTagInfo != null && robot.ledIndicator != null)
         {
             robot.ledIndicator.setAprilTagPatternsOff();
-            robot.ledIndicator.setStatusPattern((String) aprilTagInfo.label, true);
+            robot.ledIndicator.setStatusPattern(aprilTagInfo.label, true);
         }
 
         if (lineNum != -1)
@@ -548,6 +548,36 @@ public class Vision
 
         return aprilTagInfo;
     }   //getWebcamDetectedAprilTag
+
+    /**
+     * This method returns the 3D field pose of the AprilTag cluster detected.
+     *
+     * @param targetInfo specifies target info that contains the detected AprilTag cluster name.
+     * @return 3D field pose of the AprilTag cluster.
+     */
+    private TrcPose3D getClusterFieldPose(TrcVision.TargetInfo targetInfo)
+    {
+        TrcPose3D fieldPose = null;
+
+        if (targetInfo.label.equals(LEDIndicator.RED_AUDIENCE_HIVE))
+        {
+            fieldPose = RobotParams.Game.redAudienceCluster.trcPose3d;
+        }
+        else if (targetInfo.label.equals(LEDIndicator.RED_SCORING_HIVE))
+        {
+            fieldPose = RobotParams.Game.redScoringCluster.trcPose3d;
+        }
+        else if (targetInfo.label.equals(LEDIndicator.BLUE_AUDIENCE_HIVE))
+        {
+            fieldPose = RobotParams.Game.blueAudienceCluster.trcPose3d;
+        }
+        else if (targetInfo.label.equals(LEDIndicator.BLUE_SCORING_HIVE))
+        {
+            fieldPose = RobotParams.Game.blueScoringCluster.trcPose3d;
+        }
+
+        return fieldPose;
+    }   //getClusterFieldPose
 
     /**
      * Determines whether the active hive cluster is tipped up or down.
@@ -763,8 +793,7 @@ public class Vision
 
             if (aprilTagInfo != null)
             {
-                TrcPose3D clusterPose = RobotParams.Game.getClusterPose(aprilTagInfo.label);
-                robotPose = aprilTagInfo.getRobotPose(clusterPose);
+                robotPose = aprilTagInfo.getRobotPose();
             }
         }
         else if (isLimelightVisionEnabled() &&
@@ -775,7 +804,7 @@ public class Vision
 
             if (aprilTagInfo != null)
             {
-                robotPose = aprilTagInfo.getRobotPose(null);
+                robotPose = aprilTagInfo.getRobotPose();
             }
         }
 
@@ -890,7 +919,7 @@ public class Vision
     }   //colorBlobFilter
 
     /**
-     * This method is called by the Arrays.sort to sort the target object by increasing distance Y.
+     * This method is called by the Arrays sort to sort the target object by increasing distance Y.
      *
      * @param a specifies the first target
      * @param b specifies the second target.

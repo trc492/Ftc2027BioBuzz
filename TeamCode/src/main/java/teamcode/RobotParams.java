@@ -117,9 +117,9 @@ public class RobotParams
         //
         public static class HiveCluster
         {
-            String name;
-            TrcPose3D trcPose3d;
-            int[] aprilTagIds;
+            public String name;
+            public TrcPose3D trcPose3d;
+            public int[] aprilTagIds;
 
             HiveCluster(String name, TrcPose3D pose, int[] aprilTagIds)
             {
@@ -139,8 +139,8 @@ public class RobotParams
         private static final double APRILTAG_CLUSTER_Y          = 12.75;
         public static final double APRILTAG_CLUSTER_Z           = 49.787;
         public static final double APRILTAG_PITCH_UP            = -60.0;    // Down is -120.0
-        public static final double APRILTAG_YAW_AUDIENCE        = 90.0;
-        public static final double APRILTAG_YAW_SCORING         = -90.0;
+        public static final double APRILTAG_YAW_AUDIENCE        = -90.0;
+        public static final double APRILTAG_YAW_SCORING         = 90.0;
         public static final double HIVE_HEIGHT_UP_THRESHOLD     = 48.0;
 
         public static final HiveCluster redScoringCluster  =
