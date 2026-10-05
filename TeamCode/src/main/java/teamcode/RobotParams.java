@@ -135,9 +135,9 @@ public class RobotParams
             }   //toString
         }   //class HiveCluster
 
-        private static final double APRILTAG_CLUSTER_X          = 13.106;
-        private static final double APRILTAG_CLUSTER_Y          = 12.75;
-        public static final double APRILTAG_CLUSTER_Z           = 49.787;
+        private static final double APRILTAG_CLUSTER_X          = 16.050;   //13.106;
+        private static final double APRILTAG_CLUSTER_Y          = 12.742;   //12.75;
+        public static final double APRILTAG_CLUSTER_Z           = 59.064;   //49.787;
         public static final double APRILTAG_PITCH_UP            = -60.0;    // Down is -120.0
         public static final double APRILTAG_YAW_AUDIENCE        = -90.0;
         public static final double APRILTAG_YAW_SCORING         = 90.0;
