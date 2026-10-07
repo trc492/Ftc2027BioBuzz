@@ -155,6 +155,12 @@ public class CmdBioBuzzLeftAuto implements TrcRobot.RobotCommand
                     break;
 
                 case WAIT_FOR_TIP:
+                    if (!autoChoices.useVision)
+                    {
+                        // No vision, can't detect tip, so don't wait.
+                        sm.setState(State.SCORE_PRELOAD);
+                        break;
+                    }
                     // TODO: signal tipDetectedEvent from vision once ready.
                     tipDetectedEvent.clear();
                     sm.waitForEvents(

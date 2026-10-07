@@ -45,8 +45,8 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
         SCORE_PRELOAD,
         PICKUP_GARDEN,
         DRIVE_TO_LEFT_SIDE,
-        WAIT_FOR_TIP,
         DRIVE_TO_GARDEN_SCORE_POS,
+        WAIT_FOR_TIP,
         SCORE_GARDEN_POLLEN,
         PICKUP_LEFT_SIDE_FLOWER,
         DRIVE_TO_FLOWER_SCORE_POS,
@@ -195,15 +195,7 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
                             robot.robotInfo.baseParams.profiledMaxDriveAcceleration,
                             robot.robotInfo.baseParams.profiledMaxDriveDeceleration, null,
                             robot.adjustPathByAlliance(autoChoices.alliance, false, false, driveToLeftSidePath));
-                    sm.waitForEvents(State.WAIT_FOR_TIP, event);
-                    break;
-
-                case WAIT_FOR_TIP:
-                    // TODO: signal tipDetectedEvent from vision once ready.
-                    tipDetectedEvent.clear();
-                    sm.waitForEvents(
-                        State.DRIVE_TO_GARDEN_SCORE_POS, false, false, RobotParams.Game.TIP_WAIT_TIMEOUT,
-                        tipDetectedEvent);
+                    sm.waitForEvents(State.DRIVE_TO_GARDEN_SCORE_POS, event);
                     break;
 
                 case DRIVE_TO_GARDEN_SCORE_POS:
@@ -217,7 +209,21 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
                             robot.robotInfo.baseParams.profiledMaxDriveAcceleration,
                             robot.robotInfo.baseParams.profiledMaxDriveDeceleration, null,
                             robot.adjustPoseByAlliance(autoChoices.alliance, gardenScorePos));
-                    sm.waitForEvents(State.SCORE_GARDEN_POLLEN, event);
+                    sm.waitForEvents(State.WAIT_FOR_TIP, event);
+                    break;
+
+                case WAIT_FOR_TIP:
+                    if (!autoChoices.useVision)
+                    {
+                        // No vision, can't detect tip, so don't wait.
+                        sm.setState(State.SCORE_GARDEN_POLLEN);
+                        break;
+                    }
+                    // TODO: signal tipDetectedEvent from vision once ready.
+                    tipDetectedEvent.clear();
+                    sm.waitForEvents(
+                        State.SCORE_GARDEN_POLLEN, false, false, RobotParams.Game.TIP_WAIT_TIMEOUT,
+                        tipDetectedEvent);
                     break;
 
                 case SCORE_GARDEN_POLLEN:
