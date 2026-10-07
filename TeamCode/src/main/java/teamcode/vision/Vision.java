@@ -70,7 +70,7 @@ public class Vision
     // AprilTag webcam properties
     public static final TrcVision.CameraInfo aprilTagWebcamInfo = new TrcVision.CameraInfo()
         .setCameraInfo("Webcam 1", 640, 480)
-        .setCameraPose(0.0, 0.0, 17.0, 18.0, 0.0, 0.0);
+        .setCameraPose(0.0, 0.0, 18.5, 20.0, 0.0, 0.0);
 //    // ColorBlob webcam properties
 //    public static final TrcVision.CameraInfo colorBlobWebcamInfo = new TrcVision.CameraInfo()
 //        .setCameraInfo("Webcam 2", 640, 480)
@@ -945,6 +945,7 @@ public class Vision
         {
             if (slowLoop)
             {
+                tracer.traceInfo(moduleName, "IMUHeading=" + robot.robotBase.driveBase.getHeading());
                 if (limelightVision != null)
                 {
                     lineNum = limelightVision.updateStatus(lineNum);
