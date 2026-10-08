@@ -24,6 +24,7 @@ package teamcode.indicators;
 
 import ftclib.driverio.FtcGobildaIndicatorLight;
 import ftclib.driverio.FtcRevBlinkin;
+import teamcode.RobotParams;
 import trclib.drivebase.TrcDriveBase;
 import trclib.driverio.TrcGobildaIndicatorLight;
 import trclib.driverio.TrcPriorityIndicator;
@@ -44,10 +45,10 @@ public class LEDIndicator
     public static final String YELLOW_POLLEN = "YellowPollen";
     public static final String RED_NECTAR = "RedNectar";
     public static final String BLUE_NECTAR = "BlueNectar";
-    public static final String RED_SCORING_HIVE = "RED SCORING";
-    public static final String RED_AUDIENCE_HIVE = "RED AUDIENCE";
-    public static final String BLUE_AUDIENCE_HIVE = "BLUE AUDIENCE";
-    public static final String BLUE_SCORING_HIVE = "BLUE SCORING";
+    public static final String RED_SCORING_HIVE = RobotParams.Game.RED_SCORING_CLUSTER;
+    public static final String RED_AUDIENCE_HIVE = RobotParams.Game.RED_AUDIENCE_CLUSTER;
+    public static final String BLUE_AUDIENCE_HIVE = RobotParams.Game.BLUE_AUDIENCE_CLUSTER;
+    public static final String BLUE_SCORING_HIVE = RobotParams.Game.BLUE_SCORING_CLUSTER;
     public static final String NOT_FOUND = "NotFound";
     public static final String SEARCHING_RED_HIVE = "SearchingRedHive";
     public static final String SEARCHING_BLUE_HIVE = "SearchingBlueHive";

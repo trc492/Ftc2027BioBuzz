@@ -28,7 +28,6 @@ import androidx.annotation.NonNull;
 
 import java.util.Arrays;
 
-import teamcode.indicators.LEDIndicator;
 import teamcode.subsystems.DriveBase.RobotType;
 import trclib.pathdrive.TrcPose2D;
 import trclib.pathdrive.TrcPose3D;
@@ -135,6 +134,14 @@ public class RobotParams
             }   //toString
         }   //class HiveCluster
 
+        public static final String RED_ALLIANCE_CLUSTER_PREFIX  = "RED";
+        public static final String BLUE_ALLIANCE_CLUSTER_PREFIX = "BLUE";
+        public static final String AUDIENCE_CLUSTER_SUFFIX      = "_AUDIENCE";
+        public static final String SCORING_CLUSTER_SUFFIX       = "_SCORING";
+        public static final String RED_AUDIENCE_CLUSTER         = RED_ALLIANCE_CLUSTER_PREFIX + AUDIENCE_CLUSTER_SUFFIX;
+        public static final String RED_SCORING_CLUSTER          = RED_ALLIANCE_CLUSTER_PREFIX + SCORING_CLUSTER_SUFFIX;
+        public static final String BLUE_AUDIENCE_CLUSTER        = BLUE_ALLIANCE_CLUSTER_PREFIX + AUDIENCE_CLUSTER_SUFFIX;
+        public static final String BLUE_SCORING_CLUSTER         = BLUE_AUDIENCE_CLUSTER + SCORING_CLUSTER_SUFFIX;
         private static final double APRILTAG_CLUSTER_X          = 16.050;   //13.106;
         private static final double APRILTAG_CLUSTER_Y          = 12.75;   //12.75;
         public static final double APRILTAG_CLUSTER_Z           = 59.064;   //49.787;
@@ -145,28 +152,28 @@ public class RobotParams
 
         public static final HiveCluster redScoringCluster  =
             new HiveCluster(
-                LEDIndicator.RED_SCORING_HIVE,
+                RED_SCORING_CLUSTER,
                 new TrcPose3D(
                     -APRILTAG_CLUSTER_X, -APRILTAG_CLUSTER_Y, APRILTAG_CLUSTER_Z,
                     APRILTAG_PITCH_UP, 0.0, APRILTAG_YAW_SCORING),
                 new int[] {30, 31, 32, 33});
         public static final HiveCluster redAudienceCluster =
             new HiveCluster(
-                LEDIndicator.RED_AUDIENCE_HIVE,
+                RED_AUDIENCE_CLUSTER,
                 new TrcPose3D(
                     APRILTAG_CLUSTER_X, -APRILTAG_CLUSTER_Y, APRILTAG_CLUSTER_Z,
                     APRILTAG_PITCH_UP, 0.0, APRILTAG_YAW_AUDIENCE),
                 new int[] {34, 35, 36, 37});
         public static final HiveCluster blueAudienceCluster =
             new HiveCluster(
-                LEDIndicator.BLUE_AUDIENCE_HIVE,
+                BLUE_AUDIENCE_CLUSTER,
                 new TrcPose3D(
                     APRILTAG_CLUSTER_X, APRILTAG_CLUSTER_Y, APRILTAG_CLUSTER_Z,
                     APRILTAG_PITCH_UP, 0.0, APRILTAG_YAW_AUDIENCE),
                 new int[] {38, 39, 40, 41});
         public static final HiveCluster blueScoringCluster=
             new HiveCluster(
-                LEDIndicator.BLUE_SCORING_HIVE,
+                BLUE_SCORING_CLUSTER,
                 new TrcPose3D(
                     -APRILTAG_CLUSTER_X, APRILTAG_CLUSTER_Y, APRILTAG_CLUSTER_Z,
                     APRILTAG_PITCH_UP, 0.0, APRILTAG_YAW_SCORING),

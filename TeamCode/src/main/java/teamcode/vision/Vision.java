@@ -179,9 +179,9 @@ public class Vision
 //    public FtcVisionEocvColorBlob colorBlobWebcamVision = null;
 //    private FtcEocvColorBlobProcessor colorBlobWebcamProcessor;
     public FtcVision ftcVision;
-
-    private boolean lastHiveTippedUp = true;
-    private final TrcTriggerDigitalSource hiveTipTrigger;
+    private final TrcTriggerDigitalSource hiveTippedTrigger;
+    private Boolean redHiveAudienceUp = null;   // init to unknown
+    private Boolean blueHiveAudienceUp = null;  // init to unknown
 
     /**
      * Constructor: Create an instance of the object.
@@ -264,7 +264,8 @@ public class Vision
                 ftcVision.setProcessorEnabled(processor, false);
             }
         }
-        hiveTipTrigger = new TrcTriggerDigitalSource(moduleName + ".hiveTipTrigger", this::getHiveTippedState);
+        hiveTippedTrigger = aprilTagWebcamVision != null?
+            new TrcTriggerDigitalSource(moduleName + ".hiveTippedTrigger", this::getHiveTippedState): null;
 
         FtcDashboard.getInstance().addStatusUpdate(moduleName, this::updateStatus);
     }   //Vision
@@ -481,6 +482,10 @@ public class Vision
      */
     public void setAprilTagWebcamVisionEnabled(boolean enabled)
     {
+        if (!enabled && hiveTippedTrigger != null)
+        {
+            hiveTippedTrigger.disableTrigger();
+        }
         setVisionProcessorEnabled(aprilTagWebcamProcessor, enabled);
     }   //setAprilTagWebcamVisionEnabled
 
@@ -582,63 +587,80 @@ public class Vision
     }   //getClusterFieldPose
 
     /**
-     * Determines whether the active hive cluster is tipped up or down.
-     * Evaluates the tag's true transformed height in robot space,
-     * ensuring immunity to camera angles and distance shifts.
+     * This method is called by hiveTippedTrigger periodically to determines whether the hive has tipped.
+     * Note that this method returns true only if the detected hive has changed tipped state whether it tipped to
+     * audience or scoring side. Once the caller gets the notification that the hive has tipped, it must determine
+     * which side it has tipped by calling isHiveAudienceUp().
      *
-     * @return true if the hive is tipped UP, false if it is tipped DOWN.
+     * @return true if the hive has changed tipped state, false if no change or vision can't detect cluster.
      */
-    public boolean isHiveTippedUp(FtcVisionAprilTag.TargetInfo targetInfo)
-    {
-        boolean tippedUp = true; // Default fallback state
-        TrcPose3D targetPose3d = targetInfo.getTargetPose3d();
-
-        if (targetPose3d != null)
-        {
-            tippedUp = targetPose3d.z > RobotParams.Game.HIVE_HEIGHT_UP_THRESHOLD;
-        }
-
-        return tippedUp;
-    }   //isHiveTippedUp
-
     private boolean getHiveTippedState()
     {
-        if (aprilTagWebcamVision != null)
+        boolean tippedStateChanged = false;
+        FtcVisionAprilTag.TargetInfo targetInfo = aprilTagWebcamVision.getBestDetectedCluster(
+            FtcAuto.autoChoices.alliance == FtcAuto.Alliance.Red?
+                RobotParams.Game.RED_ALLIANCE_CLUSTER_PREFIX: RobotParams.Game.BLUE_ALLIANCE_CLUSTER_PREFIX,
+            null);
+
+        if (targetInfo != null)
         {
-            String clusterName = getClusterName();
-            FtcVisionAprilTag.TargetInfo targetInfo = aprilTagWebcamVision.getBestDetectedCluster(clusterName, null);
-            if (targetInfo != null)
+            TrcPose3D targetPose = targetInfo.getTargetPose3d();
+            boolean hiveAudienceUp =
+                targetInfo.label.contains(RobotParams.Game.AUDIENCE_CLUSTER_SUFFIX) &&
+                targetPose.z >= RobotParams.Game.HIVE_HEIGHT_UP_THRESHOLD;
+
+            if (FtcAuto.autoChoices.alliance == FtcAuto.Alliance.Red)
             {
-                lastHiveTippedUp = isHiveTippedUp(targetInfo);
+                // tippedStateChanged set to true if either we are looking at it the first time (redHiveAudienceUp
+                // was null), or hiveAudienceUp state has changed from last time.
+                tippedStateChanged = redHiveAudienceUp == null || redHiveAudienceUp ^ hiveAudienceUp;
+                redHiveAudienceUp = hiveAudienceUp;
+            }
+            else
+            {
+                // tippedStateChanged set to true if either we are looking at it the first time (redHiveAudienceUp
+                // was null), or hiveAudienceUp state has changed from last time.
+                tippedStateChanged = blueHiveAudienceUp == null || blueHiveAudienceUp ^ hiveAudienceUp;
+                blueHiveAudienceUp = hiveAudienceUp;
             }
         }
-        return lastHiveTippedUp;
-    }
 
-    private String getClusterName() {
-        String clusterName;
-        FtcAuto.Alliance alliance = FtcAuto.autoChoices.alliance;
-        TrcPose2D robotPose = robot.robotBase.driveBase.getFieldPosition();
-        if (robotPose.x < 0)
-        {
-            clusterName = alliance == FtcAuto.Alliance.Red ? LEDIndicator.RED_SCORING_HIVE : LEDIndicator.BLUE_SCORING_HIVE;
-        }
-        else
-        {
-            clusterName = alliance == FtcAuto.Alliance.Red ? LEDIndicator.RED_AUDIENCE_HIVE : LEDIndicator.BLUE_AUDIENCE_HIVE;
-        }
-        return clusterName;
-    }
+        return tippedStateChanged;
+    }   //getHiveTippedState
 
-    public void enableHiveTipTrigger(TrcEvent event)
+    /**
+     * This method checks if the alliance hive is tipped up on the audience side.
+     *
+     * @return true if alliance hive is tipped up on the audience side, false if scoring side is up, null if unknown.
+     */
+    public Boolean isHiveAudienceUp()
     {
-        hiveTipTrigger.enableTrigger(TrcTrigger.TriggerMode.OnActive, event);
-    }
+        return FtcAuto.autoChoices.alliance == FtcAuto.Alliance.Red? redHiveAudienceUp: blueHiveAudienceUp;
+    }   //isHiveAudienceUp
 
-    public void disableHiveTipTrigger()
+    /**
+     * This method enables the Hive Trigger monitor.
+     *
+     * @param event specifies the event to signal when the hive tipped state has changed.
+     */
+    public void enableHiveTippedTrigger(TrcEvent event)
     {
-        hiveTipTrigger.disableTrigger();
-    }
+        if (isAprilTagWebcamVisionEnabled())
+        {
+            hiveTippedTrigger.enableTrigger(TrcTrigger.TriggerMode.OnActive, event);
+        }
+    }   //enableHiveTippedTrigger
+
+    /**
+     * This method disables the Hive Trigger monitor.
+     */
+    public void disableHiveTippedTrigger()
+    {
+        if (isAprilTagWebcamVisionEnabled())
+        {
+            hiveTippedTrigger.disableTrigger();
+        }
+    }   //disableHiveTippedTrigger
 
 //    /**
 //     * This method enables/disables ColorBlob Webcam Vision for the specified ColorBlob type.
