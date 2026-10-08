@@ -559,21 +559,23 @@ public class Vision
     {
         TrcPose3D fieldPose = null;
 
-        if (targetInfo.label.equals(LEDIndicator.RED_AUDIENCE_HIVE))
+        switch (targetInfo.label)
         {
-            fieldPose = RobotParams.Game.redAudienceCluster.trcPose3d;
-        }
-        else if (targetInfo.label.equals(LEDIndicator.RED_SCORING_HIVE))
-        {
-            fieldPose = RobotParams.Game.redScoringCluster.trcPose3d;
-        }
-        else if (targetInfo.label.equals(LEDIndicator.BLUE_AUDIENCE_HIVE))
-        {
-            fieldPose = RobotParams.Game.blueAudienceCluster.trcPose3d;
-        }
-        else if (targetInfo.label.equals(LEDIndicator.BLUE_SCORING_HIVE))
-        {
-            fieldPose = RobotParams.Game.blueScoringCluster.trcPose3d;
+            case LEDIndicator.RED_AUDIENCE_HIVE:
+                fieldPose = RobotParams.Game.redAudienceCluster.trcPose3d;
+                break;
+
+            case LEDIndicator.RED_SCORING_HIVE:
+                fieldPose = RobotParams.Game.redScoringCluster.trcPose3d;
+                break;
+
+            case LEDIndicator.BLUE_AUDIENCE_HIVE:
+                fieldPose = RobotParams.Game.blueAudienceCluster.trcPose3d;
+                break;
+
+            case LEDIndicator.BLUE_SCORING_HIVE:
+                fieldPose = RobotParams.Game.blueScoringCluster.trcPose3d;
+                break;
         }
 
         return fieldPose;
@@ -945,7 +947,6 @@ public class Vision
         {
             if (slowLoop)
             {
-                tracer.traceInfo(moduleName, "IMUHeading=" + robot.robotBase.driveBase.getHeading());
                 if (limelightVision != null)
                 {
                     lineNum = limelightVision.updateStatus(lineNum);

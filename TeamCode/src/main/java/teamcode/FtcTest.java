@@ -210,6 +210,7 @@ public class FtcTest extends FtcTeleOp
     private TrcPose2D tuneDriveEndPoint = null;
     private boolean tuneDriveAtEndPoint = false;
     // Vision.
+    private boolean runVisionTest = true;
     private boolean fpsMeterEnabled = false;
 //    private Vision.ColorBlobType testVisionColorBlobType = null;
 
@@ -560,7 +561,7 @@ public class FtcTest extends FtcTeleOp
                 break;
 
             case VisionTest:
-                if (robot.vision != null && slowPeriodicLoop)
+                if (robot.vision != null && runVisionTest && slowPeriodicLoop)
                 {
                     lineNum = robot.vision.updateStatus(lineNum, true);
                 }
@@ -694,6 +695,13 @@ public class FtcTest extends FtcTeleOp
                                 moduleName, "Shooter is not active, start it up and aim.");
                         }
                     }
+                    passToTeleOp = false;
+                }
+                else if (testChoices.test == Test.VisionTest && robot.vision != null)
+                {
+                    // Release to run Vision Test, press to pause. This is useful to freeze the debug console so we
+                    // can examine the data.
+                    runVisionTest = !pressed;
                     passToTeleOp = false;
                 }
                 break;
