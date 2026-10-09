@@ -25,7 +25,6 @@ package teamcode.autotasks;
 import androidx.annotation.NonNull;
 
 import ftclib.vision.FtcLimelightVision;
-import teamcode.FtcAuto;
 import teamcode.Robot;
 import teamcode.indicators.LEDIndicator;
 import teamcode.vision.Vision;
@@ -54,10 +53,10 @@ public class TaskAutoPickup extends TrcAutoTask<TaskAutoPickup.State>
 
     private static class TaskParams
     {
-        FtcAuto.Alliance alliance;
+        Robot.Alliance alliance;
         boolean useVision;
 
-        TaskParams(FtcAuto.Alliance alliance, boolean useVision)
+        TaskParams(Robot.Alliance alliance, boolean useVision)
         {
             this.alliance = alliance;
             this.useVision = useVision;
@@ -99,7 +98,7 @@ public class TaskAutoPickup extends TrcAutoTask<TaskAutoPickup.State>
      * @param alliance specifies the alliance color for vision processing.
      * @param useVision specifies true to use Vision, false otherwise.
      */
-    public void autoPickup(String owner, TrcEvent completionEvent, FtcAuto.Alliance alliance, boolean useVision)
+    public void autoPickup(String owner, TrcEvent completionEvent, Robot.Alliance alliance, boolean useVision)
     {
         taskParams = new TaskParams(alliance, useVision);
         tracer.traceInfo(
@@ -224,7 +223,7 @@ public class TaskAutoPickup extends TrcAutoTask<TaskAutoPickup.State>
                 // Use vision to determine the appropriate object location.
                 FtcLimelightVision.TargetInfo target = robot.vision.getLimelightDetectedTarget(
                     FtcLimelightVision.ResultType.Python,
-                    taskParams.alliance == FtcAuto.Alliance.Red? LEDIndicator.RED_NECTAR: LEDIndicator.BLUE_NECTAR,
+                    taskParams.alliance == Robot.Alliance.Red? LEDIndicator.RED_NECTAR: LEDIndicator.BLUE_NECTAR,
                     null);
                 if (target != null)
                 {

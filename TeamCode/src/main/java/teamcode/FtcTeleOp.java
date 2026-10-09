@@ -399,9 +399,8 @@ public class FtcTeleOp extends FtcOpMode
                     }
                     else
                     {
-                        Dashboard.DashboardParams.alliance =
-                            Dashboard.DashboardParams.alliance == FtcAuto.Alliance.Blue?
-                                FtcAuto.Alliance.Red: FtcAuto.Alliance.Blue;
+                        Dashboard.DashboardParams.alliance = Dashboard.DashboardParams.alliance == Robot.Alliance.Blue?
+                            Robot.Alliance.Red: Robot.Alliance.Blue;
                         robot.globalTracer.traceInfo(
                             moduleName, ">>>>> Toggle alliance: alliance=" + Dashboard.DashboardParams.alliance);
                     }

@@ -58,6 +58,12 @@ import trclib.vision.TrcVisionRelocalize;
  */
 public class Robot
 {
+    public enum Alliance
+    {
+        Red,
+        Blue
+    }   //enum Alliance
+
     public enum RelocalizationMode
     {
         Disabled,
@@ -154,16 +160,9 @@ public class Robot
                 }
                 // Zero calibrate all subsystems only in Auto or if TeleOp is run standalone without prior Auto.
                 // There is no reason to zero calibrate again if Auto was run right before TeleOp.
-                if (runMode == TrcRobot.RunMode.AUTO_MODE || FtcAuto.autoChoices.alliance == null)
+                if (runMode == TrcRobot.RunMode.AUTO_MODE || FtcAuto.autoChoices.strategy == null)
                 {
                     zeroCalibrate(null, null);
-                }
-
-                if (FtcAuto.autoChoices.alliance == null)
-                {
-                    // We are running standalone TeleOp or Test, so we did not run AutoChoice menus to determine the alliance.
-                    // Use Dashboard to get the alliance color.
-                    FtcAuto.autoChoices.alliance = Dashboard.DashboardParams.alliance;
                 }
             }
         }
@@ -372,8 +371,7 @@ public class Robot
         double visionTimestampSec = 0.0;
         if (vision.isAprilTagWebcamVisionEnabled())
         {
-            FtcVisionAprilTag.TargetInfo aprilTagInfo =
-                vision.getWebcamDetectedCluster(null);
+            FtcVisionAprilTag.TargetInfo aprilTagInfo = vision.getWebcamDetectedCluster(null, null, null);
             if (aprilTagInfo != null)
             {
                 visionId = aprilTagInfo.label;
@@ -446,7 +444,7 @@ public class Robot
         TrcPose2D shooterFieldPose;
         TrcPose2D targetPose;
 
-        if (FtcAuto.autoChoices.alliance == FtcAuto.Alliance.Red)
+        if (Dashboard.DashboardParams.alliance == Robot.Alliance.Red)
         {
             goalFieldPose = robotFieldPose.x < 0.0?
                 RobotParams.Game.redScoringCluster.trcPose3d.toTrcPose2D():
@@ -478,7 +476,7 @@ public class Robot
     public void setRobotStartPosition(FtcAuto.AutoChoices autoChoices)
     {
         TrcPose2D startPose = adjustPoseByAlliance(
-            autoChoices.alliance, false,
+            Dashboard.DashboardParams.alliance, false,
             autoChoices.startPos == FtcAuto.AutoStartPos.Left?
                 RobotParams.Game.STARTPOSE_BLUE_LEFT: RobotParams.Game.STARTPOSE_BLUE_RIGHT);
         robotBase.driveBase.setFieldPosition(startPose);
@@ -496,11 +494,11 @@ public class Robot
      * @return pose adjusted to be in the specified alliance in inches.
      */
     public TrcPose2D adjustPoseByAlliance(
-        FtcAuto.Alliance alliance, boolean isTileUnit, boolean relativePose, double x, double y, double heading)
+        Robot.Alliance alliance, boolean isTileUnit, boolean relativePose, double x, double y, double heading)
     {
         TrcPose2D newPose = new TrcPose2D(x, y, heading);
 
-        if (alliance == FtcAuto.Alliance.Red)
+        if (alliance == Robot.Alliance.Red)
         {
             if (relativePose)
             {
@@ -548,7 +546,7 @@ public class Robot
      * @return pose adjusted to be in the specified alliance in inches.
      */
     public TrcPose2D adjustPoseByAlliance(
-        FtcAuto.Alliance alliance, boolean isTileUnit, double x, double y, double heading)
+        Robot.Alliance alliance, boolean isTileUnit, double x, double y, double heading)
     {
         return adjustPoseByAlliance(alliance, isTileUnit, false, x, y, heading);
     }   //adjustPoseByAlliance
@@ -562,7 +560,7 @@ public class Robot
      * @param heading specifies heading in the blue alliance in degrees.
      * @return pose adjusted to be in the specified alliance in inches.
      */
-    public TrcPose2D adjustPoseByAlliance(FtcAuto.Alliance alliance, double x, double y, double heading)
+    public TrcPose2D adjustPoseByAlliance(Robot.Alliance alliance, double x, double y, double heading)
     {
         return adjustPoseByAlliance(alliance, false, false, x, y, heading);
     }   //adjustPoseByAlliance
@@ -577,7 +575,7 @@ public class Robot
      * @return pose adjusted to be in the specified alliance in inches.
      */
     public TrcPose2D adjustPoseByAlliance(
-        FtcAuto.Alliance alliance, boolean isTileUnit, boolean relativePose, TrcPose2D pose)
+        Robot.Alliance alliance, boolean isTileUnit, boolean relativePose, TrcPose2D pose)
     {
         return adjustPoseByAlliance(alliance, isTileUnit, relativePose, pose.x, pose.y, pose.angle);
     }   //adjustPoseByAlliance
@@ -590,7 +588,7 @@ public class Robot
      * @param pose specifies pose in the blue alliance in the specified unit.
      * @return pose adjusted to be in the specified alliance in inches.
      */
-    public TrcPose2D adjustPoseByAlliance(FtcAuto.Alliance alliance, boolean isTileUnit, TrcPose2D pose)
+    public TrcPose2D adjustPoseByAlliance(Robot.Alliance alliance, boolean isTileUnit, TrcPose2D pose)
     {
         return adjustPoseByAlliance(alliance, isTileUnit, false, pose.x, pose.y, pose.angle);
     }   //adjustPoseByAlliance
@@ -602,7 +600,7 @@ public class Robot
      * @param pose specifies pose in the blue alliance in tile unit.
      * @return pose adjusted to be in the specified alliance in inches.
      */
-    public TrcPose2D adjustPoseByAlliance(FtcAuto.Alliance alliance, TrcPose2D pose)
+    public TrcPose2D adjustPoseByAlliance(Robot.Alliance alliance, TrcPose2D pose)
     {
         return adjustPoseByAlliance(alliance, false, false, pose.x, pose.y, pose.angle);
     }   //adjustPoseByAlliance
@@ -617,7 +615,7 @@ public class Robot
      * @return poses adjusted to be in the specified alliance in inches.
      */
     public TrcPose2D[] adjustPathByAlliance(
-        FtcAuto.Alliance alliance, boolean isTileUnit, boolean relativePose, TrcPose2D... poses)
+        Robot.Alliance alliance, boolean isTileUnit, boolean relativePose, TrcPose2D... poses)
     {
         return Stream.of(poses)
                      .map(pose -> adjustPoseByAlliance(alliance, isTileUnit, relativePose, pose))

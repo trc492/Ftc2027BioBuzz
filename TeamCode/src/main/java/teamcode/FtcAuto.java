@@ -55,12 +55,6 @@ public class FtcAuto extends FtcOpMode
     //
     // Auto choices enums.
     //
-    public enum Alliance
-    {
-        Red,
-        Blue
-    }   //enum Alliance
-
     public enum AutoStartPos
     {
         Left,
@@ -107,7 +101,7 @@ public class FtcAuto extends FtcOpMode
     public static class AutoChoices
     {
         // Standard choice menus.
-        private FtcChoiceMenu<Alliance> allianceMenu;
+        private FtcChoiceMenu<Robot.Alliance> allianceMenu;
         private FtcChoiceMenu<AutoStartPos> startPosMenu;
         private FtcValueMenu startDelayMenu;
         private FtcChoiceMenu<AutoStrategy> strategyMenu;
@@ -126,7 +120,6 @@ public class FtcAuto extends FtcOpMode
         private FtcChoiceMenu<ScorePos> scorePosMenu;
         private FtcChoiceMenu<ParkPos> parkPosMenu;
         // Standard auto choices.
-        public Alliance alliance = null;
         public AutoStartPos startPos = null;
         public AutoStrategy strategy = null;
         public double startDelay = 0.0;
@@ -177,8 +170,8 @@ public class FtcAuto extends FtcOpMode
             //
             // Populate choice menus.
             //
-            allianceMenu.addChoice("Red", Alliance.Red, true, startPosMenu);
-            allianceMenu.addChoice("Blue", Alliance.Blue, false, startPosMenu);
+            allianceMenu.addChoice("Red", Robot.Alliance.Red, true, startPosMenu);
+            allianceMenu.addChoice("Blue", Robot.Alliance.Blue, false, startPosMenu);
 
             startPosMenu.addChoice("Start Position Left", AutoStartPos.Left, true, startDelayMenu);
             startPosMenu.addChoice("Start Position Right", AutoStartPos.Right, false, startDelayMenu);
@@ -235,7 +228,7 @@ public class FtcAuto extends FtcOpMode
             //
             // Fetch choices.
             //
-            alliance = allianceMenu.getCurrentChoiceObject();
+            Dashboard.DashboardParams.alliance = allianceMenu.getCurrentChoiceObject();
             startPos = startPosMenu.getCurrentChoiceObject();
             startDelay = startDelayMenu.getCurrentValue();
             strategy = strategyMenu.getCurrentChoiceObject();
@@ -266,15 +259,12 @@ public class FtcAuto extends FtcOpMode
             driveLane = driveLaneMenu.getCurrentChoiceObject();
             scorePos = scorePosMenu.getCurrentChoiceObject();
             parkPos = parkPosMenu.getCurrentChoiceObject();
-
-            // Update Dashboard with AutoChoice alliance.
-            Dashboard.DashboardParams.alliance = autoChoices.alliance;
             //
             // Show choices.
             //
             if (dashboard != null)
             {
-                dashboard.displayPrintf(1, "Auto Choices: %s", autoChoices);
+                dashboard.displayPrintf(1, "Auto Choices[%s]: %s", Dashboard.DashboardParams.alliance, autoChoices);
             }
         }   //fetchChoices
 
@@ -282,8 +272,7 @@ public class FtcAuto extends FtcOpMode
         @Override
         public String toString()
         {
-            return "alliance=\"" + alliance + "\" " +
-                   "startPos=\"" + startPos + "\" " +
+            return "startPos=\"" + startPos + "\" " +
                    "strategy=\"" + strategy + "\" " +
                    "startDelay=" + startDelay + " sec " +
                    "xDistance=" + xDriveDistance + " ft " +

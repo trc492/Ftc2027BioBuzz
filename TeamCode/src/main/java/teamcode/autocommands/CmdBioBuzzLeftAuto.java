@@ -22,6 +22,7 @@
 
 package teamcode.autocommands;
 
+import teamcode.Dashboard;
 import teamcode.FtcAuto;
 import teamcode.FtcAuto.AutoChoices;
 import teamcode.Robot;
@@ -170,7 +171,7 @@ public class CmdBioBuzzLeftAuto implements TrcRobot.RobotCommand
                 case SCORE_PRELOAD:
                     if (robot.autoShootTask != null)
                     {
-                        robot.autoShootTask.autoShoot(null, event, autoChoices.useVision, null);
+                        robot.autoShootTask.autoShoot(null, event, autoChoices.useVision, (int[]) null);
                         sm.waitForEvents(State.PICKUP_LEFT_FLOWER, event);
                     }
                     else
@@ -189,8 +190,8 @@ public class CmdBioBuzzLeftAuto implements TrcRobot.RobotCommand
                             robot.robotInfo.baseParams.profiledMaxDriveVelocity,
                             robot.robotInfo.baseParams.profiledMaxDriveAcceleration,
                             robot.robotInfo.baseParams.profiledMaxDriveDeceleration, null,
-                            robot.adjustPoseByAlliance(autoChoices.alliance, RobotParams.Game.BLUE_LEFT_FLOWER_APPROACH),
-                            robot.adjustPoseByAlliance(autoChoices.alliance, RobotParams.Game.BLUE_LEFT_FLOWER_PICKUP));
+                            robot.adjustPoseByAlliance(Dashboard.DashboardParams.alliance, RobotParams.Game.BLUE_LEFT_FLOWER_APPROACH),
+                            robot.adjustPoseByAlliance(Dashboard.DashboardParams.alliance, RobotParams.Game.BLUE_LEFT_FLOWER_PICKUP));
                     sm.waitForEvents(
                         State.DRIVE_TO_LEFT_FLOWER_SCORE_POS, false, event, robot.intake != null? pickupEvent: null);
                     break;
@@ -205,14 +206,14 @@ public class CmdBioBuzzLeftAuto implements TrcRobot.RobotCommand
                             robot.robotInfo.baseParams.profiledMaxDriveVelocity,
                             robot.robotInfo.baseParams.profiledMaxDriveAcceleration,
                             robot.robotInfo.baseParams.profiledMaxDriveDeceleration, null,
-                            robot.adjustPoseByAlliance(autoChoices.alliance, leftFlowerScorePos));
+                            robot.adjustPoseByAlliance(Dashboard.DashboardParams.alliance, leftFlowerScorePos));
                     sm.waitForEvents(State.SCORE_LEFT_FLOWER, event);
                     break;
 
                 case SCORE_LEFT_FLOWER:
                     if (robot.autoShootTask != null)
                     {
-                        robot.autoShootTask.autoShoot(null, event, autoChoices.useVision, null);
+                        robot.autoShootTask.autoShoot(null, event, autoChoices.useVision, (int[]) null);
                         sm.waitForEvents(State.PICKUP_MIDDLE_FLOWER, event);
                     }
                     else
@@ -231,8 +232,8 @@ public class CmdBioBuzzLeftAuto implements TrcRobot.RobotCommand
                             robot.robotInfo.baseParams.profiledMaxDriveVelocity,
                             robot.robotInfo.baseParams.profiledMaxDriveAcceleration,
                             robot.robotInfo.baseParams.profiledMaxDriveDeceleration, null,
-                            robot.adjustPoseByAlliance(autoChoices.alliance, RobotParams.Game.BLUE_MIDDLE_FLOWER_APPROACH),
-                            robot.adjustPoseByAlliance(autoChoices.alliance, RobotParams.Game.BLUE_MIDDLE_FLOWER_PICKUP));
+                            robot.adjustPoseByAlliance(Dashboard.DashboardParams.alliance, RobotParams.Game.BLUE_MIDDLE_FLOWER_APPROACH),
+                            robot.adjustPoseByAlliance(Dashboard.DashboardParams.alliance, RobotParams.Game.BLUE_MIDDLE_FLOWER_PICKUP));
                     sm.waitForEvents(
                         State.CHECK_TIME_PERMITS, false, event, robot.intake != null? pickupEvent: null);
                     break;
@@ -253,14 +254,14 @@ public class CmdBioBuzzLeftAuto implements TrcRobot.RobotCommand
                             robot.robotInfo.baseParams.profiledMaxDriveVelocity,
                             robot.robotInfo.baseParams.profiledMaxDriveAcceleration,
                             robot.robotInfo.baseParams.profiledMaxDriveDeceleration, null,
-                            robot.adjustPoseByAlliance(autoChoices.alliance, rightScorePos));
+                            robot.adjustPoseByAlliance(Dashboard.DashboardParams.alliance, rightScorePos));
                     sm.waitForEvents(State.SCORE_MIDDLE_FLOWER, event);
                     break;
 
                 case SCORE_MIDDLE_FLOWER:
                     if (robot.autoShootTask != null)
                     {
-                        robot.autoShootTask.autoShoot(null, event, autoChoices.useVision, null);
+                        robot.autoShootTask.autoShoot(null, event, autoChoices.useVision, (int[]) null);
                         sm.waitForEvents(State.DRIVE_TO_PARK_SIDE, event);
                     }
                     else
@@ -278,7 +279,7 @@ public class CmdBioBuzzLeftAuto implements TrcRobot.RobotCommand
                             robot.robotInfo.baseParams.profiledMaxDriveVelocity,
                             robot.robotInfo.baseParams.profiledMaxDriveAcceleration,
                             robot.robotInfo.baseParams.profiledMaxDriveDeceleration, null,
-                            robot.adjustPathByAlliance(autoChoices.alliance, false, false, parkSidePath));
+                            robot.adjustPathByAlliance(Dashboard.DashboardParams.alliance, false, false, parkSidePath));
                     sm.waitForEvents(State.GO_TO_PARK, event);
                     break;
 
@@ -291,7 +292,7 @@ public class CmdBioBuzzLeftAuto implements TrcRobot.RobotCommand
                             robot.robotInfo.baseParams.profiledMaxDriveVelocity,
                             robot.robotInfo.baseParams.profiledMaxDriveAcceleration,
                             robot.robotInfo.baseParams.profiledMaxDriveDeceleration, null,
-                            robot.adjustPoseByAlliance(autoChoices.alliance, parkPose));
+                            robot.adjustPoseByAlliance(Dashboard.DashboardParams.alliance, parkPose));
                     sm.waitForEvents(State.DONE, event);
                     break;
 

@@ -25,12 +25,12 @@ package teamcode.subsystems;
 import ftclib.driverio.FtcDashboard;
 import ftclib.motor.FtcMotorActuator.MotorType;
 import ftclib.subsystem.FtcRollerIntake;
-import teamcode.FtcAuto;
+import teamcode.Dashboard;
 import teamcode.Robot;
 import trclib.robotcore.TrcEvent;
 import trclib.subsystem.TrcRollerIntake;
-import trclib.subsystem.TrcSubsystem;
 import trclib.subsystem.TrcRollerIntake.TriggerAction;
+import trclib.subsystem.TrcSubsystem;
 
 /**
  * This class implements an Intake Subsystem. This implementation consists of one or two motors and optionally a
@@ -200,7 +200,7 @@ public class Intake extends TrcSubsystem<Intake.Action>
                     boolean useVision = context != null && (Boolean) context;
 
                     robot.autoPickupTask.autoPickup(
-                        instanceName, null, FtcAuto.autoChoices.alliance, useVision);
+                        instanceName, null, Dashboard.DashboardParams.alliance, useVision);
                     intake.tracer.traceInfo(
                         instanceName, ">>>>> Auto Pickup (useVision=" + useVision + ").");
                 }

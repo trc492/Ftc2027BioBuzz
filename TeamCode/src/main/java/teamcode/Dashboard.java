@@ -38,7 +38,7 @@ public class Dashboard
     public static class DashboardParams
     {
         public static boolean updateDashboardEnabled = RobotParams.Preferences.updateDashboard;
-        public static FtcAuto.Alliance alliance = FtcAuto.Alliance.Blue;
+        public static Robot.Alliance alliance = Robot.Alliance.Red;
         public static FtcAuto.AutoChoices autoChoices = FtcAuto.autoChoices;
     }   //class DashboardParams
 

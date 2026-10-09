@@ -348,7 +348,7 @@ public class FtcTest extends FtcTeleOp
                         robot.globalTracer.traceInfo(moduleName, "Enabling AprilTagVision for Webcam.");
                         robot.vision.setAprilTagWebcamVisionEnabled(true);
                         robot.vision.setCameraStreamEnabled(true);
-                        robot.vision.enableStatusUpdate(1);
+                        robot.vision.enableStatusUpdate(2);
                         hiveTippedEvent = new TrcEvent(testChoices.test.toString() + ".hiveTipped");
                         robot.vision.enableHiveTippedTrigger(hiveTippedEvent);
                     }
@@ -572,14 +572,10 @@ public class FtcTest extends FtcTeleOp
                     if (hiveTippedEvent.isSignaled())
                     {
                         robot.dashboard.displayPrintf(
-                            lineNum++, "redHiveState=%s, blueHiveState=%s",
-                            robot.vision.getHiveState(FtcAuto.Alliance.Red),
-                            robot.vision.getHiveState(FtcAuto.Alliance.Blue));
+                            lineNum++, "redHive=%s, blueHive=%s",
+                            robot.vision.getHiveState(Robot.Alliance.Red),
+                            robot.vision.getHiveState(Robot.Alliance.Blue));
                         hiveTippedEvent.clear();
-                    }
-                    else
-                    {
-                        robot.dashboard.displayPrintf(lineNum++, "");
                     }
                 }
                 break;

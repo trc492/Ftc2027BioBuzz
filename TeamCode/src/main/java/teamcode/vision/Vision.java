@@ -37,7 +37,7 @@ import ftclib.vision.FtcEocvColorBlobProcessor;
 import ftclib.vision.FtcLimelightVision;
 import ftclib.vision.FtcVision;
 import ftclib.vision.FtcVisionAprilTag;
-import teamcode.FtcAuto;
+import teamcode.Dashboard;
 import teamcode.Robot;
 import teamcode.RobotParams;
 import teamcode.indicators.LEDIndicator;
@@ -584,13 +584,18 @@ public class Vision
     /**
      * This method calls AprilTag Webcam Vision to detect the AprilTag cluster.
      *
+     * @param lastTimestamp specifies the timestamp of the detected target in a previous call, null if not provided.
+     *                      In the case when there is no fresh data, the last cached target data will be returned if
+     *                      it is newer than lastTimestamp.
      * @param clusterName specifies the name of the cluster to look for, null if matching for any.
+     * @param comparator specifies the comparator to sort the array if provided, can be null if not provided.
      * @return detected AprilTag obj info.
      */
-    public FtcVisionAprilTag.TargetInfo getWebcamDetectedCluster(String clusterName)
+    public FtcVisionAprilTag.TargetInfo getWebcamDetectedCluster(
+        Double lastTimestamp, String clusterName, Comparator<? super FtcVisionAprilTag.TargetInfo> comparator)
     {
         FtcVisionAprilTag.TargetInfo clusterInfo =
-            aprilTagWebcamVision.getBestDetectedCluster(null, clusterName, this::compareTargetHeight);
+            aprilTagWebcamVision.getBestDetectedCluster(lastTimestamp, clusterName, comparator);
 
         if (clusterInfo != null && robot.ledIndicator != null)
         {
@@ -601,7 +606,7 @@ public class Vision
         if (statusUpdateLine != -1)
         {
             robot.dashboard.displayPrintf(
-                statusUpdateLine, "Cluster: %s", clusterInfo != null ? clusterInfo : "Not found.");
+                statusUpdateLine, "Cluster: %s", clusterInfo != null? clusterInfo: "not found.");
         }
 
         return clusterInfo;
@@ -650,26 +655,30 @@ public class Vision
     private boolean getHiveTippedState()
     {
         boolean tippedStateChanged = false;
-        FtcVisionAprilTag.TargetInfo targetInfo = aprilTagWebcamVision.getBestDetectedCluster(
+        FtcVisionAprilTag.TargetInfo targetInfo = getWebcamDetectedCluster(
             null,
-            FtcAuto.autoChoices.alliance == FtcAuto.Alliance.Red?
+            Dashboard.DashboardParams.alliance == Robot.Alliance.Red?
                 RobotParams.Game.RED_ALLIANCE_CLUSTER_PREFIX: RobotParams.Game.BLUE_ALLIANCE_CLUSTER_PREFIX,
-            null);
+            this::compareTargetHeight);
 
         if (targetInfo != null)
         {
             HiveState hiveState = getHiveState(targetInfo);
-            if (FtcAuto.autoChoices.alliance == FtcAuto.Alliance.Red)
+            if (targetInfo.label.contains(RobotParams.Game.RED_ALLIANCE_CLUSTER_PREFIX))
             {
                 // tippedStateChanged set to true if the hiveState has changed from before.
                 tippedStateChanged = hiveState != redHiveState;
                 redHiveState = hiveState;
             }
-            else
+            else if (targetInfo.label.contains(RobotParams.Game.BLUE_ALLIANCE_CLUSTER_PREFIX))
             {
                 // tippedStateChanged set to true if the hiveState has changed from before.
                 tippedStateChanged = hiveState != blueHiveState;
                 blueHiveState = hiveState;
+            }
+            else
+            {
+                tracer.traceWarn(moduleName, "Cluster name not recognized: " + targetInfo.label);
             }
         }
 
@@ -693,7 +702,7 @@ public class Vision
             !isAudienceCluster && isUp || isAudienceCluster && isDown? HiveState.ScoringUp:
             HiveState.Unknown;
 
-        tracer.traceInfo(moduleName,
+        tracer.traceMsg(moduleName,
             "%s: targetPose=%s, hiveState=%s, redHiveState=%s, blueHiveState=%s",
             targetInfo.label, targetPose, hiveState, redHiveState, blueHiveState);
         return hiveState;
@@ -705,9 +714,9 @@ public class Vision
      * @param alliance specifies the alliance color.
      * @return alliance hive state.
      */
-    public HiveState getHiveState(FtcAuto.Alliance alliance)
+    public HiveState getHiveState(Robot.Alliance alliance)
     {
-        return alliance == FtcAuto.Alliance.Red? redHiveState: blueHiveState;
+        return alliance == Robot.Alliance.Red? redHiveState: blueHiveState;
     }   //getHiveState
 
     /**
@@ -717,7 +726,7 @@ public class Vision
      */
     public HiveState getHiveState()
     {
-        return getHiveState(FtcAuto.autoChoices.alliance);
+        return getHiveState(Dashboard.DashboardParams.alliance);
     }   //getHiveState
 
     /**
@@ -894,7 +903,7 @@ public class Vision
         if (isAprilTagWebcamVisionEnabled())
         {
             // Find any AprilTag Cluster in view.
-            FtcVisionAprilTag.TargetInfo clusterInfo = getWebcamDetectedCluster(null);
+            FtcVisionAprilTag.TargetInfo clusterInfo = getWebcamDetectedCluster(null, null, null);
 
             if (clusterInfo != null)
             {
@@ -1050,38 +1059,5 @@ public class Vision
     {
         return (int)((b.getTargetDistance() - a.getTargetDistance())*100);
     }   //compareDistanceY
-
-//    /**
-//     * This method update the dashboard with vision status.
-//     *
-//     * @param lineNum specifies the starting line number to print the subsystem status.
-//     * @param slowLoop specifies true if this is a slow loop, false otherwise.
-//     * @return updated line number for the next subsystem to print.
-//     */
-//    public int updateStatus(int lineNum, boolean slowLoop)
-//    {
-//        if (RobotParams.Preferences.showVisionStatus)
-//        {
-//            if (slowLoop)
-//            {
-//                if (limelightVision != null)
-//                {
-//                    lineNum = limelightVision.updateStatus(lineNum);
-//                }
-//
-//                if (aprilTagWebcamVision != null)
-//                {
-//                    lineNum = aprilTagWebcamVision.updateStatus(lineNum);
-//                }
-////
-////                if (colorBlobWebcamVision != null)
-////                {
-////                    lineNum = colorBlobWebcamVision.updateStatus(lineNum);
-////                }
-//            }
-//        }
-//
-//        return lineNum;
-//    }   //updateStatus
 
 }   //class Vision

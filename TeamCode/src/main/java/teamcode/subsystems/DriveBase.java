@@ -29,7 +29,6 @@ import ftclib.driverio.FtcDashboard;
 import ftclib.motor.FtcMotorActuator;
 import ftclib.sensor.GoBildaPinpointDriver;
 import teamcode.Dashboard;
-import teamcode.FtcAuto;
 import teamcode.Robot;
 import teamcode.RobotParams;
 import teamcode.indicators.LEDIndicator;
@@ -251,7 +250,7 @@ public class DriveBase extends TrcSubsystem<DriveBase.Action>
             if (orientation == TrcDriveBase.DriveOrientation.Field)
             {
                 robot.robotBase.driveBase.setFieldForwardHeading(
-                    Dashboard.DashboardParams.alliance == FtcAuto.Alliance.Red? 0.0: 180.0);
+                    Dashboard.DashboardParams.alliance == Robot.Alliance.Red? 0.0: 180.0);
             }
 
             if (robot.ledIndicator != null)
