@@ -215,7 +215,7 @@ public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
             case FIND_APRILTAG:
                 // Use vision to determine the appropriate AprilTag location.
                 FtcLimelightVision.TargetInfo target = robot.vision.getLimelightDetectedTarget(
-                    FtcLimelightVision.ResultType.Fiducial, taskParams.aprilTagIds, null, -1);
+                    FtcLimelightVision.ResultType.Fiducial, taskParams.aprilTagIds, null);
                 if (target != null)
                 {
                     int aprilTagId = (int) target.objId;

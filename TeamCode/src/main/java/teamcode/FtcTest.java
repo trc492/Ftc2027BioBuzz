@@ -43,6 +43,7 @@ import trclib.drivebase.TrcDriveBase.MotorIndex;
 import trclib.motor.TrcMotor;
 import trclib.pathdrive.TrcPose2D;
 import trclib.robotcore.TrcDbgTrace;
+import trclib.robotcore.TrcEvent;
 import trclib.robotcore.TrcRobot;
 import trclib.subsystem.TrcShooter.AimInfo;
 import trclib.subsystem.TrcSubsystem;
@@ -210,6 +211,7 @@ public class FtcTest extends FtcTeleOp
     private TrcPose2D tuneDriveEndPoint = null;
     private boolean tuneDriveAtEndPoint = false;
     // Vision.
+    private TrcEvent hiveTippedEvent = null;
     private boolean runVisionTest = true;
     private boolean fpsMeterEnabled = false;
 //    private Vision.ColorBlobType testVisionColorBlobType = null;
@@ -345,6 +347,10 @@ public class FtcTest extends FtcTeleOp
                     {
                         robot.globalTracer.traceInfo(moduleName, "Enabling AprilTagVision for Webcam.");
                         robot.vision.setAprilTagWebcamVisionEnabled(true);
+                        robot.vision.setCameraStreamEnabled(true);
+                        robot.vision.enableStatusUpdate(1);
+                        hiveTippedEvent = new TrcEvent(testChoices.test.toString() + ".hiveTipped");
+                        robot.vision.enableHiveTippedTrigger(hiveTippedEvent);
                     }
 
                     if (robot.vision.limelightVision != null)
@@ -563,7 +569,18 @@ public class FtcTest extends FtcTeleOp
             case VisionTest:
                 if (robot.vision != null && runVisionTest && slowPeriodicLoop)
                 {
-                    lineNum = robot.vision.updateStatus(lineNum, true);
+                    if (hiveTippedEvent.isSignaled())
+                    {
+                        robot.dashboard.displayPrintf(
+                            lineNum++, "redHiveState=%s, blueHiveState=%s",
+                            robot.vision.getHiveState(FtcAuto.Alliance.Red),
+                            robot.vision.getHiveState(FtcAuto.Alliance.Blue));
+                        hiveTippedEvent.clear();
+                    }
+                    else
+                    {
+                        robot.dashboard.displayPrintf(lineNum++, "");
+                    }
                 }
                 break;
 

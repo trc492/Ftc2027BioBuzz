@@ -264,6 +264,9 @@ public class Robot
             if (vision.isAprilTagWebcamVisionEnabled())
             {
                 globalTracer.traceInfo(moduleName, "Disabling Webcam AprilTagVision.");
+                vision.setCameraStreamEnabled(false);
+                vision.disableStatusUpdate();
+                vision.disableHiveTippedTrigger();
                 vision.setAprilTagWebcamVisionEnabled(false);
             }
 
@@ -370,7 +373,7 @@ public class Robot
         if (vision.isAprilTagWebcamVisionEnabled())
         {
             FtcVisionAprilTag.TargetInfo aprilTagInfo =
-                vision.getWebcamDetectedCluster(null, -1);
+                vision.getWebcamDetectedCluster(null);
             if (aprilTagInfo != null)
             {
                 visionId = aprilTagInfo.label;
@@ -388,7 +391,7 @@ public class Robot
             vision.limelightVision.updateRobotHeading(limelightYaw);
 
             FtcLimelightVision.TargetInfo aprilTagInfo =
-                vision.getLimelightDetectedTarget(FtcLimelightVision.ResultType.Fiducial, null, null, -1);
+                vision.getLimelightDetectedTarget(FtcLimelightVision.ResultType.Fiducial, null, null);
             if (aprilTagInfo != null)
             {
                 int aprilTagId = (int) aprilTagInfo.objId;

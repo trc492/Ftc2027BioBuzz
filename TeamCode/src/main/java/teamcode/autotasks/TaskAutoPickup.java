@@ -225,7 +225,7 @@ public class TaskAutoPickup extends TrcAutoTask<TaskAutoPickup.State>
                 FtcLimelightVision.TargetInfo target = robot.vision.getLimelightDetectedTarget(
                     FtcLimelightVision.ResultType.Python,
                     taskParams.alliance == FtcAuto.Alliance.Red? LEDIndicator.RED_NECTAR: LEDIndicator.BLUE_NECTAR,
-                    null, -1);
+                    null);
                 if (target != null)
                 {
                     targetPose = target.getTargetPose();
