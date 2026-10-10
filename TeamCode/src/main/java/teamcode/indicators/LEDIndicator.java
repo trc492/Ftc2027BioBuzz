@@ -39,7 +39,7 @@ public class LEDIndicator
     private static final String moduleName = LEDIndicator.class.getSimpleName();
     // LED device names.
     public static final String STATUS_LED_NAME = "StatusLED";
-    public static final String INTAKE_LED_NAME = "IntakewLED";
+    public static final String INTAKE_LED_NAME = "IntakeLED";
     public static final String SHOOTER_LED_NAME = "ShooterLED";
     // LED pattern names.
     public static final String YELLOW_POLLEN = "YellowPollen";
