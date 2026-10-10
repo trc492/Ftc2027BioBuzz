@@ -568,6 +568,12 @@ public class FtcTest extends FtcTeleOp
             case VisionTest:
                 if (robot.vision != null && runVisionTest && slowPeriodicLoop)
                 {
+                    if (robot.robotBase != null)
+                    {
+                        robot.dashboard.displayPrintf(
+                            lineNum++, "RobotPose: " + robot.robotBase.driveBase.getFieldPosition());
+                    }
+
                     if (hiveTippedEvent.isSignaled())
                     {
                         robot.dashboard.displayPrintf(
@@ -883,14 +889,7 @@ public class FtcTest extends FtcTeleOp
                 break;
 
             case Start:
-                if (testChoices.test == Test.SubsystemsTest)
-                {
-                    if (pressed)
-                    {
-                        robot.setRelocalizationMode(Robot.RelocalizationMode.OneShot);
-                    }
-                }
-                else if (testChoices.test == Test.TuneSubsystem)
+                if (testChoices.test == Test.TuneSubsystem)
                 {
                     if (pressed)
                     {
@@ -953,9 +952,22 @@ public class FtcTest extends FtcTeleOp
                     {
                         if (pressed)
                         {
-                            fpsMeterEnabled = !fpsMeterEnabled;
-                            robot.vision.setFpsMeterEnabled(fpsMeterEnabled);
-                            robot.globalTracer.traceInfo(moduleName, "fpsMeterEnabled = %s", fpsMeterEnabled);
+                            if (!driverAltFunc)
+                            {
+                                robot.setRelocalizationMode(Robot.RelocalizationMode.OneShot);
+                                if (robot.robotBase != null)
+                                {
+                                    robot.globalTracer.traceInfo(
+                                        moduleName, "RelocalizeRobot: robotPose= %s",
+                                        robot.robotBase.driveBase.getFieldPosition());
+                                }
+                            }
+                            else
+                            {
+                                fpsMeterEnabled = !fpsMeterEnabled;
+                                robot.vision.setFpsMeterEnabled(fpsMeterEnabled);
+                                robot.globalTracer.traceInfo(moduleName, "fpsMeterEnabled = %s", fpsMeterEnabled);
+                            }
                         }
                         passToTeleOp = false;
                     }

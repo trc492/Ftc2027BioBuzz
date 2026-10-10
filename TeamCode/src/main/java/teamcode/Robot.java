@@ -407,9 +407,9 @@ public class Robot
                     visionPose;
 
             robotBase.driveBase.setFieldPosition(relocalizedPose);
-            globalTracer.traceDebug(
+            globalTracer.traceInfo(
                 moduleName,
-                "VisionRelocalize: currTime=%f, Relocalize %s->%s, VisionPose[%s](time=%d, pose=%s)",
+                "VisionRelocalize: currTime=%.3f, Relocalize %s->%s, VisionPose[%s](time=%.3f, pose=%s)",
                 currTimestampSec, robotPose, relocalizedPose, visionId, visionTimestampSec, visionPose);
             return true;
         }
@@ -431,6 +431,7 @@ public class Robot
         }
         else
         {
+            globalTracer.traceInfo(moduleName, "Relocalization is not enabled.");
             this.relocalizationMode = RelocalizationMode.Disabled;
         }
     }   //setRelocalizationMode

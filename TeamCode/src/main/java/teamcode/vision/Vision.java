@@ -286,7 +286,7 @@ public class Vision
 
         if (RobotParams.Preferences.showVisionStatus)
         {
-            enableStatusUpdate(2);
+            enableStatusUpdate(3);
         }
     }   //Vision
 

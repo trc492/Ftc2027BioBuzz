@@ -54,12 +54,12 @@ public class RobotParams
         // Driver feedback
         // Status Update: Dashboard Update may affect robot loop time, don't do it when in competition.
         public static final boolean updateDashboard             = !inCompetition;   // Start up default value.
-        public static final boolean useLED                      = false;
+        public static final boolean useLED                      = true;
         public static final boolean useRumble                   = false;
         // Vision
         public static final boolean useVision                   = true;
         public static final boolean showVisionStatus            = true;
-        public static final boolean visionRelocalizeEnabled     = false;
+        public static final boolean visionRelocalizeEnabled     = true;
         public static final boolean useLimelightVision          = false;
         public static final boolean useCameraStreamProcessor    = true;
         public static final boolean useWebCam                   = true;
