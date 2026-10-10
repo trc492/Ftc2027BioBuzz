@@ -515,6 +515,7 @@ public class Vision
     {
         if (ftcVision != null && cameraStreamProcessor != null)
         {
+            tracer.traceInfo(moduleName, "%s CameraStream Processor.", enabled? "Enabling": "Disabling");
             cameraStreamProcessor.setCameraStreamEnabled(ftcVision, enabled);
         }
     }   //setCameraStreamEnabled
