@@ -883,7 +883,14 @@ public class FtcTest extends FtcTeleOp
                 break;
 
             case Start:
-                if (testChoices.test == Test.TuneSubsystem)
+                if (testChoices.test == Test.SubsystemsTest)
+                {
+                    if (pressed)
+                    {
+                        robot.setRelocalizationMode(Robot.RelocalizationMode.OneShot);
+                    }
+                }
+                else if (testChoices.test == Test.TuneSubsystem)
                 {
                     if (pressed)
                     {

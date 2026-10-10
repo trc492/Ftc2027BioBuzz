@@ -394,8 +394,6 @@ public class FtcTeleOp extends FtcOpMode
                     {
                         robot.cancelAll();
                         robot.globalTracer.traceInfo(moduleName, ">>>>> Cancel All");
-//                        robot.setRelocalizationMode(
-//                            driverAltFunc? Robot.RelocalizationMode.Continuous: Robot.RelocalizationMode.OneShot);
                     }
                     else
                     {

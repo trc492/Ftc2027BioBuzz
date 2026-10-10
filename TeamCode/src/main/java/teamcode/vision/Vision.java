@@ -655,9 +655,9 @@ public class Vision
      * This method is called by hiveTippedTrigger periodically to determines whether the hive has tipped.
      * Note that this method returns true only if the detected hive has changed tipped state whether it tipped to
      * audience or scoring side. Once the caller gets the notification that the hive has tipped, it must determine
-     * which side it has tipped by calling isHiveAudienceUp().
+     * which side it has tipped by calling getHiveState().
      *
-     * @return true if the hive has changed tipped state, false if no change or vision can't detect cluster.
+     * @return true if the hive has changed tipped state, false if no change or vision didn't detect cluster.
      */
     private boolean getHiveTippedState()
     {
@@ -709,7 +709,7 @@ public class Vision
             !isAudienceCluster && isUp || isAudienceCluster && isDown? HiveState.ScoringUp:
             HiveState.Unknown;
 
-        tracer.traceMsg(moduleName,
+        tracer.traceDebug(moduleName,
             "%s: targetPose=%s, hiveState=%s, redHiveState=%s, blueHiveState=%s",
             targetInfo.label, targetPose, hiveState, redHiveState, blueHiveState);
         return hiveState;
