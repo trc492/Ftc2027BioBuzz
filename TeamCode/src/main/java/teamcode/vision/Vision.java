@@ -178,7 +178,7 @@ public class Vision
 
     private final TrcDbgTrace tracer;
     private final Robot robot;
-    private FtcCameraStreamProcessor cameraStreamProcessor;
+    private final FtcCameraStreamProcessor cameraStreamProcessor;
     public FtcLimelightVision limelightVision;
     public FtcVisionAprilTag aprilTagWebcamVision;
     private AprilTagProcessor aprilTagWebcamProcessor;
@@ -280,8 +280,14 @@ public class Vision
                 ftcVision.setProcessorEnabled(processor, false);
             }
         }
+
         hiveTippedTrigger = aprilTagWebcamVision != null?
             new TrcTriggerDigitalSource(moduleName + ".hiveTippedTrigger", this::getHiveTippedState): null;
+
+        if (RobotParams.Preferences.showVisionStatus)
+        {
+            enableStatusUpdate(2);
+        }
     }   //Vision
 
     /**
@@ -988,7 +994,6 @@ public class Vision
      */
     private double getLimelightTargetGroundOffset(Object targetId)
     {
-        // TODO: Fix this code to return true height of Cluster. Should we???
         // If targetId is an integer, it's the AprilTag ID, otherwise, it's either pollen or nectar ID string.
         return targetId instanceof Integer? RobotParams.Game.APRILTAG_CLUSTER_Z: 0.0;
     }   //getLimelightTargetGroundOffset
@@ -1048,7 +1053,7 @@ public class Vision
     }   //compareTargetHeight
 
     /**
-     * This method is called by the Arrays sort to sort the target objects by increasing distance Y.
+     * This method is called by the Arrays sort to sort the target objects by decreasing distance Y.
      *
      * @param a specifies the first target.
      * @param b specifies the second target.

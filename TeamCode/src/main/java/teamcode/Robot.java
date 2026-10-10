@@ -40,6 +40,7 @@ import teamcode.subsystems.DriveBase;
 import teamcode.subsystems.Intake;
 import teamcode.subsystems.Shooter;
 import teamcode.vision.Vision;
+import trclib.dataprocessor.TrcUtil;
 import trclib.motor.TrcMotor;
 import trclib.motor.TrcServo;
 import trclib.pathdrive.TrcPose2D;
@@ -184,7 +185,7 @@ public class Robot
     @Override
     public String toString()
     {
-        return robotInfo != null? robotInfo.robotName: RobotParams.Preferences.robotType.toString();
+        return RobotParams.Preferences.robotType.toString();
     }   //toString
 
     /**
@@ -309,10 +310,13 @@ public class Robot
      */
     public void periodic(double elapsedTime, boolean slowPeriodicLoop)
     {
-        if (relocalizationMode != RelocalizationMode.Disabled && trcVisionRelocalize != null)
+        // If relocalization mode is not disabled, we already checked vision is enabled and we have
+        // trcVisionRelocalize created.
+        if (relocalizationMode != RelocalizationMode.Disabled)
         {
             if (relocalizeRobot() && relocalizationMode == RelocalizationMode.OneShot)
             {
+                // We are doing one-shot re-localization. It's done, turn it off.
                 relocalizationMode = RelocalizationMode.Disabled;
             }
         }
@@ -365,7 +369,6 @@ public class Robot
         double currTimestampSec = System.nanoTime()/1_000_000_000.0;
         trcVisionRelocalize.addTimedPose(currTimestampSec, robotPose);
 
-        //TODO: fix this, add code to check tipping state.
         String visionId = null;
         TrcPose2D visionPose = null;
         double visionTimestampSec = 0.0;
@@ -382,11 +385,7 @@ public class Robot
         else
         {
             // Using Limelight MT2 for relocalization.
-            double limelightYaw = -robotPose.angle;
-            limelightYaw = (limelightYaw + 180.0) % 360.0;
-            if (limelightYaw < 0) limelightYaw += 360.0;
-            limelightYaw -= 180.0;
-            vision.limelightVision.updateRobotHeading(limelightYaw);
+            vision.limelightVision.updateRobotHeading(TrcUtil.normalizeAngle(-robotPose.angle));
 
             FtcLimelightVision.TargetInfo aprilTagInfo =
                 vision.getLimelightDetectedTarget(FtcLimelightVision.ResultType.Fiducial, null, null);
@@ -429,6 +428,10 @@ public class Robot
         {
             globalTracer.traceInfo(moduleName, "setRelocalizationMode to " + relocalizationMode);
             this.relocalizationMode = relocalizationMode;
+        }
+        else
+        {
+            this.relocalizationMode = RelocalizationMode.Disabled;
         }
     }   //setRelocalizationMode
 

@@ -93,8 +93,8 @@ public class DriveBase extends TrcSubsystem<DriveBase.Action>
         {
             this.setBaseParams(baseParams)
                 .setRobotInfo(
-                    RobotType.BioBuzzRobot.toString(), RobotParams.Robot.ROBOT_LENGTH, RobotParams.Robot.ROBOT_WIDTH,
-                    336.0*TrcUtil.INCHES_PER_MM, 336.0*TrcUtil.INCHES_PER_MM)
+                    RobotParams.Robot.ROBOT_LENGTH, RobotParams.Robot.ROBOT_WIDTH, 336.0*TrcUtil.INCHES_PER_MM,
+                    336.0*TrcUtil.INCHES_PER_MM)
                 .setDriveMotorInfo(
                     FtcMotorActuator.MotorType.DcMotor,
                     new String[] {"flDriveMotor", "frDriveMotor", "blDriveMotor", "brDriveMotor"},
@@ -144,8 +144,8 @@ public class DriveBase extends TrcSubsystem<DriveBase.Action>
         {
             this.setBaseParams(baseParams)
                 .setRobotInfo(
-                    RobotType.DecodeRobot.toString(), RobotParams.Robot.ROBOT_LENGTH, RobotParams.Robot.ROBOT_WIDTH,
-                    336.0*TrcUtil.INCHES_PER_MM, 336.0*TrcUtil.INCHES_PER_MM)
+                    RobotParams.Robot.ROBOT_LENGTH, RobotParams.Robot.ROBOT_WIDTH, 336.0*TrcUtil.INCHES_PER_MM,
+                    336.0*TrcUtil.INCHES_PER_MM)
                 .setDriveMotorInfo(
                     FtcMotorActuator.MotorType.DcMotor,
                     new String[] {"flDriveMotor", "frDriveMotor", "blDriveMotor", "brDriveMotor"},
@@ -170,8 +170,7 @@ public class DriveBase extends TrcSubsystem<DriveBase.Action>
     {
         public VisionOnlyInfo()
         {
-            this.setRobotInfo(RobotType.VisionOnly.toString())
-                .setVisionInfo(Vision.aprilTagWebcamInfo, Vision.limelightInfo);
+            this.setVisionInfo(Vision.aprilTagWebcamInfo, Vision.limelightInfo);
         }   //VisionOnlyInfo
     }   //class VisionOnlyInfo
 

@@ -58,7 +58,7 @@ public class RobotParams
         public static final boolean useRumble                   = false;
         // Vision
         public static final boolean useVision                   = true;
-//        public static final boolean showVisionStatus            = true;
+        public static final boolean showVisionStatus            = true;
         public static final boolean visionRelocalizeEnabled     = false;
         public static final boolean useLimelightVision          = false;
         public static final boolean useCameraStreamProcessor    = true;
@@ -143,10 +143,10 @@ public class RobotParams
         public static final String RED_SCORING_CLUSTER          = RED_ALLIANCE_CLUSTER_PREFIX + SCORING_CLUSTER_SUFFIX;
         public static final String BLUE_AUDIENCE_CLUSTER        = BLUE_ALLIANCE_CLUSTER_PREFIX + AUDIENCE_CLUSTER_SUFFIX;
         public static final String BLUE_SCORING_CLUSTER         = BLUE_ALLIANCE_CLUSTER_PREFIX + SCORING_CLUSTER_SUFFIX;
-        private static final double APRILTAG_CLUSTER_X          = 16.050;   //13.106;
-        private static final double APRILTAG_CLUSTER_Y          = 12.75;   //12.75;
-        public static final double APRILTAG_CLUSTER_Z           = 59.064;   //49.787;
-        public static final double APRILTAG_PITCH_UP            = 60.0;    // Down is -120.0
+        private static final double APRILTAG_CLUSTER_X          = 16.050;
+        private static final double APRILTAG_CLUSTER_Y          = 12.75;
+        public static final double APRILTAG_CLUSTER_Z           = 59.064;
+        public static final double APRILTAG_PITCH_UP            = 60.0;
         public static final double APRILTAG_YAW_AUDIENCE        = -90.0;
         public static final double APRILTAG_YAW_SCORING         = 90.0;
         public static final double HIVE_HEIGHT_LOW_THRESHOLD    = 36.0;

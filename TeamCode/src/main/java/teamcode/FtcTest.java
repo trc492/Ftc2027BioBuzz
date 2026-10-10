@@ -348,7 +348,6 @@ public class FtcTest extends FtcTeleOp
                         robot.globalTracer.traceInfo(moduleName, "Enabling AprilTagVision for Webcam.");
                         robot.vision.setAprilTagWebcamVisionEnabled(true);
                         robot.vision.setCameraStreamEnabled(true);
-                        robot.vision.enableStatusUpdate(2);
                         hiveTippedEvent = new TrcEvent(testChoices.test.toString() + ".hiveTipped");
                         robot.vision.enableHiveTippedTrigger(hiveTippedEvent);
                     }
