@@ -28,10 +28,10 @@ SOFTWARE.
         <!-- Control Hub -->
         <LynxModule name="Control Hub" port="173">
             <!-- Motors -->
-            <goBILDA5202SeriesMotor name="frDriveMotor" port="0"/>
+            <goBILDA5202SeriesMotor name="brDriveMotor" port="0"/>
             <goBILDA5202SeriesMotor name="Shooter.ShootMotor1" port="1"/>
             <goBILDA5202SeriesMotor name="Shooter.ShootMotor2" port="2" />
-            <goBILDA5202SeriesMotor name="brDriveMotor" port="3"/>
+            <goBILDA5202SeriesMotor name="frDriveMotor" port="3"/>
             <!-- Servos -->
             <ContinuousRotationServo name="Shooter.PanMotor1" port="0" />
             <ContinuousRotationServo name="Shooter.PanMotor2" port="1" />
@@ -57,12 +57,13 @@ SOFTWARE.
             <goBILDA5202SeriesMotor name="Transfer.Motor" port="2"/>
             <goBILDA5202SeriesMotor name="blDriveMotor" port="3"/>
             <!-- Servos -->
-            <RevBlinkinLedDriver name="StatusLED" port="0" />
+            <Servo name="StatusLED" port="0" />
             <Servo name="IntakeLED" port="1" />
             <Servo name="ShooterLED" port="2" />
             <!-- Analog -->
             <!-- Digital -->
             <!-- I2C -->
+            <I2cSyncDevice name="prism" port="0" bus="1"/>
             <!--
             <LynxEmbeddedIMU name="imu 1" port="0" bus="0"/>
             -->
