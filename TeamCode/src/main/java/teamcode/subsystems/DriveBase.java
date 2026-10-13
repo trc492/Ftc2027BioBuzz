@@ -24,6 +24,8 @@ package teamcode.subsystems;
 
 import ftclib.drivebase.FtcMecanumBase;
 import ftclib.drivebase.FtcRobotBase;
+import ftclib.drivebase.FtcRobotBase.IndicatorInfo;
+import ftclib.drivebase.FtcRobotBase.IndicatorType;
 import ftclib.drivebase.FtcSwerveBase;
 import ftclib.driverio.FtcDashboard;
 import ftclib.motor.FtcMotorActuator;
@@ -73,12 +75,16 @@ public class DriveBase extends TrcSubsystem<DriveBase.Action>
      */
     public static class BioBuzzRobotInfo extends FtcRobotBase.RobotInfo
     {
+        // TODO: Need tuning
         private static final TrcPidController.PidCoefficients xDrivePidCoeffs =
             new TrcPidController.PidCoefficients(0.06, 0.0, 0.0001, 0.0, 0.0);
+        // TODO: Need tuning
         private static final TrcPidController.PidCoefficients yDrivePidCoeffs =
             new TrcPidController.PidCoefficients(0.025, 0.02, 0.003, 0.0, 5.0);
+        // TODO: Need tuning
         private static final TrcPidController.PidCoefficients turnPidCoeffs =
             new TrcPidController.PidCoefficients(0.04, 0.0, 0.002, 0.0, 0.0);
+        // TODO: Need tuning
         private static final TrcPidController.PidCoefficients velPidCoeffs =
             new TrcPidController.PidCoefficients(0.0, 0.0, 0.0, 0.0, 0.0);
 
@@ -93,21 +99,23 @@ public class DriveBase extends TrcSubsystem<DriveBase.Action>
         {
             this.setBaseParams(baseParams)
                 .setRobotInfo(
-                    RobotParams.Robot.ROBOT_LENGTH, RobotParams.Robot.ROBOT_WIDTH, 336.0*TrcUtil.INCHES_PER_MM,
-                    336.0*TrcUtil.INCHES_PER_MM)
+                    RobotParams.Robot.ROBOT_LENGTH, RobotParams.Robot.ROBOT_WIDTH, 384.0*TrcUtil.INCHES_PER_MM,
+                    312.0*TrcUtil.INCHES_PER_MM)
                 .setDriveMotorInfo(
                     FtcMotorActuator.MotorType.DcMotor,
                     new String[] {"flDriveMotor", "frDriveMotor", "blDriveMotor", "brDriveMotor"},
                     new boolean[] {true, false, true, false})
                 .setPinpointOdometry(
-                    "pinpointOdo", 0.0, -24.0 * 8, GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD,
+                    "pinpointOdo", -24.0*2, -24.0 * 6.5, GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD,
                     true, true, -180.0, 180.0)
                 .setPidStallDetectionEnabled(true)
                 .setPidDriveParams(false)
                 .setPurePursuitDriveParams(6.0, true, false)
                 .setVisionInfo(Vision.aprilTagWebcamInfo, null, Vision.limelightInfo)
                 .setIndicators(
-                    LEDIndicator.STATUS_LED_NAME, LEDIndicator.INTAKE_LED_NAME, LEDIndicator.SHOOTER_LED_NAME);
+                    new IndicatorInfo(IndicatorType.GoBildaPrism, LEDIndicator.STATUS_LED_NAME),
+                    new IndicatorInfo(IndicatorType.GoBildaIndicatorLight, LEDIndicator.INTAKE_LED_NAME),
+                    new IndicatorInfo(IndicatorType.GoBildaIndicatorLight, LEDIndicator.SHOOTER_LED_NAME));
         }   //BioBuzzRobotInfo
     }   //class BioBuzzRobotInfo
 
@@ -158,7 +166,9 @@ public class DriveBase extends TrcSubsystem<DriveBase.Action>
                 .setPurePursuitDriveParams(6.0, true, false)
                 .setVisionInfo(Vision.aprilTagWebcamInfo, null, Vision.limelightInfo)
                 .setIndicators(
-                    LEDIndicator.STATUS_LED_NAME, LEDIndicator.INTAKE_LED_NAME, LEDIndicator.SHOOTER_LED_NAME);
+                    new IndicatorInfo(IndicatorType.RevBlinkin, LEDIndicator.STATUS_LED_NAME),
+                    new IndicatorInfo(IndicatorType.GoBildaIndicatorLight, LEDIndicator.INTAKE_LED_NAME),
+                    new IndicatorInfo(IndicatorType.GoBildaIndicatorLight, LEDIndicator.SHOOTER_LED_NAME));
         }   //DecodeRobotInfo
     }   //class DecodeRobotInfo
 

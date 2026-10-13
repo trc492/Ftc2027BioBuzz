@@ -64,10 +64,12 @@ public class Vision
     public static final TrcVision.CameraInfo limelightInfo = new TrcVision.CameraInfo()
         .setCameraInfo("Limelight3a", 640, 480)
         .setCameraFOV(54.505, 42.239)
+        // TODO: Need to measure
         .setCameraPose(0.0, 0.0, 16.361, 18.0, 10.0, 0.0);
     // AprilTag webcam properties
     public static final TrcVision.CameraInfo aprilTagWebcamInfo = new TrcVision.CameraInfo()
         .setCameraInfo("Webcam 1", 640, 480)
+        // TODO: Need to measure
         .setCameraPose(0.0, 0.0, 18.5, 20.0, 0.0, 0.0);
 //    // ColorBlob webcam properties
 //    public static final TrcVision.CameraInfo colorBlobWebcamInfo = new TrcVision.CameraInfo()

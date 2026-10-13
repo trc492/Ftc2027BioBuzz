@@ -22,13 +22,16 @@
 
 package teamcode.indicators;
 
+import ftclib.drivebase.FtcRobotBase;
+import ftclib.drivebase.FtcRobotBase.IndicatorInfo;
 import ftclib.driverio.FtcGobildaIndicatorLight;
+import ftclib.driverio.FtcGobildaPrism;
 import ftclib.driverio.FtcRevBlinkin;
 import teamcode.RobotParams;
 import trclib.drivebase.TrcDriveBase;
 import trclib.driverio.TrcGobildaIndicatorLight;
 import trclib.driverio.TrcPriorityIndicator;
-import trclib.driverio.TrcRevBlinkin;
+import trclib.driverio.TrcRevBlinkin.RevLedPattern;
 import trclib.robotcore.TrcDbgTrace;
 
 /**
@@ -57,23 +60,39 @@ public class LEDIndicator
     public static final String DRIVE_INVERTED_MODE = "InvertedMode";
     public static final String OFF = "Off";
 
-    public final TrcPriorityIndicator.Pattern[] statusLEDPatternPriorities =
+    public final TrcPriorityIndicator.Pattern[] statusLEDBlinkinPatternPriorities =
     {
         // Highest priority.
-        new TrcPriorityIndicator.Pattern(RED_SCORING_HIVE, TrcRevBlinkin.RevLedPattern.SolidRed, 0.5, 0.0),
-        new TrcPriorityIndicator.Pattern(RED_AUDIENCE_HIVE, TrcRevBlinkin.RevLedPattern.SolidRed, 0.5, 0.0),
-        new TrcPriorityIndicator.Pattern(BLUE_AUDIENCE_HIVE, TrcRevBlinkin.RevLedPattern.SolidBlue, 0.5, 0.0),
-        new TrcPriorityIndicator.Pattern(BLUE_SCORING_HIVE, TrcRevBlinkin.RevLedPattern.SolidBlue, 0.5, 0.0),
-        new TrcPriorityIndicator.Pattern(NOT_FOUND, TrcRevBlinkin.RevLedPattern.SolidYellow, 0.5, 0.0),
-        new TrcPriorityIndicator.Pattern(SEARCHING_RED_HIVE, TrcRevBlinkin.RevLedPattern.SolidRed, 0.5, 0.0),
-        new TrcPriorityIndicator.Pattern(SEARCHING_BLUE_HIVE, TrcRevBlinkin.RevLedPattern.SolidBlue, 0.5, 0.0),
-        new TrcPriorityIndicator.Pattern(DRIVE_FIELD_MODE, TrcRevBlinkin.RevLedPattern.SolidAqua, 0.5, 0.0),
-        new TrcPriorityIndicator.Pattern(DRIVE_ROBOT_MODE, TrcRevBlinkin.RevLedPattern.SolidWhite, 0.5, 0.0),
-        new TrcPriorityIndicator.Pattern(DRIVE_INVERTED_MODE, TrcRevBlinkin.RevLedPattern.SolidOrange, 0.5, 0.0),
-        new TrcPriorityIndicator.Pattern(OFF, TrcRevBlinkin.RevLedPattern.SolidBlack)
+        new TrcPriorityIndicator.Pattern(RED_SCORING_HIVE, RevLedPattern.SolidRed, 0.5, 0.0),
+        new TrcPriorityIndicator.Pattern(RED_AUDIENCE_HIVE, RevLedPattern.SolidRed, 0.5, 0.0),
+        new TrcPriorityIndicator.Pattern(BLUE_AUDIENCE_HIVE, RevLedPattern.SolidBlue, 0.5, 0.0),
+        new TrcPriorityIndicator.Pattern(BLUE_SCORING_HIVE, RevLedPattern.SolidBlue, 0.5, 0.0),
+        new TrcPriorityIndicator.Pattern(NOT_FOUND, RevLedPattern.SolidYellow, 0.5, 0.0),
+        new TrcPriorityIndicator.Pattern(SEARCHING_RED_HIVE, RevLedPattern.SolidRed, 0.5, 0.0),
+        new TrcPriorityIndicator.Pattern(SEARCHING_BLUE_HIVE, RevLedPattern.SolidBlue, 0.5, 0.0),
+        new TrcPriorityIndicator.Pattern(DRIVE_FIELD_MODE, RevLedPattern.SolidAqua, 0.5, 0.0),
+        new TrcPriorityIndicator.Pattern(DRIVE_ROBOT_MODE, RevLedPattern.SolidWhite, 0.5, 0.0),
+        new TrcPriorityIndicator.Pattern(DRIVE_INVERTED_MODE, RevLedPattern.SolidOrange, 0.5, 0.0),
+        new TrcPriorityIndicator.Pattern(OFF, RevLedPattern.SolidBlack)
         // Lowest priority.
     };
 
+    public final TrcPriorityIndicator.Pattern[] statusLEDPrismPatternPriorities =
+        {
+            // Highest priority.
+            new TrcPriorityIndicator.Pattern(RED_SCORING_HIVE, FtcGobildaPrism.solidRed, 0.5, 0.0),
+            new TrcPriorityIndicator.Pattern(RED_AUDIENCE_HIVE, FtcGobildaPrism.solidRed, 0.5, 0.0),
+            new TrcPriorityIndicator.Pattern(BLUE_AUDIENCE_HIVE, FtcGobildaPrism.solidBlue, 0.5, 0.0),
+            new TrcPriorityIndicator.Pattern(BLUE_SCORING_HIVE, FtcGobildaPrism.solidBlue, 0.5, 0.0),
+            new TrcPriorityIndicator.Pattern(NOT_FOUND, FtcGobildaPrism.solidYellow, 0.5, 0.0),
+            new TrcPriorityIndicator.Pattern(SEARCHING_RED_HIVE, FtcGobildaPrism.solidRed, 0.5, 0.0),
+            new TrcPriorityIndicator.Pattern(SEARCHING_BLUE_HIVE, FtcGobildaPrism.solidBlue, 0.5, 0.0),
+            new TrcPriorityIndicator.Pattern(DRIVE_FIELD_MODE, FtcGobildaPrism.solidTeal, 0.5, 0.0),
+            new TrcPriorityIndicator.Pattern(DRIVE_ROBOT_MODE, FtcGobildaPrism.solidWhite, 0.5, 0.0),
+            new TrcPriorityIndicator.Pattern(DRIVE_INVERTED_MODE, FtcGobildaPrism.solidOrange, 0.5, 0.0),
+            new TrcPriorityIndicator.Pattern(OFF, FtcGobildaPrism.solidBlack)
+            // Lowest priority.
+        };
     public final TrcPriorityIndicator.Pattern[] colorBlobLEDPatternPriorities =
     {
         // Highest priority.
@@ -92,15 +111,15 @@ public class LEDIndicator
     /**
      * Constructor: Create an instance of the object.
      *
-     * @param indicatorNames specifies an array of indicator hardware names, one for each LED device.
+     * @param indicatorsInfo specifies an array of indicator info, one for each LED device.
      */
-    public LEDIndicator(String[] indicatorNames)
+    public LEDIndicator(IndicatorInfo[] indicatorsInfo)
     {
         tracer = new TrcDbgTrace();
 
-        for (String indicatorName: indicatorNames)
+        for (IndicatorInfo info: indicatorsInfo)
         {
-            switch (indicatorName)
+            switch (info.name)
             {
                 case STATUS_LED_NAME:
                     if (statusIndicator != null)
@@ -109,9 +128,11 @@ public class LEDIndicator
                     }
                     else
                     {
-                        tracer.traceInfo(moduleName, "Creating " + indicatorName);
-                        statusIndicator = new FtcRevBlinkin(indicatorName);
-                        statusIndicator.setPatternPriorities(statusLEDPatternPriorities);
+                        tracer.traceInfo(moduleName, "Creating " + info.name);
+                        statusIndicator = createIndicator(info);
+                        statusIndicator.setPatternPriorities(
+                            info.type == FtcRobotBase.IndicatorType.RevBlinkin?
+                                statusLEDBlinkinPatternPriorities: statusLEDPrismPatternPriorities);
                         statusIndicator.reset();
                     }
                     break;
@@ -123,8 +144,8 @@ public class LEDIndicator
                     }
                     else
                     {
-                        tracer.traceInfo(moduleName, "Creating " + indicatorName);
-                        intakeIndicator = new FtcGobildaIndicatorLight(indicatorName);
+                        tracer.traceInfo(moduleName, "Creating " + info.name);
+                        intakeIndicator = createIndicator(info);
                         intakeIndicator.setPatternPriorities(colorBlobLEDPatternPriorities);
                         intakeIndicator.reset();
                     }
@@ -137,8 +158,8 @@ public class LEDIndicator
                     }
                     else
                     {
-                        tracer.traceInfo(moduleName, "Creating " + indicatorName);
-                        shooterIndicator = new FtcGobildaIndicatorLight(indicatorName);
+                        tracer.traceInfo(moduleName, "Creating " + info.name);
+                        shooterIndicator = createIndicator(info);
                         shooterIndicator.setPatternPriorities(colorBlobLEDPatternPriorities);
                         shooterIndicator.reset();
                     }
@@ -146,6 +167,34 @@ public class LEDIndicator
             }
         }
     }   //LEDIndicator
+
+    /**
+     * This method creates the specified indicator type device.
+     *
+     * @param info specifies the indicator info.
+     * @return created indicator type.
+     */
+    private TrcPriorityIndicator createIndicator(IndicatorInfo info)
+    {
+        TrcPriorityIndicator indicator = null;
+
+        switch (info.type)
+        {
+            case RevBlinkin:
+                indicator = new FtcRevBlinkin(info.name);
+                break;
+
+            case GoBildaPrism:
+                indicator = new FtcGobildaPrism(info.name);
+                break;
+
+            case GoBildaIndicatorLight:
+                indicator = new FtcGobildaIndicatorLight(info.name);
+                break;
+        }
+
+        return indicator;
+    }   //createIndicator
 
     /**
      * This method turns all LED indicator patterns off.

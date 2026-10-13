@@ -46,7 +46,7 @@ public class RobotParams
     public static class Preferences
     {
         // Global config
-        public static final RobotType robotType                 = RobotType.DecodeRobot;
+        public static final RobotType robotType                 = RobotType.BioBuzzRobot;
         public static final boolean inCompetition               = false;
         public static final boolean useTraceLog                 = true;
         public static final boolean useLoopPerformanceMonitor   = true;
@@ -60,7 +60,7 @@ public class RobotParams
         public static final boolean useVision                   = true;
         public static final boolean showVisionStatus            = true;
         public static final boolean visionRelocalizeEnabled     = true;
-        public static final boolean useLimelightVision          = false;
+        public static final boolean useLimelightVision          = true;
         public static final boolean useCameraStreamProcessor    = true;
         public static final boolean useWebCam                   = true;
         public static final boolean useWebcamAprilTagVision     = true;
@@ -96,8 +96,8 @@ public class RobotParams
         public static final String purePursuitPathFile1         = teamFolderPath + "/PurePursuitPath1.csv";
         public static final String purePursuitPathFile2         = teamFolderPath + "/PurePursuitPath2.csv";
         public static final String steerZeroCalFile             = teamFolderPath + "/SteerZeroCalibration.txt";
-        public static final double ROBOT_LENGTH                 = 18.0;     //inches
-        public static final double ROBOT_WIDTH                  = 18.0;     //inches
+        public static final double ROBOT_LENGTH                 = 17.5;     //inches TODO: need measurement
+        public static final double ROBOT_WIDTH                  = 17.5;     //inches TODO: need measurement
     }   //class Robot
 
     /**

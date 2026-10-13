@@ -32,6 +32,7 @@ import ftclib.driverio.FtcDashboard;
 import ftclib.driverio.FtcGamepad;
 import ftclib.driverio.FtcMenu;
 import ftclib.driverio.FtcValueMenu;
+import ftclib.vision.FtcLimelightVision;
 import teamcode.vision.Vision;
 import trclib.command.CmdDriveMotorsTest;
 import trclib.command.CmdPidDrive;
@@ -581,6 +582,16 @@ public class FtcTest extends FtcTeleOp
                             robot.vision.getHiveState(Robot.Alliance.Red),
                             robot.vision.getHiveState(Robot.Alliance.Blue));
                         hiveTippedEvent.clear();
+                    }
+
+                    if (robot.vision.isLimelightVisionEnabled())
+                    {
+                        FtcLimelightVision.TargetInfo targetInfo = robot.vision.getLimelightDetectedTarget(
+                            FtcLimelightVision.ResultType.Python, null, null);
+                        if (targetInfo != null)
+                        {
+                            robot.globalTracer.traceInfo(moduleName, "targetInfo=" + targetInfo);
+                        }
                     }
                 }
                 break;

@@ -124,8 +124,8 @@ public class Robot
 
         // Create and initialize sensors and indicators.
         battery = RobotParams.Preferences.useBatteryMonitor? new FtcRobotBattery(): null;
-        ledIndicator = RobotParams.Preferences.useLED && robotInfo.indicatorNames != null?
-            new LEDIndicator(robotInfo.indicatorNames): null;
+        ledIndicator = RobotParams.Preferences.useLED && robotInfo.indicatorsInfo != null?
+            new LEDIndicator(robotInfo.indicatorsInfo): null;
 
         // Create and initialize Vision subsystem.
         if (RobotParams.Preferences.useVision && robotInfo.camInfos != null && robotInfo.camInfos.length > 0)
