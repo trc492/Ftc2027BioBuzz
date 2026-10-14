@@ -60,7 +60,7 @@ public class LEDIndicator
     public static final String DRIVE_INVERTED_MODE = "InvertedMode";
     public static final String OFF = "Off";
 
-    public final TrcPriorityIndicator.Pattern[] statusLEDBlinkinPatternPriorities =
+    private static final TrcPriorityIndicator.Pattern[] statusLEDBlinkinPatternPriorities =
     {
         // Highest priority.
         new TrcPriorityIndicator.Pattern(RED_SCORING_HIVE, RevLedPattern.SolidRed, 0.5, 0.0),
@@ -77,13 +77,13 @@ public class LEDIndicator
         // Lowest priority.
     };
 
-    public final TrcPriorityIndicator.Pattern[] statusLEDPrismPatternPriorities =
+    private static final TrcPriorityIndicator.Pattern[] statusLEDPrismPatternPriorities =
         {
             // Highest priority.
             new TrcPriorityIndicator.Pattern(RED_SCORING_HIVE, FtcGobildaPrism.solidRed, 0.5, 0.0),
-            new TrcPriorityIndicator.Pattern(RED_AUDIENCE_HIVE, FtcGobildaPrism.solidRed, 0.5, 0.0),
-            new TrcPriorityIndicator.Pattern(BLUE_AUDIENCE_HIVE, FtcGobildaPrism.solidBlue, 0.5, 0.0),
             new TrcPriorityIndicator.Pattern(BLUE_SCORING_HIVE, FtcGobildaPrism.solidBlue, 0.5, 0.0),
+            new TrcPriorityIndicator.Pattern(RED_AUDIENCE_HIVE, FtcGobildaPrism.blinkRed, 0.5, 0.0),
+            new TrcPriorityIndicator.Pattern(BLUE_AUDIENCE_HIVE, FtcGobildaPrism.blinkBlue, 0.5, 0.0),
             new TrcPriorityIndicator.Pattern(NOT_FOUND, FtcGobildaPrism.solidYellow, 0.5, 0.0),
             new TrcPriorityIndicator.Pattern(SEARCHING_RED_HIVE, FtcGobildaPrism.solidRed, 0.5, 0.0),
             new TrcPriorityIndicator.Pattern(SEARCHING_BLUE_HIVE, FtcGobildaPrism.solidBlue, 0.5, 0.0),
@@ -93,7 +93,7 @@ public class LEDIndicator
             new TrcPriorityIndicator.Pattern(OFF, FtcGobildaPrism.solidBlack)
             // Lowest priority.
         };
-    public final TrcPriorityIndicator.Pattern[] colorBlobLEDPatternPriorities =
+    private static final TrcPriorityIndicator.Pattern[] colorBlobLEDPatternPriorities =
     {
         // Highest priority.
         new TrcPriorityIndicator.Pattern(YELLOW_POLLEN, TrcGobildaIndicatorLight.GobildaLedPattern.Yellow, 0.25, 0.25),
