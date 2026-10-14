@@ -27,6 +27,7 @@ import teamcode.FtcAuto;
 import teamcode.FtcAuto.AutoChoices;
 import teamcode.Robot;
 import teamcode.RobotParams;
+import teamcode.vision.Vision;
 import trclib.pathdrive.TrcPose2D;
 import trclib.robotcore.TrcEvent;
 import trclib.robotcore.TrcRobot;
@@ -45,6 +46,8 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
         START,
         SCORE_PRELOAD,
         PICKUP_GARDEN,
+        CHECK_IF_PRELOAD_TIPPED,
+        SHOOT_MISSED_PRELOAD,
         DRIVE_TO_LEFT_SIDE,
         DRIVE_TO_GARDEN_SCORE_POS,
         WAIT_FOR_TIP,
@@ -68,6 +71,7 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
     private final TrcEvent pickupEvent;
     private final TrcEvent tipDetectedEvent;
     private final TrcStateMachine<State> sm;
+    public Vision.HiveState hiveStateBefore;
 
     /**
      * Constructor: Create an instance of the object.
@@ -172,6 +176,13 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
                     break;
 
                 case PICKUP_GARDEN:
+                    if (autoChoices.useVision && robot.vision != null && robot.vision.aprilTagWebcamVision != null)
+                    {
+                        robot.vision.setAprilTagWebcamVisionEnabled(true);
+                        tipDetectedEvent.clear();
+                        robot.vision.enableHiveTippedTrigger(tipDetectedEvent);
+                        hiveStateBefore = robot.vision.getHiveState();
+                    }
                     if (robot.intake != null)
                     {
                         robot.intake.autoIntake(null, pickupEvent, 0.0);
@@ -183,7 +194,46 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
                             robot.robotInfo.baseParams.profiledMaxDriveDeceleration, null,
                             robot.adjustPoseByAlliance(Dashboard.DashboardParams.alliance, RobotParams.Game.BLUE_GARDEN_PICKUP));
                     sm.waitForEvents(
-                        State.DRIVE_TO_LEFT_SIDE, false, event, robot.intake != null? pickupEvent: null);
+                        State.CHECK_IF_PRELOAD_TIPPED, false, event, robot.intake != null? pickupEvent: null);
+                    break;
+
+                case CHECK_IF_PRELOAD_TIPPED:
+
+                    if (autoChoices.useVision && robot.vision != null && robot.vision.aprilTagWebcamVision != null)
+                    {
+                        robot.vision.setAprilTagWebcamVisionEnabled(true);
+                        event.clear();
+                        robot.vision.enableHiveTippedTrigger(event);
+                        robot.robotBase.purePursuitDrive.start(event, 0.0, false,
+                                robot.robotInfo.baseParams.profiledMaxDriveVelocity,
+                                robot.robotInfo.baseParams.profiledMaxDriveAcceleration,
+                                robot.robotInfo.baseParams.profiledMaxDriveDeceleration, null,
+                                robot.adjustPoseByAlliance(Dashboard.DashboardParams.alliance, RobotParams.Game.BLUE_LOOK_BACK));
+                        boolean hiveChanged = false;
+                        Vision.HiveState hiveStateNow = robot.vision.getHiveState();
+                        hiveChanged = hiveStateBefore != Vision.HiveState.Unknown &&
+                                      hiveStateNow != Vision.HiveState.Unknown &&
+                                      hiveStateNow != hiveStateBefore;
+                        robot.vision.disableHiveTippedTrigger();
+                        sm.setState(hiveChanged? State.DRIVE_TO_LEFT_SIDE: State.SHOOT_MISSED_PRELOAD);
+                    }
+                    else
+                    {
+                        sm.setState(State.SHOOT_MISSED_PRELOAD);
+                    }
+                    break;
+
+
+                case SHOOT_MISSED_PRELOAD:
+                    if (robot.autoShootTask != null)
+                    {
+                        robot.autoShootTask.autoShoot(null, event, autoChoices.useVision, (int[]) null);
+                        sm.waitForEvents(State.DRIVE_TO_LEFT_SIDE, event);
+                    }
+                    else
+                    {
+                        sm.setState(State.DRIVE_TO_LEFT_SIDE);
+                    }
                     break;
 
                 case DRIVE_TO_LEFT_SIDE:

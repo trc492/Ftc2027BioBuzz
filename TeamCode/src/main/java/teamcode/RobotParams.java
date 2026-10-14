@@ -286,6 +286,9 @@ public class RobotParams
         public static final TrcPose2D BLUE_GARDEN_PICKUP            =
             new TrcPose2D(-Field.halfFieldInches + 0.5*Robot.ROBOT_WIDTH,
                           Field.halfFieldInches - 0.5*Robot.ROBOT_LENGTH, 0.0); // (-61.62, 61.62, 0.0)
+        public static final TrcPose2D BLUE_LOOK_BACK            =
+                new TrcPose2D(-Field.halfFieldInches + 0.5*Robot.ROBOT_WIDTH + 24,
+                        Field.halfFieldInches - 0.5*Robot.ROBOT_LENGTH - 48, 0.0); // (-37.62, 13.62, 0.0)
 
         public static final TrcPose2D BLUE_LEFT_CLOSE_SCORE_POS     =
             new TrcPose2D(34.5, 0.5*Field.fullTileInches, 90.0);              // (34.5, 11.77, 90.0)
