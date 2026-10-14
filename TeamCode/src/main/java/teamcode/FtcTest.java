@@ -975,9 +975,13 @@ public class FtcTest extends FtcTeleOp
                             }
                             else
                             {
-                                fpsMeterEnabled = !fpsMeterEnabled;
-                                robot.vision.setFpsMeterEnabled(fpsMeterEnabled);
-                                robot.globalTracer.traceInfo(moduleName, "fpsMeterEnabled = %s", fpsMeterEnabled);
+                                Dashboard.DashboardParams.alliance = Dashboard.DashboardParams.alliance == Robot.Alliance.Blue?
+                                    Robot.Alliance.Red: Robot.Alliance.Blue;
+                                robot.globalTracer.traceInfo(
+                                    moduleName, ">>>>> Toggle alliance: alliance=" + Dashboard.DashboardParams.alliance);
+//                                fpsMeterEnabled = !fpsMeterEnabled;
+//                                robot.vision.setFpsMeterEnabled(fpsMeterEnabled);
+//                                robot.globalTracer.traceInfo(moduleName, "fpsMeterEnabled = %s", fpsMeterEnabled);
                             }
                         }
                         passToTeleOp = false;
