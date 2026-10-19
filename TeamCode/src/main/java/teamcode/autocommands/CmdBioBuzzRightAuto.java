@@ -252,7 +252,7 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
                 case DRIVE_TO_GARDEN_SCORE_POS:
                     TrcPose2D gardenScorePos =
                             autoChoices.scorePos == FtcAuto.ScorePos.Close ? RobotParams.Game.BLUE_LEFT_CLOSE_SCORE_POS :
-                                    autoChoices.scorePos == FtcAuto.ScorePos.Middle ? RobotParams.Game.BLUE_LEFT_MIDDLE_SCORE_POS :
+                                    autoChoices.scorePos == FtcAuto.ScorePos.Middle ? RobotParams.Game.BLUE_LEFT_FLOWER_PICKUP:
                                     RobotParams.Game.BLUE_LEFT_FAR_SCORE_POS;
                     robot.robotBase.purePursuitDrive.start(
                             event, 0.0, false,
@@ -312,7 +312,7 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
                 case DRIVE_TO_FLOWER_SCORE_POS:
                     TrcPose2D flowerScorePos =
                             autoChoices.scorePos == FtcAuto.ScorePos.Close ? RobotParams.Game.BLUE_LEFT_CLOSE_SCORE_POS :
-                                    autoChoices.scorePos == FtcAuto.ScorePos.Middle ? RobotParams.Game.BLUE_LEFT_MIDDLE_SCORE_POS :
+                                    autoChoices.scorePos == FtcAuto.ScorePos.Middle ? RobotParams.Game.BLUE_LEFT_FLOWER_PICKUP :
                                     RobotParams.Game.BLUE_LEFT_FAR_SCORE_POS;
                     robot.robotBase.purePursuitDrive.start(
                             event, 0.0, false,
