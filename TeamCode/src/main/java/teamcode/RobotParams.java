@@ -292,15 +292,15 @@ public class RobotParams
 
         public static final TrcPose2D BLUE_LEFT_CLOSE_SCORE_POS     =
             new TrcPose2D(34.5, 0.5*Field.fullTileInches, 90.0);              // (34.5, 11.77, 90.0)
-        public static final TrcPose2D BLUE_LEFT_MIDDLE_SCORE_POS    =
-            new TrcPose2D(46.5, 0.5*Field.fullTileInches, 90.0);              // (46.5, 11.77, 90.0)
+        // public static final TrcPose2D BLUE_LEFT_MIDDLE_SCORE_POS    =
+        // new TrcPose2D(46.5, 0.5*Field.fullTileInches, 90.0);              // (46.5, 11.77, 90.0)
         public static final TrcPose2D BLUE_LEFT_FAR_SCORE_POS       =
             new TrcPose2D(58.5, 0.5*Field.fullTileInches, 90.0);              // (58.5, 11.77, 90.0)
 
         public static final TrcPose2D BLUE_RIGHT_CLOSE_SCORE_POS    =
             new TrcPose2D(-34.5, 0.5*Field.fullTileInches, 0.0);              // (-34.5, 11.77, 0.0)
-        public static final TrcPose2D BLUE_RIGHT_MIDDLE_SCORE_POS   =
-            new TrcPose2D(-46.5, 0.5*Field.fullTileInches, 0.0);              // (-46.5, 11.77, 0.0)
+        // public static final TrcPose2D BLUE_RIGHT_MIDDLE_SCORE_POS   =
+        // new TrcPose2D(-46.5, 0.5*Field.fullTileInches, 0.0);              // (-46.5, 11.77, 0.0)
         public static final TrcPose2D BLUE_RIGHT_FAR_SCORE_POS      =
             new TrcPose2D(-58.5, 0.5*Field.fullTileInches, 0.0);              // (-58.5, 11.77, 0.0)
 

@@ -85,7 +85,7 @@ public class FtcAuto extends FtcOpMode
     public enum ScorePos
     {
         Close,
-        Middle,
+        // Middle,
         Far
     }   //enum ScorePos
 
@@ -196,7 +196,7 @@ public class FtcAuto extends FtcOpMode
             driveLaneMenu.addChoice("Under Hive", DriveLane.Hive, false, scorePosMenu);
 
             scorePosMenu.addChoice("Close", ScorePos.Close, true, parkPosMenu);
-            scorePosMenu.addChoice("Middle", ScorePos.Middle, false, parkPosMenu);
+            // scorePosMenu.addChoice("Middle", ScorePos.Middle, false, parkPosMenu);
             scorePosMenu.addChoice("Far", ScorePos.Far, false, parkPosMenu);
 
             parkPosMenu.addChoice("Left", ParkPos.Left, true);
