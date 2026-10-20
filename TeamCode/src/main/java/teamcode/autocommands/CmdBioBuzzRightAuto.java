@@ -166,7 +166,9 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
                 case SCORE_PRELOAD:
                     if (robot.autoShootTask != null)
                     {
-//                        robot.autoShootTask.autoShoot(null, event, autoChoices.useVision, (int[]) null);
+                        robot.autoShootTask.autoShoot(
+                            null, event, RobotParams.Game.AUTO_BALLS_TO_SHOOT, RobotParams.Game.AUTO_SHOOT_TIMEOUT,
+                            true, autoChoices.useTipVision);
                         sm.waitForEvents(State.PICKUP_GARDEN, event);
                     }
                     else
@@ -176,7 +178,7 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
                     break;
 
                 case PICKUP_GARDEN:
-                    if (autoChoices.useVision && robot.vision != null && robot.vision.aprilTagWebcamVision != null)
+                    if (autoChoices.useTipVision && robot.vision != null && robot.vision.aprilTagWebcamVision != null)
                     {
                         robot.vision.setAprilTagWebcamVisionEnabled(true);
                         tipDetectedEvent.clear();
@@ -199,7 +201,7 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
 
                 case CHECK_IF_PRELOAD_TIPPED:
 
-                    if (autoChoices.useVision && robot.vision != null && robot.vision.aprilTagWebcamVision != null)
+                    if (autoChoices.useTipVision && robot.vision != null && robot.vision.aprilTagWebcamVision != null)
                     {
                         robot.vision.setAprilTagWebcamVisionEnabled(true);
                         event.clear();
@@ -227,7 +229,9 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
                 case SHOOT_MISSED_PRELOAD:
                     if (robot.autoShootTask != null)
                     {
-//                        robot.autoShootTask.autoShoot(null, event, autoChoices.useVision, (int[]) null);
+                        robot.autoShootTask.autoShoot(
+                            null, event, RobotParams.Game.AUTO_BALLS_TO_SHOOT, RobotParams.Game.AUTO_SHOOT_TIMEOUT,
+                            true, autoChoices.useTipVision);
                         sm.waitForEvents(State.DRIVE_TO_LEFT_SIDE, event);
                     }
                     else
@@ -264,7 +268,7 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
                     break;
 
                 case WAIT_FOR_TIP:
-                    if (!autoChoices.useVision)
+                    if (!autoChoices.useTipVision)
                     {
                         // No vision, can't detect tip, so don't wait.
                         sm.setState(State.SCORE_GARDEN_POLLEN);
@@ -284,7 +288,9 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
                         autoChoices.partnerCanScore? State.PICKUP_MIDDLE_FLOWER: State.PICKUP_LEFT_SIDE_FLOWER;
                     if (robot.autoShootTask != null)
                     {
-//                        robot.autoShootTask.autoShoot(null, event, autoChoices.useVision, (int[]) null);
+                        robot.autoShootTask.autoShoot(
+                            null, event, RobotParams.Game.AUTO_BALLS_TO_SHOOT, RobotParams.Game.AUTO_SHOOT_TIMEOUT,
+                            true, autoChoices.useTipVision);
                         sm.waitForEvents(nextPickupState, event);
                     }
                     else
@@ -362,7 +368,9 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
                 case SCORE_LEFT_FLOWER:
                     if (robot.autoShootTask != null)
                     {
-//                        robot.autoShootTask.autoShoot(null, event, autoChoices.useVision, (int[]) null);
+                        robot.autoShootTask.autoShoot(
+                            null, event, RobotParams.Game.AUTO_BALLS_TO_SHOOT, RobotParams.Game.AUTO_SHOOT_TIMEOUT,
+                            true, autoChoices.useTipVision);
                         sm.waitForEvents(State.GO_TO_PARK, event);
                     }
                     else
@@ -374,7 +382,9 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
                 case SCORE_MIDDLE_FLOWER:
                     if (robot.autoShootTask != null)
                     {
-//                        robot.autoShootTask.autoShoot(null, event, autoChoices.useVision, (int[]) null);
+                        robot.autoShootTask.autoShoot(
+                            null, event, RobotParams.Game.AUTO_BALLS_TO_SHOOT, RobotParams.Game.AUTO_SHOOT_TIMEOUT,
+                            true, autoChoices.useTipVision);
                         sm.waitForEvents(State.DRIVE_TO_PARK_SIDE, event);
                     }
                     else

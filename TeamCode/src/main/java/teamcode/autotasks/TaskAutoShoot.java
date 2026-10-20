@@ -257,6 +257,7 @@ public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
                 {
                     sm.setState(State.DONE);
                 }
+                break;
 
             case DONE:
             default:

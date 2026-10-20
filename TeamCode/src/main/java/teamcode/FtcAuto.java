@@ -114,7 +114,7 @@ public class FtcAuto extends FtcOpMode
         private FtcValueMenu timedDrivePowerMenu;
         private FtcValueMenu timedDriveTimeMenu;
         // Game specific choice menus.
-        private FtcChoiceMenu<Boolean> useVisionMenu;
+        private FtcChoiceMenu<Boolean> useTipVisionMenu;
         private FtcChoiceMenu<Boolean> partnerCanScoreMenu;
         private FtcChoiceMenu<DriveLane> driveLaneMenu;
         private FtcChoiceMenu<ScorePos> scorePosMenu;
@@ -132,7 +132,7 @@ public class FtcAuto extends FtcOpMode
         public double timedDriveTime = 0.0;
         public String purePursuitPathFile = null;
         // Game specific choices.
-        public boolean useVision = false;
+        public boolean useTipVision = false;
         public boolean partnerCanScore = false;
         public DriveLane driveLane = DriveLane.Side;
         public ScorePos scorePos = ScorePos.Close;
@@ -162,8 +162,8 @@ public class FtcAuto extends FtcOpMode
             timedDrivePowerMenu = new FtcValueMenu("Drive power:", strategyMenu, -1.0, 1.0, 0.1, 0.5, " %.1f");
             timedDriveTimeMenu = new FtcValueMenu("Drive time:", timedDrivePowerMenu, 0.0, 30.0, 1.0, 5.0, " %.0f sec");
             // Game specific choice menus.
-            useVisionMenu = new FtcChoiceMenu<>("Use Vision:", strategyMenu);
-            partnerCanScoreMenu = new FtcChoiceMenu<>("Partner Can Score:", useVisionMenu);
+            useTipVisionMenu = new FtcChoiceMenu<>("Use Tip Vision:", strategyMenu);
+            partnerCanScoreMenu = new FtcChoiceMenu<>("Partner Can Score:", useTipVisionMenu);
             driveLaneMenu = new FtcChoiceMenu<>("Drive Lane:", partnerCanScoreMenu);
             scorePosMenu = new FtcChoiceMenu<>("Score Position:", driveLaneMenu);
             parkPosMenu = new FtcChoiceMenu<>("Park Position:", scorePosMenu);
@@ -176,7 +176,7 @@ public class FtcAuto extends FtcOpMode
             startPosMenu.addChoice("Start Position Left", AutoStartPos.Left, true, startDelayMenu);
             startPosMenu.addChoice("Start Position Right", AutoStartPos.Right, false, startDelayMenu);
 
-            strategyMenu.addChoice("BioBuzz Auto", AutoStrategy.BioBuzzAuto, true, useVisionMenu);
+            strategyMenu.addChoice("BioBuzz Auto", AutoStrategy.BioBuzzAuto, true, useTipVisionMenu);
             strategyMenu.addChoice("PurePursuit Drive", AutoStrategy.PurePursuitDrive, false, ppDrivePathMenu);
             strategyMenu.addChoice("PID Drive", AutoStrategy.PidDrive, false, xTargetMenu);
             strategyMenu.addChoice("Timed Drive", AutoStrategy.TimedDrive, false, timedDrivePowerMenu);
@@ -186,8 +186,8 @@ public class FtcAuto extends FtcOpMode
             ppDrivePathMenu.addChoice("Path 2", PurePursuitDrivePath.Path2, false);
 
             // Game specific choices.
-            useVisionMenu.addChoice("Yes", Boolean.TRUE, true, partnerCanScoreMenu);
-            useVisionMenu.addChoice("No", Boolean.FALSE, false, partnerCanScoreMenu);
+            useTipVisionMenu.addChoice("Yes", Boolean.TRUE, true, partnerCanScoreMenu);
+            useTipVisionMenu.addChoice("No", Boolean.FALSE, false, partnerCanScoreMenu);
 
             partnerCanScoreMenu.addChoice("Yes", Boolean.TRUE, true, driveLaneMenu);
             partnerCanScoreMenu.addChoice("No", Boolean.FALSE, false, driveLaneMenu);
@@ -254,7 +254,7 @@ public class FtcAuto extends FtcOpMode
                     break;
             }
             // Game specific choices.
-            useVision = useVisionMenu.getCurrentChoiceObject();
+            useTipVision = useTipVisionMenu.getCurrentChoiceObject();
             partnerCanScore = partnerCanScoreMenu.getCurrentChoiceObject();
             driveLane = driveLaneMenu.getCurrentChoiceObject();
             scorePos = scorePosMenu.getCurrentChoiceObject();
@@ -284,7 +284,7 @@ public class FtcAuto extends FtcOpMode
                    "timedDriveTime=" + timedDriveTime + " sec " +
                    "ppPathFile=\"" + purePursuitPathFile + "\" " +
                    // Game specific choices.
-                   "useVision=" + useVision + " " +
+                   "useTipVision=" + useTipVision + " " +
                    "partnerCanScore=" + partnerCanScore + " " +
                    "driveLane=\"" + driveLane + "\" " +
                    "scorePosition=\"" + scorePos + "\" " +

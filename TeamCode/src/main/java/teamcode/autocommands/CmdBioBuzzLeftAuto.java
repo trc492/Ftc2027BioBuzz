@@ -156,7 +156,7 @@ public class CmdBioBuzzLeftAuto implements TrcRobot.RobotCommand
                     break;
 
                 case WAIT_FOR_TIP:
-                    if (!autoChoices.useVision)
+                    if (!autoChoices.useTipVision)
                     {
                         // No vision, can't detect tip, so don't wait.
                         sm.setState(State.SCORE_PRELOAD);
@@ -171,7 +171,9 @@ public class CmdBioBuzzLeftAuto implements TrcRobot.RobotCommand
                 case SCORE_PRELOAD:
                     if (robot.autoShootTask != null)
                     {
-//                        robot.autoShootTask.autoShoot(null, event, autoChoices.useVision, (int[]) null);
+                        robot.autoShootTask.autoShoot(
+                            null, event, RobotParams.Game.AUTO_BALLS_TO_SHOOT, RobotParams.Game.AUTO_SHOOT_TIMEOUT,
+                            true, autoChoices.useTipVision);
                         sm.waitForEvents(State.PICKUP_LEFT_FLOWER, event);
                     }
                     else
@@ -213,7 +215,9 @@ public class CmdBioBuzzLeftAuto implements TrcRobot.RobotCommand
                 case SCORE_LEFT_FLOWER:
                     if (robot.autoShootTask != null)
                     {
-//                        robot.autoShootTask.autoShoot(null, event, autoChoices.useVision, (int[]) null);
+                        robot.autoShootTask.autoShoot(
+                            null, event, RobotParams.Game.AUTO_BALLS_TO_SHOOT, RobotParams.Game.AUTO_SHOOT_TIMEOUT,
+                            true, autoChoices.useTipVision);
                         sm.waitForEvents(State.PICKUP_MIDDLE_FLOWER, event);
                     }
                     else
@@ -261,7 +265,9 @@ public class CmdBioBuzzLeftAuto implements TrcRobot.RobotCommand
                 case SCORE_MIDDLE_FLOWER:
                     if (robot.autoShootTask != null)
                     {
-//                        robot.autoShootTask.autoShoot(null, event, autoChoices.useVision, (int[]) null);
+                        robot.autoShootTask.autoShoot(
+                            null, event, RobotParams.Game.AUTO_BALLS_TO_SHOOT, RobotParams.Game.AUTO_SHOOT_TIMEOUT,
+                            true, autoChoices.useTipVision);
                         sm.waitForEvents(State.DRIVE_TO_PARK_SIDE, event);
                     }
                     else
