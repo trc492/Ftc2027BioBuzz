@@ -214,7 +214,7 @@ public class FtcTest extends FtcTeleOp
     // Vision.
     private TrcEvent hiveTippedEvent = null;
     private boolean runVisionTest = true;
-    private boolean fpsMeterEnabled = false;
+//    private boolean fpsMeterEnabled = false;
 //    private Vision.ColorBlobType testVisionColorBlobType = null;
 
     //
@@ -608,7 +608,7 @@ public class FtcTest extends FtcTeleOp
             case TuneShootTable:
                 if (robot.vision != null && slowPeriodicLoop)
                 {
-                    TrcPose2D targetPose = robot.getShooterToTargetPose();
+                    TrcPose2D targetPose = robot.shooterSubsystem.getShooterToTargetPose();
                     if (targetPose != null)
                     {
                         Dashboard.TuneShootTable.targetDistance = Math.hypot(targetPose.x, targetPose.y);
@@ -703,7 +703,7 @@ public class FtcTest extends FtcTeleOp
                     {
                         if (robot.shooter.isActive())
                         {
-                            if (robot.shooter.shooterMotor1.isVelocityOnTarget())
+                            if (robot.shooter.shootMotor1.isVelocityOnTarget())
                             {
                                 // Shooter is ready, go shoot.
                                 robot.shooterSubsystem.shoot(moduleName, null, null);

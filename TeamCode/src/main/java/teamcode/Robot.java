@@ -59,6 +59,8 @@ import trclib.vision.TrcVisionRelocalize;
  */
 public class Robot
 {
+    private final String moduleName = getClass().getSimpleName();
+
     public enum Alliance
     {
         Red,
@@ -72,7 +74,6 @@ public class Robot
         Continuous
     }   //enum RelocalizationMode
 
-    private final String moduleName = getClass().getSimpleName();
     // Global objects.
     public final TrcDbgTrace globalTracer = TrcDbgTrace.getGlobalTracer();
     public final FtcOpMode opMode;
@@ -435,42 +436,6 @@ public class Robot
             this.relocalizationMode = RelocalizationMode.Disabled;
         }
     }   //setRelocalizationMode
-
-    /**
-     * This method returns the relative pose from the shooter to the target.
-     *
-     * @return relative pose from the shooter to the target.
-     */
-    public TrcPose2D getShooterToTargetPose()
-    {
-        TrcPose2D robotFieldPose = robotBase.driveBase.getFieldPosition();
-        TrcPose2D goalFieldPose;
-        TrcPose2D shooterFieldPose;
-        TrcPose2D targetPose;
-
-        if (Dashboard.DashboardParams.alliance == Robot.Alliance.Red)
-        {
-            goalFieldPose = robotFieldPose.x < 0.0?
-                RobotParams.Game.redScoringCluster.trcPose3d.toTrcPose2D():
-                RobotParams.Game.redAudienceCluster.trcPose3d.toTrcPose2D();
-        }
-        else
-        {
-            goalFieldPose = robotFieldPose.x < 0.0?
-                RobotParams.Game.blueScoringCluster.trcPose3d.toTrcPose2D():
-                RobotParams.Game.blueAudienceCluster.trcPose3d.toTrcPose2D();
-        }
-
-        shooterFieldPose = robotFieldPose.addRelativePose(Shooter.robotToShooterPose);
-        targetPose = goalFieldPose.relativeTo(shooterFieldPose);
-        // targetPose angle should be the robot's bearing to target.
-        targetPose.angle = Math.toDegrees(Math.atan2(targetPose.x, targetPose.y));
-        globalTracer.traceDebug(
-            moduleName, "robotPose=%s, shooterPose=%s, goalPose=%s, targetPose=%s",
-            robotFieldPose, shooterFieldPose, goalFieldPose, targetPose);
-
-        return targetPose;
-    }   //getShooterDistanceToTarget
 
     /**
      * This method sets the robot's starting position according to the autonomous choices.

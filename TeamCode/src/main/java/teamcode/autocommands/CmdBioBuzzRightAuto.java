@@ -166,7 +166,7 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
                 case SCORE_PRELOAD:
                     if (robot.autoShootTask != null)
                     {
-                        robot.autoShootTask.autoShoot(null, event, autoChoices.useVision, (int[]) null);
+//                        robot.autoShootTask.autoShoot(null, event, autoChoices.useVision, (int[]) null);
                         sm.waitForEvents(State.PICKUP_GARDEN, event);
                     }
                     else
@@ -227,7 +227,7 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
                 case SHOOT_MISSED_PRELOAD:
                     if (robot.autoShootTask != null)
                     {
-                        robot.autoShootTask.autoShoot(null, event, autoChoices.useVision, (int[]) null);
+//                        robot.autoShootTask.autoShoot(null, event, autoChoices.useVision, (int[]) null);
                         sm.waitForEvents(State.DRIVE_TO_LEFT_SIDE, event);
                     }
                     else
@@ -284,7 +284,7 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
                         autoChoices.partnerCanScore? State.PICKUP_MIDDLE_FLOWER: State.PICKUP_LEFT_SIDE_FLOWER;
                     if (robot.autoShootTask != null)
                     {
-                        robot.autoShootTask.autoShoot(null, event, autoChoices.useVision, (int[]) null);
+//                        robot.autoShootTask.autoShoot(null, event, autoChoices.useVision, (int[]) null);
                         sm.waitForEvents(nextPickupState, event);
                     }
                     else
@@ -362,7 +362,7 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
                 case SCORE_LEFT_FLOWER:
                     if (robot.autoShootTask != null)
                     {
-                        robot.autoShootTask.autoShoot(null, event, autoChoices.useVision, (int[]) null);
+//                        robot.autoShootTask.autoShoot(null, event, autoChoices.useVision, (int[]) null);
                         sm.waitForEvents(State.GO_TO_PARK, event);
                     }
                     else
@@ -374,7 +374,7 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
                 case SCORE_MIDDLE_FLOWER:
                     if (robot.autoShootTask != null)
                     {
-                        robot.autoShootTask.autoShoot(null, event, autoChoices.useVision, (int[]) null);
+//                        robot.autoShootTask.autoShoot(null, event, autoChoices.useVision, (int[]) null);
                         sm.waitForEvents(State.DRIVE_TO_PARK_SIDE, event);
                     }
                     else

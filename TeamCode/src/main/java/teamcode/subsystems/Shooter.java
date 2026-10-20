@@ -22,21 +22,27 @@
 
 package teamcode.subsystems;
 
+import androidx.annotation.NonNull;
+
 import ftclib.driverio.FtcDashboard;
+import ftclib.motor.FtcMotorActuator;
 import ftclib.motor.FtcMotorActuator.MotorType;
-import ftclib.motor.FtcServoActuator;
 import ftclib.subsystem.FtcShooter;
 import teamcode.Dashboard;
 import teamcode.Robot;
-import trclib.controller.TrcPidController;
+import teamcode.RobotParams;
+import teamcode.RobotParams.Game.HiveCluster;
 import trclib.dataprocessor.TrcDiscreteValue;
 import trclib.dataprocessor.TrcLookupTable;
 import trclib.motor.TrcMotor;
-import trclib.motor.TrcServo;
 import trclib.pathdrive.TrcPose2D;
 import trclib.robotcore.TrcEvent;
+import trclib.sensor.TrcTrigger;
+import trclib.sensor.TrcTriggerGridZones;
+import trclib.sensor.TrcTriggerThresholdRange;
 import trclib.subsystem.TrcShooter;
 import trclib.subsystem.TrcSubsystem;
+import trclib.timer.TrcTimer;
 
 /**
  * This class implements a Shooter Subsystem. This implementation consists of one or two shooter motors. For
@@ -50,42 +56,40 @@ import trclib.subsystem.TrcSubsystem;
 public class Shooter extends TrcSubsystem<Shooter.Action>
 {
     public static final String SUBSYSTEM_NAME = "Shooter";
-    private static final boolean NEED_ZERO_CAL = false;
-    private static final double GOBILDA6000_CPR = 28.0;
+    private static final boolean NEED_ZERO_CAL = true;  //TODO: Do we need ZeroCal?
 
-    private static final boolean HAS_PAN_MOTOR = false;
-    private static final boolean HAS_TILT_MOTOR = false;
-    private static final boolean HAS_LAUNCHER = false;
+    private static final boolean HAS_PAN = false;
+    private static final boolean HAS_TILT = false;
+    private static final boolean HAS_TRANSFER = false;
 
-    public static class ShooterMotorParams
+    public static final class ShootMotorParams
     {
-        private static final boolean HAS_TWO_SHOOTER_MOTORS     = false;
-        // Shooter motor1 and motor2 are the same type and have same gear ratio but they could have different
-        // PID coefficients due to different motor strengths and frictions.
+        // Shooter motor1 and motor2 are mechanically tied together and therefore one is a follower of the other.
+        private static final boolean HAS_TWO_MOTORS             = true;
         public static final MotorType MOTOR_TYPE                = MotorType.DcMotor;
-
-        public static final String MOTOR1_NAME                  = SUBSYSTEM_NAME + ".shooterMotor1";
+        public static final boolean MOTOR_VOLTCOMP_ENABLED      = true;
+        public static final boolean MOTOR_BRAKE_ENABLED         = false;
+        public static final String MOTOR1_NAME                  = SUBSYSTEM_NAME + ".shootMotor1";
         public static final boolean MOTOR1_INVERTED             = false;
-        public static final boolean MOTOR1_VOLTCOMP_ENABLED     = true;
-        public static final boolean MOTOR1_BRAKE_ENABLED        = false;
+        public static final String MOTOR2_NAME                  = SUBSYSTEM_NAME + ".shootMotor2";
+        public static final boolean MOTOR2_INVERTED             = MOTOR1_INVERTED;  // Same direction as motor1
 
-        public static final TrcPidController.PidCoefficients motor1PidCoeffs =
-            new TrcPidController.PidCoefficients(0.02, 0.0, 0.0, 0.0085, 0.0);
-
-        public static final String MOTOR2_NAME                  = SUBSYSTEM_NAME + ".shooterMotor2";
-        public static final boolean MOTOR2_INVERTED             = true;
-        public static final boolean MOTOR2_VOLTCOMP_ENABLED     = true;
-        public static final boolean MOTOR2_BRAKE_ENABLED        = false;
-
-        public static final TrcPidController.PidCoefficients motor2PidCoeffs =
-            new TrcPidController.PidCoefficients(0.02, 0.0, 0.0, 0.0085, 0.0);
-
+        public static final double PID_KP                       = 0.02;
+        public static final double PID_KI                       = 0.0;
+        public static final double PID_KD                       = 0.0;
+        public static final double PID_KF                       = 0.0085;
+        public static final double PID_IZONE                    = 0.0;
         public static final double PID_TOLERANCE                = 1.0;      // in RPS (60 RPM)
         public static final boolean USE_SOFTWARE_PID            = true;
+        public static final TrcMotor.PidParams motorPidParams   =
+            new TrcMotor.PidParams()
+                .setPidCoefficients(PID_KP, PID_KI, PID_KD, PID_KF, PID_IZONE)
+                .setPidControlParams(PID_TOLERANCE, USE_SOFTWARE_PID);
 
-        public static final double GEAR_RATIO                   = 24.0/36.0;
-        public static final double REV_PER_COUNT                = 1.0/(GOBILDA6000_CPR * GEAR_RATIO);
-
+        // output->motor: 30T->20T
+        public static final double GEAR_RATIO                   = 30.0/20.0;
+        public static final double ENCODER_CPR                  = RobotParams.MotorSpec.GOBILDA_5000_ENC_PPR;
+        public static final double REV_PER_COUNT                = 1.0/(ENCODER_CPR * GEAR_RATIO);
         public static final double OFF_DELAY                    = 0.5;      // in sec
 
         // These are for tuning shooter motor with gamepad.
@@ -95,28 +99,44 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final double MAX_VEL_INC                  = 1000.0;   // in RPM
         public static final double DEF_VEL                      = 1000.0;   // in RPM
         public static final double DEF_VEL_INC                  = 100.0;    // in RPM
-    }   //class ShooterMotorParams
+        public static final double VEL_TRIGGER_THRESHOLD        = 350.0;    // in RPM
+        public static final double VEL_TRIGGER_SETTLING         = 0.01;     // in seconds
+        public static final double EXIT_DELAY                   = 0.0;      // in seconds
+    }   //class ShootMotorParams
 
-    public static class PanMotorParams
+    public static final class PanMotorParams
     {
-        public static final MotorType MOTOR_TYPE                = MotorType.DcMotor;
-        public static final String MOTOR_NAME                   = SUBSYSTEM_NAME + ".panMotor";
-        public static final boolean MOTOR_INVERTED              = false;
-        public static final boolean MOTOR_VOLTCOMP_ENABLED      = true;
-        public static final boolean MOTOR_BRAKE_ENABLED         = true;
+        public static final MotorType MOTOR_TYPE                = MotorType.CRServo;
+        public static final boolean MOTOR_VOLTCOMP_ENABLED      = false;    // CRServo power is regulated
+        public static final boolean MOTOR_BRAKE_ENABLED         = false;    // not applicable for CRServo
+        public static final String MOTOR1_NAME                  = SUBSYSTEM_NAME + ".panMotor1";
+        public static final boolean MOTOR1_INVERTED             = false;
+        public static final String MOTOR2_NAME                  = SUBSYSTEM_NAME + ".panMotor2";
+        public static final boolean MOTOR2_INVERTED             = MOTOR1_INVERTED;  // motor2 is same direction as motor1
+        public static final String ENCODER_NAME                 = SUBSYSTEM_NAME + ".panEncoder";
+        public static final boolean ENCODER_INVERTED            = MOTOR1_INVERTED;
+        public static final boolean ENCODER_WRAPPED             = true;
 
+        public static final double PID_KP                       = 0.01;
+        public static final double PID_KI                       = 0.0;
+        public static final double PID_KD                       = 0.0;
+        public static final double PID_KF                       = 0.0;
+        public static final double PID_IZONE                    = 0.0;
         public static final double PID_TOLERANCE                = 1.0;
         public static final boolean USE_SOFTWARE_PID            = true;
-        public static final TrcPidController.PidCoefficients pidCoeffs =
-            new TrcPidController.PidCoefficients(0.01, 0.0, 0.0, 0.0, 0.0);
+        public static final TrcMotor.PidParams motorPidParams   =
+            new TrcMotor.PidParams()
+                .setPidCoefficients(PID_KP, PID_KI, PID_KD, PID_KF, PID_IZONE)
+                .setPidControlParams(PID_TOLERANCE, USE_SOFTWARE_PID);
 
-        public static final double DEG_PER_COUNT                = 1.0;
+        public static final double DEG_PER_COUNT                = 360.0;
         public static final double POS_OFFSET                   = -90.0;
         public static final double MIN_POS                      = -90.0;
+        public static final double MAX_POS                      = 270.0;
         public static final double FRONT_POS                    = 0.0;
-        public static final double MAX_POS                      = 90.0;
         public static final double POS_PRESET_TOLERANCE         = 1.0;
-        public static final double[] posPresets                 = {MIN_POS, -60.0, -30.0, 0.0, 30.0, 60.0, MAX_POS};
+        public static final double[] posPresets                 =
+            {MIN_POS, -45.0, 0.0, 45.0, 90.0, 135.0, 180.0, 225.0, MAX_POS};
 
         public static final double POWER_LIMIT                  = 1.0;
         public static final double ZERO_CAL_POWER               = -0.2;
@@ -124,74 +144,121 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final double STALL_TOLERANCE              = 0.1;
         public static final double STALL_TIMEOUT                = 0.1;
         public static final double STALL_RESET_TIMEOUT          = 0.0;
+        // Offsets are distances from robot center in inches
+        public static double TURRET_X_OFFSET                    = 0.0;
+        public static double TURRET_Y_OFFSET                    = -12.016 + (RobotParams.Robot.ROBOT_LENGTH/2.0);
+        public static double CAM_DISTANCE_FROM_TURRET           = 4.159;    // inches from turret center
+        public static TrcPose2D camPoseOnTurret                 =
+            new TrcPose2D(0.0, CAM_DISTANCE_FROM_TURRET, 0.0);
+        public static TrcPose2D shooterPoseOnRobot              =
+            new TrcPose2D(TURRET_X_OFFSET, TURRET_Y_OFFSET, 0.0);
     }   //class PanMotorParams
 
-    public static class TiltMotorParams
+    public static final class TiltMotorParams
     {
+        public static final MotorType MOTOR_TYPE                = MotorType.CRServo;
+        public static final boolean MOTOR_VOLTCOMP_ENABLED      = false;    // CRServo power is regulated
+        public static final boolean MOTOR_BRAKE_ENABLED         = false;    // not applicable for CRServo
         public static final String MOTOR_NAME                   = SUBSYSTEM_NAME + ".tiltMotor";
-        public static final MotorType MOTOR_TYPE                = MotorType.DcMotor;
         public static final boolean MOTOR_INVERTED              = false;
-        public static final boolean MOTOR_VOLTCOMP_ENABLED      = true;
-        public static final boolean MOTOR_BRAKE_ENABLED         = true;
+        public static final String ENCODER_NAME                 = SUBSYSTEM_NAME + ".tiltEncoder";
+        public static final boolean ENCODER_INVERTED            = MOTOR_INVERTED;
+        public static final boolean ENCODER_WRAPPED             = true;
 
+        public static final double PID_KP                       = 0.01;
+        public static final double PID_KI                       = 0.0;
+        public static final double PID_KD                       = 0.0;
+        public static final double PID_KF                       = 0.0;
+        public static final double PID_IZONE                    = 0.0;
         public static final double PID_TOLERANCE                = 1.0;
         public static final boolean USE_SOFTWARE_PID            = true;
-        public static final TrcPidController.PidCoefficients pidCoeffs =
-            new TrcPidController.PidCoefficients(0.01, 0.0, 0.0, 0.0, 0.0);
+        public static final TrcMotor.PidParams motorPidParams   =
+            new TrcMotor.PidParams()
+                .setPidCoefficients(PID_KP, PID_KI, PID_KD, PID_KF, PID_IZONE)
+                .setPidControlParams(PID_TOLERANCE, USE_SOFTWARE_PID);
 
-        public static final double DEG_PER_COUNT                = 1.0;
+        // output->motor: 245T->20T
+        public static final double GEAR_RATIO                   = 245.0/20.0;
+        public static final double ENCODER_CPR                  = 1.0;  //Axon servo analog encoder (0.0 to 1.0 range)
+        public static final double DEG_PER_COUNT                = 360.0 / (ENCODER_CPR * GEAR_RATIO);
         public static final double POS_OFFSET                   = 0.0;
         public static final double MIN_POS                      = 0.0;
-        public static final double MAX_POS                      = 90.0;
+        public static final double MAX_POS                      = 25.0;
         public static final double POS_PRESET_TOLERANCE         = 1.0;
-        public static final double[] posPresets                 = {MIN_POS, 15.0, 30.0, 45.0, 60.0, 75.0, MAX_POS};
+        public static final double[] posPresets                 = {MIN_POS, 5.0, 10.0, 15.0, 20.0, MAX_POS};
 
         public static final double POWER_LIMIT                  = 1.0;
     }   //class TiltMotorParams
 
-    public static class LauncherParams
+    public static final class TransferParams
     {
-        public static final String SERVO_NAME                   = SUBSYSTEM_NAME + ".launcher";
-        public static final boolean SERVO_INVERTED              = true;
-        public static double REST_POS                           = 0.0;
-        public static double LAUNCH_POS                         = 0.5;
-        public static double LAUNCH_DURATION                    = 0.5;  // in seconds
-    }   //class LauncherParams
+        public static final MotorType MOTOR_TYPE                = MotorType.DcMotor;
+        public static final boolean MOTOR_VOLTCOMP_ENABLED      = true;
+        public static final boolean MOTOR_BRAKE_ENABLED         = true;
+        public static final String MOTOR_NAME                   = SUBSYSTEM_NAME + ".transferMotor";
+        public static final boolean MOTOR_INVERTED              = false;
+        public static final double TRANSFER_POWER               = 1.0;
+    }   //class TransferParams
+
+    public static class ShootAction
+    {
+        String owner = null;
+        TrcEvent completionEvent = null;
+        int ballsToShoot = 0;
+        double timeout = 0.0;
+
+        public ShootAction(int ballsToShoot, double timeout)
+        {
+            this.ballsToShoot = ballsToShoot;
+            this.timeout = timeout;
+        }   //ShootAction
+
+        @NonNull
+        @Override
+        public String toString()
+        {
+            return "(owner=" + owner +
+                   ",event=" + completionEvent +
+                   ",ballsToShoot=" + ballsToShoot +
+                   ",timeout=" + timeout + ")";
+        }   //toString
+    }   //class ShootAction
 
     public enum Action
     {
         ToggleAutoShoot,
         ToggleManualShoot,
-        IncShooterVelocity,
-        DecShooterVelocity,
-        IncShooterVelIncrement,
-        DecShooterVelIncrement
+        IncShootVelocity,
+        DecShootVelocity,
+        IncShootVelIncrement,
+        DecShootVelIncrement
     }   //enum Action
-
-    public static final TrcPose2D robotToShooterPose = new TrcPose2D(0.0, 0.0, 0.0);
 
     private static final TrcLookupTable.Region[] regions =
     {
-        new TrcLookupTable.Region(60.0, new double[][] {null})
+        new TrcLookupTable.Region(02.0, new double[][] {null})
     };
 
-    public static final TrcLookupTable shootParamTable = new TrcLookupTable()
+    public static final TrcLookupTable shootParamsTable = new TrcLookupTable()
         //        name,                 distance,   region,             ShooterVel(rps)
-        .addEntry(null,                 36.0,       regions[0],         60.0)
-        .addEntry(null,                 48.0,       regions[0],         70.0)
-        .addEntry(null,                 60.0,       regions[0],         80.0)
-        .addEntry(null,                 72.0,       regions[0],         90.0);
+        .addEntry(null,                 10.0,       regions[0],         60.0)
+        .addEntry(null,                 20.0,       regions[0],         70.0)
+        .addEntry(null,                 30.0,       regions[0],         80.0)
+        .addEntry(null,                 40.0,       regions[0],         90.0);
 
+//    private final GoalTrackingState goalTrackingState;
     private final Robot robot;
     private final FtcDashboard dashboard;
     private final TrcShooter shooter;
-    public final TrcDiscreteValue shooter1Velocity;
-    public final TrcDiscreteValue shooter2Velocity;
-    public final TrcServo launcher;
+    private final TrcTriggerThresholdRange shootVelTrigger;
+    public final TrcDiscreteValue shootMotorVelocity;
+    private final TrcMotor transfer;
+    private final TrcTriggerGridZones fieldZoneTrigger;
+    private final TrcTimer shootTimer;
+    private HiveCluster targetHiveCluster = null;
+    private TrcPose2D targetFieldPose = null;
 
-    private String launchOwner;
-    private TrcEvent launchCompletionEvent;
-    private TrcEvent launchCallbackEvent = null;
+    private ShootAction shootAction = null;
 
     private String tuneSubsystemName = null;
     private double prevTiltPower = 0.0;
@@ -209,85 +276,64 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         this.robot = robot;
         dashboard = FtcDashboard.getInstance();
         FtcShooter.Params shooterParams = new FtcShooter.Params()
-            .setShooterMotor1(
-                ShooterMotorParams.MOTOR1_NAME, ShooterMotorParams.MOTOR_TYPE, ShooterMotorParams.MOTOR1_INVERTED,
-                ShooterMotorParams.MOTOR1_VOLTCOMP_ENABLED, ShooterMotorParams.MOTOR1_BRAKE_ENABLED,
-                false);
+            .setShootMotor1(
+                ShootMotorParams.MOTOR1_NAME, ShootMotorParams.MOTOR_TYPE, ShootMotorParams.MOTOR1_INVERTED,
+                ShootMotorParams.MOTOR_VOLTCOMP_ENABLED, ShootMotorParams.MOTOR_BRAKE_ENABLED);
 
-        if (ShooterMotorParams.HAS_TWO_SHOOTER_MOTORS)
+        if (ShootMotorParams.HAS_TWO_MOTORS)
         {
-            shooterParams.setShooterMotor2(
-                ShooterMotorParams.MOTOR2_NAME, ShooterMotorParams.MOTOR_TYPE, ShooterMotorParams.MOTOR2_INVERTED,
-                ShooterMotorParams.MOTOR2_VOLTCOMP_ENABLED, ShooterMotorParams.MOTOR2_BRAKE_ENABLED,
-                false, true);
+            // Motor2 is a follower.
+            shooterParams.setShootMotor2(
+                ShootMotorParams.MOTOR2_NAME, ShootMotorParams.MOTOR_TYPE, ShootMotorParams.MOTOR2_INVERTED,
+                ShootMotorParams.MOTOR_VOLTCOMP_ENABLED, ShootMotorParams.MOTOR_BRAKE_ENABLED, true);
         }
 
-        if (HAS_PAN_MOTOR)
+        if (HAS_PAN)
         {
             shooterParams.setPanMotor(
-                PanMotorParams.MOTOR_NAME, PanMotorParams.MOTOR_TYPE, PanMotorParams.MOTOR_INVERTED,
-                PanMotorParams.MOTOR_VOLTCOMP_ENABLED, PanMotorParams.MOTOR_BRAKE_ENABLED, null, false, false,
+                PanMotorParams.MOTOR1_NAME, PanMotorParams.MOTOR_TYPE, PanMotorParams.MOTOR1_INVERTED,
+                PanMotorParams.MOTOR_VOLTCOMP_ENABLED, PanMotorParams.MOTOR_BRAKE_ENABLED,
+                PanMotorParams.ENCODER_NAME, PanMotorParams.ENCODER_INVERTED, PanMotorParams.ENCODER_WRAPPED,
                 new TrcShooter.PanTiltParams(
-                    PanMotorParams.POWER_LIMIT, PanMotorParams.MIN_POS, PanMotorParams.MAX_POS));
-            shooterParams.setPanMotorPosPresets(PanMotorParams.POS_PRESET_TOLERANCE, PanMotorParams.posPresets);
+                    PanMotorParams.POWER_LIMIT, PanMotorParams.MIN_POS, PanMotorParams.MAX_POS))
+                .addPanFollower(
+                    PanMotorParams.MOTOR2_NAME, PanMotorParams.MOTOR_TYPE, PanMotorParams.MOTOR2_INVERTED,
+                    PanMotorParams.MOTOR_VOLTCOMP_ENABLED, PanMotorParams.MOTOR_BRAKE_ENABLED)
+                .setPanMotorPosPresets(PanMotorParams.POS_PRESET_TOLERANCE, PanMotorParams.posPresets);
         }
 
-        if (HAS_TILT_MOTOR)
+        if (HAS_TILT)
         {
             shooterParams.setTiltMotor(
                 TiltMotorParams.MOTOR_NAME, TiltMotorParams.MOTOR_TYPE, TiltMotorParams.MOTOR_INVERTED,
-                TiltMotorParams.MOTOR_VOLTCOMP_ENABLED, TiltMotorParams.MOTOR_BRAKE_ENABLED, null, false, false,
+                TiltMotorParams.MOTOR_VOLTCOMP_ENABLED, TiltMotorParams.MOTOR_BRAKE_ENABLED,
+                TiltMotorParams.ENCODER_NAME, TiltMotorParams.ENCODER_INVERTED, TiltMotorParams.ENCODER_WRAPPED,
                 new TrcShooter.PanTiltParams(
-                    TiltMotorParams.POWER_LIMIT, TiltMotorParams.MIN_POS, TiltMotorParams.MAX_POS));
-            shooterParams.setTiltMotorPosPresets(TiltMotorParams.POS_PRESET_TOLERANCE, TiltMotorParams.posPresets);
+                    TiltMotorParams.POWER_LIMIT, TiltMotorParams.MIN_POS, TiltMotorParams.MAX_POS))
+                .setTiltMotorPosPresets(TiltMotorParams.POS_PRESET_TOLERANCE, TiltMotorParams.posPresets);
         }
 
         shooter = new FtcShooter(SUBSYSTEM_NAME, shooterParams).getShooter();
+        shootVelTrigger = new TrcTriggerThresholdRange(
+            SUBSYSTEM_NAME + ".shootVelTrigger", shooter::getShootMotor1RPM);
+        // For tuning shoot motor 1 PID.
+        shootMotorVelocity = new TrcDiscreteValue(
+            SUBSYSTEM_NAME + ".motorTargetVel",
+            ShootMotorParams.MIN_VEL, ShootMotorParams.MAX_VEL,
+            ShootMotorParams.MIN_VEL_INC, ShootMotorParams.MAX_VEL_INC,
+            ShootMotorParams.DEF_VEL, ShootMotorParams.DEF_VEL_INC);
+        // Configure shoot motor1. No need to configure shoot motor2 because it is a follower.
+        TrcMotor motor = shooter.getShootMotor1();
+        motor.setPositionSensorScaleAndOffset(ShootMotorParams.REV_PER_COUNT, 0.0);
+        motor.setVelocityPidParameters(ShootMotorParams.motorPidParams, null);
 
-        TrcMotor motor = shooter.getShooterMotor1();
-        motor.setPositionSensorScaleAndOffset(ShooterMotorParams.REV_PER_COUNT, 0.0);
-        motor.setVelocityPidParameters(
-            new TrcMotor.PidParams()
-                .setPidCoefficients(ShooterMotorParams.motor1PidCoeffs)
-                .setPidControlParams(ShooterMotorParams.PID_TOLERANCE, ShooterMotorParams.USE_SOFTWARE_PID), null);
-        // For tuning shooter motor 1 PID.
-        shooter1Velocity = new TrcDiscreteValue(
-            SUBSYSTEM_NAME + ".motor1TargetVel",
-            ShooterMotorParams.MIN_VEL, ShooterMotorParams.MAX_VEL,
-            ShooterMotorParams.MIN_VEL_INC, ShooterMotorParams.MAX_VEL_INC,
-            ShooterMotorParams.DEF_VEL, ShooterMotorParams.DEF_VEL_INC);
-
-        motor = shooter.getShooterMotor2();
-        if (motor != null)
-        {
-            // Assuming motor2 is the same type of motor as motor1 and has the same gear ratio.
-            // If it needs to, this allows different PID coefficients for motor2 in case they are not quite identical.
-            motor.setPositionSensorScaleAndOffset(ShooterMotorParams.REV_PER_COUNT, 0.0);
-            motor.setVelocityPidParameters(
-                new TrcMotor.PidParams()
-                    .setPidCoefficients(ShooterMotorParams.motor2PidCoeffs)
-                    .setPidControlParams(ShooterMotorParams.PID_TOLERANCE, ShooterMotorParams.USE_SOFTWARE_PID), null);
-            // For tuning shooter motor 2 PID.
-            shooter2Velocity = new TrcDiscreteValue(
-                SUBSYSTEM_NAME + ".motor2TargetVel",
-                ShooterMotorParams.MIN_VEL, ShooterMotorParams.MAX_VEL,
-                ShooterMotorParams.MIN_VEL_INC, ShooterMotorParams.MAX_VEL_INC,
-                ShooterMotorParams.DEF_VEL, ShooterMotorParams.DEF_VEL_INC);
-        }
-        else
-        {
-            shooter2Velocity = null;
-        }
-
+        // Configure pan motor.
         motor = shooter.getPanMotor();
         if (motor != null)
         {
             motor.setPositionSensorScaleAndOffset(PanMotorParams.DEG_PER_COUNT, PanMotorParams.POS_OFFSET);
-            motor.setPositionPidParameters(
-                new TrcMotor.PidParams()
-                    .setPidCoefficients(PanMotorParams.pidCoeffs)
-                    .setPidControlParams(PanMotorParams.PID_TOLERANCE, PanMotorParams.USE_SOFTWARE_PID),
-                null);
+            motor.setPositionPidParameters(PanMotorParams.motorPidParams, null);
+            // TODO: Decide if we have limit switch or not.
             // There is no lower limit switch, enable stall detection for zero calibration and soft limits for
             // protection.
             motor.setStallProtection(
@@ -296,28 +342,35 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             motor.setSoftPositionLimits(PanMotorParams.MIN_POS, PanMotorParams.MAX_POS, false);
         }
 
+        // Configure tilt motor.
         motor = shooter.getTiltMotor();
         if (motor != null)
         {
             motor.setPositionSensorScaleAndOffset(TiltMotorParams.DEG_PER_COUNT, TiltMotorParams.POS_OFFSET);
-            motor.setPositionPidParameters(
-                new TrcMotor.PidParams()
-                    .setPidCoefficients(TiltMotorParams.pidCoeffs)
-                    .setPidControlParams(TiltMotorParams.PID_TOLERANCE, TiltMotorParams.USE_SOFTWARE_PID),
-                null);
+            motor.setPositionPidParameters(TiltMotorParams.motorPidParams, null);
             motor.setSoftPositionLimits(TiltMotorParams.MIN_POS, TiltMotorParams.MAX_POS, false);
         }
 
-        if (HAS_LAUNCHER)
+        if (HAS_TRANSFER)
         {
-            FtcServoActuator.Params launcherParams = new FtcServoActuator.Params()
-                .setPrimaryServo(LauncherParams.SERVO_NAME, LauncherParams.SERVO_INVERTED);
-            launcher = new FtcServoActuator(launcherParams).getServo();
+            FtcMotorActuator.Params transferParams = new FtcMotorActuator.Params()
+                .setMotor(
+                    TransferParams.MOTOR_NAME, TransferParams.MOTOR_TYPE, TransferParams.MOTOR_INVERTED,
+                    TransferParams.MOTOR_VOLTCOMP_ENABLED, TransferParams.MOTOR_BRAKE_ENABLED);
+            transfer = new FtcMotorActuator(transferParams).getMotor();
         }
         else
         {
-            launcher = null;
+            transfer = null;
         }
+
+        fieldZoneTrigger = robot.robotBase != null?
+            new TrcTriggerGridZones(
+                SUBSYSTEM_NAME + ".gridZoneTrigger",
+                ()->robot.robotBase.driveBase.getXPosition(), ()->robot.robotBase.driveBase.getYPosition(),
+                RobotParams.Game.fieldXThresholdPoints, RobotParams.Game.fieldYThresholdPoints): null;
+
+        shootTimer = new TrcTimer(SUBSYSTEM_NAME + ".shootTimer");
     }   //Shooter
 
     /**
@@ -330,8 +383,277 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         return shooter;
     }   //getShooter
 
+    //
+    // Field Zone Trigger.
+    //
+
     /**
-     * This method is called to launch the game piece into the shooter, typically when TrcShooter has reached shooting
+     * This method enables/disables field zone trigger.
+     *
+     * @param enabled specifies true to enable field zone trigger, false to disable.
+     */
+    public void setFieldZoneTriggerEnabled(boolean enabled)
+    {
+        if (fieldZoneTrigger != null)
+        {
+            if (enabled)
+            {
+                fieldZoneTrigger.enableTrigger(TrcTrigger.TriggerMode.OnBoth, this::fieldZoneTriggerCallback);
+            }
+            else
+            {
+                fieldZoneTrigger.disableTrigger();
+            }
+        }
+    }   //setFieldGridTriggerEnabled
+
+    /**
+     * This method checks if Field Zone Trigger is enabled.
+     *
+     * @return true if enabled, false if disabled.
+     */
+    public boolean isFieldZoneTriggerEnabled()
+    {
+        return fieldZoneTrigger != null && fieldZoneTrigger.isEnabled();
+    }   //isFieldZoneTriggerEnabled
+
+    /**
+     * This method is called when a field zone trigger event occurs.
+     *
+     * @param context specifies the GridTriggerInfo object.
+     * @param canceled specifies true if the trigger was canceled.
+     */
+    private void fieldZoneTriggerCallback(Object context, boolean canceled)
+    {
+        if (!canceled)
+        {
+            TrcTriggerGridZones.GridTriggerInfo gridTriggerInfo = (TrcTriggerGridZones.GridTriggerInfo) context;
+            boolean inShootingZone = isInShootingZone(
+                gridTriggerInfo.xTriggerInfo.currZone, gridTriggerInfo.yTriggerInfo.currZone);
+
+            if (inShootingZone)
+            {
+                if (Dashboard.DashboardParams.alliance == Robot.Alliance.Red)
+                {
+                    if (gridTriggerInfo.xTriggerInfo.sensorValue < 0.0)
+                    {
+                        targetHiveCluster = RobotParams.Game.redScoringCluster;
+                    }
+                    else
+                    {
+                        targetHiveCluster = RobotParams.Game.redAudienceCluster;
+                    }
+                }
+                else
+                {
+                    if (gridTriggerInfo.xTriggerInfo.sensorValue < 0.0)
+                    {
+                        targetHiveCluster = RobotParams.Game.blueScoringCluster;
+                    }
+                    else
+                    {
+                        targetHiveCluster = RobotParams.Game.blueAudienceCluster;
+                    }
+                }
+                targetFieldPose = targetHiveCluster.trcPose3d.toTrcPose2D();
+            }
+            else
+            {
+                targetFieldPose = null;
+            }
+        }
+    }   //fieldZoneTriggerCallback
+
+    /**
+     * This method checks the zone map if the given xZone, yZone is a Shooting Zone.
+     *
+     * @param xZone specifies the x zone index.
+     * @param yZone specifies the y zone index.
+     * @return true if the zone is a Shooting zone, false otherwise.
+     */
+    public boolean isInShootingZone(int xZone, int yZone)
+    {
+        boolean isRedAlliance = Dashboard.DashboardParams.alliance == Robot.Alliance.Red;
+        boolean[][] zoneMap = isRedAlliance? RobotParams.Game.redZoneMap: RobotParams.Game.blueZoneMap;
+
+        return zoneMap[xZone][yZone];
+    }   //isInShootingZone
+
+    /**
+     * This method checks the zone map if the robot is currently in a Shooting Zone.
+     * @return true if robot is in a Shooting zone, false otherwise.
+     */
+    public boolean isInShootingZone()
+    {
+        boolean inShootingZone = false;
+
+        if (isFieldZoneTriggerEnabled())
+        {
+            TrcTriggerGridZones.GridTriggerInfo gridTriggerInfo = fieldZoneTrigger.getGridTriggerInfo();
+            inShootingZone =
+                isInShootingZone(gridTriggerInfo.xTriggerInfo.currZone, gridTriggerInfo.yTriggerInfo.currZone);
+        }
+
+        return inShootingZone;
+    }   //isInShootingZone
+
+    /**
+     * This method checks if the robot is in position to shoot a hive.
+     * Note: this just check the robot position but the the hive tipped state.
+     *
+     * @return hive cluster to be shot at.
+     */
+    public HiveCluster getShootingHive()
+    {
+        return fieldZoneTrigger != null? targetHiveCluster: null;
+    }   //getShootingHive
+
+    /**
+     * This method checks if the robot is in shooting zone and if the hive cluster for that zone is in up position.
+     *
+     * @return true if hive is ready to be shot at, false otherwise.
+     */
+    public boolean isTargetHiveUp()
+    {
+        HiveCluster targetCluster = getShootingHive();
+        return targetCluster != null && robot.vision.isHiveUp(targetCluster);
+    }   //isTargetHiveUp
+
+    //
+    // Target Tracking.
+    //
+
+    /**
+     * This method enables Target Tracking.
+     *
+     * @param trackFlywheel specifies true to track flywheel velocity, false if not.
+     * @param trackTilt specifies true to track tilt position, false if not.
+     * @param trackPan specifies true to track pan position, false if not.
+     */
+    public void enableTargetTracking(boolean trackFlywheel, boolean trackTilt, boolean trackPan)
+    {
+        shooter.enableTargetTracking(
+            new TrcShooter.TargetTrackingParams(trackFlywheel, trackTilt, trackPan), this::getAimInfo);
+    }   //enableTargetTracking
+
+    /**
+     * This method disable Target Tracking.
+     */
+    public void disableTargetTracking()
+    {
+        shooter.disableTargetTracking();
+    }   //disableTargetTracking
+
+    /**
+     * This method checks if Target Tracking is enabled.
+     *
+     * @return true if Target Tracking is enabled, false if disabled.
+     */
+    public boolean isTargetTrackingEnabled()
+    {
+        return shooter.isTargetTrackingEnabled();
+    }   //isTargetTrackingEnabled
+
+    /**
+     * This method is called by TargetTracking task periodically to get AimInfo for tracking the target.
+     *
+     * @return AimInfo containing information to aim at the target.
+     */
+    public TrcShooter.AimInfo getAimInfo()
+    {
+        TrcShooter.AimInfo aimInfo = null;
+
+        if (targetFieldPose != null)
+        {
+            TrcPose2D targetPose = getShooterToTargetPose();
+            TrcLookupTable.Entry shootParams =
+                shootParamsTable.get(
+                    Math.hypot(targetPose.x, targetPose.y), Dashboard.SubsystemShooter.interpolation);
+            // Do robot motion compensation if enabled (aka SOTM).
+            if (Dashboard.SubsystemShooter.useSOTM)
+            // CodeReview: TODO: Why do I need autoShootTask???
+//                robot.autoShootTask != null && robot.autoShootTask.isActive())
+            {
+                // Compensate for robot motion.
+                TrcShooter.TargetInfo targetInfo = shooter.compensateRobotMotion(
+                    robot.robotBase.driveBase,
+                    PanMotorParams.TURRET_X_OFFSET, PanMotorParams.TURRET_Y_OFFSET,
+                    this::getTargetInfo,
+                    new TrcShooter.TargetInfo(
+                        targetPose,
+                        new TrcShooter.AimInfo(
+                            shootParams.outputs[0], //flywheelVel
+                            null, null, //compensateRobotMotion does not need panAngle
+                           shootParams.outputs[1]), //tiltAngle
+                        shootParams.outputs[2]),    //ToF
+                    0.0, 0.0001, 15, ShootMotorParams.EXIT_DELAY);
+                targetPose = targetInfo.targetPose;
+                shootParams = shootParamsTable.get(
+                    Math.hypot(targetPose.x, targetPose.y), Dashboard.SubsystemShooter.interpolation);
+            }
+
+            double panAngle = Math.toDegrees(Math.atan2(targetPose.x, targetPose.y));
+            double targetPanAngle = shooter.adjustPanAngleToAvoidCrossover(
+                panAngle, PanMotorParams.MIN_POS, PanMotorParams.MAX_POS);
+//            // TODO: Why do I need autoShootTask???
+//            if (robot.autoShootTask != null && robot.autoShootTask.isActive() &&
+//                Math.abs(panAngle - targetPanAngle) > 180.0)
+//            {
+//                shooter.tracer.traceInfo(instanceName, "Wrapping around hard stop, stop AutoShoot.");
+//                robot.autoShootTask.cancel();
+//            }
+
+            aimInfo = new TrcShooter.AimInfo(shootParams.outputs[0], null, targetPanAngle, shootParams.outputs[1]);
+            shooter.tracer.traceDebug(
+                instanceName, "aimInfo=%s, distance=%f, bearing=%f",
+                aimInfo, Math.hypot(targetPose.x, targetPose.y), targetPanAngle);
+        }
+
+        return aimInfo;
+    }   //getAimInfo
+
+    /**
+     * This method returns the relative target pose from the shooter.
+     *
+     * @return relative target pose from the shooter.
+     */
+    public TrcPose2D getShooterToTargetPose()
+    {
+        TrcPose2D robotFieldPose = robot.robotBase.driveBase.getFieldPosition();
+        TrcPose2D shooterFieldPose = robotFieldPose.addRelativePose(PanMotorParams.shooterPoseOnRobot);
+        TrcPose2D targetPose = targetFieldPose.relativeTo(shooterFieldPose);
+        shooter.tracer.traceDebug(
+            instanceName, "robotPose=%s, shooterPose=%s, targetFieldPose=%s, targetPose=%s",
+            robotFieldPose, shooterFieldPose, targetFieldPose, targetPose);
+
+        return targetPose;
+    }   //getShooterToTargetPose
+
+    /**
+     * This method is called by compensateRobotMotion to get the TargetInfo of a given target distance.
+     *
+     * @param targetPose specifies the targetPose for looking up TOF in the shooting table. This is used by
+     *        compensateRobotMotion. This assumes the caller has acquired the goalTrackingState lock.
+     * @return targetInfo with the specified targetPose.
+     */
+    private TrcShooter.TargetInfo getTargetInfo(TrcPose2D targetPose)
+    {
+        // Called by compensateRobotMotion.
+        TrcLookupTable.Entry shootParams = shootParamsTable.get(
+            Math.hypot(targetPose.x, targetPose.y), Dashboard.SubsystemShooter.interpolation);
+
+        shooter.tracer.traceDebug(instanceName, "targetPose=" + targetPose + ", shootParams=" + shootParams);
+        return new TrcShooter.TargetInfo(
+            targetPose,
+            new TrcShooter.AimInfo(shootParams.outputs[0],
+                null,
+                Math.toDegrees(Math.atan2(targetPose.x, targetPose.y)),
+                shootParams.outputs[1]),
+            shootParams.outputs[2]);
+    }   //getTargetInfo
+
+    /**
+     * This method is called to transfer the game piece into the shooter, typically when TrcShooter has reached shooting
      * velocity and Pan/Tilt have aimed at the target and ready to shoot.
      *
      * @param owner specifies the owner that acquired the subsystem ownerships.
@@ -345,48 +667,124 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             completionEvent.clear();
         }
 
-        if (launcher != null)
+        if (transfer != null)
         {
-            robot.globalTracer.traceInfo(instanceName, "shoot(owner=" + owner + ", event=" + completionEvent + ")");
-            launchOwner = owner;
-            launchCompletionEvent = completionEvent;
-            launchCallbackEvent = new TrcEvent(SUBSYSTEM_NAME + ".launchCallback");
-            launchCallbackEvent.setCallback(this::launchCallback, null);
-            launcher.setPosition(
-                owner, 0.0, LauncherParams.LAUNCH_POS, launchCallbackEvent, LauncherParams.LAUNCH_DURATION);
+            shootAction = (ShootAction) context;
+            shootAction.owner = owner;
+            shootAction.completionEvent = completionEvent;
+            shooter.tracer.traceInfo(instanceName, "shootAction" + shootAction);
+
+            double flywheelRPM = shooter.getShootMotor1RPM();
+            shootVelTrigger.setTrigger(
+                flywheelRPM - ShootMotorParams.VEL_TRIGGER_THRESHOLD,
+                flywheelRPM + ShootMotorParams.VEL_TRIGGER_THRESHOLD,
+                ShootMotorParams.VEL_TRIGGER_SETTLING);
+            shootVelTrigger.enableTrigger(TrcTrigger.TriggerMode.OnInactive, this::velTriggerCallback);
+            if (shootAction.timeout > 0.0)
+            {
+                shootTimer.set(shootAction.timeout, this::shootTimedout);
+            }
+            transfer.setPower(
+                owner, 0.0, TransferParams.TRANSFER_POWER, 0.0, null);
         }
         else if (completionEvent != null)
         {
-            robot.globalTracer.traceInfo(instanceName, "There is no launcher, signal completion anyway.");
+            shooter.tracer.traceInfo(instanceName, "There is no transfer, signal completion anyway.");
             completionEvent.signal();
         }
     }   //shoot
 
     /**
-     * This method is called when the launch duration has expired.
+     * This method is called when the shooter detected a ball has been shot that caused flywheel velocity to drop.
      *
-     * @param context not used.
-     * @param canceled specifies true if launch was canceled (not used).
+     * @param context specifies the trigger state (not used).
+     * @param canceled specifies true if the trigger is canceled, false it's a trigger event.
      */
-    private void launchCallback(Object context, boolean canceled)
+    private void velTriggerCallback(Object context, boolean canceled)
     {
-        // Reset launcher, fire and forget.
-        launcher.setPosition(launchOwner, 0.0, LauncherParams.REST_POS, null, 0.0);
-        if (launchCompletionEvent != null)
+        if (shootAction != null)
         {
-            if (canceled)
+            if (canceled || --shootAction.ballsToShoot <= 0)
             {
-                launchCompletionEvent.cancel();
+                // We are done either because we are canceled or we shot the specified number of balls.
+                shootVelTrigger.disableTrigger();
+                shootTimer.cancel();
+                transfer.cancel();
+                // Don't cancel shooter if GoalTracking is enabled.
+                if (!shooter.isTargetTrackingEnabled())
+                {
+                    shooter.cancel();
+                }
+
+                if (shootAction.completionEvent != null)
+                {
+                    if (canceled)
+                    {
+                        shootAction.completionEvent.cancel();
+                    }
+                    else
+                    {
+                        shootAction.completionEvent.signal();
+                    }
+                    shootAction.completionEvent = null;
+                }
+                shootAction = null;
             }
-            else
-            {
-                launchCompletionEvent.signal();
-            }
-            launchCompletionEvent = null;
         }
-        launchOwner = null;
-        launchCallbackEvent = null;
-    }   //launchCallback
+    }   //velTriggerCallback
+
+    /**
+     * This method is called when the shoot action timed out.
+     *
+     * @param context specifies the trigger state (not used).
+     * @param canceled specifies true if the trigger is canceled, false it's a trigger event.
+     */
+    private void shootTimedout(Object context, boolean canceled)
+    {
+        if (!canceled)
+        {
+            // Timed out, cancel the shoot action.
+            velTriggerCallback(null, true);
+        }
+    }   //shootTimedout
+
+    /**
+     * This method computes the camera pose on the robot given the turret heading.
+     *
+     * @param turretAngleDeg specifies the turret heading in degrees.
+     * @return camera pose relative to the robot center.
+     */
+    public TrcPose2D getRobotToCamPose(double turretAngleDeg)
+    {
+        TrcPose2D turretPoseOnRobot =
+            new TrcPose2D(PanMotorParams.TURRET_X_OFFSET, PanMotorParams.TURRET_Y_OFFSET, turretAngleDeg);
+        return turretPoseOnRobot.addRelativePose(PanMotorParams.camPoseOnTurret);
+    }   //getRobotToCamPose
+
+    /**
+     * This method returns the Robot Field position adjusted by the camera position on the robot's turret.
+     *
+     * @param camFieldPose specifies the camera's field position from Vision.
+     * @return robot's field position.
+     */
+    public TrcPose2D adjustRobotFieldPosition(TrcPose2D camFieldPose)
+    {
+        TrcPose2D robotFieldPose = null;
+
+        if (camFieldPose != null)
+        {
+            double turretAngleDeg = shooter.getPanAngle();
+
+            TrcPose2D camPoseOnRobot = getRobotToCamPose(turretAngleDeg);
+            robotFieldPose = camFieldPose.addRelativePose(camPoseOnRobot.inverse());
+            robotFieldPose.angle = camFieldPose.angle - turretAngleDeg;
+            shooter.tracer.traceDebug(
+                instanceName, "turretAngle=%f, camFieldPose=%s, camPoseOnRobot=%s, robotFieldPose=%s",
+                turretAngleDeg, camFieldPose, camPoseOnRobot, robotFieldPose);
+        }
+
+        return robotFieldPose;
+    }   //adjustRobotFieldPosition
 
     //
     // Implements TrcSubsystem abstract methods.
@@ -399,9 +797,10 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     public void cancel()
     {
         shooter.cancel();
-        if (launcher != null)
+        if (transfer != null)
         {
-            launcher.cancel();
+            shootTimer.cancel();
+            transfer.cancel();
         }
     }   //cancel
 
@@ -494,7 +893,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                 {
                     boolean useVision = context != null && (Boolean) context;
 
-                    robot.autoShootTask.autoShoot(instanceName, null, useVision, (int[]) null);
+//                    robot.autoShootTask.autoShoot(instanceName, null, useVision, (int[]) null);
                     shooter.tracer.traceInfo(instanceName, ">>>>> Auto Shoot");
                 }
                 break;
@@ -508,31 +907,31 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                 else
                 {
                     robot.shooter.aimShooter(
-                        instanceName, robot.shooterSubsystem.shooter1Velocity.getValue(), 0.0, null, null, null, 0.0,
-                        robot.shooterSubsystem::shoot, null, Shooter.ShooterMotorParams.OFF_DELAY);
+                        instanceName, robot.shooterSubsystem.shootMotorVelocity.getValue(), 0.0, null, null, null,
+                        0.0, robot.shooterSubsystem::shoot, null, Shooter.ShootMotorParams.OFF_DELAY);
                     shooter.tracer.traceInfo(instanceName, ">>>>> Manual Shoot");
                 }
                 break;
 
-            case IncShooterVelocity:
-                shooter1Velocity.upValue();
-                Dashboard.TuneShootTable.shootMotor1Velocity = shooter1Velocity.getValue();
+            case IncShootVelocity:
+                shootMotorVelocity.upValue();
+                Dashboard.TuneShootTable.shootMotor1Velocity = shootMotorVelocity.getValue();
                 shooter.tracer.traceInfo(instanceName, ">>>>> Shooter velocity up");
                 break;
 
-            case DecShooterVelocity:
-                shooter1Velocity.downValue();
-                Dashboard.TuneShootTable.shootMotor1Velocity = shooter1Velocity.getValue();
+            case DecShootVelocity:
+                shootMotorVelocity.downValue();
+                Dashboard.TuneShootTable.shootMotor1Velocity = shootMotorVelocity.getValue();
                 shooter.tracer.traceInfo(instanceName, ">>>>> Shooter velocity down");
                 break;
 
-            case IncShooterVelIncrement:
-                shooter1Velocity.upIncrement();
+            case IncShootVelIncrement:
+                shootMotorVelocity.upIncrement();
                 shooter.tracer.traceInfo(instanceName, ">>>>> Shooter velocity increment up");
                 break;
 
-            case DecShooterVelIncrement:
-                shooter1Velocity.downIncrement();
+            case DecShootVelIncrement:
+                shootMotorVelocity.downIncrement();
                 shooter.tracer.traceInfo(instanceName, ">>>>> Shooter velocity increment down");
                 break;
 
@@ -552,21 +951,14 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     {
         Double target = null;
 
-        if (tuneSubsystemName.equalsIgnoreCase(ShooterMotorParams.MOTOR1_NAME))
+        if (tuneSubsystemName.equalsIgnoreCase(ShootMotorParams.MOTOR1_NAME))
         {
             target = action == TuneAction.SetNextTuneTargetUp?
-                shooter1Velocity.upValue(): shooter1Velocity.downValue();
-            shooter.setShooterMotorRPM(target, null);
-        }
-        else if (shooter.shooterMotor2 != null &&
-                 tuneSubsystemName.equalsIgnoreCase(ShooterMotorParams.MOTOR2_NAME))
-        {
-            target = action == TuneAction.SetNextTuneTargetUp?
-                shooter2Velocity.upValue(): shooter2Velocity.downValue();
-            shooter.setShooterMotorRPM(null, target);
+                shootMotorVelocity.upValue(): shootMotorVelocity.downValue();
+            shooter.setShootMotorRPM(target, null);
         }
         else if (shooter.panMotor != null &&
-                 tuneSubsystemName.equalsIgnoreCase(PanMotorParams.MOTOR_NAME))
+                 tuneSubsystemName.equalsIgnoreCase(PanMotorParams.MOTOR1_NAME))
         {
             target = action == TuneAction.SetNextTuneTargetUp?
                 shooter.panMotor.presetPositionUp(null, null): shooter.panMotor.presetPositionDown(null, null);
@@ -576,12 +968,6 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         {
             target = action == TuneAction.SetNextTuneTargetUp?
                 shooter.tiltMotor.presetPositionUp(null, null): shooter.tiltMotor.presetPositionDown(null, null);
-        }
-        else if (launcher != null &&
-                 tuneSubsystemName.equalsIgnoreCase(LauncherParams.SERVO_NAME))
-        {
-            target = action == TuneAction.SetNextTuneTargetUp? LauncherParams.LAUNCH_POS: LauncherParams.REST_POS;
-            launcher.setPosition(target);
         }
 
         if (target != null)
@@ -616,58 +1002,43 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         {
             TrcMotor motor;
 
-            motor = shooter.getShooterMotor1();
+            motor = shooter.getShootMotor1();
             dashboard.displayPrintf(
                 lineNum++, "%sMotor1: power=%.3f, current=%.3f, vel=%.3f, target=%.3f",
                 SUBSYSTEM_NAME, motor.getPower(), motor.getCurrent(),
-                shooter.getShooterMotor1RPM(), shooter.getShooterMotor1TargetRPM());
-
-            motor = shooter.getShooterMotor2();
-            if (motor != null)
-            {
-                dashboard.displayPrintf(
-                    lineNum++, "%sMotor2: power=%.3f, current=%.3f, vel=%.3f, target=%.3f",
-                    SUBSYSTEM_NAME, motor.getPower(), motor.getCurrent(),
-                    shooter.getShooterMotor2RPM(), shooter.getShooterMotor2TargetRPM());
-            }
+                shooter.getShootMotor1RPM(), shooter.getShootMotor1TargetRPM());
 
             motor = shooter.getPanMotor();
             if (motor != null)
             {
                 dashboard.displayPrintf(
-                    lineNum++, "%sPanMotor: power=%.3f, current=%.3f, pos=%.3f/%.3f",
-                    SUBSYSTEM_NAME, motor.getPower(), motor.getCurrent(), motor.getPosition(),
-                    motor.getPidTarget());
+                    lineNum++, "%sPanMotor: power=%.3f, pos=%.3f/%.3f",
+                    SUBSYSTEM_NAME, motor.getPower(), motor.getPosition(), motor.getPidTarget());
             }
 
             motor = shooter.getTiltMotor();
             if (motor != null)
             {
                 dashboard.displayPrintf(
-                    lineNum++, "%sTiltMotor: power=%.3f, current=%.3f, pos=%.3f/%.3f",
-                    SUBSYSTEM_NAME, motor.getPower(), motor.getCurrent(), motor.getPosition(),
-                    motor.getPidTarget());
+                    lineNum++, "%sTiltMotor: power=%.3f, pos=%.3f/%.3f",
+                    SUBSYSTEM_NAME, motor.getPower(), motor.getPosition(), motor.getPidTarget());
             }
 
-            if (launcher != null)
+            if (transfer != null)
             {
                 dashboard.displayPrintf(
-                    lineNum++, "%sLauncher: pos=%.3f", SUBSYSTEM_NAME, launcher.getPosition());
+                    lineNum++, "%sTransfer: power=%.3f, current=%.3f",
+                    SUBSYSTEM_NAME, transfer.getPower(), transfer.getCurrent());
             }
         }
         // The following entries need to be updated at fast rate for plotting graphs.
         if (tuneSubsystemName != null)
         {
-            if (tuneSubsystemName.equalsIgnoreCase(ShooterMotorParams.MOTOR1_NAME))
+            if (tuneSubsystemName.equalsIgnoreCase(ShootMotorParams.MOTOR1_NAME))
             {
-                Dashboard.TuneSubsystem.input = shooter.getShooterMotor1RPM();
+                Dashboard.TuneSubsystem.input = shooter.getShootMotor1RPM();
             }
-            else if (shooter.shooterMotor2 != null &&
-                    tuneSubsystemName.equalsIgnoreCase(ShooterMotorParams.MOTOR2_NAME))
-            {
-                Dashboard.TuneSubsystem.input = shooter.getShooterMotor2RPM();
-            }
-            else if (shooter.panMotor != null && tuneSubsystemName.equalsIgnoreCase(PanMotorParams.MOTOR_NAME))
+            else if (shooter.panMotor != null && tuneSubsystemName.equalsIgnoreCase(PanMotorParams.MOTOR1_NAME))
             {
                 Dashboard.TuneSubsystem.input = shooter.getPanAngle();
             }
@@ -689,37 +1060,26 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     @Override
     public void updateParamsToDashboard(String subsystemName)
     {
-        if (subsystemName.equalsIgnoreCase(ShooterMotorParams.MOTOR1_NAME))
+        if (subsystemName.equalsIgnoreCase(ShootMotorParams.MOTOR1_NAME))
         {
-            Dashboard.TuneSubsystem.pidCoeffs = ShooterMotorParams.motor1PidCoeffs;
-            Dashboard.TuneSubsystem.pidTolerance = ShooterMotorParams.PID_TOLERANCE;
-            Dashboard.TuneSubsystem.useSoftwarePid = ShooterMotorParams.USE_SOFTWARE_PID;
-            Dashboard.TuneSubsystem.target = shooter1Velocity.getValue();
+            Dashboard.TuneSubsystem.pidCoeffs = ShootMotorParams.motorPidParams.pidCoeffs;
+            Dashboard.TuneSubsystem.pidTolerance = ShootMotorParams.PID_TOLERANCE;
+            Dashboard.TuneSubsystem.useSoftwarePid = ShootMotorParams.USE_SOFTWARE_PID;
+            Dashboard.TuneSubsystem.target = shootMotorVelocity.getValue();
         }
-        else if (shooter.shooterMotor2 != null && subsystemName.equalsIgnoreCase(ShooterMotorParams.MOTOR2_NAME))
+        else if (shooter.panMotor != null && subsystemName.equalsIgnoreCase(PanMotorParams.MOTOR1_NAME))
         {
-            Dashboard.TuneSubsystem.pidCoeffs = ShooterMotorParams.motor2PidCoeffs;
-            Dashboard.TuneSubsystem.pidTolerance = ShooterMotorParams.PID_TOLERANCE;
-            Dashboard.TuneSubsystem.useSoftwarePid = ShooterMotorParams.USE_SOFTWARE_PID;
-            Dashboard.TuneSubsystem.target = shooter2Velocity.getValue();
-        }
-        else if (shooter.panMotor != null && subsystemName.equalsIgnoreCase(PanMotorParams.MOTOR_NAME))
-        {
-            Dashboard.TuneSubsystem.pidCoeffs = PanMotorParams.pidCoeffs;
+            Dashboard.TuneSubsystem.pidCoeffs = PanMotorParams.motorPidParams.pidCoeffs;
             Dashboard.TuneSubsystem.pidTolerance = PanMotorParams.PID_TOLERANCE;
             Dashboard.TuneSubsystem.useSoftwarePid = PanMotorParams.USE_SOFTWARE_PID;
             Dashboard.TuneSubsystem.target = PanMotorParams.FRONT_POS;
         }
         else if (shooter.tiltMotor != null && subsystemName.equalsIgnoreCase(TiltMotorParams.MOTOR_NAME))
         {
-            Dashboard.TuneSubsystem.pidCoeffs = TiltMotorParams.pidCoeffs;
+            Dashboard.TuneSubsystem.pidCoeffs = TiltMotorParams.motorPidParams.pidCoeffs;
             Dashboard.TuneSubsystem.pidTolerance = TiltMotorParams.PID_TOLERANCE;
             Dashboard.TuneSubsystem.useSoftwarePid = TiltMotorParams.USE_SOFTWARE_PID;
             Dashboard.TuneSubsystem.target = TiltMotorParams.MIN_POS;
-        }
-        else if (launcher != null && subsystemName.equalsIgnoreCase(LauncherParams.SERVO_NAME))
-        {
-            Dashboard.TuneSubsystem.target = LauncherParams.REST_POS;
         }
     }   //updateParamsToDashboard
 
@@ -739,23 +1099,15 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         Double target = null;
 
         tuneSubsystemName = null;
-        if (subsystemName.equalsIgnoreCase(ShooterMotorParams.MOTOR1_NAME))
+        if (subsystemName.equalsIgnoreCase(ShootMotorParams.MOTOR1_NAME))
         {
             target = Dashboard.TuneSubsystem.target;
-            shooter.shooterMotor1.setVelocityPidParameters(pidParams, null);
-            shooter1Velocity.setValue(target);
-            shooter.setShooterMotorRPM(target, null);
+            shooter.shootMotor1.setVelocityPidParameters(pidParams, null);
+            shootMotorVelocity.setValue(target);
+            shooter.setShootMotorRPM(target, null);
             tuneSubsystemName = subsystemName;
         }
-        else if (shooter.shooterMotor2 != null && subsystemName.equalsIgnoreCase(ShooterMotorParams.MOTOR2_NAME))
-        {
-            target = Dashboard.TuneSubsystem.target;
-            shooter.shooterMotor2.setVelocityPidParameters(pidParams, null);
-            shooter2Velocity.setValue(target);
-            shooter.setShooterMotorRPM(null, target);
-            tuneSubsystemName = subsystemName;
-        }
-        else if (shooter.panMotor != null && subsystemName.equalsIgnoreCase(PanMotorParams.MOTOR_NAME))
+        else if (shooter.panMotor != null && subsystemName.equalsIgnoreCase(PanMotorParams.MOTOR1_NAME))
         {
             target = Dashboard.TuneSubsystem.target;
             shooter.panMotor.setPositionPidParameters(pidParams, null);
@@ -768,13 +1120,6 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             shooter.tiltMotor.setPositionPidParameters(pidParams, null);
             shooter.tiltMotor.setPosition(instanceName, 0.0, target, true, null, null, 0.0);
             tuneSubsystemName = subsystemName;
-        }
-        else if (launcher != null && subsystemName.equalsIgnoreCase(LauncherParams.SERVO_NAME))
-        {
-            target = Dashboard.TuneSubsystem.target;
-            launcher.setPosition(target);
-            tuneSubsystemName = subsystemName;
-            pidParams = null;
         }
 
         if (target != null)

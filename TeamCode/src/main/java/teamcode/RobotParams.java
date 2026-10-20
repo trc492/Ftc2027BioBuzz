@@ -96,7 +96,7 @@ public class RobotParams
         public static final String purePursuitPathFile1         = teamFolderPath + "/PurePursuitPath1.csv";
         public static final String purePursuitPathFile2         = teamFolderPath + "/PurePursuitPath2.csv";
         public static final String steerZeroCalFile             = teamFolderPath + "/SteerZeroCalibration.txt";
-        public static final double ROBOT_LENGTH                 = 17.5;     //inches TODO: need measurement
+        public static final double ROBOT_LENGTH                 = 18.0;     //inches
         public static final double ROBOT_WIDTH                  = 17.5;     //inches TODO: need measurement
     }   //class Robot
 
@@ -152,28 +152,28 @@ public class RobotParams
         public static final double HIVE_HEIGHT_LOW_THRESHOLD    = 36.0;
         public static final double HIVE_HEIGHT_UP_THRESHOLD     = 56.0;
 
-        public static final HiveCluster redScoringCluster  =
+        public static final HiveCluster redScoringCluster       =
             new HiveCluster(
                 RED_SCORING_CLUSTER,
                 new TrcPose3D(
                     -APRILTAG_CLUSTER_X, -APRILTAG_CLUSTER_Y, APRILTAG_CLUSTER_Z,
                     APRILTAG_PITCH_UP, 0.0, APRILTAG_YAW_SCORING),
                 new int[] {30, 31, 32, 33});
-        public static final HiveCluster redAudienceCluster =
+        public static final HiveCluster redAudienceCluster      =
             new HiveCluster(
                 RED_AUDIENCE_CLUSTER,
                 new TrcPose3D(
                     APRILTAG_CLUSTER_X, -APRILTAG_CLUSTER_Y, APRILTAG_CLUSTER_Z,
                     APRILTAG_PITCH_UP, 0.0, APRILTAG_YAW_AUDIENCE),
                 new int[] {34, 35, 36, 37});
-        public static final HiveCluster blueAudienceCluster =
+        public static final HiveCluster blueAudienceCluster     =
             new HiveCluster(
                 BLUE_AUDIENCE_CLUSTER,
                 new TrcPose3D(
                     APRILTAG_CLUSTER_X, APRILTAG_CLUSTER_Y, APRILTAG_CLUSTER_Z,
                     APRILTAG_PITCH_UP, 0.0, APRILTAG_YAW_AUDIENCE),
                 new int[] {38, 39, 40, 41});
-        public static final HiveCluster blueScoringCluster=
+        public static final HiveCluster blueScoringCluster      =
             new HiveCluster(
                 BLUE_SCORING_CLUSTER,
                 new TrcPose3D(
@@ -262,51 +262,97 @@ public class RobotParams
             return clusterName;
         }   //getClusterName
         //
+        // Field grid zones.
+        //
+        public static final double[] fieldXThresholdPoints      = new double[]
+        {
+            -2*Field.fullTileInches, -1*Field.fullTileInches, 1*Field.fullTileInches, 2*Field.fullTileInches
+        };
+        public static final double[] fieldYThresholdPoints      = new double[]
+        {
+            -2*Field.fullTileInches, -1*Field.fullTileInches, 1*Field.fullTileInches, 2*Field.fullTileInches
+        };
+        //          RED ALLIANCE
+        //  +===+===+===+===+===+===+
+        //  |R  |   |   |   |   |R  |
+        //  +---+---+---+---+---+---+
+        //  |RB |R  |   |   |R  |RB |
+        //  +---+---+---+---+---+---+
+        //  |RB |RB | r | r |RB |RB |
+        //  +---+---+---+---+---+---+
+        //  |RB |RB | b | b |RB |RB |
+        //  +---+---+---+---+---+---+
+        //  |RB | B |   |   | B |RB |
+        //  +---+---+---+---+---+---+
+        //  | B |   |   |   |   | B |
+        //  +===+===+===+===+===+===+
+        //          BLUE ALLIANCE
+        public static final boolean[][] redZoneMap              = new boolean[][]
+        {
+            // Red Alliance
+            {true,  false,  false,  false,  true},
+            {true,  true,   false,  true,   true},
+            {true,  true,   false,  true,   true},
+            {true,  false,  false,  false,  true},
+            {false, false,  false,  false,  false}
+            // Blue Alliance
+        };
+        public static final boolean[][] blueZoneMap             = new boolean[][]
+        {
+            // Red Alliance
+            {false, false,  false,  false,  false},
+            {true,  false,  false,  false,  true},
+            {true,  true,   false,  true,   true},
+            {true,  true,   false,  true,   true},
+            {true,  false,  false,  false,  true}
+            // Blue Alliance
+        };
+        //
         // Robot starting locations.
         //
-        public static final double STARTPOS_BLUE_LEFT_X             = Field.halfFieldInches - Robot.ROBOT_LENGTH/2.0;     // 61.62
-        public static final double STARTPOS_BLUE_RIGHT_X            = -Field.halfFieldInches + Robot.ROBOT_LENGTH/2.0;   // -61.62
-        public static final double STARTPOS_BLUE_Y                  = 0.5*Field.fullTileInches;                          // 11.77
-        public static final TrcPose2D STARTPOSE_BLUE_LEFT           =
+        public static final double STARTPOS_BLUE_LEFT_X         = Field.halfFieldInches - Robot.ROBOT_LENGTH/2.0;     // 61.62
+        public static final double STARTPOS_BLUE_RIGHT_X        = -Field.halfFieldInches + Robot.ROBOT_LENGTH/2.0;   // -61.62
+        public static final double STARTPOS_BLUE_Y              = 0.5*Field.fullTileInches;                          // 11.77
+        public static final TrcPose2D STARTPOSE_BLUE_LEFT       =
             new TrcPose2D(STARTPOS_BLUE_LEFT_X, STARTPOS_BLUE_Y, 90.0);       // (61.62, 11.77, 90.0)
-        public static final TrcPose2D STARTPOSE_BLUE_RIGHT          =
+        public static final TrcPose2D STARTPOSE_BLUE_RIGHT      =
             new TrcPose2D(STARTPOS_BLUE_RIGHT_X, STARTPOS_BLUE_Y, 0.0);       // (-61.62, 11.77, 0.0)
         //
         // Game element locations.
         //
-        public static final TrcPose2D BLUE_LEFT_FLOWER_APPROACH     =
+        public static final TrcPose2D BLUE_LEFT_FLOWER_APPROACH =
             new TrcPose2D(46.5, Field.fullTileInches, 90.0);                  // (46.5, 23.54, 90.0)
-        public static final TrcPose2D BLUE_LEFT_FLOWER_PICKUP       =
+        public static final TrcPose2D BLUE_LEFT_FLOWER_PICKUP   =
             new TrcPose2D(Field.halfFieldInches - 0.5*Field.fullTileInches, Field.fullTileInches, 90.0); // (58.85, 23.54, 90.0)
-        public static final TrcPose2D BLUE_MIDDLE_FLOWER_APPROACH   =
+        public static final TrcPose2D BLUE_MIDDLE_FLOWER_APPROACH=
             new TrcPose2D(30.0, 42.0, 90.0);                                  // (30.0, 42.0, 90.0)
-        public static final TrcPose2D BLUE_MIDDLE_FLOWER_PICKUP     =
+        public static final TrcPose2D BLUE_MIDDLE_FLOWER_PICKUP =
             new TrcPose2D(-Field.fullTileInches, Field.halfFieldInches - 0.5*Field.fullTileInches, 0.0); // (-23.54, 58.85, 0.0)
 
-        public static final TrcPose2D BLUE_GARDEN_PICKUP            =
+        public static final TrcPose2D BLUE_GARDEN_PICKUP        =
             new TrcPose2D(-Field.halfFieldInches + 0.5*Robot.ROBOT_WIDTH,
                           Field.halfFieldInches - 0.5*Robot.ROBOT_LENGTH, 0.0); // (-61.62, 61.62, 0.0)
         public static final TrcPose2D BLUE_LOOK_BACK            =
                 new TrcPose2D(-Field.halfFieldInches + 0.5*Robot.ROBOT_WIDTH + 24,
                         Field.halfFieldInches - 0.5*Robot.ROBOT_LENGTH - 48, 0.0); // (-37.62, 13.62, 0.0)
 
-        public static final TrcPose2D BLUE_LEFT_CLOSE_SCORE_POS     =
+        public static final TrcPose2D BLUE_LEFT_CLOSE_SCORE_POS =
             new TrcPose2D(34.5, 0.5*Field.fullTileInches, 90.0);              // (34.5, 11.77, 90.0)
-        // public static final TrcPose2D BLUE_LEFT_MIDDLE_SCORE_POS    =
-        // new TrcPose2D(46.5, 0.5*Field.fullTileInches, 90.0);              // (46.5, 11.77, 90.0)
-        public static final TrcPose2D BLUE_LEFT_FAR_SCORE_POS       =
+        public static final TrcPose2D BLUE_LEFT_MIDDLE_SCORE_POS=
+            new TrcPose2D(46.5, 0.5*Field.fullTileInches, 90.0);              // (46.5, 11.77, 90.0)
+        public static final TrcPose2D BLUE_LEFT_FAR_SCORE_POS   =
             new TrcPose2D(58.5, 0.5*Field.fullTileInches, 90.0);              // (58.5, 11.77, 90.0)
 
-        public static final TrcPose2D BLUE_RIGHT_CLOSE_SCORE_POS    =
+        public static final TrcPose2D BLUE_RIGHT_CLOSE_SCORE_POS=
             new TrcPose2D(-34.5, 0.5*Field.fullTileInches, 0.0);              // (-34.5, 11.77, 0.0)
-        // public static final TrcPose2D BLUE_RIGHT_MIDDLE_SCORE_POS   =
-        // new TrcPose2D(-46.5, 0.5*Field.fullTileInches, 0.0);              // (-46.5, 11.77, 0.0)
-        public static final TrcPose2D BLUE_RIGHT_FAR_SCORE_POS      =
+        public static final TrcPose2D BLUE_RIGHT_MIDDLE_SCORE_POS=
+            new TrcPose2D(-46.5, 0.5*Field.fullTileInches, 0.0);              // (-46.5, 11.77, 0.0)
+        public static final TrcPose2D BLUE_RIGHT_FAR_SCORE_POS  =
             new TrcPose2D(-58.5, 0.5*Field.fullTileInches, 0.0);              // (-58.5, 11.77, 0.0)
 
-        public static final TrcPose2D BLUE_LEFT_PARK_POS            =
+        public static final TrcPose2D BLUE_LEFT_PARK_POS        =
             new TrcPose2D(Field.halfFieldInches - 24.0, Field.halfFieldInches - 11.0, 90.0); // (46.62, 59.62, 90.0)
-        public static final TrcPose2D BLUE_RIGHT_PARK_POS           =
+        public static final TrcPose2D BLUE_RIGHT_PARK_POS       =
             new TrcPose2D(Field.halfFieldInches - 47.0, Field.halfFieldInches - 11.0, 90.0); // (23.62, 59.62, 90.0)
 
         public static final TrcPose2D[] BLUE_SIDE_DRIVE_TO_LEFT_SIDE_PATH =
@@ -360,6 +406,9 @@ public class RobotParams
         //https://www.gobilda.com/5203-series-yellow-jacket-planetary-gear-motor-5-2-1-ratio-24mm-length-8mm-rex-shaft-1150-rpm-3-3-5v-encoder/
         public static final double GOBILDA_1150_ENC_PPR         = ((1.0+(46.0/11.0))*28.0);
         public static final double GOBILDA_1150_MAX_RPM         = 1150.0;
+        //https://www.gobilda.com/5000-series-12vdc-motor/
+        public static final double GOBILDA_5000_ENC_PPR         = 28.0;
+        public static final double GOBILDA_5000_MAX_RPM         = 5800.0;
         public static final double GOBILDA_1150_MAX_VEL_PPS     = GOBILDA_1150_ENC_PPR*GOBILDA_1150_MAX_RPM/60.0;
         //https://www.revrobotics.com/rev-41-1300/
         public static final double REV_COREHEX_ENC_PPR          = 288.0;

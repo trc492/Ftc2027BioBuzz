@@ -27,7 +27,6 @@ import ftclib.drivebase.FtcRobotBase.IndicatorInfo;
 import ftclib.driverio.FtcGobildaIndicatorLight;
 import ftclib.driverio.FtcGobildaPrism;
 import ftclib.driverio.FtcRevBlinkin;
-import teamcode.RobotParams;
 import trclib.drivebase.TrcDriveBase;
 import trclib.driverio.TrcGobildaIndicatorLight;
 import trclib.driverio.TrcPriorityIndicator;
@@ -48,13 +47,11 @@ public class LEDIndicator
     public static final String YELLOW_POLLEN = "YellowPollen";
     public static final String RED_NECTAR = "RedNectar";
     public static final String BLUE_NECTAR = "BlueNectar";
-    public static final String RED_SCORING_HIVE = RobotParams.Game.RED_SCORING_CLUSTER;
-    public static final String RED_AUDIENCE_HIVE = RobotParams.Game.RED_AUDIENCE_CLUSTER;
-    public static final String BLUE_AUDIENCE_HIVE = RobotParams.Game.BLUE_AUDIENCE_CLUSTER;
-    public static final String BLUE_SCORING_HIVE = RobotParams.Game.BLUE_SCORING_CLUSTER;
+    public static final String RED_HIVE_UP = "RedHiveUp";
+    public static final String BLUE_HIVE_UP = "BlueHiveUp";
+    public static final String IN_RED_ZONE = "InRedZone";
+    public static final String IN_BLUE_ZONE = "InBlueZone";
     public static final String NOT_FOUND = "NotFound";
-    public static final String SEARCHING_RED_HIVE = "SearchingRedHive";
-    public static final String SEARCHING_BLUE_HIVE = "SearchingBlueHive";
     public static final String DRIVE_FIELD_MODE = "FieldMode";
     public static final String DRIVE_ROBOT_MODE = "RobotMode";
     public static final String DRIVE_INVERTED_MODE = "InvertedMode";
@@ -63,13 +60,11 @@ public class LEDIndicator
     private static final TrcPriorityIndicator.Pattern[] statusLEDBlinkinPatternPriorities =
     {
         // Highest priority.
-        new TrcPriorityIndicator.Pattern(RED_SCORING_HIVE, RevLedPattern.SolidRed, 0.5, 0.0),
-        new TrcPriorityIndicator.Pattern(RED_AUDIENCE_HIVE, RevLedPattern.SolidRed, 0.5, 0.0),
-        new TrcPriorityIndicator.Pattern(BLUE_AUDIENCE_HIVE, RevLedPattern.SolidBlue, 0.5, 0.0),
-        new TrcPriorityIndicator.Pattern(BLUE_SCORING_HIVE, RevLedPattern.SolidBlue, 0.5, 0.0),
-        new TrcPriorityIndicator.Pattern(NOT_FOUND, RevLedPattern.SolidYellow, 0.5, 0.0),
-        new TrcPriorityIndicator.Pattern(SEARCHING_RED_HIVE, RevLedPattern.SolidRed, 0.5, 0.0),
-        new TrcPriorityIndicator.Pattern(SEARCHING_BLUE_HIVE, RevLedPattern.SolidBlue, 0.5, 0.0),
+        new TrcPriorityIndicator.Pattern(RED_HIVE_UP, RevLedPattern.FixedLightChaseRed, 0.5, 0.0),
+        new TrcPriorityIndicator.Pattern(BLUE_HIVE_UP, RevLedPattern.FixedLightChaseRed, 0.5, 0.0),
+        new TrcPriorityIndicator.Pattern(IN_RED_ZONE, RevLedPattern.SolidRed, 0.5, 0.0),
+        new TrcPriorityIndicator.Pattern(IN_BLUE_ZONE, RevLedPattern.SolidBlue, 0.5, 0.0),
+        new TrcPriorityIndicator.Pattern(NOT_FOUND, RevLedPattern.SolidViolet, 0.5, 0.0),
         new TrcPriorityIndicator.Pattern(DRIVE_FIELD_MODE, RevLedPattern.SolidAqua, 0.5, 0.0),
         new TrcPriorityIndicator.Pattern(DRIVE_ROBOT_MODE, RevLedPattern.SolidWhite, 0.5, 0.0),
         new TrcPriorityIndicator.Pattern(DRIVE_INVERTED_MODE, RevLedPattern.SolidOrange, 0.5, 0.0),
@@ -80,14 +75,12 @@ public class LEDIndicator
     private static final TrcPriorityIndicator.Pattern[] statusLEDPrismPatternPriorities =
         {
             // Highest priority.
-            new TrcPriorityIndicator.Pattern(RED_SCORING_HIVE, FtcGobildaPrism.solidRed, 0.5, 0.0),
-            new TrcPriorityIndicator.Pattern(BLUE_SCORING_HIVE, FtcGobildaPrism.solidBlue, 0.5, 0.0),
-            new TrcPriorityIndicator.Pattern(RED_AUDIENCE_HIVE, FtcGobildaPrism.blinkRed, 0.5, 0.0),
-            new TrcPriorityIndicator.Pattern(BLUE_AUDIENCE_HIVE, FtcGobildaPrism.blinkBlue, 0.5, 0.0),
-            new TrcPriorityIndicator.Pattern(NOT_FOUND, FtcGobildaPrism.solidYellow, 0.5, 0.0),
-            new TrcPriorityIndicator.Pattern(SEARCHING_RED_HIVE, FtcGobildaPrism.solidRed, 0.5, 0.0),
-            new TrcPriorityIndicator.Pattern(SEARCHING_BLUE_HIVE, FtcGobildaPrism.solidBlue, 0.5, 0.0),
-            new TrcPriorityIndicator.Pattern(DRIVE_FIELD_MODE, FtcGobildaPrism.solidTeal, 0.5, 0.0),
+            new TrcPriorityIndicator.Pattern(RED_HIVE_UP, FtcGobildaPrism.blinkRed, 0.5, 0.0),
+            new TrcPriorityIndicator.Pattern(BLUE_HIVE_UP, FtcGobildaPrism.blinkBlue, 0.5, 0.0),
+            new TrcPriorityIndicator.Pattern(IN_RED_ZONE, FtcGobildaPrism.solidRed, 0.5, 0.0),
+            new TrcPriorityIndicator.Pattern(IN_BLUE_ZONE, FtcGobildaPrism.solidBlue, 0.5, 0.0),
+            new TrcPriorityIndicator.Pattern(NOT_FOUND, FtcGobildaPrism.solidMagenta, 0.5, 0.0),
+            new TrcPriorityIndicator.Pattern(DRIVE_FIELD_MODE, FtcGobildaPrism.solidCyan, 0.5, 0.0),
             new TrcPriorityIndicator.Pattern(DRIVE_ROBOT_MODE, FtcGobildaPrism.solidWhite, 0.5, 0.0),
             new TrcPriorityIndicator.Pattern(DRIVE_INVERTED_MODE, FtcGobildaPrism.solidOrange, 0.5, 0.0),
             new TrcPriorityIndicator.Pattern(OFF, FtcGobildaPrism.solidBlack)
@@ -229,21 +222,6 @@ public class LEDIndicator
             statusIndicator.setPatternState(patternName, on);
         }
     }   //setStatusPattern
-
-    /**
-     * This method clears all vision AprilTag detected states.
-     */
-    public void setAprilTagPatternsOff()
-    {
-        if (statusIndicator != null)
-        {
-            statusIndicator.setPatternState(RED_SCORING_HIVE, false);
-            statusIndicator.setPatternState(RED_AUDIENCE_HIVE, false);
-            statusIndicator.setPatternState(BLUE_AUDIENCE_HIVE, false);
-            statusIndicator.setPatternState(BLUE_SCORING_HIVE, false);
-            statusIndicator.setPatternState(NOT_FOUND, false);
-        }
-    }   //setAprilTagPatternsOff
 
     /**
      * This method sets the Intake LED pattern state.

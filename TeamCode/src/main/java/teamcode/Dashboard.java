@@ -26,6 +26,7 @@ import com.acmerobotics.dashboard.config.Config;
 
 import teamcode.subsystems.DriveBase;
 import trclib.controller.TrcPidController;
+import trclib.dataprocessor.TrcLookupTable;
 import trclib.drivebase.TrcDriveBase;
 import trclib.driverio.TrcGameController;
 
@@ -59,6 +60,13 @@ public class Dashboard
 //    {
 //        public static TrcOpenCvColorBlobPipeline.PipelineParams colorBlobVision = Vision.colorBlobPipelineParams;
 //    }   //class SubsystemVision
+
+    @Config
+    public static class SubsystemShooter
+    {
+        public static TrcLookupTable.Interpolation interpolation = TrcLookupTable.Interpolation.LinearInterpolation;
+        public static boolean useSOTM = true;
+    }   //class SubsystemShooter
 
     @Config
     public static class TuneSubsystem

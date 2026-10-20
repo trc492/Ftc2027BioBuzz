@@ -84,7 +84,7 @@ public class TaskAutoPickup extends TrcAutoTask<TaskAutoPickup.State>
      */
     public TaskAutoPickup(Robot robot)
     {
-        super(moduleName, TrcTaskMgr.TaskType.POST_PERIODIC_TASK);
+        super(moduleName);
         this.robot = robot;
         this.pickupEvent = new TrcEvent(moduleName + ".pickupEvent");
         this.driveEvent = new TrcEvent(moduleName + ".driveEvent");
@@ -181,7 +181,7 @@ public class TaskAutoPickup extends TrcAutoTask<TaskAutoPickup.State>
     }   //stopSubsystems
 
     /**
-     * This methods is called periodically to run the auto-assist task.
+     * This method is called periodically to run the auto-assist task.
      *
      * @param owner specifies the owner that acquired the subsystem ownerships.
      * @param state specifies the current state of the task.
@@ -220,11 +220,10 @@ public class TaskAutoPickup extends TrcAutoTask<TaskAutoPickup.State>
                 break;
 
             case FIND_OBJ:
+                // TODO: should we pick up Nectar as well???
                 // Use vision to determine the appropriate object location.
                 FtcLimelightVision.TargetInfo target = robot.vision.getLimelightDetectedTarget(
-                    FtcLimelightVision.ResultType.Python,
-                    taskParams.alliance == Robot.Alliance.Red? LEDIndicator.RED_NECTAR: LEDIndicator.BLUE_NECTAR,
-                    null);
+                    FtcLimelightVision.ResultType.Python, LEDIndicator.YELLOW_POLLEN, null);
                 if (target != null)
                 {
                     targetPose = target.getTargetPose();

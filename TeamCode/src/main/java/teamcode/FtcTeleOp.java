@@ -335,7 +335,7 @@ public class FtcTeleOp extends FtcOpMode
                 {
                     if (pressed)
                     {
-                        robot.shooterSubsystem.subsystemAction(Shooter.Action.IncShooterVelocity, null);
+                        robot.shooterSubsystem.subsystemAction(Shooter.Action.IncShootVelocity, null);
                     }
                 }
                 break;
@@ -346,7 +346,7 @@ public class FtcTeleOp extends FtcOpMode
                 {
                     if (pressed)
                     {
-                        robot.shooterSubsystem.subsystemAction(Shooter.Action.DecShooterVelocity, null);
+                        robot.shooterSubsystem.subsystemAction(Shooter.Action.DecShootVelocity, null);
                     }
                 }
                 break;
@@ -357,7 +357,7 @@ public class FtcTeleOp extends FtcOpMode
                 {
                     if (pressed)
                     {
-                        robot.shooterSubsystem.subsystemAction(Shooter.Action.DecShooterVelIncrement, null);
+                        robot.shooterSubsystem.subsystemAction(Shooter.Action.DecShootVelIncrement, null);
                     }
                 }
                 break;
@@ -368,7 +368,7 @@ public class FtcTeleOp extends FtcOpMode
                 {
                     if (pressed)
                     {
-                        robot.shooterSubsystem.subsystemAction(Shooter.Action.IncShooterVelIncrement, null);
+                        robot.shooterSubsystem.subsystemAction(Shooter.Action.IncShootVelIncrement, null);
                     }
                 }
                 break;

@@ -335,6 +335,7 @@ public class FtcAuto extends FtcOpMode
                 {
                     autoCommand = autoChoices.startPos == AutoStartPos.Left?
                         new CmdBioBuzzLeftAuto(robot, autoChoices): new CmdBioBuzzRightAuto(robot, autoChoices);
+                    autoInit();
                 }
                 break;
 
@@ -399,6 +400,28 @@ public class FtcAuto extends FtcOpMode
 //            }
         }
     }   //robotInit
+
+    /**
+     * This method is called after we fetched auto choices but before the match starts. This contains code to set
+     * things up for autonomous. This saves time because we are doing all these before the match starts.
+     */
+    private void autoInit()
+    {
+        // Set up robot start position according to auto choices.
+        robot.setRobotStartPosition(autoChoices);
+        // Initialize vision for AprilTag clusters.
+        if (robot.vision != null)
+        {
+            robot.vision.setAprilTagWebcamVisionEnabled(true);
+        }
+        // Re-localize robot according to vision.
+        robot.setRelocalizationMode(Robot.RelocalizationMode.OneShot);
+        // Enable target tracking.
+        if (robot.shooter != null)
+        {
+            robot.shooterSubsystem.enableTargetTracking(true, true, true);
+        }
+   }   //autoInit
 
     //
     // Overrides TrcRobot.RobotMode methods.
