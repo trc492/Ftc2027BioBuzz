@@ -44,7 +44,7 @@ public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
     public enum State
     {
         START,
-        CHECK_HIVE_STATE,
+        CHECK_TIMED_OUT,
         SHOOT,
         DONE
     }   //enum State
@@ -232,10 +232,10 @@ public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
 
                 expiredTime = taskParams.timeout > 0.0? TrcTimer.getCurrentTime() + taskParams.timeout: 0.0;
                 sm.waitForEvents(
-                    State.CHECK_HIVE_STATE, true, false, taskParams.timeout, shooterReadyEvent, hiveTippedEvent);
+                    State.CHECK_TIMED_OUT, true, false, taskParams.timeout, shooterReadyEvent, hiveTippedEvent);
                 break;
 
-            case CHECK_HIVE_STATE:
+            case CHECK_TIMED_OUT:
                 // If we come here, either we timed out or both shooterReady and hiveTipped events are signaled.
                 if (!sm.isTimedout())
                 {
