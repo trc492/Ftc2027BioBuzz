@@ -400,6 +400,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             if (enabled)
             {
                 fieldZoneTrigger.enableTrigger(TrcTrigger.TriggerMode.OnBoth, this::fieldZoneTriggerCallback);
+                setTargetHive(fieldZoneTrigger.getGridTriggerInfo());
             }
             else
             {
@@ -418,6 +419,59 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         return fieldZoneTrigger != null && fieldZoneTrigger.isEnabled();
     }   //isFieldZoneTriggerEnabled
 
+    private void setTargetHive(TrcTriggerGridZones.GridTriggerInfo gridTriggerInfo)
+    {
+        boolean inShootingZone =
+            isInShootingZone(gridTriggerInfo.xTriggerInfo.currZone, gridTriggerInfo.yTriggerInfo.currZone);
+
+        if (inShootingZone)
+        {
+            if (Dashboard.DashboardParams.alliance == Robot.Alliance.Red)
+            {
+                if (gridTriggerInfo.xTriggerInfo.sensorValue < 0.0)
+                {
+                    targetHiveCluster = RobotParams.Game.redScoringCluster;
+                }
+                else
+                {
+                    targetHiveCluster = RobotParams.Game.redAudienceCluster;
+                }
+
+                if (robot.ledIndicator != null)
+                {
+                    robot.ledIndicator.setShootingZone(LEDIndicator.IN_RED_ZONE);
+                }
+            }
+            else
+            {
+                if (gridTriggerInfo.xTriggerInfo.sensorValue < 0.0)
+                {
+                    targetHiveCluster = RobotParams.Game.blueScoringCluster;
+                }
+                else
+                {
+                    targetHiveCluster = RobotParams.Game.blueAudienceCluster;
+                }
+
+                if (robot.ledIndicator != null)
+                {
+                    robot.ledIndicator.setShootingZone(LEDIndicator.IN_BLUE_ZONE);
+                }
+            }
+            targetFieldPose = targetHiveCluster.trcPose3d.toTrcPose2D();
+        }
+        else
+        {
+            targetHiveCluster = null;
+            targetFieldPose = null;
+
+            if (robot.ledIndicator != null)
+            {
+                robot.ledIndicator.setShootingZone(null);
+            }
+        }
+    }   //setTargetHive
+
     /**
      * This method is called when a field zone trigger event occurs.
      *
@@ -428,56 +482,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     {
         if (!canceled)
         {
-            TrcTriggerGridZones.GridTriggerInfo gridTriggerInfo = (TrcTriggerGridZones.GridTriggerInfo) context;
-            boolean inShootingZone = isInShootingZone(
-                gridTriggerInfo.xTriggerInfo.currZone, gridTriggerInfo.yTriggerInfo.currZone);
-
-            if (inShootingZone)
-            {
-                if (Dashboard.DashboardParams.alliance == Robot.Alliance.Red)
-                {
-                    if (gridTriggerInfo.xTriggerInfo.sensorValue < 0.0)
-                    {
-                        targetHiveCluster = RobotParams.Game.redScoringCluster;
-                    }
-                    else
-                    {
-                        targetHiveCluster = RobotParams.Game.redAudienceCluster;
-                    }
-
-                    if (robot.ledIndicator != null)
-                    {
-                        robot.ledIndicator.setShootingZone(LEDIndicator.IN_RED_ZONE);
-                    }
-                }
-                else
-                {
-                    if (gridTriggerInfo.xTriggerInfo.sensorValue < 0.0)
-                    {
-                        targetHiveCluster = RobotParams.Game.blueScoringCluster;
-                    }
-                    else
-                    {
-                        targetHiveCluster = RobotParams.Game.blueAudienceCluster;
-                    }
-
-                    if (robot.ledIndicator != null)
-                    {
-                        robot.ledIndicator.setShootingZone(LEDIndicator.IN_BLUE_ZONE);
-                    }
-                }
-                targetFieldPose = targetHiveCluster.trcPose3d.toTrcPose2D();
-            }
-            else
-            {
-                targetHiveCluster = null;
-                targetFieldPose = null;
-
-                if (robot.ledIndicator != null)
-                {
-                    robot.ledIndicator.setShootingZone(null);
-                }
-            }
+            setTargetHive((TrcTriggerGridZones.GridTriggerInfo) context);
         }
     }   //fieldZoneTriggerCallback
 

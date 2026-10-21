@@ -211,6 +211,11 @@ public class Robot
         {
             vision.enableHiveTippedTrigger(null);
         }
+        // Enable target tracking.
+        if (shooterSubsystem != null)
+        {
+            shooterSubsystem.enableTargetTracking(true, true, true);
+        }
     }   //subsystemsInit
 
     /**

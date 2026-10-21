@@ -214,15 +214,15 @@ public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
                     if (robot.shooterSubsystem.isTargetHiveUp())
                     {
                         tracer.traceInfo(moduleName, "Hive is already up.");
-                        event2.signal();
+                        hiveTippedEvent = null;
                     }
                     else
                     {
                         tracer.traceInfo(moduleName, "Enabling HiveTippedTrigger.");
                         event2.clear();
                         robot.vision.enableHiveTippedTrigger(event2);
+                        hiveTippedEvent = event2;
                     }
-                    hiveTippedEvent = event2;
                 }
                 else
                 {
@@ -257,12 +257,14 @@ public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
                 double timeout = expiredTime - TrcTimer.getCurrentTime();
                 if (timeout > 0.0)
                 {
+                    tracer.traceInfo(moduleName, "Shoot " + taskParams.ballsToShoot + " balls.");
                     Shooter.ShootAction shootAction = new Shooter.ShootAction(taskParams.ballsToShoot, timeout);
                     robot.shooterSubsystem.shoot(null, event1, shootAction);
                     sm.waitForEvents(State.DONE, event1);
                 }
                 else
                 {
+                    tracer.traceInfo(moduleName, "Ran out of time!");
                     sm.setState(State.DONE);
                 }
                 break;

@@ -410,11 +410,6 @@ public class FtcAuto extends FtcOpMode
         // Set up robot start position according to auto choices.
         robot.setRobotStartPosition(autoChoices);
         robot.subsystemsInit();
-        // Enable target tracking.
-        if (robot.shooterSubsystem != null)
-        {
-            robot.shooterSubsystem.enableTargetTracking(true, true, true);
-        }
    }   //autoInit
 
     //

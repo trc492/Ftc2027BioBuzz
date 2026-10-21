@@ -663,31 +663,27 @@ public class Vision
     private boolean getHiveTippedState()
     {
         boolean tippedStateChanged = false;
+        boolean isRedAlliance = Dashboard.DashboardParams.alliance == Robot.Alliance.Red;
         // Look for the highest cluster.
         FtcVisionAprilTag.TargetInfo targetInfo = getWebcamDetectedCluster(
             null,
-            Dashboard.DashboardParams.alliance == Robot.Alliance.Red?
-                RobotParams.Game.RED_ALLIANCE_CLUSTER_PREFIX: RobotParams.Game.BLUE_ALLIANCE_CLUSTER_PREFIX,
+            isRedAlliance? RobotParams.Game.RED_ALLIANCE_CLUSTER_PREFIX: RobotParams.Game.BLUE_ALLIANCE_CLUSTER_PREFIX,
             this::compareTargetHeight);
 
         if (targetInfo != null)
         {
             HiveState hiveState = getHiveState(targetInfo);
-            if (targetInfo.label.contains(RobotParams.Game.RED_ALLIANCE_CLUSTER_PREFIX))
+            if (isRedAlliance)
             {
                 // tippedStateChanged set to true if the hiveState has changed from before.
                 tippedStateChanged = hiveState != redHiveState;
                 redHiveState = hiveState;
             }
-            else if (targetInfo.label.contains(RobotParams.Game.BLUE_ALLIANCE_CLUSTER_PREFIX))
+            else
             {
                 // tippedStateChanged set to true if the hiveState has changed from before.
                 tippedStateChanged = hiveState != blueHiveState;
                 blueHiveState = hiveState;
-            }
-            else
-            {
-                tracer.traceWarn(moduleName, "Cluster name not recognized: " + targetInfo.label);
             }
 
             if (robot.ledIndicator != null)
@@ -699,6 +695,11 @@ public class Vision
                     LEDIndicator.BLUE_HIVE_UP,
                     blueHiveState == HiveState.AudienceUp || blueHiveState == HiveState.ScoringUp);
             }
+        }
+        else
+        {
+            redHiveState = HiveState.Unknown;
+            blueHiveState = HiveState.Unknown;
         }
 
         return tippedStateChanged;
@@ -750,7 +751,7 @@ public class Vision
         if (isAprilTagWebcamVisionEnabled())
         {
             // OnActive is not HiveUp but HiveStateChanged, so event is signaled when hive changes state to either
-            // up or down.
+            // up or unknown.
             hiveTippedTrigger.enableTrigger(TrcTrigger.TriggerMode.OnActive, event);
         }
     }   //enableHiveTippedTrigger
