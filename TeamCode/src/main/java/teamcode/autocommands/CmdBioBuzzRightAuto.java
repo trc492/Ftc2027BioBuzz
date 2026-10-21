@@ -70,6 +70,7 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
     private final TrcEvent pickupEvent;
     private final TrcEvent tipDetectedEvent;
     private final TrcStateMachine<State> sm;
+    private boolean preloadMissed = false;
 
     /**
      * Constructor: Create an instance of the object.
@@ -89,6 +90,11 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
         sm = new TrcStateMachine<>(moduleName);
     }   //CmdBioBuzzRightAuto
 
+    private State getNextPickupState()
+    {
+        return autoChoices.partnerCanScore ? State.PICKUP_MIDDLE_FLOWER: State.PICKUP_LEFT_SIDE_FLOWER;
+    }
+
     //
     // Implements the TrcRobot.RobotCommand interface.
     //
@@ -100,6 +106,7 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
     @Override
     public void start()
     {
+        preloadMissed = false;
         sm.start(State.START);
     }   //start
 
@@ -227,6 +234,7 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
                     break;
 
                 case SHOOT_MISSED_PRELOAD:
+                    preloadMissed = true;
                     if (robot.autoShootTask != null)
                     {
                         robot.autoShootTask.autoShoot(
@@ -250,7 +258,7 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
                             robot.robotInfo.baseParams.profiledMaxDriveAcceleration,
                             robot.robotInfo.baseParams.profiledMaxDriveDeceleration, null,
                             robot.adjustPathByAlliance(Dashboard.DashboardParams.alliance, false, false, driveToLeftSidePath));
-                    sm.waitForEvents(State.DRIVE_TO_GARDEN_SCORE_POS, event);
+                    sm.waitForEvents(preloadMissed ? getNextPickupState(): State.DRIVE_TO_GARDEN_SCORE_POS, event);
                     break;
 
                 case DRIVE_TO_GARDEN_SCORE_POS:
@@ -270,8 +278,7 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
                 case SCORE_GARDEN_POLLEN:
                     // Partner can shoot: pick up the middle flower and continue on to the right side.
                     // Partner can't shoot: pick up the left side flower to score a second set of pollen.
-                    State nextPickupState =
-                        autoChoices.partnerCanScore? State.PICKUP_MIDDLE_FLOWER: State.PICKUP_LEFT_SIDE_FLOWER;
+                    State nextPickupState = getNextPickupState();
                     if (robot.autoShootTask != null)
                     {
                         robot.autoShootTask.autoShoot(
