@@ -48,14 +48,14 @@ import trclib.subsystem.TrcSubsystem;
  */
 public class DriveBase extends TrcSubsystem<DriveBase.Action>
 {
+    public static final String SUBSYSTEM_NAME = "DriveBase";
+    private static final boolean NEED_ZERO_CAL = false;
+
     public enum Action
     {
         ToggleDriveMode,
         ToggleGyroAssist
     }   //enum Action
-
-    public static final String SUBSYSTEM_NAME = "DriveBase";
-    private static final boolean NEED_ZERO_CAL = false;
 
     /**
      * When the season starts, the competition robot may not be ready for programmers. It's crucial to save time by
@@ -75,6 +75,9 @@ public class DriveBase extends TrcSubsystem<DriveBase.Action>
      */
     public static class BioBuzzRobotInfo extends FtcRobotBase.RobotInfo
     {
+        public static final double ROBOT_LENGTH = 18.0;
+        public static final double ROBOT_WIDTH = 17.5;
+
         // TODO: Need tuning
         private static final TrcPidController.PidCoefficients xDrivePidCoeffs =
             new TrcPidController.PidCoefficients(0.06, 0.0, 0.0001, 0.0, 0.0);
@@ -98,9 +101,7 @@ public class DriveBase extends TrcSubsystem<DriveBase.Action>
         public BioBuzzRobotInfo()
         {
             this.setBaseParams(baseParams)
-                .setRobotInfo(
-                    RobotParams.Robot.ROBOT_LENGTH, RobotParams.Robot.ROBOT_WIDTH, 384.0*TrcUtil.INCHES_PER_MM,
-                    312.0*TrcUtil.INCHES_PER_MM)
+                .setRobotInfo(ROBOT_LENGTH, ROBOT_WIDTH, 384.0*TrcUtil.INCHES_PER_MM, 312.0*TrcUtil.INCHES_PER_MM)
                 .setDriveMotorInfo(
                     FtcMotorActuator.MotorType.DcMotor,
                     new String[] {"flDriveMotor", "frDriveMotor", "blDriveMotor", "brDriveMotor"},
@@ -124,6 +125,9 @@ public class DriveBase extends TrcSubsystem<DriveBase.Action>
      */
     public static class DecodeRobotInfo extends FtcRobotBase.RobotInfo
     {
+        public static final double ROBOT_LENGTH = 17.5;
+        public static final double ROBOT_WIDTH = 15.5;
+
 //        private static final double DRIVE_MOTOR_MAX_VEL = 2500.0;
 //        private static final double DRIVE_MOTOR_VEL_PID_TOLERANCE = 10.0;
 
@@ -151,9 +155,7 @@ public class DriveBase extends TrcSubsystem<DriveBase.Action>
         public DecodeRobotInfo()
         {
             this.setBaseParams(baseParams)
-                .setRobotInfo(
-                    RobotParams.Robot.ROBOT_LENGTH, RobotParams.Robot.ROBOT_WIDTH, 336.0*TrcUtil.INCHES_PER_MM,
-                    336.0*TrcUtil.INCHES_PER_MM)
+                .setRobotInfo(ROBOT_LENGTH, ROBOT_WIDTH, 336.0*TrcUtil.INCHES_PER_MM, 336.0*TrcUtil.INCHES_PER_MM)
                 .setDriveMotorInfo(
                     FtcMotorActuator.MotorType.DcMotor,
                     new String[] {"flDriveMotor", "frDriveMotor", "blDriveMotor", "brDriveMotor"},

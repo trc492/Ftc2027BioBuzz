@@ -148,7 +148,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final double STALL_RESET_TIMEOUT          = 0.0;
         // Offsets are distances from robot center in inches
         public static double TURRET_X_OFFSET                    = 0.0;
-        public static double TURRET_Y_OFFSET                    = -12.016 + (RobotParams.Robot.ROBOT_LENGTH/2.0);
+        public static double TURRET_Y_OFFSET                    = -12.016 + (RobotParams.Robot.robotLength/2.0);
         public static double CAM_DISTANCE_FROM_TURRET           = 4.159;    // inches from turret center
         public static TrcPose2D camPoseOnTurret                 =
             new TrcPose2D(0.0, CAM_DISTANCE_FROM_TURRET, 0.0);
@@ -492,13 +492,13 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
      * @param xZone specifies the x zone index.
      * @param yZone specifies the y zone index.
      * @return true if the zone is a Shooting zone, false otherwise.
-     */
+//     */
     private boolean isInShootingZone(int xZone, int yZone)
     {
         boolean isRedAlliance = Dashboard.DashboardParams.alliance == Robot.Alliance.Red;
         boolean[][] zoneMap = isRedAlliance? RobotParams.Game.redZoneMap: RobotParams.Game.blueZoneMap;
 
-        return zoneMap[xZone][yZone];
+        return zoneMap[yZone][xZone];
     }   //isInShootingZone
 
 //    /**

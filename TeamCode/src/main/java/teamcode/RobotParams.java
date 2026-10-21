@@ -28,6 +28,7 @@ import androidx.annotation.NonNull;
 
 import java.util.Arrays;
 
+import teamcode.subsystems.DriveBase;
 import teamcode.subsystems.DriveBase.RobotType;
 import trclib.pathdrive.TrcPose2D;
 import trclib.pathdrive.TrcPose3D;
@@ -96,8 +97,38 @@ public class RobotParams
         public static final String purePursuitPathFile1         = teamFolderPath + "/PurePursuitPath1.csv";
         public static final String purePursuitPathFile2         = teamFolderPath + "/PurePursuitPath2.csv";
         public static final String steerZeroCalFile             = teamFolderPath + "/SteerZeroCalibration.txt";
-        public static final double ROBOT_LENGTH                 = 18.0;     //inches
-        public static final double ROBOT_WIDTH                  = 17.5;     //inches TODO: need measurement
+        private static final double[] robotDimensions           = getRobotDimensions();
+        public static final double robotLength                  = robotDimensions[0];
+        public static final double robotWidth                   = robotDimensions[1];
+
+        /**
+         * This method is called to fetch the selected robot length and width.
+         *
+         * @return selected robot length and width.
+         */
+        private static double[] getRobotDimensions()
+        {
+            double[] dimensions = null;
+
+            switch (RobotParams.Preferences.robotType)
+            {
+                case BioBuzzRobot:
+                    dimensions = new double[]
+                        {DriveBase.BioBuzzRobotInfo.ROBOT_LENGTH, DriveBase.BioBuzzRobotInfo.ROBOT_WIDTH};
+                    break;
+
+                case DecodeRobot:
+                    dimensions = new double[]
+                        {DriveBase.DecodeRobotInfo.ROBOT_LENGTH, DriveBase.DecodeRobotInfo.ROBOT_WIDTH};
+                    break;
+
+                case VisionOnly:
+                    dimensions = new double[] {0.0, 0.0};
+                    break;
+            }
+
+            return dimensions;
+        }   //getRobotDimensions
     }   //class Robot
 
     /**
@@ -312,18 +343,21 @@ public class RobotParams
         //
         // Robot starting locations.
         //
-        public static final double STARTPOS_BLUE_LEFT_X         = Field.halfFieldInches - Robot.ROBOT_LENGTH/2.0;     // 61.62
-        public static final double STARTPOS_BLUE_RIGHT_X        = -Field.halfFieldInches + Robot.ROBOT_LENGTH/2.0;   // -61.62
-        public static final double STARTPOS_BLUE_Y              = 0.5*Field.fullTileInches;                          // 11.77
+        public static final double STARTPOS_BLUE_LEFT_X         =
+            Field.halfFieldInches - Robot.robotLength/2.0;    // 61.62
+        public static final double STARTPOS_BLUE_RIGHT_X        =
+            -Field.halfFieldInches + Robot.robotWidth/2.0;    // -61.62
+        public static final double STARTPOS_BLUE_Y              =
+            0.5*Field.fullTileInches;                                   // 11.77
         public static final TrcPose2D STARTPOSE_BLUE_LEFT       =
-            new TrcPose2D(STARTPOS_BLUE_LEFT_X, STARTPOS_BLUE_Y, 90.0);       // (61.62, 11.77, 90.0)
+            new TrcPose2D(STARTPOS_BLUE_LEFT_X, STARTPOS_BLUE_Y, 90.0);     // (61.62, 11.77, 90.0)
         public static final TrcPose2D STARTPOSE_BLUE_RIGHT      =
-            new TrcPose2D(STARTPOS_BLUE_RIGHT_X, STARTPOS_BLUE_Y, 0.0);       // (-61.62, 11.77, 0.0)
+            new TrcPose2D(STARTPOS_BLUE_RIGHT_X, STARTPOS_BLUE_Y, 0.0);     // (-61.62, 11.77, 0.0)
         //
         // Game element locations.
         //
         public static final TrcPose2D BLUE_LEFT_FLOWER_APPROACH =
-            new TrcPose2D(46.5, Field.fullTileInches, 90.0);                  // (46.5, 23.54, 90.0)
+            new TrcPose2D(46.5, Field.fullTileInches, 90.0);                // (46.5, 23.54, 90.0)
         public static final TrcPose2D BLUE_LEFT_FLOWER_PICKUP   =
             new TrcPose2D(Field.halfFieldInches - 0.5*Field.fullTileInches, Field.fullTileInches, 90.0); // (58.85, 23.54, 90.0)
         public static final TrcPose2D BLUE_MIDDLE_FLOWER_APPROACH=
@@ -332,28 +366,29 @@ public class RobotParams
             new TrcPose2D(-Field.fullTileInches, Field.halfFieldInches - 0.5*Field.fullTileInches, 0.0); // (-23.54, 58.85, 0.0)
 
         public static final TrcPose2D BLUE_GARDEN_PICKUP        =
-            new TrcPose2D(-Field.halfFieldInches + 0.5*Robot.ROBOT_WIDTH,
-                          Field.halfFieldInches - 0.5*Robot.ROBOT_LENGTH, 0.0); // (-61.62, 61.62, 0.0)
+            new TrcPose2D(-Field.halfFieldInches + 0.5*Robot.robotLength,
+                          Field.halfFieldInches - 0.5*Robot.robotLength, 0.0); // (-61.62, 61.62, 0.0)
         public static final TrcPose2D BLUE_LOOK_BACK            =
-                new TrcPose2D(-Field.halfFieldInches + 0.5*Robot.ROBOT_WIDTH + 24,
-                        Field.halfFieldInches - 0.5*Robot.ROBOT_LENGTH - 48, 0.0); // (-37.62, 13.62, 0.0)
+            new TrcPose2D(
+                -Field.halfFieldInches + 0.5*Robot.robotWidth + 24,
+                Field.halfFieldInches - 0.5*Robot.robotLength - 48, 0.0);       // (-37.62, 13.62, 0.0)
 
         public static final TrcPose2D BLUE_LEFT_CLOSE_SCORE_POS =
-            new TrcPose2D(34.5, 0.5*Field.fullTileInches, 90.0);              // (34.5, 11.77, 90.0)
+            new TrcPose2D(34.5, 0.5*Field.fullTileInches, 90.0);                // (34.5, 11.77, 90.0)
         public static final TrcPose2D BLUE_LEFT_MIDDLE_SCORE_POS=
-            new TrcPose2D(46.5, 0.5*Field.fullTileInches, 90.0);              // (46.5, 11.77, 90.0)
+            new TrcPose2D(46.5, 0.5*Field.fullTileInches, 90.0);                // (46.5, 11.77, 90.0)
         public static final TrcPose2D BLUE_LEFT_FAR_SCORE_POS   =
-            new TrcPose2D(58.5, 0.5*Field.fullTileInches, 90.0);              // (58.5, 11.77, 90.0)
+            new TrcPose2D(58.5, 0.5*Field.fullTileInches, 90.0);                // (58.5, 11.77, 90.0)
 
         public static final TrcPose2D BLUE_RIGHT_CLOSE_SCORE_POS=
-            new TrcPose2D(-34.5, 0.5*Field.fullTileInches, 0.0);              // (-34.5, 11.77, 0.0)
+            new TrcPose2D(-34.5, 0.5*Field.fullTileInches, 0.0);                // (-34.5, 11.77, 0.0)
         public static final TrcPose2D BLUE_RIGHT_MIDDLE_SCORE_POS=
-            new TrcPose2D(-46.5, 0.5*Field.fullTileInches, 0.0);              // (-46.5, 11.77, 0.0)
+            new TrcPose2D(-46.5, 0.5*Field.fullTileInches, 0.0);                // (-46.5, 11.77, 0.0)
         public static final TrcPose2D BLUE_RIGHT_FAR_SCORE_POS  =
-            new TrcPose2D(-58.5, 0.5*Field.fullTileInches, 0.0);              // (-58.5, 11.77, 0.0)
+            new TrcPose2D(-58.5, 0.5*Field.fullTileInches, 0.0);                // (-58.5, 11.77, 0.0)
 
         public static final TrcPose2D BLUE_LEFT_PARK_POS        =
-            new TrcPose2D(Field.halfFieldInches - 24.0, Field.halfFieldInches - 11.0, 90.0); // (46.62, 59.62, 90.0)
+            new TrcPose2D(Field.halfFieldInches - 24.0, Field.halfFieldInches - 11.0, 90.0);    // (46.62, 59.62, 90.0)
         public static final TrcPose2D BLUE_RIGHT_PARK_POS       =
             new TrcPose2D(Field.halfFieldInches - 47.0, Field.halfFieldInches - 11.0, 90.0); // (23.62, 59.62, 90.0)
 
