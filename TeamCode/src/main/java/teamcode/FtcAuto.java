@@ -409,17 +409,10 @@ public class FtcAuto extends FtcOpMode
     {
         // Set up robot start position according to auto choices.
         robot.setRobotStartPosition(autoChoices);
-        // Initialize vision for AprilTag clusters.
-        if (robot.vision != null)
+        robot.subsystemsInit();
+        // Enable target tracking.
+        if (robot.shooterSubsystem != null)
         {
-            robot.vision.setAprilTagWebcamVisionEnabled(true);
-        }
-        // Re-localize robot according to vision.
-        robot.setRelocalizationMode(Robot.RelocalizationMode.OneShot);
-        // Enable field zone trigger so the shooter knows which hive to target, then enable target tracking.
-        if (robot.shooter != null)
-        {
-            robot.shooterSubsystem.setFieldZoneTriggerEnabled(true);
             robot.shooterSubsystem.enableTargetTracking(true, true, true);
         }
    }   //autoInit

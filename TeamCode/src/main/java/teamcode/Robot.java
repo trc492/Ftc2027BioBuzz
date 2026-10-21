@@ -190,6 +190,30 @@ public class Robot
     }   //toString
 
     /**
+     * This method called by all OpModes to initialize all subsystems way before match starts.
+     */
+    public void subsystemsInit()
+    {
+       // Initialize vision for AprilTag clusters. Required for Vision re-localization.
+        if (vision != null)
+        {
+            vision.setAprilTagWebcamVisionEnabled(true);
+        }
+        // Re-localize robot using vision. Required before turning ON FieldZoneTrigger.
+        setRelocalizationMode(Robot.RelocalizationMode.OneShot);
+        // Enable FieldZoneTrigger.
+        if (shooterSubsystem != null)
+        {
+            shooterSubsystem.setFieldZoneTriggerEnabled(true);
+        }
+        // Enable HiveTippedTrigger (requires Vision).
+        if (vision != null)
+        {
+            vision.enableHiveTippedTrigger(null);
+        }
+    }   //subsystemsInit
+
+    /**
      * This method is call when the robot mode is about to start. It contains code to initialize robot hardware
      * necessary for running the robot mode.
      *

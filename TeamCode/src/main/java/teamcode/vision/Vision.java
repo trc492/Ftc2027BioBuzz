@@ -780,6 +780,8 @@ public class Vision
     {
         if (isAprilTagWebcamVisionEnabled())
         {
+            // OnActive is not HiveUp but HiveStateChanged, so event is signaled when hive changes state to either
+            // up or down.
             hiveTippedTrigger.enableTrigger(TrcTrigger.TriggerMode.OnActive, event);
         }
     }   //enableHiveTippedTrigger

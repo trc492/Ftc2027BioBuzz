@@ -137,8 +137,6 @@ public class CmdBioBuzzLeftAuto implements TrcRobot.RobotCommand
             switch (state)
             {
                 case START:
-                    // Set robot location according to auto choices.
-                    robot.setRobotStartPosition(autoChoices);
                     // Do delay if necessary.
                     if (autoChoices.startDelay > 0.0)
                     {

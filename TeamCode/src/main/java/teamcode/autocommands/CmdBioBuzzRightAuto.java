@@ -150,9 +150,8 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
             switch (state)
             {
                 case START:
-                    // Set robot location according to auto choices.
-                    robot.setRobotStartPosition(autoChoices);
                     // Do delay if necessary.
+                    // TODO (CodeReview): Is there a reason to have start delay?
                     if (autoChoices.startDelay > 0.0)
                     {
                         robot.globalTracer.traceInfo(moduleName, "***** Do delay " + autoChoices.startDelay + "s.");
@@ -168,6 +167,7 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
                 case SCORE_PRELOAD:
                     if (robot.autoShootTask != null)
                     {
+                        // TODO (CodeReview): is there a reason not to use TipVision in auto?
                         robot.autoShootTask.autoShoot(
                             null, event, RobotParams.Game.AUTO_BALLS_TO_SHOOT, RobotParams.Game.AUTO_SHOOT_TIMEOUT,
                             true, autoChoices.useTipVision);
@@ -180,21 +180,22 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
                     break;
 
                 case PICKUP_GARDEN:
+                    // TODO (CodeReview): Why do we need TipVision here?
                     if (autoChoices.useTipVision && robot.vision != null && robot.vision.aprilTagWebcamVision != null)
                     {
                         robot.vision.setAprilTagWebcamVisionEnabled(true);
                         tipDetectedEvent.clear();
                         robot.vision.enableHiveTippedTrigger(tipDetectedEvent);
                     }
+                    // TODO (CodeReview): Should we just manual intake? AutoIntake requires sensors to tell it to stop.
+                    // We don't have sensors to count incoming (at least not at the moment).
+                    // I think we should just turn on manual intake and pure pursuit to a fixed location for picking up.
                     if (robot.intake != null)
                     {
                         robot.intake.autoIntake(null, pickupEvent, 0.0);
                     }
                     robot.robotBase.purePursuitDrive.start(
-                            event, 0.0, false,
-                            robot.robotInfo.baseParams.profiledMaxDriveVelocity,
-                            robot.robotInfo.baseParams.profiledMaxDriveAcceleration,
-                            robot.robotInfo.baseParams.profiledMaxDriveDeceleration, null,
+                            event, 0.0, false, null,
                             robot.adjustPoseByAlliance(Dashboard.DashboardParams.alliance, RobotParams.Game.BLUE_GARDEN_PICKUP));
                     sm.waitForEvents(
                         State.LOOK_BACK, false, event, robot.intake != null? pickupEvent: null);
