@@ -142,6 +142,13 @@ public class FtcTeleOp extends FtcOpMode
             }
         }
         //
+        // Enable field zone trigger so the shooter knows which hive to target.
+        //
+        if (robot.shooterSubsystem != null)
+        {
+            robot.shooterSubsystem.setFieldZoneTriggerEnabled(true);
+        }
+        //
         // Enabling gamepads.
         //
         setControlsEnabled(true);

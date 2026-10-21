@@ -43,7 +43,6 @@ public class CmdBioBuzzLeftAuto implements TrcRobot.RobotCommand
     private enum State
     {
         START,
-        WAIT_FOR_TIP,
         SCORE_PRELOAD,
         PICKUP_LEFT_FLOWER,
         DRIVE_TO_LEFT_FLOWER_SCORE_POS,
@@ -62,7 +61,6 @@ public class CmdBioBuzzLeftAuto implements TrcRobot.RobotCommand
     private final TrcTimer timer;
     private final TrcEvent event;
     private final TrcEvent pickupEvent;
-    private final TrcEvent tipDetectedEvent;
     private final TrcStateMachine<State> sm;
 
     /**
@@ -79,7 +77,6 @@ public class CmdBioBuzzLeftAuto implements TrcRobot.RobotCommand
         timer = new TrcTimer(moduleName);
         event = new TrcEvent(moduleName);
         pickupEvent = new TrcEvent(moduleName + ".pickupEvent");
-        tipDetectedEvent = new TrcEvent(moduleName + ".tipDetectedEvent");
         sm = new TrcStateMachine<>(moduleName);
     }   //CmdBioBuzzLeftAuto
 
@@ -147,25 +144,12 @@ public class CmdBioBuzzLeftAuto implements TrcRobot.RobotCommand
                     {
                         robot.globalTracer.traceInfo(moduleName, "***** Do delay " + autoChoices.startDelay + "s.");
                         timer.set(autoChoices.startDelay, event);
-                        sm.waitForEvents(State.WAIT_FOR_TIP, event);
+                        sm.waitForEvents(State.SCORE_PRELOAD, event);
                     }
                     else
                     {
-                        sm.setState(State.WAIT_FOR_TIP);
-                    }
-                    break;
-
-                case WAIT_FOR_TIP:
-                    if (!autoChoices.useTipVision)
-                    {
-                        // No vision, can't detect tip, so don't wait.
                         sm.setState(State.SCORE_PRELOAD);
-                        break;
                     }
-                    // TODO: signal tipDetectedEvent from vision once ready.
-                    tipDetectedEvent.clear();
-                    sm.waitForEvents(
-                        State.SCORE_PRELOAD, false, false, RobotParams.Game.TIP_WAIT_TIMEOUT, tipDetectedEvent);
                     break;
 
                 case SCORE_PRELOAD:
