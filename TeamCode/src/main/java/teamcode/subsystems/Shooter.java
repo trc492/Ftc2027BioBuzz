@@ -32,6 +32,8 @@ import teamcode.Dashboard;
 import teamcode.Robot;
 import teamcode.RobotParams;
 import teamcode.RobotParams.Game.HiveCluster;
+import teamcode.indicators.LEDIndicator;
+import teamcode.vision.Vision;
 import trclib.dataprocessor.TrcDiscreteValue;
 import trclib.dataprocessor.TrcLookupTable;
 import trclib.motor.TrcMotor;
@@ -246,7 +248,6 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         .addEntry(null,                 30.0,       regions[0],         80.0)
         .addEntry(null,                 40.0,       regions[0],         90.0);
 
-//    private final GoalTrackingState goalTrackingState;
     private final Robot robot;
     private final FtcDashboard dashboard;
     private final TrcShooter shooter;
@@ -443,6 +444,11 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                     {
                         targetHiveCluster = RobotParams.Game.redAudienceCluster;
                     }
+
+                    if (robot.ledIndicator != null)
+                    {
+                        robot.ledIndicator.setShootingZone(LEDIndicator.IN_RED_ZONE);
+                    }
                 }
                 else
                 {
@@ -454,12 +460,23 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                     {
                         targetHiveCluster = RobotParams.Game.blueAudienceCluster;
                     }
+
+                    if (robot.ledIndicator != null)
+                    {
+                        robot.ledIndicator.setShootingZone(LEDIndicator.IN_BLUE_ZONE);
+                    }
                 }
                 targetFieldPose = targetHiveCluster.trcPose3d.toTrcPose2D();
             }
             else
             {
+                targetHiveCluster = null;
                 targetFieldPose = null;
+
+                if (robot.ledIndicator != null)
+                {
+                    robot.ledIndicator.setShootingZone(null);
+                }
             }
         }
     }   //fieldZoneTriggerCallback
@@ -471,7 +488,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
      * @param yZone specifies the y zone index.
      * @return true if the zone is a Shooting zone, false otherwise.
      */
-    public boolean isInShootingZone(int xZone, int yZone)
+    private boolean isInShootingZone(int xZone, int yZone)
     {
         boolean isRedAlliance = Dashboard.DashboardParams.alliance == Robot.Alliance.Red;
         boolean[][] zoneMap = isRedAlliance? RobotParams.Game.redZoneMap: RobotParams.Game.blueZoneMap;
@@ -479,23 +496,23 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         return zoneMap[xZone][yZone];
     }   //isInShootingZone
 
-    /**
-     * This method checks the zone map if the robot is currently in a Shooting Zone.
-     * @return true if robot is in a Shooting zone, false otherwise.
-     */
-    public boolean isInShootingZone()
-    {
-        boolean inShootingZone = false;
-
-        if (isFieldZoneTriggerEnabled())
-        {
-            TrcTriggerGridZones.GridTriggerInfo gridTriggerInfo = fieldZoneTrigger.getGridTriggerInfo();
-            inShootingZone =
-                isInShootingZone(gridTriggerInfo.xTriggerInfo.currZone, gridTriggerInfo.yTriggerInfo.currZone);
-        }
-
-        return inShootingZone;
-    }   //isInShootingZone
+//    /**
+//     * This method checks the zone map if the robot is currently in a Shooting Zone.
+//     * @return true if robot is in a Shooting zone, false otherwise.
+//     */
+//    private boolean isInShootingZone()
+//    {
+//        boolean inShootingZone = false;
+//
+//        if (isFieldZoneTriggerEnabled())
+//        {
+//            TrcTriggerGridZones.GridTriggerInfo gridTriggerInfo = fieldZoneTrigger.getGridTriggerInfo();
+//            inShootingZone =
+//                isInShootingZone(gridTriggerInfo.xTriggerInfo.currZone, gridTriggerInfo.yTriggerInfo.currZone);
+//        }
+//
+//        return inShootingZone;
+//    }   //isInShootingZone
 
     /**
      * This method checks if the robot is in position to shoot a hive.
@@ -503,10 +520,42 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
      *
      * @return hive cluster to be shot at.
      */
-    public HiveCluster getShootingHive()
+    private HiveCluster getShootingHive()
     {
         return fieldZoneTrigger != null? targetHiveCluster: null;
     }   //getShootingHive
+
+    /**
+     * This method checks if a given hiveCluster is in the up position.
+     *
+     * @param hiveCluster specifies the Hive Cluster.
+     * @return true if hive cluster is up, false otherwise.
+     */
+    private boolean isHiveUp(HiveCluster hiveCluster)
+    {
+        boolean hiveUp = false;
+
+        if (robot.vision != null) {
+            if (hiveCluster == RobotParams.Game.redAudienceCluster)
+            {
+                hiveUp = robot.vision.getHiveState(Robot.Alliance.Red) == Vision.HiveState.AudienceUp;
+            }
+            else if (hiveCluster == RobotParams.Game.redScoringCluster)
+            {
+                hiveUp = robot.vision.getHiveState(Robot.Alliance.Red) == Vision.HiveState.ScoringUp;
+            }
+            else if (hiveCluster == RobotParams.Game.blueAudienceCluster)
+            {
+                hiveUp = robot.vision.getHiveState(Robot.Alliance.Blue) == Vision.HiveState.AudienceUp;
+            }
+            else if (hiveCluster == RobotParams.Game.blueScoringCluster)
+            {
+                hiveUp = robot.vision.getHiveState(Robot.Alliance.Blue) == Vision.HiveState.ScoringUp;
+            }
+        }
+
+        return hiveUp;
+    }   //isHiveUp
 
     /**
      * This method checks if the robot is in shooting zone and if the hive cluster for that zone is in up position.
@@ -516,7 +565,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     public boolean isTargetHiveUp()
     {
         HiveCluster targetCluster = getShootingHive();
-        return targetCluster != null && robot.vision.isHiveUp(targetCluster);
+        return targetCluster != null && isHiveUp(targetCluster);
     }   //isTargetHiveUp
 
     //

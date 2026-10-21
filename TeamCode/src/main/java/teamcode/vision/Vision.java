@@ -40,7 +40,6 @@ import ftclib.vision.FtcVisionAprilTag;
 import teamcode.Dashboard;
 import teamcode.Robot;
 import teamcode.RobotParams;
-import teamcode.RobotParams.Game.HiveCluster;
 import teamcode.indicators.LEDIndicator;
 import trclib.pathdrive.TrcPose2D;
 import trclib.pathdrive.TrcPose3D;
@@ -690,6 +689,16 @@ public class Vision
             {
                 tracer.traceWarn(moduleName, "Cluster name not recognized: " + targetInfo.label);
             }
+
+            if (robot.ledIndicator != null)
+            {
+                robot.ledIndicator.setStatusPattern(
+                    LEDIndicator.RED_HIVE_UP,
+                    redHiveState == HiveState.AudienceUp || redHiveState == HiveState.ScoringUp);
+                robot.ledIndicator.setStatusPattern(
+                    LEDIndicator.BLUE_HIVE_UP,
+                    blueHiveState == HiveState.AudienceUp || blueHiveState == HiveState.ScoringUp);
+            }
         }
 
         return tippedStateChanged;
@@ -730,46 +739,6 @@ public class Vision
         return !hiveTippedTrigger.isEnabled()? HiveState.Unknown:
                alliance == Robot.Alliance.Red? redHiveState: blueHiveState;
     }   //getHiveState
-
-    /**
-     * This method returns the state of the alliance hive.
-     *
-     * @return alliance hive state.
-     */
-    public HiveState getHiveState()
-    {
-        return getHiveState(Dashboard.DashboardParams.alliance);
-    }   //getHiveState
-
-    /**
-     * This method checks if a given hiveCluster is in the up position.
-     *
-     * @param hiveCluster specifies the Hive Cluster.
-     * @return true if hive cluster is up, false otherwise.
-     */
-    public boolean isHiveUp(HiveCluster hiveCluster)
-    {
-        boolean hiveUp = false;
-
-        if (hiveCluster == RobotParams.Game.redAudienceCluster)
-        {
-            hiveUp = redHiveState == HiveState.AudienceUp;
-        }
-        else if (hiveCluster == RobotParams.Game.redScoringCluster)
-        {
-            hiveUp = redHiveState == HiveState.ScoringUp;
-        }
-        else if (hiveCluster == RobotParams.Game.blueAudienceCluster)
-        {
-            hiveUp = blueHiveState == HiveState.AudienceUp;
-        }
-        else if (hiveCluster == RobotParams.Game.blueScoringCluster)
-        {
-            hiveUp = blueHiveState == HiveState.ScoringUp;
-        }
-
-        return hiveUp;
-    }   //isHiveUp
 
     /**
      * This method enables the Hive Trigger monitor.

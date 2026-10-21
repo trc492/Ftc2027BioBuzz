@@ -62,8 +62,8 @@ public class LEDIndicator
         // Highest priority.
         new TrcPriorityIndicator.Pattern(RED_HIVE_UP, RevLedPattern.FixedLightChaseRed, 0.5, 0.0),
         new TrcPriorityIndicator.Pattern(BLUE_HIVE_UP, RevLedPattern.FixedLightChaseRed, 0.5, 0.0),
-        new TrcPriorityIndicator.Pattern(IN_RED_ZONE, RevLedPattern.SolidRed, 0.5, 0.0),
-        new TrcPriorityIndicator.Pattern(IN_BLUE_ZONE, RevLedPattern.SolidBlue, 0.5, 0.0),
+        new TrcPriorityIndicator.Pattern(IN_RED_ZONE, RevLedPattern.SolidRed),
+        new TrcPriorityIndicator.Pattern(IN_BLUE_ZONE, RevLedPattern.SolidBlue),
         new TrcPriorityIndicator.Pattern(NOT_FOUND, RevLedPattern.SolidViolet, 0.5, 0.0),
         new TrcPriorityIndicator.Pattern(DRIVE_FIELD_MODE, RevLedPattern.SolidAqua, 0.5, 0.0),
         new TrcPriorityIndicator.Pattern(DRIVE_ROBOT_MODE, RevLedPattern.SolidWhite, 0.5, 0.0),
@@ -209,6 +209,33 @@ public class LEDIndicator
             shooterIndicator.reset();
         }
     }   //reset
+
+    /**
+     * This method sets the Shooting Zone pattern.
+     *
+     * @param patternName specifies the shooting zone pattern to turn ON, null to turn both zones OFF.
+     */
+    public void setShootingZone(String patternName)
+    {
+        if (statusIndicator != null)
+        {
+            if (IN_RED_ZONE.equals(patternName))
+            {
+                statusIndicator.setPatternState(IN_RED_ZONE, true);
+                statusIndicator.setPatternState(IN_BLUE_ZONE, false);
+            }
+            else if (IN_BLUE_ZONE.equals(patternName))
+            {
+                statusIndicator.setPatternState(IN_RED_ZONE, false);
+                statusIndicator.setPatternState(IN_BLUE_ZONE, true);
+            }
+            else
+            {
+                statusIndicator.setPatternState(IN_RED_ZONE, false);
+                statusIndicator.setPatternState(IN_BLUE_ZONE, false);
+            }
+        }
+    }   //setShootingZone
 
     /**
      * This method sets the statusLED pattern ON or OFF.

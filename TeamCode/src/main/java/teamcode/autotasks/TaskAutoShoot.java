@@ -211,9 +211,17 @@ public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
 
                 if (taskParams.useVisionTipping && robot.vision != null)
                 {
-                    tracer.traceInfo(moduleName, "Enabling HiveTippedTrigger.");
-                    event2.clear();
-                    robot.vision.enableHiveTippedTrigger(event2);
+                    if (robot.shooterSubsystem.isTargetHiveUp())
+                    {
+                        tracer.traceInfo(moduleName, "Hive is already up.");
+                        event2.signal();
+                    }
+                    else
+                    {
+                        tracer.traceInfo(moduleName, "Enabling HiveTippedTrigger.");
+                        event2.clear();
+                        robot.vision.enableHiveTippedTrigger(event2);
+                    }
                     hiveTippedEvent = event2;
                 }
                 else
