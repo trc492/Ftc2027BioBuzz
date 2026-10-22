@@ -49,7 +49,7 @@ import trclib.robotcore.TrcTaskMgr;
 import trclib.sensor.TrcTrigger;
 import trclib.sensor.TrcTriggerGridZones;
 import trclib.subsystem.TrcSubsystem;
-import trclib.vision.TrcVisionRelocalize;
+import trclib.vision.TrcVisionLocalize;
 
 /**
  * This class creates the appropriate Robot Drive Base according to the specified robot type.
@@ -209,7 +209,7 @@ public class DriveBase extends TrcSubsystem<DriveBase.Action>
     // Localization.
     //
     private LocalizationMode localizationMode = LocalizationMode.Disabled;
-    private TrcVisionRelocalize trcVisionRelocalize = null;
+    private TrcVisionLocalize trcVisionLocalize = null;
     private TrcTaskMgr.TaskObject localizationTaskObj = null;
     //
     // FieldZoneTrigger support.
@@ -321,7 +321,7 @@ public class DriveBase extends TrcSubsystem<DriveBase.Action>
     {
         if (RobotParams.Preferences.visionLocalizationEnabled && robotBase != null && robot.vision != null)
         {
-            trcVisionRelocalize = new TrcVisionRelocalize(100);
+            trcVisionLocalize = new TrcVisionLocalize(100);
             localizationTaskObj = TrcTaskMgr.createTask(instanceName + ".localization", this::localizationTask);
         }
     }   //createVisionLocalizer
@@ -333,7 +333,7 @@ public class DriveBase extends TrcSubsystem<DriveBase.Action>
      */
     public void setLocalizationMode(LocalizationMode localizationMode)
     {
-        if (trcVisionRelocalize != null)
+        if (trcVisionLocalize != null)
         {
             robot.globalTracer.traceInfo(instanceName, "setLocalizationMode to " + localizationMode);
             this.localizationMode = localizationMode;
@@ -351,7 +351,7 @@ public class DriveBase extends TrcSubsystem<DriveBase.Action>
             robot.globalTracer.traceInfo(instanceName, "Localization is not enabled.");
             this.localizationMode = LocalizationMode.Disabled;
         }
-    }   //setRelocalizationMode
+    }   //setLocalizationMode
 
     /**
      * This method localizes the robot using vision. This method assumes vision and localization is enabled.
@@ -362,7 +362,7 @@ public class DriveBase extends TrcSubsystem<DriveBase.Action>
     {
         TrcPose2D robotPose = robotBase.driveBase.getFieldPosition();
         double currTimestampSec = System.nanoTime()/1_000_000_000.0;
-        trcVisionRelocalize.addTimedPose(currTimestampSec, robotPose);
+        trcVisionLocalize.addTimedPose(currTimestampSec, robotPose);
 
         String visionId = null;
         TrcPose2D visionPose = null;
@@ -379,7 +379,7 @@ public class DriveBase extends TrcSubsystem<DriveBase.Action>
         }
         else
         {
-            // Using Limelight MT2 for relocalization.
+            // Using Limelight MT2 for localization.
             robot.vision.limelightVision.updateRobotHeading(TrcUtil.normalizeAngle(-robotPose.angle));
 
             FtcLimelightVision.TargetInfo aprilTagInfo =
@@ -396,16 +396,16 @@ public class DriveBase extends TrcSubsystem<DriveBase.Action>
         if (visionPose != null)
         {
             TrcPose2D robotVel = robotBase.driveBase.getRobotVelocity();
-            TrcPose2D relocalizedPose =
+            TrcPose2D localizedPose =
                 Math.hypot(robotVel.x, robotVel.y) > 0.01 || Math.abs(robotVel.angle) > 1.0?
-                    trcVisionRelocalize.getRelocalizedPose(visionTimestampSec, visionPose, robotPose):
+                    trcVisionLocalize.getLocalizedPose(visionTimestampSec, visionPose, robotPose):
                     visionPose;
 
-            robotBase.driveBase.setFieldPosition(relocalizedPose);
+            robotBase.driveBase.setFieldPosition(localizedPose);
             robot.globalTracer.traceInfo(
                 instanceName,
-                "VisionRelocalize: currTime=%.3f, Relocalize %s->%s, VisionPose[%s](time=%.3f, pose=%s)",
-                currTimestampSec, robotPose, relocalizedPose, visionId, visionTimestampSec, visionPose);
+                "VisionLocalize: currTime=%.3f, localize %s->%s, VisionPose[%s](time=%.3f, pose=%s)",
+                currTimestampSec, robotPose, localizedPose, visionId, visionTimestampSec, visionPose);
             return true;
         }
 
@@ -422,8 +422,8 @@ public class DriveBase extends TrcSubsystem<DriveBase.Action>
      */
     private void localizationTask(TrcTaskMgr.TaskType taskType, TrcRobot.RunMode runMode, boolean slowPeriodicLoop)
     {
-        // If localization mode is not disabled, we already checked vision is enabled, and we have
-        // trcVisionRelocalize created.
+        // If localization mode is not disabled, we already checked vision is enabled, and we have trcVisionLocalize
+        // created.
         if (localizationMode != LocalizationMode.Disabled)
         {
             if (localizeRobot() && localizationMode == LocalizationMode.OneShot)
