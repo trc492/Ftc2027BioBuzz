@@ -700,14 +700,13 @@ public class Vision
 
             if (robot.ledIndicator != null)
             {
+                boolean inShootingZone = robot.robotDriveBase != null && robot.robotDriveBase.isInShootingZone();
                 robot.ledIndicator.setStatusPattern(
                     LEDIndicator.RED_HIVE_UP,
-                    robot.isInShootingZone() &&
-                    (redHiveState == HiveState.AudienceUp || redHiveState == HiveState.ScoringUp));
+                    inShootingZone && (redHiveState == HiveState.AudienceUp || redHiveState == HiveState.ScoringUp));
                 robot.ledIndicator.setStatusPattern(
                     LEDIndicator.BLUE_HIVE_UP,
-                    robot.isInShootingZone() &&
-                    (blueHiveState == HiveState.AudienceUp || blueHiveState == HiveState.ScoringUp));
+                    inShootingZone && (blueHiveState == HiveState.AudienceUp || blueHiveState == HiveState.ScoringUp));
             }
         }
         else
@@ -818,8 +817,7 @@ public class Vision
      */
     public boolean isTargetHiveUp()
     {
-        RobotParams.Game.HiveCluster targetCluster = robot.getShootingHive();
-        return targetCluster != null && isHiveUp(targetCluster);
+        return robot.targetHiveCluster != null && isHiveUp(robot.targetHiveCluster);
     }   //isTargetHiveUp
 
 //    /**

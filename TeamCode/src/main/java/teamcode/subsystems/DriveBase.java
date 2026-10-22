@@ -41,6 +41,8 @@ import trclib.drivebase.TrcDriveBase;
 import trclib.drivebase.TrcDriveBase.MotorIndex;
 import trclib.motor.TrcMotor;
 import trclib.robotcore.TrcEvent;
+import trclib.sensor.TrcTrigger;
+import trclib.sensor.TrcTriggerGridZones;
 import trclib.subsystem.TrcSubsystem;
 
 /**
@@ -190,6 +192,10 @@ public class DriveBase extends TrcSubsystem<DriveBase.Action>
     private final FtcDashboard dashboard;
     private final FtcRobotBase.RobotInfo robotInfo;
     private final FtcRobotBase robotBase;
+    //
+    // FieldZoneTrigger support.
+    //
+    private final TrcTriggerGridZones fieldZoneTrigger;
 
     /**
      * Constructor: Creates an instance of the object.
@@ -223,6 +229,20 @@ public class DriveBase extends TrcSubsystem<DriveBase.Action>
                 robotInfo = null;
                 robotBase = null;
                 break;
+        }
+
+        if (robotBase != null)
+        {
+            robot.globalTracer.traceInfo(instanceName, "Creating FieldZoneTrigger.");
+            fieldZoneTrigger =
+                new TrcTriggerGridZones(
+                    instanceName + ".fieldZoneTrigger",
+                    ()->robotBase.driveBase.getXPosition(), ()->robotBase.driveBase.getYPosition(),
+                    RobotParams.Game.fieldXThresholdPoints, RobotParams.Game.fieldYThresholdPoints);
+        }
+        else
+        {
+            fieldZoneTrigger = null;
         }
     }   //DriveBase
 
@@ -270,6 +290,151 @@ public class DriveBase extends TrcSubsystem<DriveBase.Action>
             }
         }
     }   //setDriveOrientation
+
+    //
+    // Field Zone Trigger.
+    //
+
+    /**
+     * This method enables/disables field zone trigger.
+     *
+     * @param enabled specifies true to enable field zone trigger, false to disable.
+     */
+    public void setFieldZoneTriggerEnabled(boolean enabled)
+    {
+        if (fieldZoneTrigger != null)
+        {
+            robot.globalTracer.traceInfo(instanceName, "setFieldZoneTriggerEnabled = " + enabled);
+            if (enabled)
+            {
+                fieldZoneTrigger.enableTrigger(TrcTrigger.TriggerMode.OnBoth, this::fieldZoneTriggerCallback);
+                setTargetHive(fieldZoneTrigger.getGridTriggerInfo());
+            }
+            else
+            {
+                fieldZoneTrigger.disableTrigger();
+            }
+        }
+    }   //setFieldGridTriggerEnabled
+
+    /**
+     * This method checks if Field Zone Trigger is enabled.
+     *
+     * @return true if enabled, false if disabled.
+     */
+    public boolean isFieldZoneTriggerEnabled()
+    {
+        return fieldZoneTrigger != null && fieldZoneTrigger.isEnabled();
+    }   //isFieldZoneTriggerEnabled
+
+    /**
+     * This method updates the Target Hive according to the robot's location (gridTriggerInfo).
+     *
+     * @param gridTriggerInfo specifies the gridTriggerInfo.
+     */
+    private void setTargetHive(TrcTriggerGridZones.GridTriggerInfo gridTriggerInfo)
+    {
+        boolean inShootingZone =
+            isInShootingZone(gridTriggerInfo.xTriggerInfo.currZone, gridTriggerInfo.yTriggerInfo.currZone);
+
+        if (inShootingZone)
+        {
+            if (Dashboard.DashboardParams.alliance == Robot.Alliance.Red)
+            {
+                if (gridTriggerInfo.xTriggerInfo.sensorValue < 0.0)
+                {
+                    robot.targetHiveCluster = RobotParams.Game.redScoringCluster;
+                }
+                else
+                {
+                    robot.targetHiveCluster = RobotParams.Game.redAudienceCluster;
+                }
+
+                if (robot.ledIndicator != null)
+                {
+                    robot.ledIndicator.setShootingZone(LEDIndicator.IN_RED_ZONE);
+                }
+            }
+            else
+            {
+                if (gridTriggerInfo.xTriggerInfo.sensorValue < 0.0)
+                {
+                    robot.targetHiveCluster = RobotParams.Game.blueScoringCluster;
+                }
+                else
+                {
+                    robot.targetHiveCluster = RobotParams.Game.blueAudienceCluster;
+                }
+
+                if (robot.ledIndicator != null)
+                {
+                    robot.ledIndicator.setShootingZone(LEDIndicator.IN_BLUE_ZONE);
+                }
+            }
+            robot.targetFieldPose = robot.targetHiveCluster.trcPose3d.toTrcPose2D();
+        }
+        else
+        {
+            robot.targetHiveCluster = null;
+            robot.targetFieldPose = null;
+
+            if (robot.ledIndicator != null)
+            {
+                robot.ledIndicator.setShootingZone(null);
+            }
+        }
+
+        robot.globalTracer.traceInfo(
+            instanceName, "xTriggerInfo=%s, yTriggerInfo=%s, inShootingZone=%s",
+            gridTriggerInfo.xTriggerInfo, gridTriggerInfo.yTriggerInfo, inShootingZone);
+    }   //setTargetHive
+
+    /**
+     * This method is called when a field zone trigger event occurs.
+     *
+     * @param context specifies the GridTriggerInfo object.
+     * @param canceled specifies true if the trigger was canceled.
+     */
+    private void fieldZoneTriggerCallback(Object context, boolean canceled)
+    {
+        if (!canceled)
+        {
+            setTargetHive((TrcTriggerGridZones.GridTriggerInfo) context);
+        }
+    }   //fieldZoneTriggerCallback
+
+    /**
+     * This method checks the zone map if the given xZone, yZone is a Shooting Zone.
+     *
+     * @param xZone specifies the x zone index.
+     * @param yZone specifies the y zone index.
+     * @return true if the zone is a Shooting zone, false otherwise.
+    //     */
+    private boolean isInShootingZone(int xZone, int yZone)
+    {
+        boolean isRedAlliance = Dashboard.DashboardParams.alliance == Robot.Alliance.Red;
+        boolean[][] zoneMap = isRedAlliance? RobotParams.Game.redZoneMap: RobotParams.Game.blueZoneMap;
+
+        return zoneMap[yZone][xZone];
+    }   //isInShootingZone
+
+    /**
+     * This method checks the zone map if the robot is currently in a Shooting Zone.
+     * @return true if robot is in a Shooting zone, false otherwise.
+     */
+    public boolean isInShootingZone()
+    {
+        boolean inShootingZone = false;
+
+        if (isFieldZoneTriggerEnabled())
+        {
+            TrcTriggerGridZones.GridTriggerInfo gridTriggerInfo = fieldZoneTrigger.getGridTriggerInfo();
+            inShootingZone =
+                isInShootingZone(gridTriggerInfo.xTriggerInfo.currZone, gridTriggerInfo.yTriggerInfo.currZone);
+        }
+
+        return inShootingZone;
+    }   //isInShootingZone
 
     //
     // Implements TrcSubsystem abstract methods.
