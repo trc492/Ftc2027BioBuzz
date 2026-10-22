@@ -224,7 +224,7 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
                     break;
 
                 case CHECK_IF_PRELOAD_TIPPED:
-                    boolean hiveTipped = robot.shooterSubsystem.isTargetHiveUp();
+                    boolean hiveTipped = robot.vision.isTargetHiveUp();
                     robot.vision.disableHiveTippedTrigger();
                     sm.setState(hiveTipped? State.DRIVE_TO_LEFT_SIDE: State.SHOOT_MISSED_PRELOAD);
                     break;

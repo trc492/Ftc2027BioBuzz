@@ -677,12 +677,24 @@ public class Vision
             {
                 // tippedStateChanged set to true if the hiveState has changed from before.
                 tippedStateChanged = hiveState != redHiveState;
+                if (tippedStateChanged)
+                {
+                    tracer.traceDebug(
+                        moduleName, "RedHiveState changed: %s->%s (target=%s)",
+                        redHiveState, hiveState, targetInfo);
+                }
                 redHiveState = hiveState;
             }
             else
             {
                 // tippedStateChanged set to true if the hiveState has changed from before.
                 tippedStateChanged = hiveState != blueHiveState;
+                if (tippedStateChanged)
+                {
+                    tracer.traceDebug(
+                        moduleName, "BlueHiveState changed: %s->%s (target=%s)",
+                        blueHiveState, hiveState, targetInfo);
+                }
                 blueHiveState = hiveState;
             }
 
@@ -690,10 +702,12 @@ public class Vision
             {
                 robot.ledIndicator.setStatusPattern(
                     LEDIndicator.RED_HIVE_UP,
-                    redHiveState == HiveState.AudienceUp || redHiveState == HiveState.ScoringUp);
+                    robot.isInShootingZone() &&
+                    (redHiveState == HiveState.AudienceUp || redHiveState == HiveState.ScoringUp));
                 robot.ledIndicator.setStatusPattern(
                     LEDIndicator.BLUE_HIVE_UP,
-                    blueHiveState == HiveState.AudienceUp || blueHiveState == HiveState.ScoringUp);
+                    robot.isInShootingZone() &&
+                    (blueHiveState == HiveState.AudienceUp || blueHiveState == HiveState.ScoringUp));
             }
         }
         else
@@ -766,6 +780,47 @@ public class Vision
             hiveTippedTrigger.disableTrigger();
         }
     }   //disableHiveTippedTrigger
+
+    /**
+     * This method checks if a given hiveCluster is in the up position.
+     *
+     * @param hiveCluster specifies the Hive Cluster.
+     * @return true if hive cluster is up, false otherwise.
+     */
+    private boolean isHiveUp(RobotParams.Game.HiveCluster hiveCluster)
+    {
+        boolean hiveUp = false;
+
+        if (hiveCluster == RobotParams.Game.redAudienceCluster)
+        {
+            hiveUp = getHiveState(Robot.Alliance.Red) == Vision.HiveState.AudienceUp;
+        }
+        else if (hiveCluster == RobotParams.Game.redScoringCluster)
+        {
+            hiveUp = getHiveState(Robot.Alliance.Red) == Vision.HiveState.ScoringUp;
+        }
+        else if (hiveCluster == RobotParams.Game.blueAudienceCluster)
+        {
+            hiveUp = getHiveState(Robot.Alliance.Blue) == Vision.HiveState.AudienceUp;
+        }
+        else if (hiveCluster == RobotParams.Game.blueScoringCluster)
+        {
+            hiveUp = getHiveState(Robot.Alliance.Blue) == Vision.HiveState.ScoringUp;
+        }
+
+        return hiveUp;
+    }   //isHiveUp
+
+    /**
+     * This method checks if the robot is in shooting zone and if the hive cluster for that zone is in up position.
+     *
+     * @return true if hive is ready to be shot at, false otherwise.
+     */
+    public boolean isTargetHiveUp()
+    {
+        RobotParams.Game.HiveCluster targetCluster = robot.getShootingHive();
+        return targetCluster != null && isHiveUp(targetCluster);
+    }   //isTargetHiveUp
 
 //    /**
 //     * This method enables/disables ColorBlob Webcam Vision for the specified ColorBlob type.

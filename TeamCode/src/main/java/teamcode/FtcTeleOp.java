@@ -97,6 +97,8 @@ public class FtcTeleOp extends FtcOpMode
         drivePowerScale = Dashboard.SubsystemDrivebase.driveNormalScale;
         turnPowerScale = Dashboard.SubsystemDrivebase.turnNormalScale;
         robot.robotDriveBase.setDriveOrientation(Dashboard.SubsystemDrivebase.driveOrientation);
+
+        robot.subsystemsInit();
     }   //robotInit
 
     //
@@ -146,7 +148,7 @@ public class FtcTeleOp extends FtcOpMode
         //
         if (robot.shooterSubsystem != null)
         {
-            robot.shooterSubsystem.setFieldZoneTriggerEnabled(true);
+            robot.setFieldZoneTriggerEnabled(true);
         }
         //
         // Enabling gamepads.

@@ -60,8 +60,8 @@ public class LEDIndicator
     private static final TrcPriorityIndicator.Pattern[] statusLEDBlinkinPatternPriorities =
     {
         // Highest priority.
-        new TrcPriorityIndicator.Pattern(RED_HIVE_UP, RevLedPattern.FixedLightChaseRed, 0.5, 0.0),
-        new TrcPriorityIndicator.Pattern(BLUE_HIVE_UP, RevLedPattern.FixedLightChaseRed, 0.5, 0.0),
+        new TrcPriorityIndicator.Pattern(RED_HIVE_UP, RevLedPattern.FixedStrobeRed, 0.5, 0.0),
+        new TrcPriorityIndicator.Pattern(BLUE_HIVE_UP, RevLedPattern.FixedStrobeBlue, 0.5, 0.0),
         new TrcPriorityIndicator.Pattern(IN_RED_ZONE, RevLedPattern.SolidRed),
         new TrcPriorityIndicator.Pattern(IN_BLUE_ZONE, RevLedPattern.SolidBlue),
         new TrcPriorityIndicator.Pattern(NOT_FOUND, RevLedPattern.SolidViolet, 0.5, 0.0),
