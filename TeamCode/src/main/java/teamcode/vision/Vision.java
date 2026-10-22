@@ -191,6 +191,7 @@ public class Vision
     private final TrcTriggerDigitalSource hiveTippedTrigger;
     private HiveState redHiveState = HiveState.Unknown;
     private HiveState blueHiveState = HiveState.Unknown;
+    private TrcEvent hiveTippedEvent = null;
 
     /**
      * Constructor: Create an instance of the object.
@@ -765,6 +766,7 @@ public class Vision
         {
             // OnActive is not HiveUp but HiveStateChanged, so event is signaled when hive changes state to either
             // up or unknown.
+            hiveTippedEvent = event;
             hiveTippedTrigger.enableTrigger(TrcTrigger.TriggerMode.OnActive, event);
         }
     }   //enableHiveTippedTrigger
@@ -777,8 +779,29 @@ public class Vision
         if (isAprilTagWebcamVisionEnabled())
         {
             hiveTippedTrigger.disableTrigger();
+            hiveTippedEvent = null;
         }
     }   //disableHiveTippedTrigger
+
+    /**
+     * This method checks if the HiveTippedTrigger is enabled.
+     *
+     * @return true if trigger is enabled, false if disabled.
+     */
+    public boolean isHiveTippedTriggerEnabled()
+    {
+        return hiveTippedTrigger != null && hiveTippedTrigger.isEnabled();
+    }   //isHiveTippedTriggerEnabled
+
+    /**
+     * This method returns the event that will be signaled when Hive Tipped is triggered.
+     *
+     * @return monitoring event.
+     */
+    public TrcEvent getHiveTippedEvent()
+    {
+        return hiveTippedEvent;
+    }   //getHiveTippedEvent
 
     /**
      * This method checks if a given hiveCluster is in the up position.

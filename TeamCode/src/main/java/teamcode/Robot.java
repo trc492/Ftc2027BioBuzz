@@ -198,7 +198,8 @@ public class Robot
         // Enable HiveTippedTrigger (also requires Vision).
         if (vision != null)
         {
-            vision.enableHiveTippedTrigger(null);
+            TrcEvent hiveTippedEvent = new TrcEvent(moduleName + ".hiveTipped");
+            vision.enableHiveTippedTrigger(hiveTippedEvent);
         }
         // Enable target tracking.
         if (shooterSubsystem != null)

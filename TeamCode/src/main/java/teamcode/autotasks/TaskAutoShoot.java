@@ -75,8 +75,7 @@ public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
     }   //class TaskParams
 
     private final Robot robot;
-    private final TrcEvent event1;
-    private final TrcEvent event2;
+    private final TrcEvent event;
 
     private TaskParams taskParams = null;
     private boolean targetTrackingWasEnabled = false;
@@ -91,8 +90,7 @@ public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
     {
         super(moduleName);
         this.robot = robot;
-        this.event1 = new TrcEvent(moduleName + ".event1");
-        this.event2 = new TrcEvent(moduleName + ".event2");
+        this.event = new TrcEvent(moduleName + ".event");
     }   //TaskAutoShoot
 
     /**
@@ -205,9 +203,10 @@ public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
                     robot.shooter.enableTargetTracking(
                         new TrcShooter.TargetTrackingParams(true, true, true), robot.shooterSubsystem::getAimInfo);
                 }
-                event1.clear();
-                robot.shooter.waitForShooterReady(event1, 0.0);
-                shooterReadyEvent = event1;
+                // Monitor for Shooter ready.
+                event.clear();
+                robot.shooter.monitorShooterReady(event, 0.0);
+                shooterReadyEvent = event;
 
                 if (taskParams.useVisionTipping && robot.vision != null)
                 {
@@ -216,12 +215,17 @@ public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
                         tracer.traceInfo(moduleName, "Hive is already up.");
                         hiveTippedEvent = null;
                     }
+                    else if (robot.vision.isHiveTippedTriggerEnabled())
+                    {
+                        // HiveTippedTrigger is already enabled, we just need to monitor the event it signals.
+                        tracer.traceInfo(moduleName, "Monitor HiveTippedTrigger.");
+                        hiveTippedEvent = robot.vision.getHiveTippedEvent();
+                        hiveTippedEvent.clear();
+                    }
                     else
                     {
-                        tracer.traceInfo(moduleName, "Enabling HiveTippedTrigger.");
-                        event2.clear();
-                        robot.vision.enableHiveTippedTrigger(event2);
-                        hiveTippedEvent = event2;
+                        tracer.traceWarn(moduleName, "HiveTippedTrigger is not enabled.");
+                        hiveTippedEvent = null;
                     }
                 }
                 else
@@ -241,7 +245,7 @@ public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
                 {
                     sm.setState(State.SHOOT);
                 }
-                else if (event1.isSignaled())
+                else if (event.isSignaled())
                 {
                     tracer.traceInfo(moduleName, "Timed out because Hive is not tipped up.");
                     sm.setState(State.DONE);
@@ -259,8 +263,8 @@ public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
                 {
                     tracer.traceInfo(moduleName, "Shoot " + taskParams.ballsToShoot + " balls.");
                     Shooter.ShootAction shootAction = new Shooter.ShootAction(taskParams.ballsToShoot, timeout);
-                    robot.shooterSubsystem.shoot(null, event1, shootAction);
-                    sm.waitForEvents(State.DONE, event1);
+                    robot.shooterSubsystem.shoot(null, event, shootAction);
+                    sm.waitForEvents(State.DONE, event);
                 }
                 else
                 {
