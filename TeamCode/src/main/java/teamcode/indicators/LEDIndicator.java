@@ -77,8 +77,8 @@ public class LEDIndicator
             // Highest priority.
             new TrcPriorityIndicator.Pattern(RED_HIVE_UP, FtcGobildaPrism.blinkRed, 0.5, 0.0),
             new TrcPriorityIndicator.Pattern(BLUE_HIVE_UP, FtcGobildaPrism.blinkBlue, 0.5, 0.0),
-            new TrcPriorityIndicator.Pattern(IN_RED_ZONE, FtcGobildaPrism.solidRed, 0.5, 0.0),
-            new TrcPriorityIndicator.Pattern(IN_BLUE_ZONE, FtcGobildaPrism.solidBlue, 0.5, 0.0),
+            new TrcPriorityIndicator.Pattern(IN_RED_ZONE, FtcGobildaPrism.solidRed),
+            new TrcPriorityIndicator.Pattern(IN_BLUE_ZONE, FtcGobildaPrism.solidBlue),
             new TrcPriorityIndicator.Pattern(NOT_FOUND, FtcGobildaPrism.solidMagenta, 0.5, 0.0),
             new TrcPriorityIndicator.Pattern(DRIVE_FIELD_MODE, FtcGobildaPrism.solidCyan, 0.5, 0.0),
             new TrcPriorityIndicator.Pattern(DRIVE_ROBOT_MODE, FtcGobildaPrism.solidWhite, 0.5, 0.0),
