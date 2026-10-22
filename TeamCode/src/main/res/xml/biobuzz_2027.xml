@@ -55,7 +55,7 @@ SOFTWARE.
             <!-- Motors -->
             <goBILDA5202SeriesMotor name="flDriveMotor" port="0"/>
             <goBILDA5202SeriesMotor name="Intake.Motor" port="1"/>
-            <goBILDA5202SeriesMotor name="Transfer.Motor" port="2"/>
+            <goBILDA5202SeriesMotor name="Shooter.TransferMotor" port="2"/>
             <goBILDA5202SeriesMotor name="blDriveMotor" port="3"/>
             <!-- Servos -->
             <Servo name="IntakeLED" port="0" />

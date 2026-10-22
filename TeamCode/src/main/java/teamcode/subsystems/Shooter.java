@@ -67,9 +67,9 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final MotorType MOTOR_TYPE                = MotorType.DcMotor;
         public static final boolean MOTOR_VOLTCOMP_ENABLED      = true;
         public static final boolean MOTOR_BRAKE_ENABLED         = false;
-        public static final String MOTOR1_NAME                  = SUBSYSTEM_NAME + ".shootMotor1";
+        public static final String MOTOR1_NAME                  = SUBSYSTEM_NAME + ".ShootMotor1";
         public static final boolean MOTOR1_INVERTED             = false;
-        public static final String MOTOR2_NAME                  = SUBSYSTEM_NAME + ".shootMotor2";
+        public static final String MOTOR2_NAME                  = SUBSYSTEM_NAME + ".ShootMotor2";
         public static final boolean MOTOR2_INVERTED             = MOTOR1_INVERTED;  // Same direction as motor1
 
         public static final double PID_KP                       = 0.02;
@@ -107,11 +107,11 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final MotorType MOTOR_TYPE                = MotorType.CRServo;
         public static final boolean MOTOR_VOLTCOMP_ENABLED      = false;    // CRServo power is regulated
         public static final boolean MOTOR_BRAKE_ENABLED         = false;    // not applicable for CRServo
-        public static final String MOTOR1_NAME                  = SUBSYSTEM_NAME + ".panMotor1";
+        public static final String MOTOR1_NAME                  = SUBSYSTEM_NAME + ".PanMotor1";
         public static final boolean MOTOR1_INVERTED             = false;
-        public static final String MOTOR2_NAME                  = SUBSYSTEM_NAME + ".panMotor2";
+        public static final String MOTOR2_NAME                  = SUBSYSTEM_NAME + ".PanMotor2";
         public static final boolean MOTOR2_INVERTED             = MOTOR1_INVERTED;  // motor2 is same direction as motor1
-        public static final String ENCODER_NAME                 = SUBSYSTEM_NAME + ".panEncoder";
+        public static final String ENCODER_NAME                 = SUBSYSTEM_NAME + ".PanEncoder";
         public static final boolean ENCODER_INVERTED            = MOTOR1_INVERTED;
         public static final boolean ENCODER_WRAPPED             = true;
 
@@ -157,9 +157,9 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final MotorType MOTOR_TYPE                = MotorType.CRServo;
         public static final boolean MOTOR_VOLTCOMP_ENABLED      = false;    // CRServo power is regulated
         public static final boolean MOTOR_BRAKE_ENABLED         = false;    // not applicable for CRServo
-        public static final String MOTOR_NAME                   = SUBSYSTEM_NAME + ".tiltMotor";
+        public static final String MOTOR_NAME                   = SUBSYSTEM_NAME + ".TiltMotor";
         public static final boolean MOTOR_INVERTED              = false;
-        public static final String ENCODER_NAME                 = SUBSYSTEM_NAME + ".tiltEncoder";
+        public static final String ENCODER_NAME                 = SUBSYSTEM_NAME + ".TiltEncoder";
         public static final boolean ENCODER_INVERTED            = MOTOR_INVERTED;
         public static final boolean ENCODER_WRAPPED             = true;
 
@@ -193,7 +193,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final MotorType MOTOR_TYPE                = MotorType.DcMotor;
         public static final boolean MOTOR_VOLTCOMP_ENABLED      = true;
         public static final boolean MOTOR_BRAKE_ENABLED         = true;
-        public static final String MOTOR_NAME                   = SUBSYSTEM_NAME + ".transferMotor";
+        public static final String MOTOR_NAME                   = SUBSYSTEM_NAME + ".TransferMotor";
         public static final boolean MOTOR_INVERTED              = false;
         public static final double TRANSFER_POWER               = 1.0;
     }   //class TransferParams

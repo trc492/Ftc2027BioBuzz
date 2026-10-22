@@ -45,11 +45,11 @@ public class Intake extends TrcSubsystem<Intake.Action>
     {
         private static final boolean HAS_TWO_MOTORS             = false;
         private static final boolean HAS_FRONT_SENSOR           = false;
-        private static final boolean HAS_BACK_SENSOR            = true;
+        private static final boolean HAS_BACK_SENSOR            = false;
 
         public static final MotorType MOTOR_TYPE                = MotorType.DcMotor;
 
-        public static final String PRIMARY_MOTOR_NAME           = SUBSYSTEM_NAME + ".primary";
+        public static final String PRIMARY_MOTOR_NAME           = SUBSYSTEM_NAME + ".Motor";
         public static final boolean PRIMARY_MOTOR_INVERTED      = true;
         public static final boolean PRIMARY_MOTOR_VOLTCOMP_ENABLED = true;
         public static final boolean PRIMARY_MOTOR_BRAKE_ENABLED = true;
