@@ -33,6 +33,7 @@ import ftclib.driverio.FtcGamepad;
 import ftclib.driverio.FtcMenu;
 import ftclib.driverio.FtcValueMenu;
 import ftclib.vision.FtcLimelightVision;
+import teamcode.subsystems.DriveBase;
 import teamcode.vision.Vision;
 import trclib.command.CmdDriveMotorsTest;
 import trclib.command.CmdPidDrive;
@@ -965,11 +966,11 @@ public class FtcTest extends FtcTeleOp
                         {
                             if (!driverAltFunc)
                             {
-                                robot.setRelocalizationMode(Robot.RelocalizationMode.OneShot);
                                 if (robot.robotBase != null)
                                 {
+                                    robot.robotDriveBase.setLocalizationMode(DriveBase.LocalizationMode.OneShot);
                                     robot.globalTracer.traceInfo(
-                                        moduleName, "RelocalizeRobot: robotPose= %s",
+                                        moduleName, "LocalizeRobot: robotPose= %s",
                                         robot.robotBase.driveBase.getFieldPosition());
                                 }
                             }

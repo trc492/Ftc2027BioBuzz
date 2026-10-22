@@ -700,7 +700,7 @@ public class Vision
 
             if (robot.ledIndicator != null)
             {
-                boolean inShootingZone = robot.robotDriveBase != null && robot.robotDriveBase.isInShootingZone();
+                boolean inShootingZone = robot.robotDriveBase.isInShootingZone();
                 robot.ledIndicator.setStatusPattern(
                     LEDIndicator.RED_HIVE_UP,
                     inShootingZone && (redHiveState == HiveState.AudienceUp || redHiveState == HiveState.ScoringUp));

@@ -33,7 +33,6 @@ import teamcode.indicators.RumbleIndicator;
 import teamcode.subsystems.DriveBase;
 import teamcode.subsystems.Intake;
 import teamcode.subsystems.Shooter;
-import teamcode.vision.Vision;
 import trclib.robotcore.TrcDbgTrace;
 import trclib.robotcore.TrcRobot;
 import trclib.timer.TrcTimer;
@@ -127,22 +126,6 @@ public class FtcTeleOp extends FtcOpMode
         // Tell robot object opmode is about to start so it can do the necessary start initialization for the mode.
         //
         robot.startMode(nextMode);
-        //
-        // Enable AprilTag vision for re-localization.
-        //
-        if (RobotParams.Preferences.visionRelocalizeEnabled && robot.vision != null)
-        {
-            if (robot.vision.aprilTagWebcamVision != null)
-            {
-                robot.globalTracer.traceInfo(moduleName, "Enabling WebCamVision for AprilTag.");
-                robot.vision.setAprilTagWebcamVisionEnabled(true);
-            }
-            else if (robot.vision.limelightVision != null)
-            {
-                robot.globalTracer.traceInfo(moduleName, "Enabling LimelightVision for AprilTag.");
-                robot.vision.setLimelightVisionEnabled(Vision.LimelightPipelineType.AprilTag);
-            }
-        }
         //
         // Enabling gamepads.
         //
@@ -302,18 +285,15 @@ public class FtcTeleOp extends FtcOpMode
 
             case B:
                 // Toggle Field/Robot drive modes.
-                if (robot.robotDriveBase != null)
+                if (pressed)
                 {
-                    if (pressed)
+                    if (driverAltFunc)
                     {
-                        if (driverAltFunc)
-                        {
-                            robot.robotDriveBase.subsystemAction(DriveBase.Action.ToggleGyroAssist, null);
-                        }
-                        else
-                        {
-                            robot.robotDriveBase.subsystemAction(DriveBase.Action.ToggleDriveMode, null);
-                        }
+                        robot.robotDriveBase.subsystemAction(DriveBase.Action.ToggleGyroAssist, null);
+                    }
+                    else
+                    {
+                        robot.robotDriveBase.subsystemAction(DriveBase.Action.ToggleDriveMode, null);
                     }
                 }
                 break;

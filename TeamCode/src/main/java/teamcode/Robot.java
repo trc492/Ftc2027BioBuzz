@@ -31,8 +31,6 @@ import ftclib.driverio.FtcDashboard;
 import ftclib.driverio.FtcMatchInfo;
 import ftclib.robotcore.FtcOpMode;
 import ftclib.sensor.FtcRobotBattery;
-import ftclib.vision.FtcLimelightVision;
-import ftclib.vision.FtcVisionAprilTag;
 import teamcode.autotasks.TaskAutoPickup;
 import teamcode.autotasks.TaskAutoShoot;
 import teamcode.indicators.LEDIndicator;
@@ -40,7 +38,6 @@ import teamcode.subsystems.DriveBase;
 import teamcode.subsystems.Intake;
 import teamcode.subsystems.Shooter;
 import teamcode.vision.Vision;
-import trclib.dataprocessor.TrcUtil;
 import trclib.motor.TrcMotor;
 import trclib.motor.TrcServo;
 import trclib.pathdrive.TrcPose2D;
@@ -52,7 +49,6 @@ import trclib.sensor.TrcDigitalInput;
 import trclib.subsystem.TrcRollerIntake;
 import trclib.subsystem.TrcShooter;
 import trclib.subsystem.TrcSubsystem;
-import trclib.vision.TrcVisionRelocalize;
 
 /**
  * This class creates the robot object that consists of sensors, indicators, drive base and all the subsystems.
@@ -66,13 +62,6 @@ public class Robot
         Red,
         Blue
     }   //enum Alliance
-
-    public enum RelocalizationMode
-    {
-        Disabled,
-        OneShot,
-        Continuous
-    }   //enum RelocalizationMode
 
     // Global objects.
     public final TrcDbgTrace globalTracer = TrcDbgTrace.getGlobalTracer();
@@ -89,8 +78,6 @@ public class Robot
     public LEDIndicator ledIndicator;
     // Vision.
     public Vision vision;
-    private RelocalizationMode relocalizationMode = RelocalizationMode.Disabled;
-    public TrcVisionRelocalize trcVisionRelocalize = null;
     //
     // Other subsystems.
     //
@@ -137,10 +124,7 @@ public class Robot
         if (RobotParams.Preferences.useVision && robotInfo.camInfos != null && robotInfo.camInfos.length > 0)
         {
             vision = new Vision(this);
-            if (RobotParams.Preferences.visionRelocalizeEnabled && robotBase != null)
-            {
-                trcVisionRelocalize = new TrcVisionRelocalize(100);
-            }
+            robotDriveBase.createVisionLocalizer();
         }
 
         //
@@ -197,21 +181,21 @@ public class Robot
     /**
      * This method called by all OpModes to initialize all subsystems way before match starts.
      */
+    //
+    // Enable AprilTag vision for re-localization.
+    //
     public void subsystemsInit()
     {
-       // Initialize vision for AprilTag clusters. Required for Vision re-localization.
+       // Initialize vision for AprilTag clusters. Required by Vision Localization.
         if (vision != null)
         {
             vision.setAprilTagWebcamVisionEnabled(true);
         }
-        // Re-localize robot using vision. Required before turning ON FieldZoneTrigger.
-        setRelocalizationMode(Robot.RelocalizationMode.OneShot);
+        // Initialize Vision Localization. Required by FieldZoneTrigger.
+        robotDriveBase.setLocalizationMode(DriveBase.LocalizationMode.OneShot);
         // Enable FieldZoneTrigger.
-        if (robotDriveBase != null)
-        {
-            robotDriveBase.setFieldZoneTriggerEnabled(true);
-        }
-        // Enable HiveTippedTrigger (requires Vision).
+        robotDriveBase.setFieldZoneTriggerEnabled(true);
+        // Enable HiveTippedTrigger (also requires Vision).
         if (vision != null)
         {
             vision.enableHiveTippedTrigger(null);
@@ -345,16 +329,6 @@ public class Robot
      */
     public void periodic(double elapsedTime, boolean slowPeriodicLoop)
     {
-        // If relocalization mode is not disabled, we already checked vision is enabled and we have
-        // trcVisionRelocalize created.
-        if (relocalizationMode != RelocalizationMode.Disabled)
-        {
-            if (relocalizeRobot() && relocalizationMode == RelocalizationMode.OneShot)
-            {
-                // We are doing one-shot re-localization. It's done, turn it off.
-                relocalizationMode = RelocalizationMode.Disabled;
-            }
-        }
     }   //periodic
 
     /**
@@ -391,85 +365,6 @@ public class Robot
         globalTracer.traceInfo(moduleName, "Turtle mode.");
         TrcSubsystem.resetStateAll();
     }   //turtle
-
-    /**
-     * This method relocalizes the robot using vision. This method assumes vision and relocalize
-     * is enabled.
-     *
-     * @return true if vision sees AprilTag and relocalize successfully, false otherwise.
-     */
-    private boolean relocalizeRobot()
-    {
-        TrcPose2D robotPose = robotBase.driveBase.getFieldPosition();
-        double currTimestampSec = System.nanoTime()/1_000_000_000.0;
-        trcVisionRelocalize.addTimedPose(currTimestampSec, robotPose);
-
-        String visionId = null;
-        TrcPose2D visionPose = null;
-        double visionTimestampSec = 0.0;
-        if (vision.isAprilTagWebcamVisionEnabled())
-        {
-            FtcVisionAprilTag.TargetInfo aprilTagInfo = vision.getWebcamDetectedCluster(null, null, null);
-            if (aprilTagInfo != null)
-            {
-                visionId = aprilTagInfo.label;
-                visionPose = aprilTagInfo.getRobotPose();
-                visionTimestampSec = aprilTagInfo.timestampSec;
-            }
-        }
-        else
-        {
-            // Using Limelight MT2 for relocalization.
-            vision.limelightVision.updateRobotHeading(TrcUtil.normalizeAngle(-robotPose.angle));
-
-            FtcLimelightVision.TargetInfo aprilTagInfo =
-                vision.getLimelightDetectedTarget(FtcLimelightVision.ResultType.Fiducial, null, null);
-            if (aprilTagInfo != null)
-            {
-                int aprilTagId = (int) aprilTagInfo.objId;
-                visionId = RobotParams.Game.getClusterName(aprilTagId);
-                visionPose = aprilTagInfo.getRobotPose();
-                visionTimestampSec = aprilTagInfo.timestampSec;
-            }
-        }
-
-        if (visionPose != null)
-        {
-            TrcPose2D robotVel = robotBase.driveBase.getRobotVelocity();
-            TrcPose2D relocalizedPose =
-                Math.hypot(robotVel.x, robotVel.y) > 0.01 || Math.abs(robotVel.angle) > 1.0?
-                    trcVisionRelocalize.getRelocalizedPose(visionTimestampSec, visionPose, robotPose):
-                    visionPose;
-
-            robotBase.driveBase.setFieldPosition(relocalizedPose);
-            globalTracer.traceInfo(
-                moduleName,
-                "VisionRelocalize: currTime=%.3f, Relocalize %s->%s, VisionPose[%s](time=%.3f, pose=%s)",
-                currTimestampSec, robotPose, relocalizedPose, visionId, visionTimestampSec, visionPose);
-            return true;
-        }
-
-        return false;
-    }   //relocalizeRobot
-
-    /**
-     * This method sets the relocalization mode.
-     *
-     * @param relocalizationMode specifies the relocalization mode.
-     */
-    public void setRelocalizationMode(RelocalizationMode relocalizationMode)
-    {
-        if (vision != null && RobotParams.Preferences.visionRelocalizeEnabled && trcVisionRelocalize != null)
-        {
-            globalTracer.traceInfo(moduleName, "setRelocalizationMode to " + relocalizationMode);
-            this.relocalizationMode = relocalizationMode;
-        }
-        else
-        {
-            globalTracer.traceInfo(moduleName, "Relocalization is not enabled.");
-            this.relocalizationMode = RelocalizationMode.Disabled;
-        }
-    }   //setRelocalizationMode
 
     /**
      * This method sets the robot's starting position according to the autonomous choices.

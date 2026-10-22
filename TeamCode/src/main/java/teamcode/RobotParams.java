@@ -60,8 +60,8 @@ public class RobotParams
         // Vision
         public static final boolean useVision                   = true;
         public static final boolean showVisionStatus            = true;
-        public static final boolean visionRelocalizeEnabled     = true;
-        public static final boolean useLimelightVision          = true;
+        public static final boolean visionLocalizationEnabled   = true;
+        public static final boolean useLimelightVision          = false;
         public static final boolean useCameraStreamProcessor    = true;
         public static final boolean useWebCam                   = true;
         public static final boolean useWebcamAprilTagVision     = true;
