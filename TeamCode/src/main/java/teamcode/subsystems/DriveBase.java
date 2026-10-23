@@ -30,8 +30,6 @@ import ftclib.drivebase.FtcSwerveBase;
 import ftclib.driverio.FtcDashboard;
 import ftclib.motor.FtcMotorActuator;
 import ftclib.sensor.GoBildaPinpointDriver;
-import ftclib.vision.FtcLimelightVision;
-import ftclib.vision.FtcVisionAprilTag;
 import teamcode.Dashboard;
 import teamcode.Robot;
 import teamcode.RobotParams;
@@ -42,14 +40,10 @@ import trclib.dataprocessor.TrcUtil;
 import trclib.drivebase.TrcDriveBase;
 import trclib.drivebase.TrcDriveBase.MotorIndex;
 import trclib.motor.TrcMotor;
-import trclib.pathdrive.TrcPose2D;
 import trclib.robotcore.TrcEvent;
-import trclib.robotcore.TrcRobot;
-import trclib.robotcore.TrcTaskMgr;
 import trclib.sensor.TrcTrigger;
 import trclib.sensor.TrcTriggerGridZones;
 import trclib.subsystem.TrcSubsystem;
-import trclib.vision.TrcVisionLocalize;
 
 /**
  * This class creates the appropriate Robot Drive Base according to the specified robot type.
@@ -77,13 +71,6 @@ public class DriveBase extends TrcSubsystem<DriveBase.Action>
         // This is useful for developing Vision code where all you need is a Robot Controller and camera.
         VisionOnly
     }   //enum RobotType
-
-    public enum LocalizationMode
-    {
-        Disabled,
-        OneShot,
-        Continuous
-    }   //enum LocalizationMode
 
     /**
      * This class contains the 2027 BioBuzz Drive Base Parameters.
@@ -206,12 +193,6 @@ public class DriveBase extends TrcSubsystem<DriveBase.Action>
     private final FtcRobotBase.RobotInfo robotInfo;
     private final FtcRobotBase robotBase;
     //
-    // Localization.
-    //
-    private LocalizationMode localizationMode = LocalizationMode.Disabled;
-    private TrcVisionLocalize trcVisionLocalize = null;
-    private TrcTaskMgr.TaskObject localizationTaskObj = null;
-    //
     // FieldZoneTrigger support.
     //
     private final TrcTriggerGridZones fieldZoneTrigger;
@@ -309,130 +290,6 @@ public class DriveBase extends TrcSubsystem<DriveBase.Action>
             }
         }
     }   //setDriveOrientation
-
-    //
-    // Localization.
-    //
-
-    /**
-     * This method creates the Vision Localizer.
-     */
-    public void createVisionLocalizer()
-    {
-        if (RobotParams.Preferences.visionLocalizationEnabled && robotBase != null && robot.vision != null)
-        {
-            trcVisionLocalize = new TrcVisionLocalize(100);
-            localizationTaskObj = TrcTaskMgr.createTask(instanceName + ".localization", this::localizationTask);
-        }
-    }   //createVisionLocalizer
-
-    /**
-     * This method sets the localization mode.
-     *
-     * @param localizationMode specifies the localization mode.
-     */
-    public void setLocalizationMode(LocalizationMode localizationMode)
-    {
-        if (trcVisionLocalize != null)
-        {
-            robot.globalTracer.traceInfo(instanceName, "setLocalizationMode to " + localizationMode);
-            this.localizationMode = localizationMode;
-            if (localizationMode == LocalizationMode.Disabled)
-            {
-                localizationTaskObj.unregisterTask();
-            }
-            else
-            {
-                localizationTaskObj.registerTask(TrcTaskMgr.TaskType.PRE_PERIODIC_TASK);
-            }
-        }
-        else
-        {
-            robot.globalTracer.traceInfo(instanceName, "Localization is not enabled.");
-            this.localizationMode = LocalizationMode.Disabled;
-        }
-    }   //setLocalizationMode
-
-    /**
-     * This method localizes the robot using vision. This method assumes vision and localization is enabled.
-     *
-     * @return true if vision sees AprilTag and localizes successfully, false otherwise.
-     */
-    private boolean localizeRobot()
-    {
-        TrcPose2D robotPose = robotBase.driveBase.getFieldPosition();
-        double currTimestampSec = System.nanoTime()/1_000_000_000.0;
-        trcVisionLocalize.addTimedPose(currTimestampSec, robotPose);
-
-        String visionId = null;
-        TrcPose2D visionPose = null;
-        double visionTimestampSec = 0.0;
-        if (robot.vision.isAprilTagWebcamVisionEnabled())
-        {
-            FtcVisionAprilTag.TargetInfo aprilTagInfo = robot.vision.getWebcamDetectedCluster(null, null, null);
-            if (aprilTagInfo != null)
-            {
-                visionId = aprilTagInfo.label;
-                visionPose = aprilTagInfo.getRobotPose();
-                visionTimestampSec = aprilTagInfo.timestampSec;
-            }
-        }
-        else
-        {
-            // Using Limelight MT2 for localization.
-            robot.vision.limelightVision.updateRobotHeading(TrcUtil.normalizeAngle(-robotPose.angle));
-
-            FtcLimelightVision.TargetInfo aprilTagInfo =
-                robot.vision.getLimelightDetectedTarget(FtcLimelightVision.ResultType.Fiducial, null, null);
-            if (aprilTagInfo != null)
-            {
-                int aprilTagId = (int) aprilTagInfo.objId;
-                visionId = RobotParams.Game.getClusterName(aprilTagId);
-                visionPose = aprilTagInfo.getRobotPose();
-                visionTimestampSec = aprilTagInfo.timestampSec;
-            }
-        }
-
-        if (visionPose != null)
-        {
-            TrcPose2D robotVel = robotBase.driveBase.getRobotVelocity();
-            TrcPose2D localizedPose =
-                Math.hypot(robotVel.x, robotVel.y) > 0.01 || Math.abs(robotVel.angle) > 1.0?
-                    trcVisionLocalize.getLocalizedPose(visionTimestampSec, visionPose, robotPose):
-                    visionPose;
-
-            robotBase.driveBase.setFieldPosition(localizedPose);
-            robot.globalTracer.traceInfo(
-                instanceName,
-                "VisionLocalize: currTime=%.3f, localize %s->%s, VisionPose[%s](time=%.3f, pose=%s)",
-                currTimestampSec, robotPose, localizedPose, visionId, visionTimestampSec, visionPose);
-            return true;
-        }
-
-        return false;
-    }   //localizeRobot
-
-    /**
-     * This method is called periodically to run the auto task.
-     *
-     * @param taskType specifies the type of task being run.
-     * @param runMode specifies the competition mode (e.g. Autonomous, TeleOp, Test).
-     * @param slowPeriodicLoop specifies true if it is running the slow periodic loop on the main robot thread,
-     *        false otherwise.
-     */
-    private void localizationTask(TrcTaskMgr.TaskType taskType, TrcRobot.RunMode runMode, boolean slowPeriodicLoop)
-    {
-        // If localization mode is not disabled, we already checked vision is enabled, and we have trcVisionLocalize
-        // created.
-        if (localizationMode != LocalizationMode.Disabled)
-        {
-            if (localizeRobot() && localizationMode == LocalizationMode.OneShot)
-            {
-                // We are doing one-shot localization. It's done, turn it off.
-                localizationMode = LocalizationMode.Disabled;
-            }
-        }
-    }   //localizationTask
 
     //
     // Field Zone Trigger.

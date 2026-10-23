@@ -38,6 +38,7 @@ import teamcode.subsystems.DriveBase;
 import teamcode.subsystems.Intake;
 import teamcode.subsystems.Shooter;
 import teamcode.vision.Vision;
+import teamcode.vision.VisionLocalizer;
 import trclib.motor.TrcMotor;
 import trclib.motor.TrcServo;
 import trclib.pathdrive.TrcPose2D;
@@ -78,6 +79,7 @@ public class Robot
     public LEDIndicator ledIndicator;
     // Vision.
     public Vision vision;
+    public VisionLocalizer visionLocalizer;
     //
     // Other subsystems.
     //
@@ -124,7 +126,10 @@ public class Robot
         if (RobotParams.Preferences.useVision && robotInfo.camInfos != null && robotInfo.camInfos.length > 0)
         {
             vision = new Vision(this);
-            robotDriveBase.createVisionLocalizer();
+            if (RobotParams.Preferences.visionLocalizationEnabled && robotBase != null)
+            {
+                visionLocalizer = new VisionLocalizer(this);
+            }
         }
 
         //
@@ -186,13 +191,17 @@ public class Robot
     //
     public void subsystemsInit()
     {
-       // Initialize vision for AprilTag clusters. Required by Vision Localization.
+       // Initialize vision for AprilTag clusters which is required by Vision Localization.
         if (vision != null)
         {
             vision.setAprilTagWebcamVisionEnabled(true);
         }
-        // Initialize Vision Localization. Required by FieldZoneTrigger.
-        robotDriveBase.setLocalizationMode(DriveBase.LocalizationMode.OneShot);
+        // FieldZoneTrigger requires robot field position. If we have Vision Localization, do it.
+        // If we don't, let's hope the robot knows where it is.
+        if (visionLocalizer != null)
+        {
+            visionLocalizer.setLocalizationMode(VisionLocalizer.LocalizationMode.OneShot);
+        }
         // Enable FieldZoneTrigger.
         robotDriveBase.setFieldZoneTriggerEnabled(true);
         // Enable HiveTippedTrigger (also requires Vision).
