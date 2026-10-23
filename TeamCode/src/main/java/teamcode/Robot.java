@@ -35,6 +35,7 @@ import teamcode.autotasks.TaskAutoPickup;
 import teamcode.autotasks.TaskAutoShoot;
 import teamcode.indicators.LEDIndicator;
 import teamcode.subsystems.DriveBase;
+import teamcode.subsystems.FieldZoneTrigger;
 import teamcode.subsystems.Intake;
 import teamcode.subsystems.Shooter;
 import teamcode.vision.Vision;
@@ -73,6 +74,7 @@ public class Robot
     public DriveBase robotDriveBase;
     public FtcRobotBase.RobotInfo robotInfo;
     public FtcRobotBase robotBase;
+    public FieldZoneTrigger fieldZoneTrigger;
     private static TrcPose2D endOfAutoRobotPose = null;
     // Sensors and indicators.
     public FtcRobotBattery battery;
@@ -92,11 +94,6 @@ public class Robot
     //
     public TaskAutoShoot autoShootTask;
     public TaskAutoPickup autoPickupTask;
-    //
-    // FieldZoneTrigger support.
-    //
-    public RobotParams.Game.HiveCluster targetHiveCluster = null;
-    public TrcPose2D targetFieldPose = null;
 
     /**
      * Constructor: Create an instance of the object.
@@ -116,6 +113,10 @@ public class Robot
         robotDriveBase = new DriveBase(this);
         robotInfo = robotDriveBase.getRobotInfo();
         robotBase = robotDriveBase.getRobotBase();
+        if (robotBase != null)
+        {
+            fieldZoneTrigger = new FieldZoneTrigger(this);
+        }
 
         // Create and initialize sensors and indicators.
         battery = RobotParams.Preferences.useBatteryMonitor? new FtcRobotBattery(): null;
@@ -203,7 +204,10 @@ public class Robot
             visionLocalizer.setLocalizationMode(VisionLocalizer.LocalizationMode.OneShot);
         }
         // Enable FieldZoneTrigger.
-        robotDriveBase.setFieldZoneTriggerEnabled(true);
+        if (fieldZoneTrigger != null)
+        {
+            fieldZoneTrigger.setFieldZoneTriggerEnabled(true);
+        }
         // Enable HiveTippedTrigger (also requires Vision).
         if (vision != null)
         {

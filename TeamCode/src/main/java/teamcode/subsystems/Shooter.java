@@ -415,7 +415,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     {
         TrcShooter.AimInfo aimInfo = null;
 
-        if (robot.targetFieldPose != null)
+        if (robot.fieldZoneTrigger != null && robot.fieldZoneTrigger.targetFieldPose != null)
         {
             TrcPose2D targetPose = getShooterToTargetPose();
             TrcLookupTable.Entry shootParams =
@@ -473,14 +473,14 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     {
         TrcPose2D targetPose = null;
 
-        if (robot.targetFieldPose != null)
+        if (robot.fieldZoneTrigger != null && robot.fieldZoneTrigger.targetFieldPose != null)
         {
             TrcPose2D robotFieldPose = robot.robotBase.driveBase.getFieldPosition();
             TrcPose2D shooterFieldPose = robotFieldPose.addRelativePose(PanMotorParams.shooterPoseOnRobot);
-            targetPose = robot.targetFieldPose.relativeTo(shooterFieldPose);
+            targetPose = robot.fieldZoneTrigger.targetFieldPose.relativeTo(shooterFieldPose);
             shooter.tracer.traceDebug(
                 instanceName, "robotPose=%s, shooterPose=%s, targetFieldPose=%s, targetPose=%s",
-                robotFieldPose, shooterFieldPose, robot.targetFieldPose, targetPose);
+                robotFieldPose, shooterFieldPose, robot.fieldZoneTrigger.targetFieldPose, targetPose);
         }
 
         return targetPose;
