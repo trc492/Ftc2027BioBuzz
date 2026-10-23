@@ -85,7 +85,7 @@ public class VisionLocalizer
      */
     public void setLocalizationMode(LocalizationMode localizationMode)
     {
-        tracer.traceInfo(moduleName, "setLocalizationMode to " + localizationMode);
+        tracer.traceInfo(moduleName, "Set Localization Mode to " + localizationMode);
         this.localizationMode = localizationMode;
         if (localizationMode == LocalizationMode.Disabled)
         {
@@ -146,10 +146,13 @@ public class VisionLocalizer
                     visionPose;
 
             robot.robotBase.driveBase.setFieldPosition(localizedPose);
-            robot.globalTracer.traceDebug(
-                moduleName,
-                "VisionLocalize: currTime=%.3f, localize %s->%s, VisionPose[%s](time=%.3f, pose=%s)",
-                currTimestampSec, robotPose, localizedPose, visionId, visionTimestampSec, visionPose);
+            if (localizationMode == LocalizationMode.OneShot)
+            {
+                robot.globalTracer.traceInfo(
+                    moduleName,
+                    "VisionLocalize: currTime=%.3f, localize %s->%s, VisionPose[%s](time=%.3f, pose=%s)",
+                    currTimestampSec, robotPose, localizedPose, visionId, visionTimestampSec, visionPose);
+            }
             return true;
         }
 

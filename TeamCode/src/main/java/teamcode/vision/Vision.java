@@ -218,7 +218,7 @@ public class Vision
         {
             if (camInfo == limelightInfo && RobotParams.Preferences.useLimelightVision)
             {
-                tracer.traceInfo(moduleName, "Starting LimelightVision for ColorBlob...");
+                tracer.traceInfo(moduleName, "Creating LimelightVision for ColorBlob...");
                 limelightVision = new FtcLimelightVision(
                     camInfo, null, this::getLimelightTargetKnownWidth, this::getLimelightTargetGroundOffset);
 //                limelightVision.tracer.setTraceLevel(TrcDbgTrace.MsgLevel.DEBUG);
@@ -226,7 +226,7 @@ public class Vision
             else if (camInfo == aprilTagWebcamInfo && RobotParams.Preferences.useWebCam &&
                      RobotParams.Preferences.useWebcamAprilTagVision)
             {
-                tracer.traceInfo(moduleName, "Starting WebcamVision for AprilTag...");
+                tracer.traceInfo(moduleName, "Creating WebcamVision for AprilTag...");
                 aprilTagWebcam = opMode.hardwareMap.get(WebcamName.class, camInfo.camName);
                 FtcVisionAprilTag.Parameters aprilTagParams = new FtcVisionAprilTag.Parameters()
                     .setDrawTagIdEnabled(true)
@@ -245,7 +245,7 @@ public class Vision
 //            {
 //                TrcOpenCvColorBlobPipeline.SolvePnpParams solvePnpParams = null;
 //
-//                tracer.traceInfo(moduleName, "Starting WebcamVision for ColorBlob...");
+//                tracer.traceInfo(moduleName, "Creating WebcamVision for ColorBlob...");
 //                colorBlobWebcam = opMode.hardwareMap.get(WebcamName.class, camInfo.camName);
 //                if (RobotParams.Preferences.useSolvePnp)
 //                {
@@ -547,6 +547,7 @@ public class Vision
      */
     public void setAprilTagWebcamVisionEnabled(boolean enabled)
     {
+        tracer.traceInfo(moduleName, "%s AprilTagWebcamVision", enabled? "Enabling": "Disabling");
         if (!enabled && hiveTippedTrigger != null)
         {
             hiveTippedTrigger.disableTrigger();

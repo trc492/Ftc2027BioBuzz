@@ -68,7 +68,7 @@ public class FieldZoneTrigger
      */
     public void setFieldZoneTriggerEnabled(boolean enabled)
     {
-        tracer.traceInfo(moduleName, "setFieldZoneTriggerEnabled = " + enabled);
+        tracer.traceInfo(moduleName, "%s FieldZoneTrigger", enabled? "Enabling": "Disabling");
         if (enabled)
         {
             fieldZoneTrigger.enableTrigger(TrcTrigger.TriggerMode.OnBoth, this::fieldZoneTriggerCallback);
