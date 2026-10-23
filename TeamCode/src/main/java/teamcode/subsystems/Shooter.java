@@ -194,7 +194,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final boolean MOTOR_VOLTCOMP_ENABLED      = true;
         public static final boolean MOTOR_BRAKE_ENABLED         = true;
         public static final String MOTOR_NAME                   = SUBSYSTEM_NAME + ".TransferMotor";
-        public static final boolean MOTOR_INVERTED              = false;
+        public static final boolean MOTOR_INVERTED              = true;
         public static final double TRANSFER_POWER               = 1.0;
     }   //class TransferParams
 

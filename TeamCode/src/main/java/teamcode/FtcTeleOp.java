@@ -270,14 +270,7 @@ public class FtcTeleOp extends FtcOpMode
                         }
                         else
                         {
-                            if (driverAltFunc)
-                            {
-                                robot.intakeSubsystem.subsystemAction(Intake.Action.ToggleManualIntake, null);
-                            }
-                            else
-                            {
-                                robot.intakeSubsystem.subsystemAction(Intake.Action.ToggleSensorIntake, null);
-                            }
+                            robot.intakeSubsystem.subsystemAction(Intake.Action.ToggleManualIntake, null);
                         }
                     }
                 }
@@ -299,6 +292,12 @@ public class FtcTeleOp extends FtcOpMode
                 break;
 
             case X:
+                if (pressed && robot.intakeSubsystem != null)
+                {
+                    robot.intakeSubsystem.subsystemAction(Intake.Action.DeployIntake, null);
+                }
+                break;
+
             case Y:
                 break;
 

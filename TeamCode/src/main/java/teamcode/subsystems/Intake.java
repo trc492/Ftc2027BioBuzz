@@ -24,17 +24,18 @@ package teamcode.subsystems;
 
 import ftclib.driverio.FtcDashboard;
 import ftclib.motor.FtcMotorActuator.MotorType;
+import ftclib.motor.FtcServoActuator;
 import ftclib.subsystem.FtcRollerIntake;
 import teamcode.Dashboard;
 import teamcode.Robot;
+import trclib.motor.TrcServo;
 import trclib.robotcore.TrcEvent;
 import trclib.subsystem.TrcRollerIntake;
-import trclib.subsystem.TrcRollerIntake.TriggerAction;
 import trclib.subsystem.TrcSubsystem;
 
 /**
- * This class implements an Intake Subsystem. This implementation consists of one or two motors and optionally a
- * front and/or back digital sensor(s) that can detect object entering/exiting the intake.
+ * This class implements an Intake Subsystem. This implementation consists of a single roller motor (no sensors) and
+ * a servo that deploys the intake once at the start of the match.
  */
 public class Intake extends TrcSubsystem<Intake.Action>
 {
@@ -43,27 +44,16 @@ public class Intake extends TrcSubsystem<Intake.Action>
 
     public static final class Params
     {
-        private static final boolean HAS_TWO_MOTORS             = false;
-        private static final boolean HAS_FRONT_SENSOR           = false;
-        private static final boolean HAS_BACK_SENSOR            = false;
-
         public static final MotorType MOTOR_TYPE                = MotorType.DcMotor;
 
-        public static final String PRIMARY_MOTOR_NAME           = SUBSYSTEM_NAME + ".Motor";
-        public static final boolean PRIMARY_MOTOR_INVERTED      = true;
-        public static final boolean PRIMARY_MOTOR_VOLTCOMP_ENABLED = true;
-        public static final boolean PRIMARY_MOTOR_BRAKE_ENABLED = true;
+        public static final String MOTOR_NAME                   = SUBSYSTEM_NAME + ".Motor";
+        public static final boolean MOTOR_INVERTED              = true;
+        public static final boolean MOTOR_VOLTCOMP_ENABLED      = true;
+        public static final boolean MOTOR_BRAKE_ENABLED         = true;
 
-        public static final String FOLLOWER_MOTOR_NAME          = SUBSYSTEM_NAME + ".follower";
-        public static final boolean FOLLOWER_MOTOR_INVERTED     = !PRIMARY_MOTOR_INVERTED;
-        public static final boolean FOLLOWER_MOTOR_VOLTCOMP_ENABLED = true;
-        public static final boolean FOLLOWER_MOTOR_BRAKE_ENABLED= true;
-
-        public static final String FRONT_SENSOR_NAME            = SUBSYSTEM_NAME + ".frontSensor";
-        public static final boolean FRONT_SENSOR_INVERTED       = false;
-
-        public static final String BACK_SENSOR_NAME             = SUBSYSTEM_NAME + ".backSensor";
-        public static final boolean BACK_SENSOR_INVERTED        = false;
+        public static final String DEPLOYER_SERVO_NAME          = SUBSYSTEM_NAME + ".Deployer";
+        public static final boolean DEPLOYER_SERVO_INVERTED     = false;
+        public static final double DEPLOYER_DEPLOY_POS          = 1.0;  // TODO: tune
 
         public static final double INTAKE_POWER                 = 1.0;  // Intake forward
         public static final double EJECT_POWER                  = 1.0;  // Eject forward
@@ -76,12 +66,14 @@ public class Intake extends TrcSubsystem<Intake.Action>
     {
         ToggleAutoPickup,
         ToggleManualIntake,
-        ToggleSensorIntake
+        DeployIntake
     }   //enum Action
 
     private final Robot robot;
     private final FtcDashboard dashboard;
     private final TrcRollerIntake intake;
+    private final TrcServo deployer;
+    private boolean deployed = false;
 
     /**
      * Constructor: Creates an instance of the object.
@@ -96,30 +88,15 @@ public class Intake extends TrcSubsystem<Intake.Action>
         dashboard = FtcDashboard.getInstance();
         FtcRollerIntake.Params intakeParams = new FtcRollerIntake.Params()
             .setPrimaryMotor(
-                Params.PRIMARY_MOTOR_NAME, Params.MOTOR_TYPE, Params.PRIMARY_MOTOR_INVERTED,
-                Params.PRIMARY_MOTOR_VOLTCOMP_ENABLED, Params.PRIMARY_MOTOR_BRAKE_ENABLED)
+                Params.MOTOR_NAME, Params.MOTOR_TYPE, Params.MOTOR_INVERTED,
+                Params.MOTOR_VOLTCOMP_ENABLED, Params.MOTOR_BRAKE_ENABLED)
             .setPowerLevels(Params.INTAKE_POWER, Params.EJECT_POWER, Params.RETAIN_POWER)
             .setFinishDelays(Params.INTAKE_FINISH_DELAY, Params.EJECT_FINISH_DELAY);
-
-        if (Params.HAS_TWO_MOTORS)
-        {
-            intakeParams.addFollowerMotor(
-                Params.FOLLOWER_MOTOR_NAME, Params.MOTOR_TYPE, Params.FOLLOWER_MOTOR_INVERTED,
-                Params.FOLLOWER_MOTOR_VOLTCOMP_ENABLED, Params.FOLLOWER_MOTOR_BRAKE_ENABLED);
-        }
-
-        if (Params.HAS_FRONT_SENSOR)
-        {
-            intakeParams.setFrontDigitalInputTrigger(
-                Params.FRONT_SENSOR_NAME, Params.FRONT_SENSOR_INVERTED, TriggerAction.NoAction, null, null, null);
-        }
-
-        if (Params.HAS_BACK_SENSOR)
-        {
-            intakeParams.setBackDigitalInputTrigger(
-                Params.BACK_SENSOR_NAME, Params.BACK_SENSOR_INVERTED, TriggerAction.FinishOnTrigger, null, null, null);
-        }
         intake = new FtcRollerIntake(SUBSYSTEM_NAME, intakeParams).getIntake();
+
+        FtcServoActuator.Params deployerParams = new FtcServoActuator.Params()
+            .setPrimaryServo(Params.DEPLOYER_SERVO_NAME, Params.DEPLOYER_SERVO_INVERTED);
+        deployer = new FtcServoActuator(deployerParams).getServo();
     }   //Intake
 
     /**
@@ -131,6 +108,29 @@ public class Intake extends TrcSubsystem<Intake.Action>
     {
         return intake;
     }   //getIntake
+
+    /**
+     * This method deploys the intake. Deployment is a one-time operation, so subsequent calls are ignored.
+     */
+    public void deploy()
+    {
+        if (!deployed)
+        {
+            deployed = true;
+            deployer.setPosition(Params.DEPLOYER_DEPLOY_POS);
+            intake.tracer.traceInfo(instanceName, ">>>>> Deploy Intake.");
+        }
+    }   //deploy
+
+    /**
+     * This method returns whether the intake has been deployed.
+     *
+     * @return true if deployed, false otherwise.
+     */
+    public boolean isDeployed()
+    {
+        return deployed;
+    }   //isDeployed
 
     //
     // Implements TrcSubsystem abstract methods.
@@ -206,19 +206,6 @@ public class Intake extends TrcSubsystem<Intake.Action>
                 }
                 break;
 
-            case ToggleSensorIntake:
-                if (intake.isAutoActive())
-                {
-                    intake.cancel();
-                    intake.tracer.traceInfo(instanceName, ">>>>> Cancel Sensor Intake.");
-                }
-                else
-                {
-                    intake.autoIntake(instanceName);
-                    intake.tracer.traceInfo(instanceName, ">>>>> Sensor Intake.");
-                }
-                break;
-
             case ToggleManualIntake:
                 if (intake.getPower() == 0.0)
                 {
@@ -230,6 +217,10 @@ public class Intake extends TrcSubsystem<Intake.Action>
                     intake.cancel();
                     intake.tracer.traceInfo(instanceName, ">>>>> Cancel Manual Intake.");
                 }
+                break;
+
+            case DeployIntake:
+                deploy();
                 break;
 
             default:
@@ -271,9 +262,8 @@ public class Intake extends TrcSubsystem<Intake.Action>
         if (slowLoop)
         {
             dashboard.displayPrintf(
-                lineNum++, "%s: power=%.3f, current=%.3f, hasObject=%s, sensorState=%s/%s, autoActive=%s",
-                SUBSYSTEM_NAME, intake.getPower(), intake.getCurrent(), intake.hasObject(),
-                intake.getFrontSensorState(), intake.getBackSensorState(), intake.isAutoActive());
+                lineNum++, "%s: power=%.3f, current=%.3f, deployed=%s",
+                SUBSYSTEM_NAME, intake.getPower(), intake.getCurrent(), deployed);
         }
 
         return lineNum;
