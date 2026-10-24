@@ -155,6 +155,16 @@ public class Robot
                     intakeSubsystem = new Intake(this);
                     intake = intakeSubsystem.getIntake();
                 }
+                // Create autotasks.
+                if (RobotParams.Preferences.useAutoShoot && shooter != null)
+                {
+                    autoShootTask = new TaskAutoShoot(this);
+                }
+
+                if (RobotParams.Preferences.useAutoPickup && intake != null)
+                {
+                    autoPickupTask = new TaskAutoPickup(this);
+                }
                 // Zero calibrate all subsystems only in Auto or if TeleOp is run standalone without prior Auto.
                 // There is no reason to zero calibrate again if Auto was run right before TeleOp.
                 if (runMode == TrcRobot.RunMode.AUTO_MODE || FtcAuto.autoChoices.strategy == null)
@@ -239,7 +249,7 @@ public class Robot
                 robotBase.gyro.setElapsedTimerEnabled(true);
             }
             //
-            // Enable odometry for all opmodes. We may need odometry in TeleOp for auto-assist drive.
+            // Enable odometry for all OpModes. We may need odometry in TeleOp for auto-assist drive.
             //
             robotBase.driveBase.setOdometryEnabled(true);
             if (runMode == TrcRobot.RunMode.TELEOP_MODE && endOfAutoRobotPose != null)
@@ -258,10 +268,10 @@ public class Robot
     }   //startMode
 
     /**
-     * This method is call when the robot mode is about to end. It contains code to cleanup robot hardware before
+     * This method is call when the robot mode is about to end. It contains code to clean up robot hardware before
      * exiting the robot mode.
      *
-     * @param runMode specifies the robot mode it is about to stop, can be used to cleanup mode specific hardware.
+     * @param runMode specifies the robot mode it is about to stop, can be used to clean up mode specific hardware.
      */
     public void stopMode(TrcRobot.RunMode runMode)
     {

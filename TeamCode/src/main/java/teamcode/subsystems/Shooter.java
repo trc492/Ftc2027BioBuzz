@@ -202,8 +202,8 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     {
         String owner = null;
         TrcEvent completionEvent = null;
-        int ballsToShoot = 0;
-        double timeout = 0.0;
+        int ballsToShoot;
+        double timeout;
 
         public ShootAction(int ballsToShoot, double timeout)
         {
@@ -750,7 +750,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                 {
                     boolean useVision = context != null && (Boolean) context;
 
-//                    robot.autoShootTask.autoShoot(instanceName, null, useVision, (int[]) null);
+                    robot.autoShootTask.autoShoot(instanceName, null, 4, 0.0, true, true);
                     shooter.tracer.traceInfo(instanceName, ">>>>> Auto Shoot");
                 }
                 break;
