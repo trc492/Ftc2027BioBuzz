@@ -173,11 +173,10 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
                 case SCORE_PRELOAD:
                     if (robot.autoShootTask != null)
                     {
-                        // TODO (CodeReview): For scoring preload in RightAuto, don't really (need TipVision, just shoot.
-                        // (i.e. don't use autoChoices.useTipVision, just set it to false)
+                        // No need for TipVision when scoring the preload, just shoot.
                         robot.autoShootTask.autoShoot(
                             null, event, RobotParams.Game.AUTO_BALLS_TO_SHOOT, RobotParams.Game.AUTO_SHOOT_TIMEOUT,
-                            true, autoChoices.useTipVision);
+                            true, false);
                         sm.waitForEvents(State.PICKUP_GARDEN, event);
                     }
                     else
@@ -187,13 +186,6 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
                     break;
 
                 case PICKUP_GARDEN:
-                    // TODO (CodeReview): Why do we need TipVision here?
-                    if (autoChoices.useTipVision && robot.vision != null && robot.vision.aprilTagWebcamVision != null)
-                    {
-                        robot.vision.setAprilTagWebcamVisionEnabled(true);
-                        tipDetectedEvent.clear();
-                        robot.vision.enableHiveTippedTrigger(tipDetectedEvent);
-                    }
                     if (robot.intakeSubsystem != null)
                     {
                         // Toggle intake ON
@@ -213,6 +205,11 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
                     }
                     if (autoChoices.useTipVision && robot.vision != null && robot.vision.aprilTagWebcamVision != null)
                     {
+                        // Hive state is only tracked while the trigger is enabled, so enable it just before looking
+                        // back at the hive to verify the preload.
+                        robot.vision.setAprilTagWebcamVisionEnabled(true);
+                        tipDetectedEvent.clear();
+                        robot.vision.enableHiveTippedTrigger(tipDetectedEvent);
                         robot.robotBase.purePursuitDrive.start(
                             event, 0.0, false, null,
                             robot.adjustPoseByAlliance(Dashboard.DashboardParams.alliance, RobotParams.Game.BLUE_LOOK_BACK));

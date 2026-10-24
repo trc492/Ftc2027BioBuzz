@@ -153,10 +153,10 @@ public class CmdBioBuzzLeftAuto implements TrcRobot.RobotCommand
                 case SCORE_PRELOAD:
                     if (robot.autoShootTask != null)
                     {
-                        // TODO (CodeReview): We should just set useTipVision to false.
+                        // No need for TipVision when scoring the preload, just shoot.
                         robot.autoShootTask.autoShoot(
                             null, event, RobotParams.Game.AUTO_BALLS_TO_SHOOT, RobotParams.Game.AUTO_SHOOT_TIMEOUT,
-                            true, autoChoices.useTipVision);
+                            true, false);
                         sm.waitForEvents(State.PICKUP_LEFT_FLOWER, event);
                     }
                     else
