@@ -27,6 +27,7 @@ import teamcode.FtcAuto;
 import teamcode.FtcAuto.AutoChoices;
 import teamcode.Robot;
 import teamcode.RobotParams;
+import teamcode.subsystems.Intake;
 import trclib.pathdrive.TrcPose2D;
 import trclib.robotcore.TrcEvent;
 import trclib.robotcore.TrcRobot;
@@ -67,7 +68,6 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
     private final AutoChoices autoChoices;
     private final TrcTimer timer;
     private final TrcEvent event;
-    private final TrcEvent pickupEvent;
     private final TrcEvent tipDetectedEvent;
     private final TrcStateMachine<State> sm;
     private boolean preloadMissed = false;
@@ -85,7 +85,6 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
 
         timer = new TrcTimer(moduleName);
         event = new TrcEvent(moduleName);
-        pickupEvent = new TrcEvent(moduleName + ".pickupEvent");
         tipDetectedEvent = new TrcEvent(moduleName + ".tipDetectedEvent");
         sm = new TrcStateMachine<>(moduleName);
     }   //CmdBioBuzzRightAuto
@@ -195,21 +194,23 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
                         tipDetectedEvent.clear();
                         robot.vision.enableHiveTippedTrigger(tipDetectedEvent);
                     }
-                    // TODO (CodeReview): Should we just manual intake? AutoIntake requires sensors to tell it to stop.
-                    // We don't have sensors to count incoming (at least not at the moment).
-                    // I think we should just turn on manual intake and pure pursuit to a fixed location for picking up.
-                    if (robot.intake != null)
+                    if (robot.intakeSubsystem != null)
                     {
-                        robot.intake.autoIntake(null, pickupEvent, 0.0);
+                        // Toggle intake ON
+                        robot.intakeSubsystem.subsystemAction(Intake.Action.ToggleManualIntake, null);
                     }
                     robot.robotBase.purePursuitDrive.start(
                             event, 0.0, false, null,
                             robot.adjustPoseByAlliance(Dashboard.DashboardParams.alliance, RobotParams.Game.BLUE_GARDEN_PICKUP));
-                    sm.waitForEvents(
-                        State.LOOK_BACK, false, event, robot.intake != null? pickupEvent: null);
+                    sm.waitForEvents(State.LOOK_BACK, event);
                     break;
 
                 case LOOK_BACK:
+                    if (robot.intakeSubsystem != null)
+                    {
+                        // Toggle intake OFF
+                        robot.intakeSubsystem.subsystemAction(Intake.Action.ToggleManualIntake, null);
+                    }
                     if (autoChoices.useTipVision && robot.vision != null && robot.vision.aprilTagWebcamVision != null)
                     {
                         robot.robotBase.purePursuitDrive.start(
@@ -283,19 +284,24 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
                     break;
 
                 case PICKUP_LEFT_SIDE_FLOWER:
-                    if (robot.intake != null)
+                    if (robot.intakeSubsystem != null)
                     {
-                        robot.intake.autoIntake(null, pickupEvent, 0.0);
+                        // Toggle intake ON
+                        robot.intakeSubsystem.subsystemAction(Intake.Action.ToggleManualIntake, null);
                     }
                     robot.robotBase.purePursuitDrive.start(
                             event, 0.0, false, null,
                             robot.adjustPoseByAlliance(Dashboard.DashboardParams.alliance, RobotParams.Game.BLUE_LEFT_FLOWER_APPROACH),
                             robot.adjustPoseByAlliance(Dashboard.DashboardParams.alliance, RobotParams.Game.BLUE_LEFT_FLOWER_PICKUP));
-                    sm.waitForEvents(
-                        State.DRIVE_TO_FLOWER_SCORE_POS, false, event, robot.intake != null? pickupEvent: null);
+                    sm.waitForEvents(State.DRIVE_TO_FLOWER_SCORE_POS, event);
                     break;
 
                 case DRIVE_TO_FLOWER_SCORE_POS:
+                    if (robot.intakeSubsystem != null)
+                    {
+                        // Toggle intake OFF
+                        robot.intakeSubsystem.subsystemAction(Intake.Action.ToggleManualIntake, null);
+                    }
                     TrcPose2D flowerScorePos =
                             autoChoices.scorePos == FtcAuto.ScorePos.Close ? RobotParams.Game.BLUE_LEFT_CLOSE_SCORE_POS :
                                     // autoChoices.scorePos == FtcAuto.ScorePos.Middle ? RobotParams.Game.BLUE_LEFT_MIDDLE_SCORE_POS :
@@ -307,9 +313,10 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
                     break;
 
                 case PICKUP_MIDDLE_FLOWER:
-                    if (robot.intake != null)
+                    if (robot.intakeSubsystem != null)
                     {
-                        robot.intake.autoIntake(null, pickupEvent, 0.0);
+                        // Toggle intake ON
+                        robot.intakeSubsystem.subsystemAction(Intake.Action.ToggleManualIntake, null);
                     }
                     robot.robotBase.purePursuitDrive.start(
                             event, 0.0, false, null,
@@ -317,11 +324,15 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
                                 Dashboard.DashboardParams.alliance, RobotParams.Game.BLUE_MIDDLE_FLOWER_APPROACH),
                             robot.adjustPoseByAlliance(
                                 Dashboard.DashboardParams.alliance, RobotParams.Game.BLUE_MIDDLE_FLOWER_PICKUP));
-                    sm.waitForEvents(
-                        State.CHECK_TIME_PERMITS, false, event, robot.intake != null? pickupEvent: null);
+                    sm.waitForEvents(State.CHECK_TIME_PERMITS, event);
                     break;
 
                 case CHECK_TIME_PERMITS:
+                    if (robot.intakeSubsystem != null)
+                    {
+                        // Toggle intake OFF
+                        robot.intakeSubsystem.subsystemAction(Intake.Action.ToggleManualIntake, null);
+                    }
                     sm.setState(
                         RobotParams.Game.AUTO_PERIOD - elapsedTime > RobotParams.Game.MIN_TIME_TO_PARK?
                             State.DRIVE_TO_RIGHT_SCORE_POS: State.GO_TO_PARK);
