@@ -44,6 +44,8 @@ public class Intake extends TrcSubsystem<Intake.Action>
 
     public static final class Params
     {
+        private static final boolean HAS_DEPLOYER               = true;
+
         public static final MotorType MOTOR_TYPE                = MotorType.DcMotor;
 
         public static final String MOTOR_NAME                   = SUBSYSTEM_NAME + ".Motor";
@@ -94,9 +96,16 @@ public class Intake extends TrcSubsystem<Intake.Action>
             .setFinishDelays(Params.INTAKE_FINISH_DELAY, Params.EJECT_FINISH_DELAY);
         intake = new FtcRollerIntake(SUBSYSTEM_NAME, intakeParams).getIntake();
 
-        FtcServoActuator.Params deployerParams = new FtcServoActuator.Params()
-            .setPrimaryServo(Params.DEPLOYER_SERVO_NAME, Params.DEPLOYER_SERVO_INVERTED);
-        deployer = new FtcServoActuator(deployerParams).getServo();
+        if (Params.HAS_DEPLOYER)
+        {
+            FtcServoActuator.Params deployerParams = new FtcServoActuator.Params()
+                .setPrimaryServo(Params.DEPLOYER_SERVO_NAME, Params.DEPLOYER_SERVO_INVERTED);
+            deployer = new FtcServoActuator(deployerParams).getServo();
+        }
+        else
+        {
+            deployer = null;
+        }
     }   //Intake
 
     /**
@@ -114,7 +123,7 @@ public class Intake extends TrcSubsystem<Intake.Action>
      */
     public void deploy()
     {
-        if (!deployed)
+        if (deployer != null && !deployed)
         {
             deployed = true;
             deployer.setPosition(Params.DEPLOYER_DEPLOY_POS);
@@ -129,7 +138,7 @@ public class Intake extends TrcSubsystem<Intake.Action>
      */
     public boolean isDeployed()
     {
-        return deployed;
+        return deployer != null && deployed;
     }   //isDeployed
 
     //
@@ -143,6 +152,10 @@ public class Intake extends TrcSubsystem<Intake.Action>
     public void cancel()
     {
         intake.cancel();
+        if (deployer != null)
+        {
+            deployer.cancel();
+        }
     }   //cancel
 
     /**
@@ -176,6 +189,7 @@ public class Intake extends TrcSubsystem<Intake.Action>
     @Override
     public void subsystemControl(boolean altFunc, double... inputs)
     {
+        // Intake does not support analog control.
     }   //subsystemControl
 
     /**
@@ -220,7 +234,10 @@ public class Intake extends TrcSubsystem<Intake.Action>
                 break;
 
             case DeployIntake:
-                deploy();
+                if (deployer != null)
+                {
+                    deploy();
+                }
                 break;
 
             default:

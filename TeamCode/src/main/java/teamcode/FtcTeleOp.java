@@ -292,7 +292,7 @@ public class FtcTeleOp extends FtcOpMode
                 break;
 
             case X:
-                if (pressed && robot.intakeSubsystem != null)
+                if (robot.intakeSubsystem != null && pressed)
                 {
                     robot.intakeSubsystem.subsystemAction(Intake.Action.DeployIntake, null);
                 }
