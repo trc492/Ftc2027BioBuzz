@@ -1,8 +1,8 @@
 # CLAUDE.md
 
 FIRST Robotics programmer (Titan Robotics, trc492) writing Java for FTC and FRC.
-Main uses of Claude: code reviews and help with algorithms.
-trclib, ftclib and frclib are our framework libraries, so reviews and algorithm help apply to the library code too, not just teamcode. For library code, also consider API design, backward compatibility for robot code that depends on it, and FTC/FRC portability.
+My main uses of Claude: code reviews and help with algorithms.
+trclib, ftclib and frclib are our Robotics Framework Libraries, so reviews and algorithm help apply to the library code too, not just teamcode. For library code, also consider API design, backward compatibility for robot code that depends on it, and FTC/FRC portability.
 
 ## Repos and source of truth
 
@@ -29,13 +29,13 @@ trclib, ftclib and frclib are our framework libraries, so reviews and algorithm 
 3. Cite specific lines and give concrete fixes.
 4. Flag platform leakage: FTC SDK or WPILib calls in trclib-level code that belong in ftclib/frclib.
 5. Check for:
-   - Long or blocking work in the periodic/loop thread
-   - Shared state across threads without synchronization
-   - Unit mistakes (inches/degrees/seconds, radians vs. degrees)
-   - Unsafe motor/actuator behavior on disable, stop, or cancel
-   - Missing cleanup when tasks or state machines are cancelled
-   - Null or disconnected hardware
-   - Use of deprecated APIs (TrcCommonLib)
+    - Long or blocking work in the periodic/loop thread
+    - Shared state across threads without synchronization
+    - Unit mistakes (inches/degrees/seconds, radians vs. degrees)
+    - Unsafe motor/actuator behavior on disable, stop, or cancel
+    - Missing cleanup when tasks or state machines are cancelled
+    - Null or disconnected hardware
+    - Use of deprecated APIs (TrcCommonLib)
 6. Unless explicitly platform-specific, check that the code would work on both FTC and FRC.
 
 ## Algorithms
@@ -79,7 +79,7 @@ trclib, ftclib and frclib are our framework libraries, so reviews and algorithm 
 - Methods and locals: lowerCamelCase. Getters/setters `getX`/`setX`, booleans `isX`/`hasX`/`isXEnabled`. No `m`/underscore field prefixes.
 - Constants: **literal constants** (numbers, strings, booleans, bit masks, and values computed purely from literals) are `UPPER_SNAKE_CASE`, e.g. `DEF_SAMPLING_PERIOD`, `Params.MOTOR_INVERTED`. **Constants initialized by `new` or a method call** (objects such as tracers, timers, lists, locks) are named like variables in lowerCamelCase, e.g. `private static final TrcDbgTrace tracer = ...`. Each subsystem has a nested `public static final class Params` holding its literals.
 - Accepted exceptions: named value-object palettes (e.g., color constants like `RED`, `OFF_COLOR`, `ANNOTATE_RECT_COLOR`) are UPPER; `RobotParams.Preferences` on/off switches (`useVision`, `inCompetition`) are lowerCamel because they act like configuration variables. Don't flag these.
-- Identity strings: `instanceName` (library classes and subsystems) and `moduleName = Class.class.getSimpleName()` (auto tasks and teamcode classes) are both used.
+- Identity strings: a class that has only one instance (singletons and one-per-robot classes such as `Robot`, `TrcTaskMgr`, `TrcDriveBase`, auto tasks, dashboards) has no `instanceName` and uses `moduleName = Class.class.getSimpleName()`. A class that can be instantiated multiple times takes an `instanceName` in its constructor and uses it in logs and exceptions. Multi-instance classes may also keep a static `moduleName` for their static members (e.g., `TrcTimer`, `TrcEvent`, `TrcMotor`); that is fine. Flag a multi-instance class that identifies itself only by `moduleName`, or a single-instance class that takes an `instanceName`.
 - Enums: states are `UPPER_SNAKE` (`START`, `CHECK_TIMED_OUT`, `DONE`); `Action`-style enums use PascalCase values (`ToggleAutoPickup`).
 
 **Javadoc**
@@ -103,7 +103,6 @@ trclib, ftclib and frclib are our framework libraries, so reviews and algorithm 
 - Typos like "Create" vs "Creates" in constructor Javadoc are just mistakes: write "Creates" in new code and fix when touching a file, but don't make a review issue of it.
 
 **Known inconsistencies to point out when you see them**
-- `moduleName` vs `instanceName` for identity strings (frclib almost always uses `instanceName`).
 - Missing Javadoc on new public methods, and missing or stale `}   //name` markers.
 - Lines over 120 columns in first-party code. They are rare: trclib 18, frclib 9, teamcode 28 (mostly `RobotParams` and the auto commands), ftclib 18 (excluding third-party; most are 1-6 characters over, and `FtcImu`'s are long comment lines adapted from SDK sample text). Wrap them.
 - Measure line length on the actual text in the file (character count), never from how it looks in an IDE. Android Studio inlay hints (parameter names/types) make lines look longer than they are, so I can't trust the editor's margin when writing ftclib code. When reviewing, count raw characters, and treat 121-125 as a minor nit.
