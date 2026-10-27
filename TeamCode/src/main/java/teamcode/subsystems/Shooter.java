@@ -65,7 +65,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         // Shooter motor1 and motor2 are mechanically tied together and therefore one is a follower of the other.
         private static final boolean HAS_TWO_MOTORS             = true;
         public static final MotorType MOTOR_TYPE                = MotorType.DcMotor;
-        public static final boolean MOTOR_VOLTCOMP_ENABLED      = true;
+        public static final boolean MOTOR_VOLTCOMP_ENABLED      = false;
         public static final boolean MOTOR_BRAKE_ENABLED         = false;
         public static final String MOTOR1_NAME                  = SUBSYSTEM_NAME + ".ShootMotor1";
         public static final boolean MOTOR1_INVERTED             = false;
@@ -75,7 +75,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final double PID_KP                       = 0.15;
         public static final double PID_KI                       = 0.0;
         public static final double PID_KD                       = 0.0;
-        public static final double PID_KF                       = 0.028;
+        public static final double PID_KF                       = 0.025;
         public static final double PID_IZONE                    = 0.0;
         public static final double PID_TOLERANCE                = 1.0;      // in RPS (60 RPM)
         public static final boolean USE_SOFTWARE_PID            = true;
@@ -92,10 +92,10 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
 
         // These are for tuning shooter motor with gamepad.
         public static final double MIN_VEL                      = 10.0;     // in RPM
-        public static final double MAX_VEL                      = 7360.0;   // in RPM
+        public static final double MAX_VEL                      = 3000.0;   // in RPM
         public static final double MIN_VEL_INC                  = 1.0;      // in RPM
         public static final double MAX_VEL_INC                  = 1000.0;   // in RPM
-        public static final double DEF_VEL                      = 1000.0;   // in RPM
+        public static final double DEF_VEL                      = 1500.0;   // in RPM
         public static final double DEF_VEL_INC                  = 100.0;    // in RPM
         public static final double VEL_TRIGGER_THRESHOLD        = 350.0;    // in RPM
         public static final double VEL_TRIGGER_SETTLING         = 0.01;     // in seconds
