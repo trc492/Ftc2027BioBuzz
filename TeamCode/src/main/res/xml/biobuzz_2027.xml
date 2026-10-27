@@ -38,8 +38,8 @@ SOFTWARE.
             <ContinuousRotationServo name="Shooter.TiltMotor" port="4" />
             <Servo name="Intake.Deployer" port="5" />
             <!-- Analog -->
-            <AnalogInput name="Shooter.PanEncoder" port="0" />
-            <AnalogInput name="Shooter.TiltEncoder" port="1" />
+            <AnalogInput name="Shooter.TiltEncoder" port="0" />
+            <AnalogInput name="Shooter.PanEncoder" port="1" />
             <!-- Digital -->
             <!-- I2C -->
             <goBILDAPrism name="StatusLED" port="0" bus="2"/>

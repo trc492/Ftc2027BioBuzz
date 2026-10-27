@@ -158,7 +158,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final boolean MOTOR_VOLTCOMP_ENABLED      = false;    // CRServo power is regulated
         public static final boolean MOTOR_BRAKE_ENABLED         = false;    // not applicable for CRServo
         public static final String MOTOR_NAME                   = SUBSYSTEM_NAME + ".TiltMotor";
-        public static final boolean MOTOR_INVERTED              = false;
+        public static final boolean MOTOR_INVERTED              = true;
         public static final String ENCODER_NAME                 = SUBSYSTEM_NAME + ".TiltEncoder";
         public static final boolean ENCODER_INVERTED            = MOTOR_INVERTED;
         public static final boolean ENCODER_WRAPPED             = true;
@@ -872,16 +872,18 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             if (motor != null)
             {
                 dashboard.displayPrintf(
-                    lineNum++, "%sPanMotor: power=%.3f, pos=%.3f/%.3f",
-                    SUBSYSTEM_NAME, motor.getPower(), motor.getPosition(), motor.getPidTarget());
+                    lineNum++, "%sPanMotor: power=%.3f, pos=%.3f/%.3f (rawEnc=%.3f)",
+                    SUBSYSTEM_NAME, motor.getPower(), motor.getPosition(), motor.getPidTarget(),
+                    motor.getEncoderRawPosition());
             }
 
             motor = shooter.getTiltMotor();
             if (motor != null)
             {
                 dashboard.displayPrintf(
-                    lineNum++, "%sTiltMotor: power=%.3f, pos=%.3f/%.3f",
-                    SUBSYSTEM_NAME, motor.getPower(), motor.getPosition(), motor.getPidTarget());
+                    lineNum++, "%sTiltMotor: power=%.3f, pos=%.3f/%.3f (rawEnc=%.3f)",
+                    SUBSYSTEM_NAME, motor.getPower(), motor.getPosition(), motor.getPidTarget(),
+                    motor.getEncoderRawPosition());
             }
 
             if (transfer != null)
