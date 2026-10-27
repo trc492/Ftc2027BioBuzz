@@ -79,10 +79,10 @@ public class RobotParams
         public static final boolean showDriveBaseGraph          = false;
         public static final boolean tuneDriveBase               = false;
         // Other Subsystems
-        public static final boolean useShooter                  = false;
+        public static final boolean useShooter                  = true;
         public static final boolean useIntake                   = true;
         // Auto Tasks
-        public static final boolean useAutoShoot                = false;
+        public static final boolean useAutoShoot                = true;
         public static final boolean useAutoPickup               = false;
     }   //class Preferences
 

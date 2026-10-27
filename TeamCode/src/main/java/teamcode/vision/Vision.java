@@ -70,7 +70,7 @@ public class Vision
     // AprilTag webcam properties
     public static final TrcVision.CameraInfo aprilTagWebcamInfo = new TrcVision.CameraInfo()
         .setCameraInfo("Webcam 1", 640, 480)
-        .setCameraPose(0.0, 3.341, 14.544, 56.0, 0.0, 0.0);
+        .setCameraPose(0.0, 3.341, 14.544, 50.0, 0.0, 0.0);
     // ColorBlob webcam properties
     public static final TrcVision.CameraInfo colorBlobWebcamInfo = new TrcVision.CameraInfo()
         .setCameraInfo("Webcam 2", 640, 480)

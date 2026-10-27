@@ -68,15 +68,18 @@ public class Dashboard
         public static boolean useSOTM = true;
     }   //class SubsystemShooter
 
+    public static String TUNE_TARGET = "TuneTarget";
+    public static String TUNE_INPUT = "TuneInput";
+    public static String INPUT_RANGE_LOW = "InputRangeLow";
     @Config
     public static class TuneSubsystem
     {
         public static String subsystemName = "";
-        public static TrcPidController.PidCoefficients pidCoeffs = null;
+        public static TrcPidController.PidCoefficients pidCoeffs =
+            new TrcPidController.PidCoefficients(0.0, 0.0, 0.0, 0.0, 0.0);
         public static double pidTolerance = 0.0;
         public static boolean useSoftwarePid = false;
         public static double gravityPower = 0.0;
-        public static double input = 0.0;
         public static double target = 0.0;
     }   //class TuneSubsystem
 

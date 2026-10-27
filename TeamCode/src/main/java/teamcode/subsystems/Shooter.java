@@ -45,7 +45,7 @@ import trclib.timer.TrcTimer;
 /**
  * This class implements a Shooter Subsystem. This implementation consists of one or two shooter motors. For
  * two-motor shooter, the two motors can be arranged to spin in the same direction (2-stage shooting) or in opposite
- * directions. For opposite spinning motor arrangement, one can spin the motors at different speed to create back spin
+ * directions. For opposite spinning motor arrangement, one can spin the motors at different speed to create backspin
  * when shooting the object. In the two-motor configuration, because the two motors may not be identical (even if they
  * are the same model), the subsystem allows you to tune different PID coefficients for each motor. The shooter
  * subsystem also supports optionally mounting on a pan and tilt platform. This allows for aiming the shooter at
@@ -54,11 +54,11 @@ import trclib.timer.TrcTimer;
 public class Shooter extends TrcSubsystem<Shooter.Action>
 {
     public static final String SUBSYSTEM_NAME = "Shooter";
-    private static final boolean NEED_ZERO_CAL = true;  //TODO: Do we need ZeroCal?
+    private static final boolean NEED_ZERO_CAL = false;  //TODO: Do we need ZeroCal?
 
-    private static final boolean HAS_PAN = false;
-    private static final boolean HAS_TILT = false;
-    private static final boolean HAS_TRANSFER = false;
+    private static final boolean HAS_PAN = true;
+    private static final boolean HAS_TILT = true;
+    private static final boolean HAS_TRANSFER = true;
 
     public static final class ShootMotorParams
     {
@@ -72,10 +72,10 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final String MOTOR2_NAME                  = SUBSYSTEM_NAME + ".ShootMotor2";
         public static final boolean MOTOR2_INVERTED             = MOTOR1_INVERTED;  // Same direction as motor1
 
-        public static final double PID_KP                       = 0.02;
+        public static final double PID_KP                       = 0.15;
         public static final double PID_KI                       = 0.0;
         public static final double PID_KD                       = 0.0;
-        public static final double PID_KF                       = 0.0085;
+        public static final double PID_KF                       = 0.028;
         public static final double PID_IZONE                    = 0.0;
         public static final double PID_TOLERANCE                = 1.0;      // in RPS (60 RPM)
         public static final boolean USE_SOFTWARE_PID            = true;
@@ -674,7 +674,10 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         // Shooter does not need zero calibration.
         // Tilter has absolute encoder and therefore no need for zero calibration.
         // Zero calibrate turret (pan).
-        shooter.panMotor.zeroCalibrate(owner, PanMotorParams.ZERO_CAL_POWER, completionEvent, 0.0);
+        if (shooter.panMotor != null)
+        {
+            shooter.panMotor.zeroCalibrate(owner, PanMotorParams.ZERO_CAL_POWER, completionEvent, 0.0);
+        }
     }   //zeroCalibrate
 
     /**
@@ -773,12 +776,14 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             case IncShootVelocity:
                 shootMotorVelocity.upValue();
                 Dashboard.TuneShootTable.shootMotor1Velocity = shootMotorVelocity.getValue();
+                dashboard.updateFtcDashboardConfig();
                 shooter.tracer.traceInfo(instanceName, ">>>>> Shooter velocity up");
                 break;
 
             case DecShootVelocity:
                 shootMotorVelocity.downValue();
                 Dashboard.TuneShootTable.shootMotor1Velocity = shootMotorVelocity.getValue();
+                dashboard.updateFtcDashboardConfig();
                 shooter.tracer.traceInfo(instanceName, ">>>>> Shooter velocity down");
                 break;
 
@@ -814,14 +819,12 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                 shootMotorVelocity.upValue(): shootMotorVelocity.downValue();
             shooter.setShootMotorRPM(target, null);
         }
-        else if (shooter.panMotor != null &&
-                 tuneSubsystemName.equalsIgnoreCase(PanMotorParams.MOTOR1_NAME))
+        else if (shooter.panMotor != null && tuneSubsystemName.equalsIgnoreCase(PanMotorParams.MOTOR1_NAME))
         {
             target = action == TuneAction.SetNextTuneTargetUp?
                 shooter.panMotor.presetPositionUp(null, null): shooter.panMotor.presetPositionDown(null, null);
         }
-        else if (shooter.tiltMotor != null &&
-                 tuneSubsystemName.equalsIgnoreCase(TiltMotorParams.MOTOR_NAME))
+        else if (shooter.tiltMotor != null && tuneSubsystemName.equalsIgnoreCase(TiltMotorParams.MOTOR_NAME))
         {
             target = action == TuneAction.SetNextTuneTargetUp?
                 shooter.tiltMotor.presetPositionUp(null, null): shooter.tiltMotor.presetPositionDown(null, null);
@@ -830,9 +833,9 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         if (target != null)
         {
             Dashboard.TuneSubsystem.target = target;
+            dashboard.updateFtcDashboardConfig();
             shooter.tracer.traceInfo(
-                instanceName, "Tune %s %s: target=%.3f",
-                tuneSubsystemName, action == TuneAction.SetNextTuneTargetUp? "Up": "Down", target);
+                instanceName, "Tune %s: action=%s, target=%.3f", tuneSubsystemName, action, target);
         }
     }   //tuneSubsystem
 
@@ -893,15 +896,21 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         {
             if (tuneSubsystemName.equalsIgnoreCase(ShootMotorParams.MOTOR1_NAME))
             {
-                Dashboard.TuneSubsystem.input = shooter.getShootMotor1RPM();
+                dashboard.putNumber(Dashboard.INPUT_RANGE_LOW, 0.0);
+                dashboard.putNumber(Dashboard.TUNE_TARGET, Dashboard.TuneSubsystem.target);
+                dashboard.putNumber(Dashboard.TUNE_INPUT, shooter.getShootMotor1RPM());
             }
             else if (shooter.panMotor != null && tuneSubsystemName.equalsIgnoreCase(PanMotorParams.MOTOR1_NAME))
             {
-                Dashboard.TuneSubsystem.input = shooter.getPanAngle();
+                dashboard.putNumber(Dashboard.INPUT_RANGE_LOW, PanMotorParams.MIN_POS);
+                dashboard.putNumber(Dashboard.TUNE_TARGET, Dashboard.TuneSubsystem.target);
+                dashboard.putNumber(Dashboard.TUNE_INPUT, shooter.getPanAngle());
             }
             else if (shooter.tiltMotor != null && tuneSubsystemName.equalsIgnoreCase(TiltMotorParams.MOTOR_NAME))
             {
-                Dashboard.TuneSubsystem.input = shooter.getTiltAngle();
+                dashboard.putNumber(Dashboard.INPUT_RANGE_LOW, TiltMotorParams.MIN_POS);
+                dashboard.putNumber(Dashboard.TUNE_TARGET, Dashboard.TuneSubsystem.target);
+                dashboard.putNumber(Dashboard.TUNE_INPUT, shooter.getTiltAngle());
             }
         }
 
@@ -917,26 +926,43 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     @Override
     public void updateParamsToDashboard(String subsystemName)
     {
+        boolean foundMatch = false;
+
         if (subsystemName.equalsIgnoreCase(ShootMotorParams.MOTOR1_NAME))
         {
-            Dashboard.TuneSubsystem.pidCoeffs = ShootMotorParams.motorPidParams.pidCoeffs;
+            Dashboard.TuneSubsystem.pidCoeffs.setAs(ShootMotorParams.motorPidParams.pidCoeffs);
             Dashboard.TuneSubsystem.pidTolerance = ShootMotorParams.PID_TOLERANCE;
             Dashboard.TuneSubsystem.useSoftwarePid = ShootMotorParams.USE_SOFTWARE_PID;
             Dashboard.TuneSubsystem.target = shootMotorVelocity.getValue();
+            foundMatch = true;
         }
         else if (shooter.panMotor != null && subsystemName.equalsIgnoreCase(PanMotorParams.MOTOR1_NAME))
         {
-            Dashboard.TuneSubsystem.pidCoeffs = PanMotorParams.motorPidParams.pidCoeffs;
+            Dashboard.TuneSubsystem.pidCoeffs.setAs(PanMotorParams.motorPidParams.pidCoeffs);
             Dashboard.TuneSubsystem.pidTolerance = PanMotorParams.PID_TOLERANCE;
             Dashboard.TuneSubsystem.useSoftwarePid = PanMotorParams.USE_SOFTWARE_PID;
             Dashboard.TuneSubsystem.target = PanMotorParams.FRONT_POS;
+            foundMatch = true;
         }
         else if (shooter.tiltMotor != null && subsystemName.equalsIgnoreCase(TiltMotorParams.MOTOR_NAME))
         {
-            Dashboard.TuneSubsystem.pidCoeffs = TiltMotorParams.motorPidParams.pidCoeffs;
+            Dashboard.TuneSubsystem.pidCoeffs.setAs(TiltMotorParams.motorPidParams.pidCoeffs);
             Dashboard.TuneSubsystem.pidTolerance = TiltMotorParams.PID_TOLERANCE;
             Dashboard.TuneSubsystem.useSoftwarePid = TiltMotorParams.USE_SOFTWARE_PID;
             Dashboard.TuneSubsystem.target = TiltMotorParams.MIN_POS;
+            foundMatch = true;
+        }
+
+        if (foundMatch)
+        {
+            dashboard.putNumber(Dashboard.INPUT_RANGE_LOW, 0.0);
+            dashboard.putNumber(Dashboard.TUNE_TARGET, Dashboard.TuneSubsystem.target);
+            dashboard.putNumber(Dashboard.TUNE_INPUT, 0.0);
+            dashboard.updateFtcDashboardConfig();
+            shooter.tracer.traceInfo(
+                instanceName, "%s: pidCoeffs=%s, pidTolerance=%.1f, useSoftwarePid=%s, target=%.3f",
+                subsystemName, Dashboard.TuneSubsystem.pidCoeffs, Dashboard.TuneSubsystem.pidTolerance,
+                Dashboard.TuneSubsystem.useSoftwarePid, Dashboard.TuneSubsystem.target);
         }
     }   //updateParamsToDashboard
 
@@ -961,7 +987,14 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             target = Dashboard.TuneSubsystem.target;
             shooter.shootMotor1.setVelocityPidParameters(pidParams, null);
             shootMotorVelocity.setValue(target);
-            shooter.setShootMotorRPM(target, null);
+            if (shooter.getShootMotor1Power() == 0.0)
+            {
+                shooter.setShootMotorRPM(target, null);
+            }
+            else
+            {
+                shooter.stopShootMotors();
+            }
             tuneSubsystemName = subsystemName;
         }
         else if (shooter.panMotor != null && subsystemName.equalsIgnoreCase(PanMotorParams.MOTOR1_NAME))
@@ -983,7 +1016,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         {
             // Matched a subsystem name.
             shooter.tracer.traceInfo(
-                instanceName, "Tune %s: pidParams=%s, target=%.3f", subsystemName, pidParams, target);
+                instanceName, "Tune %s: pidParams=%s, target=%.3f", tuneSubsystemName, pidParams, target);
         }
     }   //updateParamsFromDashboard
 
