@@ -213,6 +213,10 @@ public class Vision
             visionProcessorsList.add(cameraStreamProcessor);
             com.acmerobotics.dashboard.FtcDashboard.getInstance().startCameraStream(cameraStreamProcessor, 0);
         }
+        else
+        {
+            cameraStreamProcessor = null;
+        }
 
         for (TrcVision.CameraInfo camInfo: robot.robotInfo.camInfos)
         {
@@ -289,7 +293,7 @@ public class Vision
 
         if (RobotParams.Preferences.showVisionStatus)
         {
-            enableStatusUpdate(3);
+            enableStatusUpdate(8);
         }
     }   //Vision
 

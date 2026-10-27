@@ -26,6 +26,8 @@ import android.annotation.SuppressLint;
 
 import androidx.annotation.NonNull;
 
+import com.acmerobotics.dashboard.config.Config;
+
 import java.util.Arrays;
 
 import teamcode.subsystems.DriveBase;
@@ -44,46 +46,47 @@ public class RobotParams
      * subsystems, one can test the rest of the robot without the fear of code crashing when some subsystems are not
      * found.
      */
+    @Config
     public static class Preferences
     {
         // Global config
-        public static final RobotType robotType                 = RobotType.BioBuzzRobot;
-        public static final boolean inCompetition               = false;
-        public static final boolean useTraceLog                 = true;
-        public static final boolean useLoopPerformanceMonitor   = true;
-        public static final boolean useBatteryMonitor           = false;
+        public static RobotType robotType                       = RobotType.BioBuzzRobot;
+        public static boolean inCompetition                     = false;
+        public static boolean useTraceLog                       = true;
+        public static boolean useLoopPerformanceMonitor         = true;
+        public static boolean useBatteryMonitor                 = false;
         // Driver feedback
         // Status Update: Dashboard Update may affect robot loop time, don't do it when in competition.
-        public static final boolean updateDashboard             = !inCompetition;   // Start up default value.
-        public static final boolean useLED                      = true;
-        public static final boolean useRumble                   = false;
+        public static boolean updateDashboard                   = !inCompetition;   // Start up default value.
+        public static boolean useLED                            = true;
+        public static boolean useRumble                         = false;
         // Vision
-        public static final boolean useVision                   = true;
-        public static final boolean showVisionStatus            = true;
-        public static final boolean visionLocalizationEnabled   = true;
-        public static final boolean useLimelightVision          = false;
-        public static final boolean useCameraStreamProcessor    = true;
-        public static final boolean useWebCam                   = true;
-        public static final boolean useWebcamAprilTagVision     = true;
-        public static final boolean useWebcamColorBlobVision    = false;
-        public static final boolean useSolvePnp                 = false;
-        public static final boolean showVisionView              = true;     // For both HDMI and Dashboard
-        public static final boolean showVisionStat              = true;     // For HDMI
-        public static final boolean streamWebcamToDashboard     = true;
+        public static boolean useVision                         = true;
+        public static boolean showVisionStatus                  = true;
+        public static boolean visionLocalizationEnabled         = true;
+        public static boolean useLimelightVision                = false;
+        public static boolean useCameraStreamProcessor          = true;
+        public static boolean useWebCam                         = true;
+        public static boolean useWebcamAprilTagVision           = true;
+        public static boolean useWebcamColorBlobVision          = false;
+        public static boolean useSolvePnp                       = false;
+        public static boolean showVisionView                    = true;     // For both HDMI and Dashboard
+        public static boolean showVisionStat                    = true;     // For HDMI
+        public static boolean streamWebcamToDashboard           = true;
         // Subsystem Switches
-        public static final boolean useSubsystems               = true;
+        public static boolean useSubsystems                     = true;
         // Drive Base Subsystem
-        public static final boolean useDriveBase                = true;
-        public static final boolean showDriveBaseStatus         = true;
-        public static final boolean showPidDrive                = false;
-        public static final boolean showDriveBaseGraph          = false;
-        public static final boolean tuneDriveBase               = false;
+        public static boolean useDriveBase                      = true;
+        public static boolean showDriveBaseStatus               = true;
+        public static boolean showPidDrive                      = false;
+        public static boolean showDriveBaseGraph                = false;
+        public static boolean tuneDriveBase                     = false;
         // Other Subsystems
-        public static final boolean useShooter                  = true;
-        public static final boolean useIntake                   = true;
+        public static boolean useShooter                        = true;
+        public static boolean useIntake                         = true;
         // Auto Tasks
-        public static final boolean useAutoShoot                = true;
-        public static final boolean useAutoPickup               = false;
+        public static boolean useAutoShoot                      = true;
+        public static boolean useAutoPickup                     = false;
     }   //class Preferences
 
     /**

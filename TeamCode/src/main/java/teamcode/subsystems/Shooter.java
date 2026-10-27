@@ -116,11 +116,11 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final boolean ENCODER_WRAPPED             = true;
 
         public static final double PID_KP                       = 0.01;
-        public static final double PID_KI                       = 0.0;
-        public static final double PID_KD                       = 0.0;
+        public static final double PID_KI                       = 0.1;
+        public static final double PID_KD                       = 0.0008;
         public static final double PID_KF                       = 0.0;
-        public static final double PID_IZONE                    = 0.0;
-        public static final double PID_TOLERANCE                = 1.0;
+        public static final double PID_IZONE                    = 3.0;
+        public static final double PID_TOLERANCE                = 2.0;
         public static final boolean USE_SOFTWARE_PID            = true;
         public static final TrcMotor.PidParams motorPidParams   =
             new TrcMotor.PidParams()
@@ -129,20 +129,20 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
 
         public static final double DEG_PER_COUNT                = 360.0;
         public static final double POS_OFFSET                   = -90.0;
-        public static final double ENC_ZERO_OFFSET              = 0.148;
+        public static final double ENC_ZERO_OFFSET              = 0.1562125;    //0.156061;
         public static final double MIN_POS                      = -90.0;
         public static final double MAX_POS                      = 270.0;
         public static final double FRONT_POS                    = 0.0;
-        public static final double POS_PRESET_TOLERANCE         = 2.0;
+        public static final double POS_PRESET_TOLERANCE         = 10.0;
         public static final double[] posPresets                 =
             {MIN_POS, -45.0, 0.0, 45.0, 90.0, 135.0, 180.0, 225.0, MAX_POS};
 
-        public static final double POWER_LIMIT                  = 0.2;
+        public static final double POWER_LIMIT                  = 0.5;
         public static final double ZERO_CAL_POWER               = -0.2;
-        public static final double STALL_MIN_POWER              = Math.abs(ZERO_CAL_POWER);
-        public static final double STALL_TOLERANCE              = 0.1;
-        public static final double STALL_TIMEOUT                = 0.1;
-        public static final double STALL_RESET_TIMEOUT          = 0.0;
+//        public static final double STALL_MIN_POWER              = Math.abs(ZERO_CAL_POWER);
+//        public static final double STALL_TOLERANCE              = 0.1;
+//        public static final double STALL_TIMEOUT                = 0.1;
+//        public static final double STALL_RESET_TIMEOUT          = 0.0;
         // Offsets are distances from robot center in inches
         public static double TURRET_X_OFFSET                    = 0.0;
         public static double TURRET_Y_OFFSET                    = -12.016 + (RobotParams.Robot.robotLength/2.0);
@@ -161,7 +161,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final String MOTOR_NAME                   = SUBSYSTEM_NAME + ".TiltMotor";
         public static final boolean MOTOR_INVERTED              = true;
         public static final String ENCODER_NAME                 = SUBSYSTEM_NAME + ".TiltEncoder";
-        public static final boolean ENCODER_INVERTED            = true;
+        public static final boolean ENCODER_INVERTED            = MOTOR_INVERTED;
         public static final boolean ENCODER_WRAPPED             = true;
 
         public static final double PID_KP                       = 0.07;
@@ -333,9 +333,9 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             // TODO: Decide if we have limit switch or not.
             // There is no lower limit switch, enable stall detection for zero calibration and soft limits for
             // protection.
-            motor.setStallProtection(
-                PanMotorParams.STALL_MIN_POWER, PanMotorParams.STALL_TOLERANCE, PanMotorParams.STALL_TIMEOUT,
-                PanMotorParams.STALL_RESET_TIMEOUT);
+//            motor.setStallProtection(
+//                PanMotorParams.STALL_MIN_POWER, PanMotorParams.STALL_TOLERANCE, PanMotorParams.STALL_TIMEOUT,
+//                PanMotorParams.STALL_RESET_TIMEOUT);
             motor.setSoftPositionLimits(PanMotorParams.MIN_POS, PanMotorParams.MAX_POS, false);
         }
 
@@ -876,7 +876,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             if (motor != null)
             {
                 dashboard.displayPrintf(
-                    lineNum++, "%sPanMotor: power=%.3f, pos=%.3f/%.3f (rawEnc=%.3f)",
+                    lineNum++, "%sPanMotor: power=%.3f, pos=%.3f/%.3f (rawEnc=%f)",
                     SUBSYSTEM_NAME, motor.getPower(), motor.getPosition(), motor.getPidTarget(),
                     motor.getEncoderRawPosition());
             }
@@ -885,7 +885,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             if (motor != null)
             {
                 dashboard.displayPrintf(
-                    lineNum++, "%sTiltMotor: power=%.3f, pos=%.3f/%.3f (rawEnc=%.3f)",
+                    lineNum++, "%sTiltMotor: power=%.3f, pos=%.3f/%.3f (rawEnc=%f)",
                     SUBSYSTEM_NAME, motor.getPower(), motor.getPosition(), motor.getPidTarget(),
                     motor.getEncoderRawPosition());
             }
