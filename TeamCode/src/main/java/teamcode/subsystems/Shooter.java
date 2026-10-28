@@ -228,6 +228,9 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     {
         ToggleAutoShoot,
         ToggleManualShoot,
+        SetAutoShoot,
+        SetManualShoot,
+        ToggleTargetTracking,
         IncShootVelocity,
         DecShootVelocity,
         IncShootVelIncrement,
@@ -259,6 +262,8 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     private String tuneSubsystemName = null;
     private double prevTiltPower = 0.0;
     private double prevPanPower = 0.0;
+    private boolean triggerShoot = false;
+    private boolean triggerManual = false;
 
     /**
      * Constructor: Creates an instance of the object.
@@ -668,6 +673,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     @Override
     public void cancel()
     {
+        triggerShoot = false;
         shooter.cancel();
         if (transfer != null)
         {
@@ -784,6 +790,41 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                         0.0, robot.shooterSubsystem::shoot, null, Shooter.ShootMotorParams.OFF_DELAY);
                     shooter.tracer.traceInfo(instanceName, ">>>>> Manual Shoot");
                 }
+                break;
+
+            case SetAutoShoot:
+            case SetManualShoot:
+                boolean enabled = context != null && (Boolean) context;
+
+                if (enabled != triggerShoot)
+                {
+                    triggerShoot = enabled;
+                    if (enabled)
+                    {
+                        triggerManual = action == Action.SetManualShoot;
+                        subsystemAction(triggerManual? Action.ToggleManualShoot: Action.ToggleAutoShoot, null);
+                    }
+                    else if (triggerManual)
+                    {
+                        shooter.cancel(instanceName);
+                    }
+                    else
+                    {
+                        robot.autoShootTask.cancel();
+                    }
+                }
+                break;
+
+            case ToggleTargetTracking:
+                if (isTargetTrackingEnabled())
+                {
+                    disableTargetTracking();
+                }
+                else
+                {
+                    enableTargetTracking(true, true, true);
+                }
+                shooter.tracer.traceInfo(instanceName, ">>>>> TargetTracking=" + isTargetTrackingEnabled());
                 break;
 
             case IncShootVelocity:
