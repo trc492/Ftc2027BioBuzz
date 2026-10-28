@@ -258,6 +258,11 @@ public class FtcTeleOp extends FtcOpMode
         switch (button)
         {
             case A:
+                // Toggle the transfer manually.
+                if (pressed && robot.shooterSubsystem != null)
+                {
+                    robot.shooterSubsystem.subsystemAction(Shooter.Action.ToggleManualTransfer, null);
+                }
                 break;
 
             case B:

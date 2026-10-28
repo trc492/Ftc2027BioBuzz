@@ -230,6 +230,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         ToggleManualShoot,
         SetAutoShoot,
         SetManualShoot,
+        ToggleManualTransfer,
         ToggleTargetTracking,
         IncShootVelocity,
         DecShootVelocity,
@@ -629,6 +630,22 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     }   //cancelShootAction
 
     /**
+     * This method cancels a manual shoot operation. In addition to canceling the shooter, it must also stop the
+     * transfer, since TrcShooter knows nothing about it and a manual shoot has no ShootAction to stop it.
+     */
+    private void cancelManualShoot()
+    {
+        shooter.cancel(instanceName);
+        shootVelTrigger.disableTrigger();
+        shootTimer.cancel();
+        shootAction = null;
+        if (transfer != null)
+        {
+            transfer.cancel();
+        }
+    }   //cancelManualShoot
+
+    /**
      * This method computes the camera pose on the robot given the turret heading.
      *
      * @param turretAngleDeg specifies the turret heading in degrees.
@@ -783,7 +800,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             case ToggleManualShoot:
                 if (shooter.isActive())
                 {
-                    shooter.cancel(instanceName);
+                    cancelManualShoot();
                     shooter.tracer.traceInfo(instanceName, ">>>>> Cancel Manual Shoot");
                 }
                 else
@@ -809,11 +826,28 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                     }
                     else if (triggerManual)
                     {
-                        shooter.cancel(instanceName);
+                        cancelManualShoot();
                     }
                     else
                     {
                         robot.autoShootTask.cancel();
+                    }
+                }
+                break;
+
+            case ToggleManualTransfer:
+                if (transfer != null)
+                {
+                    // Toggle on the actual motor state, so it also turns off a transfer started by a shoot.
+                    if (transfer.getPower() == 0.0)
+                    {
+                        transfer.setPower(TransferParams.TRANSFER_POWER);
+                        shooter.tracer.traceInfo(instanceName, ">>>>> Manual Transfer On");
+                    }
+                    else
+                    {
+                        transfer.cancel();
+                        shooter.tracer.traceInfo(instanceName, ">>>>> Manual Transfer Off");
                     }
                 }
                 break;
