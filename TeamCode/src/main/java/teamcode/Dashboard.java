@@ -25,6 +25,7 @@ package teamcode;
 import com.acmerobotics.dashboard.config.Config;
 
 import teamcode.subsystems.DriveBase;
+import teamcode.subsystems.Intake;
 import trclib.controller.TrcPidController;
 import trclib.dataprocessor.TrcLookupTable;
 import trclib.drivebase.TrcDriveBase;
@@ -67,6 +68,12 @@ public class Dashboard
         public static TrcLookupTable.Interpolation interpolation = TrcLookupTable.Interpolation.LinearInterpolation;
         public static boolean useSOTM = true;
     }   //class SubsystemShooter
+
+    @Config
+    public static class SubsystemIntake
+    {
+        public static double deployPos = Intake.Params.DEPLOYER_DEPLOY_POS;
+    }   //class SubsystemIntake
 
     public static String TUNE_TARGET = "TuneTarget";
     public static String TUNE_INPUT = "TuneInput";

@@ -54,8 +54,9 @@ public class Intake extends TrcSubsystem<Intake.Action>
         public static final boolean MOTOR_BRAKE_ENABLED         = true;
 
         public static final String DEPLOYER_SERVO_NAME          = SUBSYSTEM_NAME + ".Deployer";
-        public static final boolean DEPLOYER_SERVO_INVERTED     = false;
-        public static final double DEPLOYER_DEPLOY_POS          = 1.0;  // TODO: tune
+        public static final boolean DEPLOYER_SERVO_INVERTED     = true;
+        // public static final double DEPLOYER_STOW_POS            = 0.37;
+        public static final double DEPLOYER_DEPLOY_POS          = 0.45;
 
         public static final double INTAKE_POWER                 = 1.0;  // Intake forward
         public static final double EJECT_POWER                  = 1.0;  // Eject forward
@@ -121,14 +122,15 @@ public class Intake extends TrcSubsystem<Intake.Action>
     }   //getIntake
 
     /**
-     * This method deploys the intake. Deployment is a one-time operation, so subsequent calls are ignored.
+     * This method deploys the intake to the Dashboard deployPos. Deployment is a one-time operation, so subsequent
+     * calls are ignored.
      */
     public void deploy()
     {
         if (deployer != null && !deployed)
         {
             deployed = true;
-            deployer.setPosition(Params.DEPLOYER_DEPLOY_POS);
+            deployer.setPosition(Dashboard.SubsystemIntake.deployPos);
             intake.tracer.traceInfo(instanceName, ">>>>> Deploy Intake.");
         }
     }   //deploy
