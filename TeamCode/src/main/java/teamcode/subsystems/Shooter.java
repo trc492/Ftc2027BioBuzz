@@ -536,9 +536,12 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         if (transfer != null)
         {
             shootAction = (ShootAction) context;
-            shootAction.owner = owner;
-            shootAction.completionEvent = completionEvent;
-            shooter.tracer.traceInfo(instanceName, "shootAction" + shootAction);
+            if (shootAction != null)
+            {
+                shootAction.owner = owner;
+                shootAction.completionEvent = completionEvent;
+                shooter.tracer.traceInfo(instanceName, "shootAction" + shootAction);
+            }
 
             double flywheelRPM = shooter.getShootMotor1RPM();
             shootVelTrigger.setTrigger(
@@ -546,7 +549,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                 flywheelRPM + ShootMotorParams.VEL_TRIGGER_THRESHOLD,
                 ShootMotorParams.VEL_TRIGGER_SETTLING);
             shootVelTrigger.enableTrigger(TrcTrigger.TriggerMode.OnInactive, this::velTriggerCallback);
-            if (shootAction.timeout > 0.0)
+            if (shootAction != null && shootAction.timeout > 0.0)
             {
                 shootTimer.set(shootAction.timeout, this::shootTimedout);
             }
