@@ -68,7 +68,6 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
     private final AutoChoices autoChoices;
     private final TrcTimer timer;
     private final TrcEvent event;
-    private final TrcEvent tipDetectedEvent;
     private final TrcStateMachine<State> sm;
     private boolean shooterIsEmpty = false;
 
@@ -85,7 +84,6 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
 
         timer = new TrcTimer(moduleName);
         event = new TrcEvent(moduleName);
-        tipDetectedEvent = new TrcEvent(moduleName + ".tipDetectedEvent");
         sm = new TrcStateMachine<>(moduleName);
     }   //CmdBioBuzzRightAuto
 
@@ -111,10 +109,6 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
     public void cancel()
     {
         timer.cancel();
-        if (robot.vision != null)
-        {
-            robot.vision.disableHiveTippedTrigger();
-        }
         sm.stop();
     }   //cancel
 
@@ -152,6 +146,10 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
             switch (state)
             {
                 case START:
+                    if (robot.intakeSubsystem != null)
+                    {
+                        robot.intakeSubsystem.subsystemAction(Intake.Action.DeployIntake, null);
+                    }
                     // TODO (CodeReview): Is there a reason to have start delay?
                     // Do delay if necessary.
                     if (autoChoices.startDelay > 0.0)
@@ -202,16 +200,9 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
                     {
                         robot.intake.cancel();
                     }
-                    // TODO (CodeReview): Please refer to the code in Robot.subsystemsInit, HiveTippedTrigger is always enabled
-                    // if possible! So, if it's not enabled, it's probably not possible (e.g. vision is disabled).
-                    // Therefore, you should just PurePursuit go, don't need to check and enable HiveTippedTrigger.
+                    // HiveTippedTrigger is always enabled by Robot.subsystemsInit when vision is available, so just go.
                     if (autoChoices.useTipVision && robot.vision != null && robot.vision.aprilTagWebcamVision != null)
                     {
-                        // Hive state is only tracked while the trigger is enabled, so enable it just before looking
-                        // back at the hive to verify the preload.
-                        robot.vision.setAprilTagWebcamVisionEnabled(true);
-                        tipDetectedEvent.clear();
-                        robot.vision.enableHiveTippedTrigger(tipDetectedEvent);
                         robot.robotBase.purePursuitDrive.start(
                             event, 0.0, false, null,
                             robot.adjustPoseByAlliance(Dashboard.DashboardParams.alliance, RobotParams.Game.BLUE_LOOK_BACK));
@@ -224,8 +215,6 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
                     break;
 
                 case CHECK_IF_PRELOAD_TIPPED:
-                    // TODO (CodeReview): Do not disable HiveTippedTrigger. Keep it ON all the time!
-//                    robot.vision.disableHiveTippedTrigger();
                     sm.setState(robot.vision.isTargetHiveUp()? State.DRIVE_TO_LEFT_SIDE: State.SHOOT_MISSED_PRELOAD);
                     break;
 
