@@ -45,6 +45,7 @@ public class FtcTeleOp extends FtcOpMode
 {
     private final String moduleName = getClass().getSimpleName();
     protected static final boolean traceButtonEvents = true;
+    private static final double TRIGGER_THRESHOLD = 0.5;
 
     protected Robot robot;
     protected FtcGamepad driverGamepad;
@@ -193,11 +194,23 @@ public class FtcTeleOp extends FtcOpMode
                 //
                 if (RobotParams.Preferences.useSubsystems)
                 {
-                    // Analog control of subsystems.
+                    // Left trigger: intake, right trigger: shoot (manual if AltFunc).
+                    if (robot.intakeSubsystem != null)
+                    {
+                        robot.intakeSubsystem.subsystemAction(
+                            Intake.Action.SetManualIntake, driverGamepad.getLeftTrigger() > TRIGGER_THRESHOLD);
+                    }
+                    if (robot.shooterSubsystem != null)
+                    {
+                        robot.shooterSubsystem.subsystemAction(
+                            driverAltFunc? Shooter.Action.SetManualShoot: Shooter.Action.SetAutoShoot,
+                            driverGamepad.getRightTrigger() > TRIGGER_THRESHOLD);
+                    }
                     if (robot.shooterSubsystem != null)
                     {
                         robot.shooterSubsystem.subsystemControl(
-                            driverAltFunc, driverGamepad.getLeftStickY(true), driverGamepad.getRightStickX(true));
+                            operatorAltFunc, operatorGamepad.getLeftStickY(true),
+                            operatorGamepad.getRightStickX(true));
                     }
                 }
             }
@@ -244,36 +257,6 @@ public class FtcTeleOp extends FtcOpMode
         switch (button)
         {
             case A:
-                // This code is for testing subsystems one at a time.
-                // Replace this code for real competition control.
-                if (robot.shooterSubsystem != null)
-                {
-                    if (pressed)
-                    {
-                        if (robot.autoShootTask != null)
-                        {
-                            robot.shooterSubsystem.subsystemAction(Shooter.Action.ToggleAutoShoot, !driverAltFunc);
-                        }
-                        else
-                        {
-                            robot.shooterSubsystem.subsystemAction(Shooter.Action.ToggleManualShoot, null);
-                        }
-                    }
-                }
-                else if (robot.intakeSubsystem != null)
-                {
-                    if (pressed)
-                    {
-                        if (robot.autoPickupTask != null)
-                        {
-                            robot.intakeSubsystem.subsystemAction(Intake.Action.ToggleAutoPickup, !driverAltFunc);
-                        }
-                        else
-                        {
-                            robot.intakeSubsystem.subsystemAction(Intake.Action.ToggleManualIntake, null);
-                        }
-                    }
-                }
                 break;
 
             case B:
@@ -299,6 +282,10 @@ public class FtcTeleOp extends FtcOpMode
                 break;
 
             case Y:
+                if (pressed && robot.shooterSubsystem != null)
+                {
+                    robot.shooterSubsystem.subsystemAction(Shooter.Action.ToggleTargetTracking, null);
+                }
                 break;
 
             case LeftBumper:
@@ -371,7 +358,7 @@ public class FtcTeleOp extends FtcOpMode
             case Start:
                 if (pressed)
                 {
-                    if (!operatorAltFunc)
+                    if (!driverAltFunc)
                     {
                         robot.cancelAll();
                         robot.globalTracer.traceInfo(moduleName, ">>>>> Cancel All");
@@ -407,9 +394,38 @@ public class FtcTeleOp extends FtcOpMode
         switch (button)
         {
             case A:
+                if (pressed && robot.intakeSubsystem != null)
+                {
+                    robot.intakeSubsystem.subsystemAction(Intake.Action.ToggleManualIntake, null);
+                }
+                break;
+
             case B:
+                if (pressed && robot.shooterSubsystem != null)
+                {
+                    if (operatorAltFunc || robot.autoShootTask == null)
+                    {
+                        robot.shooterSubsystem.subsystemAction(Shooter.Action.ToggleManualShoot, null);
+                    }
+                    else
+                    {
+                        robot.shooterSubsystem.subsystemAction(Shooter.Action.ToggleAutoShoot, null);
+                    }
+                }
+                break;
+
             case X:
+                if (pressed && robot.shooterSubsystem != null)
+                {
+                    robot.shooterSubsystem.subsystemAction(Shooter.Action.ToggleTargetTracking, null);
+                }
+                break;
+
             case Y:
+                if (pressed && robot.intakeSubsystem != null)
+                {
+                    robot.intakeSubsystem.subsystemAction(Intake.Action.DeployIntake, null);
+                }
                 break;
 
             case LeftBumper:
