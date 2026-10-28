@@ -194,6 +194,7 @@ public class FtcTeleOp extends FtcOpMode
                 //
                 if (RobotParams.Preferences.useSubsystems)
                 {
+                    // Analog control of subsystems.
                     // Left trigger: intake, right trigger: shoot (manual if AltFunc).
                     if (robot.intakeSubsystem != null)
                     {
