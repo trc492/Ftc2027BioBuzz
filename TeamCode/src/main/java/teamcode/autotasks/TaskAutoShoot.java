@@ -35,7 +35,7 @@ import trclib.subsystem.TrcShooter;
 import trclib.timer.TrcTimer;
 
 /**
- * This class implements auto-assist task.
+ * This class implements auto shoot task.
  */
 public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
 {
@@ -45,6 +45,7 @@ public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
     {
         START,
         CHECK_TIMED_OUT,
+        WAIT_FOR_HIVE,
         SHOOT,
         DONE
     }   //enum State
@@ -53,14 +54,12 @@ public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
     {
         int ballsToShoot;
         double timeout;
-        boolean useTargetTracking;
         boolean useVisionTipping;
 
-        TaskParams(int ballsToShoot, double timeout, boolean useTargetTracking, boolean useVisionTipping)
+        TaskParams(int ballsToShoot, double timeout, boolean useVisionTipping)
         {
             this.ballsToShoot = ballsToShoot;
             this.timeout = timeout;
-            this.useTargetTracking = useTargetTracking;
             this.useVisionTipping = useVisionTipping;
         }   //TaskParams
 
@@ -69,7 +68,6 @@ public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
         {
             return "ballsToShoot=" + ballsToShoot +
                    ", timeout=" + timeout +
-                   ", useTargetTracking=" + useTargetTracking +
                    ", useVisionTipping=" + useVisionTipping;
         }   //toString
     }   //class TaskParams
@@ -99,15 +97,13 @@ public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
      * @param owner specifies the owner to acquire subsystem ownerships, can be null if not requiring ownership.
      * @param completionEvent specifies the event to signal when done, can be null if none provided.
      * @param ballsToShoot specifies the number of balls to shoot.
-     * @param timeout specifies timeout period in seconds waiting for Vision.
-     * @param useTargetTracking specifies true to use TargetTracking, false otherwise.
+     * @param timeout specifies timeout period in seconds waiting for shooter ready, Hive tipped up and shooting.
      * @param useVisionTipping specifies true to use Vision to detect tipping, false otherwise.
      */
     public void autoShoot(
-        String owner, TrcEvent completionEvent, int ballsToShoot, double timeout, boolean useTargetTracking,
-        boolean useVisionTipping)
+        String owner, TrcEvent completionEvent, int ballsToShoot, double timeout, boolean useVisionTipping)
     {
-        taskParams = new TaskParams(ballsToShoot, timeout, useTargetTracking, useVisionTipping);
+        taskParams = new TaskParams(ballsToShoot, timeout, useVisionTipping);
         tracer.traceInfo(
             moduleName,
             "autoShoot(owner=" + owner + ", event=" + completionEvent + ", taskParams=(" + taskParams + "))");
@@ -163,15 +159,12 @@ public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
     protected void stopSubsystems(String owner)
     {
         tracer.traceInfo(moduleName, "Stopping subsystems.");
+        robot.shooter.cancelShooterWait();
+        robot.shooterSubsystem.cancelShootAction();
         if (!targetTrackingWasEnabled)
         {
             // TargetTracking wasn't enabled, so turn it back off.
             robot.shooter.disableTargetTracking();
-        }
-
-        if (taskParams.useVisionTipping && robot.vision != null)
-        {
-            robot.vision.disableHiveTippedTrigger();
         }
     }   //stopSubsystems
 
@@ -192,9 +185,6 @@ public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
         switch (state)
         {
             case START:
-                TrcEvent shooterReadyEvent;
-                TrcEvent hiveTippedEvent;
-
                 targetTrackingWasEnabled = robot.shooter.isTargetTrackingEnabled();
                 // If TargetTracking is not enabled, enable it.
                 if (!targetTrackingWasEnabled)
@@ -203,63 +193,54 @@ public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
                     robot.shooter.enableTargetTracking(
                         new TrcShooter.TargetTrackingParams(true, true, true), robot.shooterSubsystem::getAimInfo);
                 }
-                // Monitor for Shooter ready.
-                event.clear();
-                robot.shooter.monitorShooterReady(event, 0.0);
-                shooterReadyEvent = event;
-
-                if (taskParams.useVisionTipping && robot.vision != null)
-                {
-                    if (robot.vision.isTargetHiveUp())
-                    {
-                        tracer.traceInfo(moduleName, "Hive is already up.");
-                        hiveTippedEvent = null;
-                    }
-                    else if (robot.vision.isHiveTippedTriggerEnabled())
-                    {
-                        // HiveTippedTrigger is already enabled, we just need to monitor the event it signals.
-                        tracer.traceInfo(moduleName, "Monitor HiveTippedTrigger.");
-                        hiveTippedEvent = robot.vision.getHiveTippedEvent();
-                        hiveTippedEvent.clear();
-                    }
-                    else
-                    {
-                        tracer.traceWarn(moduleName, "HiveTippedTrigger is not enabled.");
-                        hiveTippedEvent = null;
-                    }
-                }
-                else
-                {
-                    tracer.traceInfo(moduleName, "Not using HiveTippedTrigger or vision is not enabled.");
-                    hiveTippedEvent = null;
-                }
 
                 expiredTime = taskParams.timeout > 0.0? TrcTimer.getCurrentTime() + taskParams.timeout: 0.0;
-                sm.waitForEvents(
-                    State.CHECK_TIMED_OUT, true, false, taskParams.timeout, shooterReadyEvent, hiveTippedEvent);
+                robot.shooter.monitorShooterReady(event, 0.0);
+                sm.waitForEvents(State.CHECK_TIMED_OUT, taskParams.timeout, event);
                 break;
 
             case CHECK_TIMED_OUT:
-                // If we come here, either we timed out or both shooterReady and hiveTipped events are signaled.
-                if (!sm.isTimedout())
-                {
-                    sm.setState(State.SHOOT);
-                }
-                else if (event.isSignaled())
-                {
-                    tracer.traceInfo(moduleName, "Timed out because Hive is not tipped up.");
-                    sm.setState(State.DONE);
-                }
-                else
+                if (sm.isTimedout())
                 {
                     tracer.traceInfo(moduleName, "Timed out because Shooter is not on-target.");
                     sm.setState(State.DONE);
                 }
+                else if (taskParams.useVisionTipping && robot.vision != null &&
+                         robot.vision.isHiveTippedTriggerEnabled())
+                {
+                    sm.setState(State.WAIT_FOR_HIVE);
+                }
+                else
+                {
+                    if (taskParams.useVisionTipping)
+                    {
+                        tracer.traceWarn(moduleName, "HiveTippedTrigger is not enabled or no vision, shoot anyway.");
+                    }
+                    else
+                    {
+                        tracer.traceInfo(moduleName, "Not using HiveTippedTrigger, shoot now.");
+                    }
+                    sm.setState(State.SHOOT);
+                }
+                break;
+
+            case WAIT_FOR_HIVE:
+                if (robot.vision.isTargetHiveUp())
+                {
+                    sm.setState(State.SHOOT);
+                }
+                else if (expiredTime > 0.0 && TrcTimer.getCurrentTime() >= expiredTime)
+                {
+                    tracer.traceInfo(moduleName, "Timed out because Hive is not tipped up.");
+                    sm.setState(State.DONE);
+                }
+                // Otherwise stay in this state and check again next loop.
                 break;
 
             case SHOOT:
-                double timeout = expiredTime - TrcTimer.getCurrentTime();
-                if (timeout > 0.0)
+                double timeout = expiredTime > 0.0? expiredTime - TrcTimer.getCurrentTime(): 0.0;
+                // Shoot if there is no timeout or if timeout hasn't expired yet.
+                if (expiredTime == 0.0 || timeout > 0.0)
                 {
                     tracer.traceInfo(moduleName, "Shoot " + taskParams.ballsToShoot + " balls.");
                     Shooter.ShootAction shootAction = new Shooter.ShootAction(taskParams.ballsToShoot, timeout);
@@ -280,5 +261,4 @@ public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
                 break;
         }
     }   //runTaskState
-
 }   //class TaskAutoShoot

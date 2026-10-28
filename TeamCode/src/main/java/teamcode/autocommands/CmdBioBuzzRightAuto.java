@@ -172,7 +172,7 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
                         // No need for TipVision when scoring the preload, just shoot.
                         robot.autoShootTask.autoShoot(
                             null, event, RobotParams.Game.AUTO_BALLS_TO_SHOOT, RobotParams.Game.AUTO_SHOOT_TIMEOUT,
-                            true, false);
+                            false);
                         // Shooter will be empty after we shoot.
                         shooterIsEmpty = true;
                         sm.waitForEvents(State.PICKUP_GARDEN, event);
@@ -234,7 +234,7 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
                     {
                         robot.autoShootTask.autoShoot(
                             null, event, RobotParams.Game.AUTO_BALLS_TO_SHOOT, RobotParams.Game.AUTO_SHOOT_TIMEOUT,
-                            true, false);
+                            false);
                         // After we shot the garden pollens, shooter will be empty.
                         shooterIsEmpty = true;
                         sm.waitForEvents(State.DRIVE_TO_LEFT_SIDE, event);
@@ -278,7 +278,7 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
                     {
                         robot.autoShootTask.autoShoot(
                             null, event, RobotParams.Game.AUTO_BALLS_TO_SHOOT, RobotParams.Game.AUTO_SHOOT_TIMEOUT,
-                            true, autoChoices.useTipVision);
+                            autoChoices.useTipVision);
                         shooterIsEmpty = true;
                         sm.waitForEvents(nextState, event);
                     }
@@ -357,7 +357,7 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
                     {
                         robot.autoShootTask.autoShoot(
                             null, event, RobotParams.Game.AUTO_BALLS_TO_SHOOT, RobotParams.Game.AUTO_SHOOT_TIMEOUT,
-                            true, autoChoices.useTipVision);
+                            autoChoices.useTipVision);
                         shooterIsEmpty = true;
                         sm.waitForEvents(State.GO_TO_PARK, event);
                     }
@@ -372,7 +372,7 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
                     {
                         robot.autoShootTask.autoShoot(
                             null, event, RobotParams.Game.AUTO_BALLS_TO_SHOOT, RobotParams.Game.AUTO_SHOOT_TIMEOUT,
-                            true, autoChoices.useTipVision);
+                            autoChoices.useTipVision);
                         shooterIsEmpty = true;
                         sm.waitForEvents(State.DRIVE_TO_PARK_SIDE, event);
                     }

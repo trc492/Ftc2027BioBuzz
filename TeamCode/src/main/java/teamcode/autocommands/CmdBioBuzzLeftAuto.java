@@ -156,7 +156,7 @@ public class CmdBioBuzzLeftAuto implements TrcRobot.RobotCommand
                         // No need for TipVision when scoring the preload, just shoot.
                         robot.autoShootTask.autoShoot(
                             null, event, RobotParams.Game.AUTO_BALLS_TO_SHOOT, RobotParams.Game.AUTO_SHOOT_TIMEOUT,
-                            true, false);
+                            false);
                         sm.waitForEvents(State.PICKUP_LEFT_FLOWER, event);
                     }
                     else
@@ -201,7 +201,7 @@ public class CmdBioBuzzLeftAuto implements TrcRobot.RobotCommand
                     {
                         robot.autoShootTask.autoShoot(
                             null, event, RobotParams.Game.AUTO_BALLS_TO_SHOOT, RobotParams.Game.AUTO_SHOOT_TIMEOUT,
-                            true, autoChoices.useTipVision);
+                            autoChoices.useTipVision);
                         sm.waitForEvents(State.PICKUP_MIDDLE_FLOWER, event);
                     }
                     else
@@ -252,7 +252,7 @@ public class CmdBioBuzzLeftAuto implements TrcRobot.RobotCommand
                     {
                         robot.autoShootTask.autoShoot(
                             null, event, RobotParams.Game.AUTO_BALLS_TO_SHOOT, RobotParams.Game.AUTO_SHOOT_TIMEOUT,
-                            true, autoChoices.useTipVision);
+                            autoChoices.useTipVision);
                         sm.waitForEvents(State.DRIVE_TO_PARK_SIDE, event);
                     }
                     else

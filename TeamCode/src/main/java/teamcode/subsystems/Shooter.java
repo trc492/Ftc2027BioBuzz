@@ -610,6 +610,17 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     }   //shootTimedout
 
     /**
+     * This method cancels the shoot action in progress if any. It does not change Target Tracking.
+     */
+    public void cancelShootAction()
+    {
+        if (shootAction != null)
+        {
+            velTriggerCallback(null, true);
+        }
+    }   //cancelShootAction
+
+    /**
      * This method computes the camera pose on the robot given the turret heading.
      *
      * @param turretAngleDeg specifies the turret heading in degrees.
@@ -755,9 +766,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                 }
                 else
                 {
-                    boolean useVision = context != null && (Boolean) context;
-
-                    robot.autoShootTask.autoShoot(instanceName, null, 4, 0.0, true, true);
+                    robot.autoShootTask.autoShoot(instanceName, null, 4, 3.0, true);
                     shooter.tracer.traceInfo(instanceName, ">>>>> Auto Shoot");
                 }
                 break;
