@@ -244,11 +244,11 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     };
 
     public static final TrcLookupTable shootParamsTable = new TrcLookupTable()
-        //        name,                 distance,   region,             ShooterVel(rps)
-        .addEntry(null,                 24.0,       regions[0],         36.0, 6.0, 1.0)
-        .addEntry(null,                 36.0,       regions[0],         36.0, 6.0, 1.0)
-        .addEntry(null,                 48.0,       regions[0],         36.0, 6.0, 1.0)
-        .addEntry(null,                 60.0,       regions[0],         36.0, 6.0, 1.0);
+        //        name,                 distance,   region,             ShooterVel(RPM)
+        .addEntry(null,                 24.0,       regions[0],         2200.0, 6.0, 1.0)
+        .addEntry(null,                 36.0,       regions[0],         2200.0, 6.0, 1.0)
+        .addEntry(null,                 48.0,       regions[0],         2200.0, 6.0, 1.0)
+        .addEntry(null,                 60.0,       regions[0],         2200.0, 6.0, 1.0);
 
     private final Robot robot;
     private final FtcDashboard dashboard;

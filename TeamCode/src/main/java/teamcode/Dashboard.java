@@ -26,6 +26,7 @@ import com.acmerobotics.dashboard.config.Config;
 
 import teamcode.subsystems.DriveBase;
 import teamcode.subsystems.Intake;
+import teamcode.subsystems.Shooter;
 import trclib.controller.TrcPidController;
 import trclib.dataprocessor.TrcLookupTable;
 import trclib.drivebase.TrcDriveBase;
@@ -94,7 +95,7 @@ public class Dashboard
     public static class TuneShootTable
     {
         public static double targetDistance = 0.0;
-        public static double shootMotor1Velocity = 2000.0;  // in RPM
+        public static double shootMotor1Velocity = Shooter.ShootMotorParams.DEF_VEL;  // in RPM
         public static double panAngle = 0.0;                // in degrees
         public static double tiltAngle = 26.0;              // in degrees
     }   //class TuneShootTable
