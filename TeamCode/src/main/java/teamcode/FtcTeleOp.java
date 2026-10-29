@@ -200,7 +200,8 @@ public class FtcTeleOp extends FtcOpMode
                     if (robot.shooterSubsystem != null)
                     {
                         robot.shooterSubsystem.subsystemControl(
-                            operatorAltFunc, operatorGamepad.getLeftStickY(true),
+                            operatorAltFunc,
+                            operatorGamepad.getLeftStickY(true),
                             operatorGamepad.getRightStickX(true));
                     }
                 }
