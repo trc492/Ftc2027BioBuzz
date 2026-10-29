@@ -145,7 +145,8 @@ public class VisionLocalizer
                     trcVisionLocalizer.getLocalizedPose(visionTimestampSec, visionPose, robotPose):
                     visionPose;
 
-            robot.robotBase.driveBase.setFieldPosition(localizedPose);
+            robot.robotBase.driveBase.setFieldPosition(
+                robot.shooterSubsystem.adjustRobotFieldPosition(localizedPose));
             if (localizationMode == LocalizationMode.OneShot)
             {
                 robot.globalTracer.traceInfo(
