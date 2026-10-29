@@ -101,7 +101,7 @@ public class DriveBase extends TrcSubsystem<DriveBase.Action>
         public BioBuzzRobotInfo()
         {
             this.setBaseParams(baseParams)
-                .setRobotInfo(ROBOT_LENGTH, ROBOT_WIDTH, 384.0*TrcUtil.INCHES_PER_MM, 312.0*TrcUtil.INCHES_PER_MM)
+                .setRobotInfo(ROBOT_WIDTH, ROBOT_LENGTH, 384.0*TrcUtil.INCHES_PER_MM, 312.0*TrcUtil.INCHES_PER_MM)
                 .setDriveMotorInfo(
                     FtcMotorActuator.MotorType.DcMotor,
                     new String[] {"flDriveMotor", "frDriveMotor", "blDriveMotor", "brDriveMotor"},
@@ -155,7 +155,7 @@ public class DriveBase extends TrcSubsystem<DriveBase.Action>
         public DecodeRobotInfo()
         {
             this.setBaseParams(baseParams)
-                .setRobotInfo(ROBOT_LENGTH, ROBOT_WIDTH, 336.0*TrcUtil.INCHES_PER_MM, 336.0*TrcUtil.INCHES_PER_MM)
+                .setRobotInfo(ROBOT_WIDTH, ROBOT_LENGTH, 336.0*TrcUtil.INCHES_PER_MM, 336.0*TrcUtil.INCHES_PER_MM)
                 .setDriveMotorInfo(
                     FtcMotorActuator.MotorType.DcMotor,
                     new String[] {"flDriveMotor", "frDriveMotor", "blDriveMotor", "brDriveMotor"},
