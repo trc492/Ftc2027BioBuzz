@@ -95,7 +95,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final double MAX_VEL                      = 3000.0;   // in RPM
         public static final double MIN_VEL_INC                  = 1.0;      // in RPM
         public static final double MAX_VEL_INC                  = 1000.0;   // in RPM
-        public static final double DEF_VEL                      = 1500.0;   // in RPM
+        public static final double DEF_VEL                      = 2200.0;   // in RPM
         public static final double DEF_VEL_INC                  = 100.0;    // in RPM
         public static final double VEL_TRIGGER_THRESHOLD        = 350.0;    // in RPM
         public static final double VEL_TRIGGER_SETTLING         = 0.01;     // in seconds
@@ -115,12 +115,12 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final boolean ENCODER_INVERTED            = MOTOR1_INVERTED;
         public static final boolean ENCODER_WRAPPED             = true;
 
-        public static final double PID_KP                       = 0.01;
-        public static final double PID_KI                       = 0.1;
-        public static final double PID_KD                       = 0.0008;
+        public static final double PID_KP                       = 0.007;
+        public static final double PID_KI                       = 0.0;
+        public static final double PID_KD                       = 0.0;
         public static final double PID_KF                       = 0.0;
-        public static final double PID_IZONE                    = 3.0;
-        public static final double PID_TOLERANCE                = 2.0;
+        public static final double PID_IZONE                    = 0.0;
+        public static final double PID_TOLERANCE                = 1.0;
         public static final boolean USE_SOFTWARE_PID            = true;
         public static final TrcMotor.PidParams motorPidParams   =
             new TrcMotor.PidParams()
@@ -137,7 +137,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final double[] posPresets                 =
             {MIN_POS, -45.0, 0.0, 45.0, 90.0, 135.0, 180.0, 225.0, MAX_POS};
 
-        public static final double POWER_LIMIT                  = 0.5;
+        public static final double POWER_LIMIT                  = 0.3;
         public static final double ZERO_CAL_POWER               = -0.2;
 //        public static final double STALL_MIN_POWER              = Math.abs(ZERO_CAL_POWER);
 //        public static final double STALL_TOLERANCE              = 0.1;
@@ -240,15 +240,15 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
 
     private static final TrcLookupTable.Region[] regions =
     {
-        new TrcLookupTable.Region(02.0, new double[][] {null})
+        new TrcLookupTable.Region(02.0, new double[][] {null, null, null})
     };
 
     public static final TrcLookupTable shootParamsTable = new TrcLookupTable()
         //        name,                 distance,   region,             ShooterVel(rps)
-        .addEntry(null,                 10.0,       regions[0],         60.0)
-        .addEntry(null,                 20.0,       regions[0],         70.0)
-        .addEntry(null,                 30.0,       regions[0],         80.0)
-        .addEntry(null,                 40.0,       regions[0],         90.0);
+        .addEntry(null,                 24.0,       regions[0],         36.0, 6.0, 1.0)
+        .addEntry(null,                 36.0,       regions[0],         36.0, 6.0, 1.0)
+        .addEntry(null,                 48.0,       regions[0],         36.0, 6.0, 1.0)
+        .addEntry(null,                 60.0,       regions[0],         36.0, 6.0, 1.0);
 
     private final Robot robot;
     private final FtcDashboard dashboard;
@@ -806,8 +806,11 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                 else
                 {
                     robot.shooter.aimShooter(
-                        instanceName, robot.shooterSubsystem.shootMotorVelocity.getValue(), 0.0, null, null, null,
+                        instanceName, Dashboard.TuneShootTable.shootMotor1Velocity, 0.0, null, null, null,
                         0.0, robot.shooterSubsystem::shoot, null, Shooter.ShootMotorParams.OFF_DELAY);
+//                    robot.shooter.aimShooter(
+//                        instanceName, robot.shooterSubsystem.shootMotorVelocity.getValue(), 0.0, null, null, null,
+//                        0.0, robot.shooterSubsystem::shoot, null, Shooter.ShootMotorParams.OFF_DELAY);
                     shooter.tracer.traceInfo(instanceName, ">>>>> Manual Shoot");
                 }
                 break;
