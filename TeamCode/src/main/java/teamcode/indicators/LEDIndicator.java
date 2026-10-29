@@ -196,17 +196,17 @@ public class LEDIndicator
     {
         if (statusIndicator != null)
         {
-            statusIndicator.reset();
+            statusIndicator.resetAllPatternStates();
         }
 
         if (intakeIndicator != null)
         {
-            intakeIndicator.reset();
+            intakeIndicator.resetAllPatternStates();
         }
 
         if (shooterIndicator != null)
         {
-            shooterIndicator.reset();
+            shooterIndicator.resetAllPatternStates();
         }
     }   //reset
 
