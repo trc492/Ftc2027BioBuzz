@@ -129,7 +129,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
 
         public static final double DEG_PER_COUNT                = 360.0;
         public static final double POS_OFFSET                   = -90.0;
-        public static final double ENC_ZERO_OFFSET              = 0.254545;
+        public static final double ENC_ZERO_OFFSET              = 0.229545; //0.254545;
         public static final double MIN_POS                      = -80.0;
         public static final double MAX_POS                      = 270.0;
         public static final double FRONT_POS                    = 0.0;
@@ -669,7 +669,6 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
 
             TrcPose2D camPoseOnRobot = getRobotToCamPose(turretAngleDeg);
             robotFieldPose = camFieldPose.addRelativePose(camPoseOnRobot.inverse());
-            robotFieldPose.angle = camFieldPose.angle - turretAngleDeg;
             shooter.tracer.traceDebug(
                 instanceName, "turretAngle=%f, camFieldPose=%s, camPoseOnRobot=%s, robotFieldPose=%s",
                 turretAngleDeg, camFieldPose, camPoseOnRobot, robotFieldPose);

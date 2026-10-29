@@ -119,6 +119,7 @@ public class VisionLocalizer
                 visionId = aprilTagInfo.label;
                 visionPose = aprilTagInfo.getRobotPose();
                 visionTimestampSec = aprilTagInfo.timestampSec;
+                tracer.traceDebug(moduleName, "ClusterInfo: " + aprilTagInfo);
             }
         }
         else
@@ -144,15 +145,16 @@ public class VisionLocalizer
                 Math.hypot(robotVel.x, robotVel.y) > 0.01 || Math.abs(robotVel.angle) > 1.0?
                     trcVisionLocalizer.getLocalizedPose(visionTimestampSec, visionPose, robotPose):
                     visionPose;
+            TrcPose2D adjustedLocalizedPose = robot.shooterSubsystem.adjustRobotFieldPosition(localizedPose);
 
-            robot.robotBase.driveBase.setFieldPosition(
-                robot.shooterSubsystem.adjustRobotFieldPosition(localizedPose));
+            robot.robotBase.driveBase.setFieldPosition(adjustedLocalizedPose);
             if (localizationMode == LocalizationMode.OneShot)
             {
                 robot.globalTracer.traceInfo(
                     moduleName,
-                    "VisionLocalize: currTime=%.3f, localize %s->%s, VisionPose[%s](time=%.3f, pose=%s)",
-                    currTimestampSec, robotPose, localizedPose, visionId, visionTimestampSec, visionPose);
+                    "VisionLocalize: currTime=%.3f, localize %s->%s->%s, VisionPose[%s](time=%.3f, pose=%s)",
+                    currTimestampSec, robotPose, localizedPose, adjustedLocalizedPose, visionId, visionTimestampSec,
+                    visionPose);
             }
             return true;
         }
