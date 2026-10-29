@@ -33,6 +33,7 @@ import teamcode.indicators.RumbleIndicator;
 import teamcode.subsystems.DriveBase;
 import teamcode.subsystems.Intake;
 import teamcode.subsystems.Shooter;
+import teamcode.vision.VisionLocalizer;
 import trclib.robotcore.TrcDbgTrace;
 import trclib.robotcore.TrcRobot;
 import trclib.timer.TrcTimer;
@@ -83,6 +84,7 @@ public class FtcTeleOp extends FtcOpMode
         driverGamepad = new FtcGamepad("DriverGamepad", gamepad1);
         driverGamepad.setLeftStickInverted(false, true);
         driverGamepad.setRightStickInverted(false, true);
+        driverGamepad.setTriggerThresholds(TRIGGER_THRESHOLD, TRIGGER_THRESHOLD);
 
         operatorGamepad = new FtcGamepad("OperatorGamepad", gamepad2);
         operatorGamepad.setLeftStickInverted(false, true);
@@ -195,18 +197,6 @@ public class FtcTeleOp extends FtcOpMode
                 if (RobotParams.Preferences.useSubsystems)
                 {
                     // Analog control of subsystems.
-                    // Left trigger: intake, right trigger: shoot (manual if AltFunc).
-                    if (robot.intakeSubsystem != null)
-                    {
-                        robot.intakeSubsystem.subsystemAction(
-                            Intake.Action.SetManualIntake, driverGamepad.getLeftTrigger() > TRIGGER_THRESHOLD);
-                    }
-                    if (robot.shooterSubsystem != null)
-                    {
-                        robot.shooterSubsystem.subsystemAction(
-                            driverAltFunc? Shooter.Action.SetManualShoot: Shooter.Action.SetAutoShoot,
-                            driverGamepad.getRightTrigger() > TRIGGER_THRESHOLD);
-                    }
                     if (robot.shooterSubsystem != null)
                     {
                         robot.shooterSubsystem.subsystemControl(
@@ -303,6 +293,21 @@ public class FtcTeleOp extends FtcOpMode
                 setDriveSpeedMode(pressed, driverAltFunc);
                 break;
 
+            case LeftTriggerButton:
+                if (robot.intakeSubsystem != null)
+                {
+                    robot.intakeSubsystem.subsystemAction(Intake.Action.SetManualIntake, pressed);
+                }
+                break;
+
+            case RightTriggerButton:
+                if (robot.shooterSubsystem != null)
+                {
+                    robot.shooterSubsystem.subsystemAction(
+                        driverAltFunc? Shooter.Action.SetManualShoot: Shooter.Action.SetAutoShoot, pressed);
+                }
+                break;
+
             case DpadUp:
                 // This is for testing/tuning Shooter subsystem, replace this code for competition control.
                 if (robot.shooterSubsystem != null)
@@ -352,11 +357,14 @@ public class FtcTeleOp extends FtcOpMode
                 {
                     if (!driverAltFunc)
                     {
-                        zeroCalibrate();
+                        if (robot.visionLocalizer != null)
+                        {
+                            robot.visionLocalizer.setLocalizationMode(VisionLocalizer.LocalizationMode.OneShot);
+                        }
                     }
                     else
                     {
-                        resetSwerveSteering();
+                        zeroCalibrate();
                     }
                 }
                 break;
