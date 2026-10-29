@@ -77,7 +77,6 @@ public class Intake extends TrcSubsystem<Intake.Action>
     private final FtcDashboard dashboard;
     private final TrcRollerIntake intake;
     private final TrcServo deployer;
-    private boolean deployed = false;
     private boolean manualIntakeOn = false;
 
     /**
@@ -127,9 +126,8 @@ public class Intake extends TrcSubsystem<Intake.Action>
      */
     public void deploy()
     {
-        if (deployer != null && !deployed)
+        if (deployer != null && !isDeployed())
         {
-            deployed = true;
             deployer.setPosition(Dashboard.SubsystemIntake.deployPos);
             intake.tracer.traceInfo(instanceName, ">>>>> Deploy Intake.");
         }
@@ -142,7 +140,7 @@ public class Intake extends TrcSubsystem<Intake.Action>
      */
     public boolean isDeployed()
     {
-        return deployer != null && deployed;
+        return deployer != null && deployer.getPosition() == Dashboard.SubsystemIntake.deployPos;
     }   //isDeployed
 
     //
@@ -303,7 +301,7 @@ public class Intake extends TrcSubsystem<Intake.Action>
         {
             dashboard.displayPrintf(
                 lineNum++, "%s: power=%.3f, current=%.3f, deployed=%s",
-                SUBSYSTEM_NAME, intake.getPower(), intake.getCurrent(), deployed);
+                SUBSYSTEM_NAME, intake.getPower(), intake.getCurrent(), isDeployed());
         }
 
         return lineNum;

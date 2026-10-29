@@ -129,7 +129,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
 
         public static final double DEG_PER_COUNT                = 360.0;
         public static final double POS_OFFSET                   = -90.0;
-        public static final double ENC_ZERO_OFFSET              = 0.254545;    //0.156061;
+        public static final double ENC_ZERO_OFFSET              = 0.254545;
         public static final double MIN_POS                      = -80.0;
         public static final double MAX_POS                      = 270.0;
         public static final double FRONT_POS                    = 0.0;
@@ -537,12 +537,13 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         if (transfer != null)
         {
             shootAction = (ShootAction) context;
-            if (shootAction != null)
+            if (shootAction == null)
             {
-                shootAction.owner = owner;
-                shootAction.completionEvent = completionEvent;
-                shooter.tracer.traceInfo(instanceName, "shootAction" + shootAction);
+                shootAction = new ShootAction(1, 3.0);
             }
+            shootAction.owner = owner;
+            shootAction.completionEvent = completionEvent;
+            shooter.tracer.traceInfo(instanceName, "shootAction" + shootAction);
 
             double flywheelRPM = shooter.getShootMotor1RPM();
             shootVelTrigger.setTrigger(
@@ -550,7 +551,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                 flywheelRPM + ShootMotorParams.VEL_TRIGGER_THRESHOLD,
                 ShootMotorParams.VEL_TRIGGER_SETTLING);
             shootVelTrigger.enableTrigger(TrcTrigger.TriggerMode.OnInactive, this::velTriggerCallback);
-            if (shootAction != null && shootAction.timeout > 0.0)
+            if (shootAction.timeout > 0.0)
             {
                 shootTimer.set(shootAction.timeout, this::shootTimedout);
             }
