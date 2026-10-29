@@ -222,6 +222,13 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                    ",ballsToShoot=" + ballsToShoot +
                    ",timeout=" + timeout + ")";
         }   //toString
+
+        @NonNull
+        @Override
+        public ShootAction clone()
+        {
+            return new ShootAction(this.ballsToShoot, this.timeout);
+        }   //clone
     }   //class ShootAction
 
     public enum Action
@@ -258,6 +265,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     private final TrcMotor transfer;
     private final TrcTimer shootTimer;
 
+    private final ShootAction defShootAction = new ShootAction(1, 3.0);
     private ShootAction shootAction = null;
 
     private String tuneSubsystemName = null;
@@ -336,12 +344,6 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             motor.setPositionSensorScaleAndOffset(
                 PanMotorParams.DEG_PER_COUNT, PanMotorParams.POS_OFFSET, PanMotorParams.ENC_ZERO_OFFSET);
             motor.setPositionPidParameters(PanMotorParams.motorPidParams, null);
-            // TODO: Decide if we have limit switch or not.
-            // There is no lower limit switch, enable stall detection for zero calibration and soft limits for
-            // protection.
-//            motor.setStallProtection(
-//                PanMotorParams.STALL_MIN_POWER, PanMotorParams.STALL_TOLERANCE, PanMotorParams.STALL_TIMEOUT,
-//                PanMotorParams.STALL_RESET_TIMEOUT);
             motor.setSoftPositionLimits(PanMotorParams.MIN_POS, PanMotorParams.MAX_POS, false);
         }
 
@@ -433,8 +435,6 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                     Math.hypot(targetPose.x, targetPose.y), Dashboard.SubsystemShooter.interpolation);
             // Do robot motion compensation if enabled (aka SOTM).
             if (Dashboard.SubsystemShooter.useSOTM)
-            // CodeReview: TODO: Why do I need autoShootTask???
-//                robot.autoShootTask != null && robot.autoShootTask.isActive())
             {
                 // Compensate for robot motion.
                 TrcShooter.TargetInfo targetInfo = shooter.compensateRobotMotion(
@@ -457,13 +457,6 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             double panAngle = Math.toDegrees(Math.atan2(targetPose.x, targetPose.y));
             double targetPanAngle = shooter.adjustPanAngleToAvoidCrossover(
                 panAngle, PanMotorParams.MIN_POS, PanMotorParams.MAX_POS);
-//            // TODO: Why do I need autoShootTask???
-//            if (robot.autoShootTask != null && robot.autoShootTask.isActive() &&
-//                Math.abs(panAngle - targetPanAngle) > 180.0)
-//            {
-//                shooter.tracer.traceInfo(instanceName, "Wrapping around hard stop, stop AutoShoot.");
-//                robot.autoShootTask.cancel();
-//            }
 
             aimInfo = new TrcShooter.AimInfo(shootParams.outputs[0], null, targetPanAngle, shootParams.outputs[1]);
             shooter.tracer.traceDebug(
@@ -525,7 +518,8 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
      *
      * @param owner specifies the owner that acquired the subsystem ownerships.
      * @param completionEvent specifies the event to signal when shooting is done, can be null.
-     * @param context specifies the context object passed to the ShootOp method.
+     * @param context specifies ShootAction passed to the ShootOp method, can be null if not provided in which case
+     *                the default ShootAction is used.
      */
     public void shoot(String owner, TrcEvent completionEvent, Object context)
     {
@@ -539,7 +533,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             shootAction = (ShootAction) context;
             if (shootAction == null)
             {
-                shootAction = new ShootAction(1, 3.0);
+                shootAction = defShootAction.clone();
             }
             shootAction.owner = owner;
             shootAction.completionEvent = completionEvent;
