@@ -736,8 +736,26 @@ public class FtcTest extends FtcTeleOp
                 }
                 break;
 
-            case B:
             case X:
+                if (testChoices.test == Test.SubsystemsTest && robot.intakeSubsystem != null)
+                {
+                    // Toggle the intake deployer between stow and deploy positions.
+                    if (pressed)
+                    {
+                        if (robot.intakeSubsystem.isDeployed())
+                        {
+                            robot.intakeSubsystem.stow();
+                        }
+                        else
+                        {
+                            robot.intakeSubsystem.deploy();
+                        }
+                    }
+                    passToTeleOp = false;
+                }
+                break;
+
+            case B:
             case Y:
             case LeftBumper:
             case RightBumper:

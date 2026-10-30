@@ -73,6 +73,7 @@ public class Dashboard
     @Config
     public static class SubsystemIntake
     {
+        public static double stowPos = Intake.Params.DEPLOYER_STOW_POS;
         public static double deployPos = Intake.Params.DEPLOYER_DEPLOY_POS;
     }   //class SubsystemIntake
 

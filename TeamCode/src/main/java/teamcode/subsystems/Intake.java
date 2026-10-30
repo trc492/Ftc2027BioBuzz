@@ -55,7 +55,7 @@ public class Intake extends TrcSubsystem<Intake.Action>
 
         public static final String DEPLOYER_SERVO_NAME          = SUBSYSTEM_NAME + ".Deployer";
         public static final boolean DEPLOYER_SERVO_INVERTED     = true;
-        // public static final double DEPLOYER_STOW_POS            = 0.37;
+        public static final double DEPLOYER_STOW_POS            = 0.37;
         public static final double DEPLOYER_DEPLOY_POS          = 0.45;
 
         public static final double INTAKE_POWER                 = 1.0;  // Intake forward
@@ -133,6 +133,18 @@ public class Intake extends TrcSubsystem<Intake.Action>
             intake.tracer.traceInfo(instanceName, ">>>>> Deploy Intake.");
         }
     }   //deploy
+
+    /**
+     * This method stows the intake to the stow position.
+     */
+    public void stow()
+    {
+        if (deployer != null)
+        {
+            deployer.setPosition(Dashboard.SubsystemIntake.stowPos);
+            intake.tracer.traceInfo(instanceName, ">>>>> Stow Intake.");
+        }
+    }   //stow
 
     /**
      * This method returns whether the intake has been deployed.
