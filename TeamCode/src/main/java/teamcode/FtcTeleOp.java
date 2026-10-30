@@ -411,7 +411,14 @@ public class FtcTeleOp extends FtcOpMode
             case A:
                 if (pressed && robot.intakeSubsystem != null)
                 {
-                    robot.intakeSubsystem.subsystemAction(Intake.Action.ToggleManualIntake, null);
+                    if (operatorAltFunc)
+                    {
+                        robot.intakeSubsystem.subsystemAction(Intake.Action.ToggleManualEject, null);
+                    }
+                    else
+                    {
+                        robot.intakeSubsystem.subsystemAction(Intake.Action.ToggleManualIntake, null);
+                    }
                 }
                 break;
 

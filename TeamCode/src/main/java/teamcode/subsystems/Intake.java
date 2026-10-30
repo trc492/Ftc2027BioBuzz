@@ -69,6 +69,7 @@ public class Intake extends TrcSubsystem<Intake.Action>
     {
         ToggleAutoPickup,
         ToggleManualIntake,
+        ToggleManualEject,
         SetManualIntake,
         DeployIntake
     }   //enum Action
@@ -233,6 +234,19 @@ public class Intake extends TrcSubsystem<Intake.Action>
                 {
                     intake.cancel();
                     intake.tracer.traceInfo(instanceName, ">>>>> Cancel Manual Intake.");
+                }
+                break;
+
+            case ToggleManualEject:
+                if (intake.getPower() == 0.0)
+                {
+                    intake.setPower(Params.EJECT_POWER);
+                    intake.tracer.traceInfo(instanceName, ">>>>> Manual Eject.");
+                }
+                else
+                {
+                    intake.cancel();
+                    intake.tracer.traceInfo(instanceName, ">>>>> Cancel Manual Eject.");
                 }
                 break;
 

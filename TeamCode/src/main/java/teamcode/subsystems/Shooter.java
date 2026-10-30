@@ -197,7 +197,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final boolean MOTOR_BRAKE_ENABLED         = true;
         public static final String MOTOR_NAME                   = SUBSYSTEM_NAME + ".TransferMotor";
         public static final boolean MOTOR_INVERTED              = true;
-        public static final double TRANSFER_POWER               = 1.0;
+        public static final double TRANSFER_POWER               = 0.7;
     }   //class TransferParams
 
     public static class ShootAction
@@ -952,8 +952,8 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
 
             motor = shooter.getShootMotor1();
             dashboard.displayPrintf(
-                lineNum++, "%sMotor1: power=%.3f, current=%.3f, vel=%.3f, target=%.3f",
-                SUBSYSTEM_NAME, motor.getPower(), motor.getCurrent(),
+                lineNum++, "%sMotor1: power=%.3f, current=%.3f/%.3f, vel=%.3f, target=%.3f",
+                SUBSYSTEM_NAME, motor.getPower(), motor.getCurrent(), motor.getFollower(0).getCurrent(),
                 shooter.getShootMotor1RPM(), shooter.getShootMotor1TargetRPM());
 
             motor = shooter.getPanMotor();
