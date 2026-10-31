@@ -368,6 +368,14 @@ public class FtcTest extends FtcTeleOp
                 }
                 break;
 
+            case TuneShootTable:
+                // Tracking would override the Dashboard values.
+                if (robot.shooterSubsystem != null)
+                {
+                    robot.shooterSubsystem.disableTargetTracking();
+                }
+                break;
+
             case SwerveCalibration:
                 if (robot.robotBase != null && robot.robotBase instanceof FtcSwerveBase)
                 {
@@ -702,7 +710,8 @@ public class FtcTest extends FtcTeleOp
                 {
                     if (pressed)
                     {
-                        if (robot.shooter.isActive())
+                        // isActive goes false once aimed, so use the flywheel target to check if spun up.
+                        if (robot.shooter.getShootMotor1TargetRPM() > 0.0)
                         {
                             if (robot.shooter.shootMotor1.isVelocityOnTarget())
                             {
@@ -717,8 +726,7 @@ public class FtcTest extends FtcTeleOp
                         else
                         {
                             AimInfo aimInfo = new AimInfo(
-                                Dashboard.TuneShootTable.shootMotor1Velocity, null,
-                                robot.shooter.panMotor != null? Dashboard.TuneShootTable.panAngle: null,
+                                Dashboard.TuneShootTable.shootMotor1Velocity, null, null,
                                 robot.shooter.tiltMotor != null? Dashboard.TuneShootTable.tiltAngle: null);
                             robot.shooter.aimShooter(moduleName, aimInfo);
                             robot.globalTracer.traceInfo(
@@ -1014,11 +1022,9 @@ public class FtcTest extends FtcTeleOp
                         {
                             if (!driverAltFunc)
                             {
-                                // Update shooter velocity, pan, tilt and start it up to aim.
+                                // Update shooter velocity and tilt and start it up to aim.
                                 AimInfo aimInfo = new AimInfo(
-                                    Dashboard.TuneShootTable.shootMotor1Velocity, null,
-                                    robot.shooter.panMotor != null?
-                                        Dashboard.TuneShootTable.panAngle: null,
+                                    Dashboard.TuneShootTable.shootMotor1Velocity, null, null,
                                     robot.shooter.tiltMotor != null?
                                         Dashboard.TuneShootTable.tiltAngle: null);
                                 robot.shooter.aimShooter(moduleName, aimInfo);
@@ -1026,6 +1032,7 @@ public class FtcTest extends FtcTeleOp
                             else
                             {
                                 // Shutdown shooter.
+                                robot.shooterSubsystem.cancelShootAction();
                                 robot.shooter.cancel(moduleName);
                             }
                         }

@@ -164,12 +164,12 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final boolean ENCODER_INVERTED            = MOTOR_INVERTED;
         public static final boolean ENCODER_WRAPPED             = true;
 
-        public static final double PID_KP                       = 0.05;
+        public static final double PID_KP                       = 0.06;
         public static final double PID_KI                       = 0.0;
         public static final double PID_KD                       = 0.0;
         public static final double PID_KF                       = 0.0;
         public static final double PID_IZONE                    = 0.0;
-        public static final double PID_TOLERANCE                = 1.0;
+        public static final double PID_TOLERANCE                = 0.5;
         public static final boolean USE_SOFTWARE_PID            = true;
         public static final TrcMotor.PidParams motorPidParams   =
             new TrcMotor.PidParams()
@@ -247,15 +247,24 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
 
     private static final TrcLookupTable.Region[] regions =
     {
-        new TrcLookupTable.Region(02.0, new double[][] {null, null, null})
+        new TrcLookupTable.Region(5.0, new double[][] {null, null, null}),
+        new TrcLookupTable.Region(10.0, new double[][] {null, null, null}),
+        new TrcLookupTable.Region(12.0, new double[][] {null, null, null}),
+        new TrcLookupTable.Region(13.0, new double[][] {null, null, null}),
+        new TrcLookupTable.Region(14.0, new double[][] {null, null, null}),
+        new TrcLookupTable.Region(15.0, new double[][] {null, null, null}),
+        new TrcLookupTable.Region(17.0, new double[][] {null, null, null})
     };
 
     public static final TrcLookupTable shootParamsTable = new TrcLookupTable()
         //        name,                 distance,   region,             ShooterVel(RPM), TiltAngle, ToF
-        .addEntry(null,                 24.0,       regions[0],         2200.0, 6.0, 1.0)
-        .addEntry(null,                 36.0,       regions[0],         2200.0, 6.0, 1.0)
-        .addEntry(null,                 48.0,       regions[0],         2200.0, 6.0, 1.0)
-        .addEntry(null,                 60.0,       regions[0],         2200.0, 6.0, 1.0);
+        .addEntry(null,                 18.0,       regions[0],         2000.0, 5.0, 1.0)
+        .addEntry(null,                 28.0,       regions[0],         2200.0, 10.0, 1.0)
+        .addEntry(null,                 38.5,       regions[0],         2200.0, 12.0, 1.0)
+        .addEntry(null,                 48.5,       regions[0],         2350.0, 13.0, 1.0)
+        .addEntry(null,                 55.5,       regions[0],         2350.0, 14.0, 1.0)
+        .addEntry(null,                 60.5,       regions[0],         2450.0, 15.0, 1.0)
+        .addEntry(null,                 72.5,       regions[0],         2525.0, 17.0, 1.0);
 
     private final Robot robot;
     private final FtcDashboard dashboard;
