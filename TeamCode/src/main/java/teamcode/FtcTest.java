@@ -953,9 +953,9 @@ public class FtcTest extends FtcTeleOp
                                 tuneDriveStartPoint = robot.robotBase.driveBase.getFieldPosition();
                                 tuneDriveEndPoint = tuneDriveStartPoint.addRelativePose(
                                     new TrcPose2D(
-                                        testChoices.driveXTarget*12.0,
-                                        testChoices.driveYTarget*12.0,
-                                        testChoices.turnTarget));
+                                        Dashboard.TuneDrivePid.xTarget,
+                                        Dashboard.TuneDrivePid.yTarget,
+                                        Dashboard.TuneDrivePid.turnTarget));
                             }
                             // In FTC, the PID controllers used by PurePursuit are accessible in Dashboard.
                             // So there is no need to update PurePursuit with new PID coefficients from Dashboard.

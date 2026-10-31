@@ -93,6 +93,14 @@ public class Dashboard
     }   //class TuneSubsystem
 
     @Config
+    public static class TuneDrivePid
+    {
+        public static double xTarget = 48.0;                // in inches, relative to start point
+        public static double yTarget = 0.0;                 // in inches, relative to start point
+        public static double turnTarget = 0.0;              // in degrees, relative to start heading
+    }   //class TuneDrivePid
+
+    @Config
     public static class TuneShootTable
     {
         public static double targetDistance = 0.0;
