@@ -24,6 +24,7 @@ package teamcode.autotasks;
 
 import androidx.annotation.NonNull;
 
+import teamcode.Dashboard;
 import teamcode.Robot;
 import teamcode.subsystems.Shooter;
 import trclib.robotcore.TrcAutoTask;
@@ -195,7 +196,8 @@ public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
                 }
 
                 expiredTime = taskParams.timeout > 0.0? TrcTimer.getCurrentTime() + taskParams.timeout: 0.0;
-                robot.shooter.monitorShooterReady(event, 0.0);
+                // The ready event is signaled after the aim timeout even if pan/tilt never report on-target.
+                robot.shooter.monitorShooterReady(event, Dashboard.SubsystemShooter.autoShootAimTimeout);
                 sm.waitForEvents(State.CHECK_TIMED_OUT, taskParams.timeout, event);
                 break;
 
@@ -204,6 +206,22 @@ public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
                 {
                     tracer.traceInfo(moduleName, "Timed out because Shooter is not on-target.");
                     sm.setState(State.DONE);
+                }
+                else if (!robot.shooter.shootMotor1.isVelocityOnTarget())
+                {
+                    // Aim timed out but the flywheel isn't up to speed, don't shoot. Wait for full ready instead.
+                    double remaining = expiredTime > 0.0? expiredTime - TrcTimer.getCurrentTime(): 0.0;
+                    if (expiredTime > 0.0 && remaining <= 0.0)
+                    {
+                        tracer.traceInfo(moduleName, "Timed out because Shooter is not on-target.");
+                        sm.setState(State.DONE);
+                    }
+                    else
+                    {
+                        tracer.traceInfo(moduleName, "Aim timed out but flywheel is not ready, keep waiting.");
+                        robot.shooter.monitorShooterReady(event, 0.0);
+                        sm.waitForEvents(State.CHECK_TIMED_OUT, remaining, event);
+                    }
                 }
                 else if (taskParams.useVisionTipping && robot.vision != null &&
                          robot.vision.isHiveTippedTriggerEnabled())

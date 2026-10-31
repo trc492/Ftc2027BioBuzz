@@ -73,10 +73,10 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final boolean MOTOR2_INVERTED             = MOTOR1_INVERTED;  // Same direction as motor1
 
         public static final double PID_KP                       = 0.15;
-        public static final double PID_KI                       = 0.0;
+        public static final double PID_KI                       = 0.2;
         public static final double PID_KD                       = 0.0;
         public static final double PID_KF                       = 0.021;
-        public static final double PID_IZONE                    = 0.0;
+        public static final double PID_IZONE                    = 1.0;
         public static final double PID_TOLERANCE                = 1.0;      // in RPS (60 RPM)
         public static final boolean USE_SOFTWARE_PID            = true;
         public static final TrcMotor.PidParams motorPidParams   =

@@ -76,6 +76,7 @@ public class Robot
     public FtcRobotBase robotBase;
     public FieldZoneTrigger fieldZoneTrigger;
     private static TrcPose2D endOfAutoRobotPose = null;
+    public boolean isAutoMode = false;
     // Sensors and indicators.
     public FtcRobotBattery battery;
     public LEDIndicator ledIndicator;
@@ -239,6 +240,8 @@ public class Robot
      */
     public void startMode(TrcRobot.RunMode runMode)
     {
+        // Vision localization only updates the robot's position in Auto, but also the heading in other modes.
+        isAutoMode = runMode == TrcRobot.RunMode.AUTO_MODE;
         if (robotBase != null)
         {
             if (robotBase.gyro != null)
