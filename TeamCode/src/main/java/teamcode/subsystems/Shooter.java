@@ -181,7 +181,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final double GEAR_RATIO                   = 245.0/20.0;
         public static final double ENCODER_CPR                  = 1.0;  //Axon servo analog encoder (0.0 to 1.0 range)
         public static final double DEG_PER_COUNT                = 360.0 / (ENCODER_CPR * GEAR_RATIO);
-        public static final double ENC_ZERO_OFFSET              = 0.870606;
+        public static final double ENC_ZERO_OFFSET              = 0.581212;
         public static final double POS_OFFSET                   = 0.0;
         public static final double MIN_POS                      = 0.0;
         public static final double MAX_POS                      = 17.0;
@@ -830,7 +830,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                 }
                 else
                 {
-                    robot.autoShootTask.autoShoot(instanceName, null, 4, 3.0, true);
+                    robot.autoShootTask.autoShoot(instanceName, null, 4, 4.0, false);
                     shooter.tracer.traceInfo(instanceName, ">>>>> Auto Shoot");
                 }
                 break;

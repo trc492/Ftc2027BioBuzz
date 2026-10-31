@@ -186,7 +186,7 @@ public class RobotParams
         public static final double APRILTAG_YAW_AUDIENCE        = -90.0;
         public static final double APRILTAG_YAW_SCORING         = 90.0;
         public static final double HIVE_HEIGHT_LOW_THRESHOLD    = 36.0;
-        public static final double HIVE_HEIGHT_UP_THRESHOLD     = 56.0;
+        public static final double HIVE_HEIGHT_UP_THRESHOLD     = 54.0;
 
         public static final HiveCluster redScoringCluster       =
             new HiveCluster(

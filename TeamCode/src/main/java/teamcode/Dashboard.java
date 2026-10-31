@@ -68,7 +68,7 @@ public class Dashboard
     {
         public static TrcLookupTable.Interpolation interpolation = TrcLookupTable.Interpolation.LinearInterpolation;
         public static boolean useSOTM = true;
-        public static double autoShootAimTimeout = 2.0;     // in seconds
+        public static double autoShootAimTimeout = 1.5;     // in seconds
     }   //class SubsystemShooter
 
     @Config
