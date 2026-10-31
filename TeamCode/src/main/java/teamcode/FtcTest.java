@@ -994,7 +994,7 @@ public class FtcTest extends FtcTeleOp
                             {
                                 if (robot.visionLocalizer != null)
                                 {
-                                    robot.visionLocalizer.setLocalizationMode(VisionLocalizer.LocalizationMode.OneShot);
+                                    robot.visionLocalizer.setLocalizationMode(VisionLocalizer.LocalizationMode.OneShot, true);
                                     robot.globalTracer.traceInfo(
                                         moduleName, "LocalizeRobot: robotPose= %s",
                                         robot.robotBase.driveBase.getFieldPosition());

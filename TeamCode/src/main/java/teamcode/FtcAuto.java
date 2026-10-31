@@ -409,7 +409,7 @@ public class FtcAuto extends FtcOpMode
     {
         // Set up robot start position according to auto choices.
         robot.setRobotStartPosition(autoChoices);
-        robot.subsystemsInit();
+        robot.subsystemsInit(true);
    }   //autoInit
 
     //

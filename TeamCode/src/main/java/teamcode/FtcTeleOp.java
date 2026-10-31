@@ -100,7 +100,7 @@ public class FtcTeleOp extends FtcOpMode
         turnPowerScale = Dashboard.SubsystemDrivebase.turnNormalScale;
         robot.robotDriveBase.setDriveOrientation(Dashboard.SubsystemDrivebase.driveOrientation);
 
-        robot.subsystemsInit();
+        robot.subsystemsInit(false);
     }   //robotInit
 
     //
@@ -179,6 +179,11 @@ public class FtcTeleOp extends FtcOpMode
 
         if (slowPeriodicLoop)
         {
+//            if (robot.shooter != null && robot.shooter.isTargetTrackingEnabled())
+//            {
+//                robot.shooterSubsystem.getVisionAimError();
+//            }
+
             if (controlsEnabled)
             {
                 //
@@ -360,7 +365,7 @@ public class FtcTeleOp extends FtcOpMode
                     {
                         if (robot.visionLocalizer != null)
                         {
-                            robot.visionLocalizer.setLocalizationMode(VisionLocalizer.LocalizationMode.OneShot);
+                            robot.visionLocalizer.setLocalizationMode(VisionLocalizer.LocalizationMode.OneShot, true);
                         }
                     }
                     else

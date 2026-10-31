@@ -52,6 +52,7 @@ public class VisionLocalizer
     private final TrcVisionLocalizer trcVisionLocalizer;
     private final TrcTaskMgr.TaskObject localizationTaskObj;
     private LocalizationMode localizationMode = LocalizationMode.Disabled;
+    private boolean localizePositionOnly = false;
 
     /**
      * Constructor: Create an instance of the object.
@@ -82,11 +83,13 @@ public class VisionLocalizer
      * This method sets the localization mode.
      *
      * @param localizationMode specifies the localization mode.
+     * @param positionOnly specifies true to localize robot position only (not heading), false otherwise.
      */
-    public void setLocalizationMode(LocalizationMode localizationMode)
+    public void setLocalizationMode(LocalizationMode localizationMode, boolean positionOnly)
     {
         tracer.traceInfo(moduleName, "Set Localization Mode to " + localizationMode);
         this.localizationMode = localizationMode;
+        this.localizePositionOnly = positionOnly;
         if (localizationMode == LocalizationMode.Disabled)
         {
             localizationTaskObj.unregisterTask();
@@ -146,7 +149,7 @@ public class VisionLocalizer
                     trcVisionLocalizer.getLocalizedPose(visionTimestampSec, visionPose, robotPose):
                     visionPose;
             TrcPose2D adjustedLocalizedPose = robot.shooterSubsystem.adjustRobotFieldPosition(localizedPose);
-            robot.robotBase.driveBase.setFieldPosition(adjustedLocalizedPose, robot.isAutoMode);
+            robot.robotBase.driveBase.setFieldPosition(adjustedLocalizedPose, localizePositionOnly);
             if (localizationMode == LocalizationMode.OneShot)
             {
                 robot.globalTracer.traceInfo(
@@ -175,7 +178,7 @@ public class VisionLocalizer
         if (localizeRobot() && localizationMode == LocalizationMode.OneShot)
         {
             // We are doing one-shot localization. It's done, turn it off.
-            setLocalizationMode(LocalizationMode.Disabled);
+            setLocalizationMode(LocalizationMode.Disabled, false);
         }
     }   //localizationTask
 

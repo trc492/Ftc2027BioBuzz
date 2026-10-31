@@ -28,6 +28,7 @@ import ftclib.driverio.FtcDashboard;
 import ftclib.motor.FtcMotorActuator;
 import ftclib.motor.FtcMotorActuator.MotorType;
 import ftclib.subsystem.FtcShooter;
+import ftclib.vision.FtcVisionAprilTag;
 import teamcode.Dashboard;
 import teamcode.Robot;
 import teamcode.RobotParams;
@@ -475,6 +476,40 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
 
         return aimInfo;
     }   //getAimInfo
+
+    /**
+     * This method computes the turret aiming error from the vision bearing of the target cluster. It is a diagnostic
+     * for target tracking accuracy and does not change the turret or the robot pose.
+     *
+     * @return aim error in degrees (positive means the target is to the right of where the turret points), null if
+     *         the target cluster is not visible.
+     */
+    public Double getVisionAimError()
+    {
+        Double aimError = null;
+
+        if (robot.vision != null && robot.vision.isAprilTagWebcamVisionEnabled() &&
+            robot.fieldZoneTrigger != null && robot.fieldZoneTrigger.targetHiveCluster != null)
+        {
+            FtcVisionAprilTag.TargetInfo targetInfo = robot.vision.getWebcamDetectedCluster(
+                null, robot.fieldZoneTrigger.targetHiveCluster.name, null);
+            if (targetInfo != null)
+            {
+                // Target position is relative to the camera. Shift it to the turret center so the bearing is
+                // measured along the turret's aim line.
+                TrcPose2D targetPose = targetInfo.getTargetPose();
+                aimError = Math.toDegrees(
+                    Math.atan2(targetPose.x, targetPose.y + PanMotorParams.CAM_DISTANCE_FROM_TURRET));
+                shooter.tracer.traceInfo(
+                    instanceName,
+                    "AimCheck: aimError=%.2f, panAngle=%.2f, panTarget=%s, targetPose=%s, robotPose=%s, frameTime=%.3f",
+                    aimError, shooter.getPanAngle(), shooter.getPanAngleTarget(), targetPose,
+                    robot.robotBase.driveBase.getFieldPosition(), targetInfo.timestampSec);
+            }
+        }
+
+        return aimError;
+    }   //getVisionAimError
 
     /**
      * This method returns the relative target pose from the shooter.

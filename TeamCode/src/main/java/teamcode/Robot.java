@@ -76,7 +76,6 @@ public class Robot
     public FtcRobotBase robotBase;
     public FieldZoneTrigger fieldZoneTrigger;
     private static TrcPose2D endOfAutoRobotPose = null;
-    public boolean isAutoMode = false;
     // Sensors and indicators.
     public FtcRobotBattery battery;
     public LEDIndicator ledIndicator;
@@ -197,11 +196,10 @@ public class Robot
 
     /**
      * This method called by all OpModes to initialize all subsystems way before match starts.
+     *
+     * @param inAuto specifies true if called by Autonomous, false otherwise.
      */
-    //
-    // Enable AprilTag vision for re-localization.
-    //
-    public void subsystemsInit()
+    public void subsystemsInit(boolean inAuto)
     {
        // Initialize vision for AprilTag clusters which is required by Vision Localization.
         if (vision != null)
@@ -212,7 +210,7 @@ public class Robot
         // If we don't, let's hope the robot knows where it is.
         if (visionLocalizer != null)
         {
-            visionLocalizer.setLocalizationMode(VisionLocalizer.LocalizationMode.OneShot);
+            visionLocalizer.setLocalizationMode(VisionLocalizer.LocalizationMode.OneShot, inAuto);
         }
         // Enable FieldZoneTrigger.
         if (fieldZoneTrigger != null)
@@ -240,8 +238,6 @@ public class Robot
      */
     public void startMode(TrcRobot.RunMode runMode)
     {
-        // Vision localization only updates the robot's position in Auto, but also the heading in other modes.
-        isAutoMode = runMode == TrcRobot.RunMode.AUTO_MODE;
         if (robotBase != null)
         {
             if (robotBase.gyro != null)
