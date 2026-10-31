@@ -71,6 +71,7 @@ public class Intake extends TrcSubsystem<Intake.Action>
         ToggleManualIntake,
         ToggleManualEject,
         SetManualIntake,
+        SetManualEject,
         DeployIntake
     }   //enum Action
 
@@ -79,6 +80,7 @@ public class Intake extends TrcSubsystem<Intake.Action>
     private final TrcRollerIntake intake;
     private final TrcServo deployer;
     private boolean manualIntakeOn = false;
+    private boolean manualEjectOn = false;
 
     /**
      * Constructor: Creates an instance of the object.
@@ -277,6 +279,24 @@ public class Intake extends TrcSubsystem<Intake.Action>
                         intake.cancel();
                     }
                     intake.tracer.traceInfo(instanceName, ">>>>> Manual Intake " + (enabled? "On": "Off"));
+                }
+                break;
+
+            case SetManualEject:
+                boolean ejectEnabled = context != null && (Boolean) context;
+
+                if (ejectEnabled != manualEjectOn)
+                {
+                    manualEjectOn = ejectEnabled;
+                    if (ejectEnabled)
+                    {
+                        intake.setPower(Params.EJECT_POWER);
+                    }
+                    else
+                    {
+                        intake.cancel();
+                    }
+                    intake.tracer.traceInfo(instanceName, ">>>>> Manual Eject " + (ejectEnabled? "On": "Off"));
                 }
                 break;
 

@@ -302,7 +302,17 @@ public class FtcTeleOp extends FtcOpMode
             case LeftTriggerButton:
                 if (robot.intakeSubsystem != null)
                 {
-                    robot.intakeSubsystem.subsystemAction(Intake.Action.SetManualIntake, pressed);
+                    if (pressed)
+                    {
+                        robot.intakeSubsystem.subsystemAction(
+                            driverAltFunc? Intake.Action.SetManualEject: Intake.Action.SetManualIntake, true);
+                    }
+                    else
+                    {
+                        // Release both so changing AltFunc while held can't leave the intake running.
+                        robot.intakeSubsystem.subsystemAction(Intake.Action.SetManualIntake, false);
+                        robot.intakeSubsystem.subsystemAction(Intake.Action.SetManualEject, false);
+                    }
                 }
                 break;
 
