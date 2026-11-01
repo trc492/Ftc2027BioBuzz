@@ -407,9 +407,9 @@ public class FtcAuto extends FtcOpMode
      */
     private void autoInit()
     {
-        // Set up robot start position according to auto choices.
-        robot.setRobotStartPosition(autoChoices);
         robot.subsystemsInit(true);
+        // Set up robot start position according to auto choices (after odometry is enabled, which resets the pose).
+        robot.setRobotStartPosition(autoChoices);
    }   //autoInit
 
     //

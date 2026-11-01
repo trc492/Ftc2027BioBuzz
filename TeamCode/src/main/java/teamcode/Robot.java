@@ -201,6 +201,12 @@ public class Robot
      */
     public void subsystemsInit(boolean inAuto)
     {
+        // Enable odometry for all OpModes. We may need odometry in TeleOp for auto-assist drive.
+        // This resets the pose, so it must be done before the robot start position is set.
+        if (robotBase != null)
+        {
+            robotBase.driveBase.setOdometryEnabled(true);
+        }
        // Initialize vision for AprilTag clusters which is required by Vision Localization.
         if (vision != null)
         {
@@ -247,10 +253,6 @@ public class Robot
                 // But it might give you some insight if somehow autonomous wasn't performing as expected.
                 robotBase.gyro.setElapsedTimerEnabled(true);
             }
-            //
-            // Enable odometry for all OpModes. We may need odometry in TeleOp for auto-assist drive.
-            //
-            robotBase.driveBase.setOdometryEnabled(true);
             if (runMode == TrcRobot.RunMode.TELEOP_MODE && endOfAutoRobotPose != null)
             {
                 // We had a previous autonomous run that saved the robot position at the end, restore it.
