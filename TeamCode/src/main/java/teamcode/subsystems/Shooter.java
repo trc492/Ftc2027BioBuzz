@@ -130,7 +130,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
 
         public static final double DEG_PER_COUNT                = 360.0;
         public static final double POS_OFFSET                   = -90.0;
-        public static final double ENC_ZERO_OFFSET              = 0.254545; //0.229545;
+        public static final double ENC_ZERO_OFFSET              = 0.236364; //0.229545;
         public static final double MIN_POS                      = -80.0;
         public static final double MAX_POS                      = 270.0;
         public static final double FRONT_POS                    = 0.0;

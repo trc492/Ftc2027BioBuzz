@@ -45,8 +45,12 @@ public class CmdTuringRightAuto implements TrcRobot.RobotCommand
     private static final TrcPose2D SHOOT_POS = new TrcPose2D(
         RobotParams.Game.STARTPOSE_BLUE_RIGHT.x + RobotParams.Field.fullTileInches - 6.0,
         RobotParams.Game.STARTPOSE_BLUE_RIGHT.y, RobotParams.Game.STARTPOSE_BLUE_RIGHT.angle);
+    // Garden pickup pushed 1 inch further toward the left wall (Blue alliance).
+    private static final TrcPose2D GARDEN_PICKUP_POS = new TrcPose2D(
+        RobotParams.Game.BLUE_GARDEN_PICKUP.x - 1.0, RobotParams.Game.BLUE_GARDEN_PICKUP.y,
+        RobotParams.Game.BLUE_GARDEN_PICKUP.angle);
     // Side lane point between the garden and the park position (Blue alliance), clear of the flower.
-    private static final TrcPose2D PARK_VIA_POS = new TrcPose2D(-5.0, 42.0, 90.0);
+    private static final TrcPose2D PARK_VIA_POS = new TrcPose2D(-5.0, 42.0, 0.0);
 
     private enum State
     {
@@ -170,8 +174,7 @@ public class CmdTuringRightAuto implements TrcRobot.RobotCommand
                     if (robot.autoShootTask != null)
                     {
                         robot.autoShootTask.autoShoot(
-                            null, event, RobotParams.Game.AUTO_BALLS_TO_SHOOT, RobotParams.Game.AUTO_SHOOT_TIMEOUT,
-                            false);
+                            null, event, RobotParams.Game.AUTO_BALLS_TO_SHOOT, 6.0, false);
                         sm.waitForEvents(State.RETURN_TO_START, event);
                     }
                     else
@@ -196,8 +199,7 @@ public class CmdTuringRightAuto implements TrcRobot.RobotCommand
                     robot.robotBase.purePursuitDrive.setMoveOutputLimit(0.2);
                     robot.robotBase.purePursuitDrive.start(
                         event, 0.0, false, null,
-                        robot.adjustPoseByAlliance(
-                            Dashboard.DashboardParams.alliance, RobotParams.Game.BLUE_GARDEN_PICKUP));
+                        robot.adjustPoseByAlliance(Dashboard.DashboardParams.alliance, GARDEN_PICKUP_POS));
                     sm.waitForEvents(State.DRIVE_TO_PARK_SIDE, event);
                     break;
 
@@ -215,9 +217,11 @@ public class CmdTuringRightAuto implements TrcRobot.RobotCommand
                     {
                         robot.intake.cancel();
                     }
-                    TrcPose2D parkPose =
+                    TrcPose2D parkPos =
                         autoChoices.parkPos == FtcAuto.ParkPos.Left?
                             RobotParams.Game.BLUE_LEFT_PARK_POS: RobotParams.Game.BLUE_RIGHT_PARK_POS;
+                    // Keep the current heading, don't turn around to park.
+                    TrcPose2D parkPose = new TrcPose2D(parkPos.x, parkPos.y, PARK_VIA_POS.angle);
                     robot.robotBase.purePursuitDrive.start(
                         event, 0.0, false, null,
                         robot.adjustPoseByAlliance(Dashboard.DashboardParams.alliance, parkPose));

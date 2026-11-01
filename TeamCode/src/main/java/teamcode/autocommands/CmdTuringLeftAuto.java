@@ -41,11 +41,17 @@ import trclib.timer.TrcTimer;
 public class CmdTuringLeftAuto implements TrcRobot.RobotCommand
 {
     private static final String moduleName = CmdTuringLeftAuto.class.getSimpleName();
+    // Shoot one tile sideways from the start position, closer to the hive (Blue alliance).
+    private static final TrcPose2D SHOOT_POS = new TrcPose2D(
+        RobotParams.Game.STARTPOSE_BLUE_LEFT.x - RobotParams.Field.fullTileInches,
+        RobotParams.Game.STARTPOSE_BLUE_LEFT.y, RobotParams.Game.STARTPOSE_BLUE_LEFT.angle);
 
     private enum State
     {
         START,
+        DRIVE_TO_SHOOT_POS,
         SCORE_PRELOAD,
+        DRIVE_TO_PARK_SIDE,
         GO_TO_PARK,
         DONE
     }   //enum State
@@ -137,28 +143,51 @@ public class CmdTuringLeftAuto implements TrcRobot.RobotCommand
                     {
                         robot.globalTracer.traceInfo(moduleName, "***** Do delay " + autoChoices.startDelay + "s.");
                         timer.set(autoChoices.startDelay, event);
-                        sm.waitForEvents(State.SCORE_PRELOAD, event);
+                        sm.waitForEvents(State.DRIVE_TO_SHOOT_POS, event);
                     }
                     else
                     {
-                        sm.setState(State.SCORE_PRELOAD);
+                        sm.setState(State.DRIVE_TO_SHOOT_POS);
                     }
                     break;
 
+                case DRIVE_TO_SHOOT_POS:
+                    robot.robotBase.purePursuitDrive.start(
+                        event, 0.0, false, null,
+                        robot.adjustPoseByAlliance(Dashboard.DashboardParams.alliance, SHOOT_POS));
+                    sm.waitForEvents(State.SCORE_PRELOAD, event);
+                    break;
+
                 case SCORE_PRELOAD:
-                    // The shoot timeout covers waiting for the hive to tip, so give it all the time left that still
-                    // allows us to park.
-                    double shootTimeout = RobotParams.Game.AUTO_PERIOD - elapsedTime - RobotParams.Game.MIN_TIME_TO_PARK;
-                    if (robot.autoShootTask != null && shootTimeout > 0.0)
+                    // The shoot timeout covers waiting for the hive to tip, then we go park.
+                    if (robot.autoShootTask != null)
                     {
                         robot.autoShootTask.autoShoot(
-                            null, event, RobotParams.Game.AUTO_BALLS_TO_SHOOT, shootTimeout, true);
-                        sm.waitForEvents(State.GO_TO_PARK, event);
+                            null, event, RobotParams.Game.AUTO_BALLS_TO_SHOOT, 12.0, true);
+                        sm.waitForEvents(State.DRIVE_TO_PARK_SIDE, 12.0, event);
                     }
                     else
                     {
-                        sm.setState(State.GO_TO_PARK);
+                        sm.setState(State.DRIVE_TO_PARK_SIDE);
                     }
+                    break;
+
+                case DRIVE_TO_PARK_SIDE:
+                    // In case the state timed out before auto shoot finished.
+                    if (robot.autoShootTask != null)
+                    {
+                        robot.autoShootTask.cancel();
+                    }
+                    // Drive out toward the hive first, to the park x position, so we don't run into the flower.
+                    double parkX =
+                        autoChoices.parkPos == FtcAuto.ParkPos.Left?
+                            RobotParams.Game.BLUE_LEFT_PARK_POS.x: RobotParams.Game.BLUE_RIGHT_PARK_POS.x;
+                    TrcPose2D parkViaPose = new TrcPose2D(
+                        parkX, RobotParams.Game.STARTPOSE_BLUE_LEFT.y, RobotParams.Game.STARTPOSE_BLUE_LEFT.angle);
+                    robot.robotBase.purePursuitDrive.start(
+                        event, 0.0, false, null,
+                        robot.adjustPoseByAlliance(Dashboard.DashboardParams.alliance, parkViaPose));
+                    sm.waitForEvents(State.GO_TO_PARK, event);
                     break;
 
                 case GO_TO_PARK:
