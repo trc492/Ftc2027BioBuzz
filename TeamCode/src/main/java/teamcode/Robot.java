@@ -173,6 +173,30 @@ public class Robot
                 }
             }
         }
+
+        if (runMode != TrcRobot.RunMode.AUTO_MODE)
+        {
+            if (endOfAutoRobotPose != null)
+            {
+                // Auto already localized the robot location at start and odometry has been updating robot
+                // location. Don't need to do it again, just restore the saved RobotPose at the end of Auto.
+                subsystemsInit(false, false);
+                // We had a previous autonomous run that saved the robot position at the end, restore it.
+                if (robotBase != null)
+                {
+                    robotBase.driveBase.setFieldPosition(endOfAutoRobotPose);
+                }
+                globalTracer.traceInfo(moduleName, "Restore saved RobotPose=" + endOfAutoRobotPose);
+            }
+            else
+            {
+                // We are runing a standalone TeleOp (without prior autonomous), so we don't know the robot's
+                // location. Let's do robot localization.
+                subsystemsInit(true, false);
+            }
+        }
+        // Consume it so it's no longer valid for next run.
+        endOfAutoRobotPose = null;
         speak("Init complete");
 
         Dashboard.DashboardParams.updateDashboardEnabled = RobotParams.Preferences.updateDashboard;
@@ -197,9 +221,10 @@ public class Robot
     /**
      * This method called by all OpModes to initialize all subsystems way before match starts.
      *
-     * @param inAuto specifies true if called by Autonomous, false otherwise.
+     * @param doLocalization specifies true to perform robot localization by vision, false to skip it.
+     * @param localizePositionOnly specifies true to localize robot for position only (not heading), false otherwise.
      */
-    public void subsystemsInit(boolean inAuto)
+    public void subsystemsInit(boolean doLocalization, boolean localizePositionOnly)
     {
         // Enable odometry for all OpModes. We may need odometry in TeleOp for auto-assist drive.
         // This resets the pose, so it must be done before the robot start position is set.
@@ -214,9 +239,9 @@ public class Robot
         }
         // FieldZoneTrigger requires robot field position. If we have Vision Localization, do it.
         // If we don't, let's hope the robot knows where it is.
-        if (visionLocalizer != null)
+        if (doLocalization && visionLocalizer != null)
         {
-            visionLocalizer.setLocalizationMode(VisionLocalizer.LocalizationMode.OneShot, inAuto);
+            visionLocalizer.setLocalizationMode(VisionLocalizer.LocalizationMode.OneShot, localizePositionOnly);
         }
         // Enable FieldZoneTrigger.
         if (fieldZoneTrigger != null)
@@ -253,14 +278,6 @@ public class Robot
                 // But it might give you some insight if somehow autonomous wasn't performing as expected.
                 robotBase.gyro.setElapsedTimerEnabled(true);
             }
-            if (runMode == TrcRobot.RunMode.TELEOP_MODE && endOfAutoRobotPose != null)
-            {
-                // We had a previous autonomous run that saved the robot position at the end, restore it.
-                robotBase.driveBase.setFieldPosition(endOfAutoRobotPose);
-                globalTracer.traceInfo(moduleName, "Restore saved RobotPose=" + endOfAutoRobotPose);
-            }
-            // Consume it so it's no longer valid for next run.
-            endOfAutoRobotPose = null;
         }
         // Start performance timers.
         TrcDigitalInput.setElapsedTimerEnabled(true);
