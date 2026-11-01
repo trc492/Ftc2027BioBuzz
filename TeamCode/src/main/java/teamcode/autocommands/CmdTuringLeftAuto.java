@@ -173,6 +173,7 @@ public class CmdTuringLeftAuto implements TrcRobot.RobotCommand
                     break;
 
                 case DRIVE_TO_PARK_SIDE:
+                    // TODO (CodeReview): Combine this with GO_TO_PARK.
                     // In case the state timed out before auto shoot finished.
                     if (robot.autoShootTask != null)
                     {
