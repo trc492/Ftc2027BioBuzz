@@ -36,6 +36,8 @@ import ftclib.driverio.FtcValueMenu;
 import ftclib.robotcore.FtcOpMode;
 import teamcode.autocommands.CmdBioBuzzLeftAuto;
 import teamcode.autocommands.CmdBioBuzzRightAuto;
+import teamcode.autocommands.CmdTuringLeftAuto;
+import teamcode.autocommands.CmdTuringRightAuto;
 import teamcode.vision.Vision;
 import trclib.command.CmdPidDrive;
 import trclib.command.CmdPurePursuitDrive;
@@ -64,6 +66,7 @@ public class FtcAuto extends FtcOpMode
     public enum AutoStrategy
     {
         BioBuzzAuto,
+        TuringAuto,
         PurePursuitDrive,
         PidDrive,
         TimedDrive,
@@ -177,6 +180,7 @@ public class FtcAuto extends FtcOpMode
             startPosMenu.addChoice("Start Position Right", AutoStartPos.Right, false, startDelayMenu);
 
             strategyMenu.addChoice("BioBuzz Auto", AutoStrategy.BioBuzzAuto, true, useTipVisionMenu);
+            strategyMenu.addChoice("Turing Auto", AutoStrategy.TuringAuto, false, parkPosMenu);
             strategyMenu.addChoice("PurePursuit Drive", AutoStrategy.PurePursuitDrive, false, ppDrivePathMenu);
             strategyMenu.addChoice("PID Drive", AutoStrategy.PidDrive, false, xTargetMenu);
             strategyMenu.addChoice("Timed Drive", AutoStrategy.TimedDrive, false, timedDrivePowerMenu);
@@ -335,6 +339,15 @@ public class FtcAuto extends FtcOpMode
                 {
                     autoCommand = autoChoices.startPos == AutoStartPos.Left?
                         new CmdBioBuzzLeftAuto(robot, autoChoices): new CmdBioBuzzRightAuto(robot, autoChoices);
+                    autoInit();
+                }
+                break;
+
+            case TuringAuto:
+                if (robot.robotBase != null)
+                {
+                    autoCommand = autoChoices.startPos == AutoStartPos.Left?
+                        new CmdTuringLeftAuto(robot, autoChoices): new CmdTuringRightAuto(robot, autoChoices);
                     autoInit();
                 }
                 break;

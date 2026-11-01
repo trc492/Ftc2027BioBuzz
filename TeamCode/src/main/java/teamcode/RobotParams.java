@@ -391,9 +391,9 @@ public class RobotParams
             new TrcPose2D(-58.5, 0.5*Field.fullTileInches, 0.0);                // (-58.5, 11.77, 0.0)
 
         public static final TrcPose2D BLUE_LEFT_PARK_POS        =
-            new TrcPose2D(Field.halfFieldInches - 24.0, Field.halfFieldInches - 11.0, 90.0);    // (46.62, 59.62, 90.0)
+            new TrcPose2D(Field.halfFieldInches - 24.0, Field.halfFieldInches - 14.0, 90.0);    // (46.62, 56.62, 90.0)
         public static final TrcPose2D BLUE_RIGHT_PARK_POS       =
-            new TrcPose2D(Field.halfFieldInches - 47.0, Field.halfFieldInches - 11.0, 90.0); // (23.62, 59.62, 90.0)
+            new TrcPose2D(Field.halfFieldInches - 47.0, Field.halfFieldInches - 14.0, 90.0); // (23.62, 56.62, 90.0)
 
         public static final TrcPose2D[] BLUE_SIDE_DRIVE_TO_LEFT_SIDE_PATH =
         {

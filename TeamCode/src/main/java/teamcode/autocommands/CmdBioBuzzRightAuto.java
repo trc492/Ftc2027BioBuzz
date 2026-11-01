@@ -165,6 +165,10 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
                     break;
 
                 case SCORE_PRELOAD:
+                    if (robot.intake != null)
+                    {
+                        robot.intake.setPower(Intake.Params.INTAKE_POWER);
+                    }
                     if (robot.autoShootTask != null)
                     {
                         // No need for TipVision when scoring the preload, just shoot.
@@ -186,6 +190,7 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
                     {
                         robot.intake.setPower(Intake.Params.INTAKE_POWER);
                     }
+                    robot.robotBase.purePursuitDrive.setMoveOutputLimit(0.3);
                     robot.robotBase.purePursuitDrive.start(
                         event, 0.0, false, null,
                         robot.adjustPoseByAlliance(
@@ -196,6 +201,7 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
                 case GOTO_LOOK_BACK:
                     // Finished picking up from garden, shooter is now not empty.
                     shooterIsEmpty = false;
+                    robot.robotBase.purePursuitDrive.setMoveOutputLimit(1.0);
                     if (robot.intake != null)
                     {
                         robot.intake.cancel();
