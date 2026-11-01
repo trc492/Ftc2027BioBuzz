@@ -46,6 +46,7 @@ public class CmdTuringRightAuto implements TrcRobot.RobotCommand
         RobotParams.Game.STARTPOSE_BLUE_RIGHT.x + RobotParams.Field.fullTileInches - 6.0,
         RobotParams.Game.STARTPOSE_BLUE_RIGHT.y, RobotParams.Game.STARTPOSE_BLUE_RIGHT.angle);
     // Garden pickup pushed 1 inch further toward the left wall (Blue alliance).
+    // TODO (CodeReview): are you sure it's -1.0 not +1.0???
     private static final TrcPose2D GARDEN_PICKUP_POS = new TrcPose2D(
         RobotParams.Game.BLUE_GARDEN_PICKUP.x - 1.0, RobotParams.Game.BLUE_GARDEN_PICKUP.y,
         RobotParams.Game.BLUE_GARDEN_PICKUP.angle);
@@ -224,6 +225,7 @@ public class CmdTuringRightAuto implements TrcRobot.RobotCommand
                     break;
 
                 case WAIT_FOR_VISION:
+                    // TODO (CodeReview): turn this time, 1 sec is too long.
                     timer.set(LOOK_BACK_SETTLE_TIME, event);
                     sm.waitForEvents(State.CHECK_IF_TIPPED, event);
                     break;
@@ -239,6 +241,7 @@ public class CmdTuringRightAuto implements TrcRobot.RobotCommand
                     break;
 
                 case SHOOT_MISSED:
+                    // TODO (CodeReview): Don't understand why you are turning ON intake here.
                     if (robot.intake != null)
                     {
                         robot.intake.setPower(Intake.Params.INTAKE_POWER);
@@ -256,6 +259,8 @@ public class CmdTuringRightAuto implements TrcRobot.RobotCommand
                     break;
 
                 case DRIVE_OUT:
+                    // TODO (CodeReview): get rid of this state and make the drive to park have intermediate points
+                    //  to avoid HIVE and FLOWER.
                     robot.robotBase.purePursuitDrive.start(
                         event, 0.0, false, null,
                         robot.adjustPoseByAlliance(Dashboard.DashboardParams.alliance, LOOK_BACK_EXIT_POS));
