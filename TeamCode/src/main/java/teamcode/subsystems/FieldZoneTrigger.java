@@ -107,10 +107,12 @@ public class FieldZoneTrigger
                 if (gridTriggerInfo.xTriggerInfo.sensorValue < 0.0)
                 {
                     targetHiveCluster = RobotParams.Game.redScoringCluster;
+                    tracer.traceInfo(moduleName, "Set Target Hive to RED_SCORING.");
                 }
                 else
                 {
                     targetHiveCluster = RobotParams.Game.redAudienceCluster;
+                    tracer.traceInfo(moduleName, "Set Target Hive to RED_AUDIENCE.");
                 }
 
                 if (robot.ledIndicator != null)
@@ -123,10 +125,12 @@ public class FieldZoneTrigger
                 if (gridTriggerInfo.xTriggerInfo.sensorValue < 0.0)
                 {
                     targetHiveCluster = RobotParams.Game.blueScoringCluster;
+                    tracer.traceInfo(moduleName, "Set Target Hive to BLUE_SCORING.");
                 }
                 else
                 {
                     targetHiveCluster = RobotParams.Game.blueAudienceCluster;
+                    tracer.traceInfo(moduleName, "Set Target Hive to BLUE_AUDIENCE.");
                 }
 
                 if (robot.ledIndicator != null)
@@ -138,6 +142,7 @@ public class FieldZoneTrigger
         }
         else
         {
+            tracer.traceInfo(moduleName, "Not in shooting zone: Don't know Target Hive.");
             targetHiveCluster = null;
             targetFieldPose = null;
 
