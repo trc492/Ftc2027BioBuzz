@@ -51,6 +51,12 @@ public class CmdTuringRightAuto implements TrcRobot.RobotCommand
         RobotParams.Game.BLUE_GARDEN_PICKUP.angle);
     // Side lane point between the garden and the park position (Blue alliance), clear of the flower.
     private static final TrcPose2D PARK_VIA_POS = new TrcPose2D(-5.0, 42.0, 0.0);
+    // Straight out from the shoot position, 6 inches further from the wall than the side lane point so we don't clip
+    // the hive corner or the flower when leaving it.
+    private static final TrcPose2D LOOK_BACK_EXIT_POS =
+        new TrcPose2D(SHOOT_POS.x, PARK_VIA_POS.y - 6.0, PARK_VIA_POS.angle);
+    // Time for the turret to aim and vision to see the hive after returning to the shoot position (in seconds).
+    private static final double LOOK_BACK_SETTLE_TIME = 1.0;
 
     private enum State
     {
@@ -59,6 +65,11 @@ public class CmdTuringRightAuto implements TrcRobot.RobotCommand
         SCORE_PRELOAD,
         RETURN_TO_START,
         PICKUP_GARDEN,
+        DRIVE_BACK_TO_SHOOT_POS,
+        WAIT_FOR_VISION,
+        CHECK_IF_TIPPED,
+        SHOOT_MISSED,
+        DRIVE_OUT,
         DRIVE_TO_PARK_SIDE,
         GO_TO_PARK,
         DONE
@@ -200,6 +211,54 @@ public class CmdTuringRightAuto implements TrcRobot.RobotCommand
                     robot.robotBase.purePursuitDrive.start(
                         event, 0.0, false, null,
                         robot.adjustPoseByAlliance(Dashboard.DashboardParams.alliance, GARDEN_PICKUP_POS));
+                    sm.waitForEvents(
+                        autoChoices.lookBack? State.DRIVE_BACK_TO_SHOOT_POS: State.DRIVE_TO_PARK_SIDE, event);
+                    break;
+
+                case DRIVE_BACK_TO_SHOOT_POS:
+                    robot.robotBase.purePursuitDrive.setMoveOutputLimit(1.0);
+                    robot.robotBase.purePursuitDrive.start(
+                        event, 0.0, false, null,
+                        robot.adjustPoseByAlliance(Dashboard.DashboardParams.alliance, SHOOT_POS));
+                    sm.waitForEvents(State.WAIT_FOR_VISION, event);
+                    break;
+
+                case WAIT_FOR_VISION:
+                    timer.set(LOOK_BACK_SETTLE_TIME, event);
+                    sm.waitForEvents(State.CHECK_IF_TIPPED, event);
+                    break;
+
+                case CHECK_IF_TIPPED:
+                    if (robot.intake != null)
+                    {
+                        robot.intake.cancel();
+                    }
+                    // Hive up means it is ready to be shot at, so our balls did not tip it.
+                    sm.setState(
+                        robot.vision != null && robot.vision.isTargetHiveUp()? State.SHOOT_MISSED: State.DRIVE_OUT);
+                    break;
+
+                case SHOOT_MISSED:
+                    if (robot.intake != null)
+                    {
+                        robot.intake.setPower(Intake.Params.INTAKE_POWER);
+                    }
+                    if (robot.autoShootTask != null)
+                    {
+                        robot.autoShootTask.autoShoot(
+                            null, event, RobotParams.Game.AUTO_BALLS_TO_SHOOT, 6.0, false);
+                        sm.waitForEvents(State.DRIVE_OUT, event);
+                    }
+                    else
+                    {
+                        sm.setState(State.DRIVE_OUT);
+                    }
+                    break;
+
+                case DRIVE_OUT:
+                    robot.robotBase.purePursuitDrive.start(
+                        event, 0.0, false, null,
+                        robot.adjustPoseByAlliance(Dashboard.DashboardParams.alliance, LOOK_BACK_EXIT_POS));
                     sm.waitForEvents(State.DRIVE_TO_PARK_SIDE, event);
                     break;
 

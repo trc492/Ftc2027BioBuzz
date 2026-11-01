@@ -117,6 +117,7 @@ public class FtcAuto extends FtcOpMode
         private FtcValueMenu timedDrivePowerMenu;
         private FtcValueMenu timedDriveTimeMenu;
         // Game specific choice menus.
+        private FtcChoiceMenu<Boolean> lookBackMenu;
         private FtcChoiceMenu<Boolean> useTipVisionMenu;
         private FtcChoiceMenu<Boolean> partnerCanScoreMenu;
         private FtcChoiceMenu<DriveLane> driveLaneMenu;
@@ -135,6 +136,7 @@ public class FtcAuto extends FtcOpMode
         public double timedDriveTime = 0.0;
         public String purePursuitPathFile = null;
         // Game specific choices.
+        public boolean lookBack = false;
         public boolean useTipVision = false;
         public boolean partnerCanScore = false;
         public DriveLane driveLane = DriveLane.Side;
@@ -165,6 +167,7 @@ public class FtcAuto extends FtcOpMode
             timedDrivePowerMenu = new FtcValueMenu("Drive power:", strategyMenu, -1.0, 1.0, 0.1, 0.5, " %.1f");
             timedDriveTimeMenu = new FtcValueMenu("Drive time:", timedDrivePowerMenu, 0.0, 30.0, 1.0, 5.0, " %.0f sec");
             // Game specific choice menus.
+            lookBackMenu = new FtcChoiceMenu<>("Look Back:", strategyMenu);
             useTipVisionMenu = new FtcChoiceMenu<>("Use Tip Vision:", strategyMenu);
             partnerCanScoreMenu = new FtcChoiceMenu<>("Partner Can Score:", useTipVisionMenu);
             driveLaneMenu = new FtcChoiceMenu<>("Drive Lane:", partnerCanScoreMenu);
@@ -180,7 +183,7 @@ public class FtcAuto extends FtcOpMode
             startPosMenu.addChoice("Start Position Right", AutoStartPos.Right, false, startDelayMenu);
 
             strategyMenu.addChoice("BioBuzz Auto", AutoStrategy.BioBuzzAuto, true, useTipVisionMenu);
-            strategyMenu.addChoice("Turing Auto", AutoStrategy.TuringAuto, false, parkPosMenu);
+            strategyMenu.addChoice("Turing Auto", AutoStrategy.TuringAuto, false, lookBackMenu);
             strategyMenu.addChoice("PurePursuit Drive", AutoStrategy.PurePursuitDrive, false, ppDrivePathMenu);
             strategyMenu.addChoice("PID Drive", AutoStrategy.PidDrive, false, xTargetMenu);
             strategyMenu.addChoice("Timed Drive", AutoStrategy.TimedDrive, false, timedDrivePowerMenu);
@@ -190,6 +193,9 @@ public class FtcAuto extends FtcOpMode
             ppDrivePathMenu.addChoice("Path 2", PurePursuitDrivePath.Path2, false);
 
             // Game specific choices.
+            lookBackMenu.addChoice("Yes", Boolean.TRUE, false, parkPosMenu);
+            lookBackMenu.addChoice("No", Boolean.FALSE, true, parkPosMenu);
+
             useTipVisionMenu.addChoice("Yes", Boolean.TRUE, true, partnerCanScoreMenu);
             useTipVisionMenu.addChoice("No", Boolean.FALSE, false, partnerCanScoreMenu);
 
@@ -258,6 +264,7 @@ public class FtcAuto extends FtcOpMode
                     break;
             }
             // Game specific choices.
+            lookBack = lookBackMenu.getCurrentChoiceObject();
             useTipVision = useTipVisionMenu.getCurrentChoiceObject();
             partnerCanScore = partnerCanScoreMenu.getCurrentChoiceObject();
             driveLane = driveLaneMenu.getCurrentChoiceObject();
@@ -288,6 +295,7 @@ public class FtcAuto extends FtcOpMode
                    "timedDriveTime=" + timedDriveTime + " sec " +
                    "ppPathFile=\"" + purePursuitPathFile + "\" " +
                    // Game specific choices.
+                   "lookBack=" + lookBack + " " +
                    "useTipVision=" + useTipVision + " " +
                    "partnerCanScore=" + partnerCanScore + " " +
                    "driveLane=\"" + driveLane + "\" " +
