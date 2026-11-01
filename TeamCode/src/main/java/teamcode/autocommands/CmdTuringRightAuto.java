@@ -29,6 +29,7 @@ import teamcode.Robot;
 import teamcode.RobotParams;
 import teamcode.subsystems.Intake;
 import trclib.pathdrive.TrcPose2D;
+import trclib.pathdrive.TrcPurePursuitDrive;
 import trclib.robotcore.TrcEvent;
 import trclib.robotcore.TrcRobot;
 import trclib.robotcore.TrcStateMachine;
@@ -257,10 +258,6 @@ public class CmdTuringRightAuto implements TrcRobot.RobotCommand
 
                 case GO_TO_PARK:
                     robot.robotBase.purePursuitDrive.setMoveOutputLimit(1.0);
-                    if (robot.intake != null)
-                    {
-                        robot.intake.cancel();
-                    }
                     TrcPose2D parkPos =
                         autoChoices.parkPos == FtcAuto.ParkPos.Left?
                             RobotParams.Game.BLUE_LEFT_PARK_POS: RobotParams.Game.BLUE_RIGHT_PARK_POS;
@@ -270,7 +267,16 @@ public class CmdTuringRightAuto implements TrcRobot.RobotCommand
                     TrcPose2D[] parkPath = new TrcPose2D[]
                         {autoChoices.lookBack? LOOK_BACK_EXIT_POS: PARK_VIA_POS, parkPose};
                     robot.robotBase.purePursuitDrive.start(
-                        event, 0.0, false, null,
+                        event, 0.0, false,
+                        // Keep the intake on until we pass the first waypoint (exit or park via pose).
+                        (ctxt, canceled) ->
+                        {
+                            TrcPurePursuitDrive.WaypointContext wpCtxt = (TrcPurePursuitDrive.WaypointContext) ctxt;
+                            if (wpCtxt.index == 1 && robot.intake != null)
+                            {
+                                robot.intake.cancel();
+                            }
+                        },
                         robot.adjustPathByAlliance(Dashboard.DashboardParams.alliance, false, false, parkPath));
                     sm.waitForEvents(State.DONE, event);
                     break;
