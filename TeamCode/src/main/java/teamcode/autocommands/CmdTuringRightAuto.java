@@ -259,7 +259,8 @@ public class CmdTuringRightAuto implements TrcRobot.RobotCommand
                     robot.robotBase.purePursuitDrive.start(
                         event, 0.0, false, null,
                         robot.adjustPoseByAlliance(Dashboard.DashboardParams.alliance, LOOK_BACK_EXIT_POS));
-                    sm.waitForEvents(State.DRIVE_TO_PARK_SIDE, event);
+//                    sm.waitForEvents(State.DRIVE_TO_PARK_SIDE, event);
+                    sm.waitForEvents(State.GO_TO_PARK, event);
                     break;
 
                 case DRIVE_TO_PARK_SIDE:
