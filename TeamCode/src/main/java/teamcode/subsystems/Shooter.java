@@ -73,11 +73,11 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final String MOTOR2_NAME                  = SUBSYSTEM_NAME + ".ShootMotor2";
         public static final boolean MOTOR2_INVERTED             = MOTOR1_INVERTED;  // Same direction as motor1
 
-        public static final double PID_KP                       = 0.15;
-        public static final double PID_KI                       = 0.2;
+        public static final double PID_KP                       = 0.1;
+        public static final double PID_KI                       = 0.0;
         public static final double PID_KD                       = 0.0;
-        public static final double PID_KF                       = 0.021;
-        public static final double PID_IZONE                    = 1.0;
+        public static final double PID_KF                       = 0.0185;
+        public static final double PID_IZONE                    = 0.0;
         public static final double PID_TOLERANCE                = 1.0;      // in RPS (60 RPM)
         public static final boolean USE_SOFTWARE_PID            = true;
         public static final TrcMotor.PidParams motorPidParams   =
@@ -250,7 +250,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     {
         new TrcLookupTable.Region(5.0, new double[][] {null, null, null}),
         new TrcLookupTable.Region(10.0, new double[][] {null, null, null}),
-        new TrcLookupTable.Region(12.0, new double[][] {null, null, null}),
+        new TrcLookupTable.Region(11.0, new double[][] {null, null, null}),
         new TrcLookupTable.Region(13.0, new double[][] {null, null, null}),
         new TrcLookupTable.Region(14.0, new double[][] {null, null, null}),
         new TrcLookupTable.Region(15.0, new double[][] {null, null, null}),
@@ -259,13 +259,13 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
 
     public static final TrcLookupTable shootParamsTable = new TrcLookupTable()
         //        name,                 distance,   region,             ShooterVel(RPM), TiltAngle, ToF
-        .addEntry(null,                 18.0,       regions[0],         2000.0, 5.0, 1.0)
-        .addEntry(null,                 28.0,       regions[1],         2200.0, 10.0, 1.0)
-        .addEntry(null,                 38.5,       regions[2],         2200.0, 12.0, 1.0)
-        .addEntry(null,                 48.5,       regions[3],         2350.0, 13.0, 1.0)
-        .addEntry(null,                 55.5,       regions[4],         2350.0, 14.0, 1.0)
-        .addEntry(null,                 60.5,       regions[5],         2450.0, 15.0, 1.0)
-        .addEntry(null,                 72.5,       regions[6],         2525.0, 17.0, 1.0);
+        .addEntry(null,                 19.5,       regions[0],         1900.0, 5.0, 1.0)
+        .addEntry(null,                 29.0,       regions[1],         2100.0, 10.0, 1.0)
+        .addEntry(null,                 39.5,       regions[2],         2200.0, 11.0, 1.0)
+        .addEntry(null,                 49.0,       regions[3],         2200.0, 13.0, 1.0)
+        .addEntry(null,                 55.0,       regions[4],         2300.0, 14.0, 1.0)
+        .addEntry(null,                 60.5,       regions[5],         2375.0, 16.0, 1.0)
+        .addEntry(null,                 69.0,       regions[6],         2575.0, 17.0, 1.0);
 
     private final Robot robot;
     private final FtcDashboard dashboard;
