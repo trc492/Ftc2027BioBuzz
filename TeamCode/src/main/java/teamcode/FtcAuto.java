@@ -428,12 +428,9 @@ public class FtcAuto extends FtcOpMode
      */
     private void autoInit()
     {
-        // Set up robot start position according to auto choices.
-        robot.setRobotStartPosition(autoChoices);
-        // subsystemsInit localization will override autoChoices startPosition if it sees the AprilTags.
-        // This will correct any human error in picking "startPos" in autoChoices or placement error.
-        // However, we localize position only, so if driver picked the wrong side, the heading could be wrong.
         robot.subsystemsInit(true, true);
+        // Set up robot start position according to auto choices (after odometry is enabled, which resets the pose).
+        robot.setRobotStartPosition(autoChoices);
    }   //autoInit
 
     //
