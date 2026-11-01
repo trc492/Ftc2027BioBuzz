@@ -25,8 +25,8 @@ public class TrcSimpleAuto extends LinearOpMode {
     private static final DcMotorSimple.Direction BL_DRIVE_DIRECTION = DcMotor.Direction.REVERSE;
     private static final DcMotorSimple.Direction BR_DRIVE_DIRECTION = DcMotor.Direction.FORWARD;
     // >>> Update to the appropriate auto running time and auto running power.
-    private static final double FORWARD_DRIVE_TIME = 0.0;   // Change this to the time it takes you to drive forwards (in miliseconds)
-    private static final double BACKWARD_DRIVE_TIME = 0.0;  // Change this to the time it takes you to drive backwards (in miliseconds)
+    private static final double FORWARD_DRIVE_TIME = 0.0;   // Time it takes you to drive forwards (in milli-sec)
+    private static final double BACKWARD_DRIVE_TIME = 0.0;  // Time it takes you to drive backwards (in milli-sec)
     private static final double FORWARD_RUN_POWER = 0.5;
     private static final double BACKWARD_RUN_POWER = -0.1;
     private boolean runningForward = true;
