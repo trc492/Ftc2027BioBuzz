@@ -51,7 +51,6 @@ public class CmdTuringLeftAuto implements TrcRobot.RobotCommand
         START,
         DRIVE_TO_SHOOT_POS,
         SCORE_PRELOAD,
-        DRIVE_TO_PARK_SIDE,
         GO_TO_PARK,
         DONE
     }   //enum State
@@ -164,16 +163,15 @@ public class CmdTuringLeftAuto implements TrcRobot.RobotCommand
                     {
                         robot.autoShootTask.autoShoot(
                             null, event, RobotParams.Game.AUTO_BALLS_TO_SHOOT, 12.0, true);
-                        sm.waitForEvents(State.DRIVE_TO_PARK_SIDE, 12.0, event);
+                        sm.waitForEvents(State.GO_TO_PARK, 12.0, event);
                     }
                     else
                     {
-                        sm.setState(State.DRIVE_TO_PARK_SIDE);
+                        sm.setState(State.GO_TO_PARK);
                     }
                     break;
 
-                case DRIVE_TO_PARK_SIDE:
-                    // TODO (CodeReview): Combine this with GO_TO_PARK.
+                case GO_TO_PARK:
                     // In case the state timed out before auto shoot finished.
                     if (robot.autoShootTask != null)
                     {
@@ -185,19 +183,15 @@ public class CmdTuringLeftAuto implements TrcRobot.RobotCommand
                             RobotParams.Game.BLUE_LEFT_PARK_POS.x: RobotParams.Game.BLUE_RIGHT_PARK_POS.x;
                     TrcPose2D parkViaPose = new TrcPose2D(
                         parkX, RobotParams.Game.STARTPOSE_BLUE_LEFT.y, RobotParams.Game.STARTPOSE_BLUE_LEFT.angle);
-                    robot.robotBase.purePursuitDrive.start(
-                        event, 0.0, false, null,
-                        robot.adjustPoseByAlliance(Dashboard.DashboardParams.alliance, parkViaPose));
-                    sm.waitForEvents(State.GO_TO_PARK, event);
-                    break;
-
-                case GO_TO_PARK:
-                    TrcPose2D parkPose =
+                    TrcPose2D parkPos =
                         autoChoices.parkPos == FtcAuto.ParkPos.Left?
                             RobotParams.Game.BLUE_LEFT_PARK_POS: RobotParams.Game.BLUE_RIGHT_PARK_POS;
+                    // Keep the current heading, don't turn around to park.
+                    TrcPose2D parkPose = new TrcPose2D(parkPos.x, parkPos.y, parkViaPose.angle);
+                    TrcPose2D[] parkPath = new TrcPose2D[] {parkViaPose, parkPose};
                     robot.robotBase.purePursuitDrive.start(
                         event, 0.0, false, null,
-                        robot.adjustPoseByAlliance(Dashboard.DashboardParams.alliance, parkPose));
+                        robot.adjustPathByAlliance(Dashboard.DashboardParams.alliance, false, false, parkPath));
                     sm.waitForEvents(State.DONE, event);
                     break;
 

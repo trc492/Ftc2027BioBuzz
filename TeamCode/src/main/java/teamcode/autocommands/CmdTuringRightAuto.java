@@ -45,10 +45,9 @@ public class CmdTuringRightAuto implements TrcRobot.RobotCommand
     private static final TrcPose2D SHOOT_POS = new TrcPose2D(
         RobotParams.Game.STARTPOSE_BLUE_RIGHT.x + RobotParams.Field.fullTileInches - 6.0,
         RobotParams.Game.STARTPOSE_BLUE_RIGHT.y, RobotParams.Game.STARTPOSE_BLUE_RIGHT.angle);
-    // Garden pickup pushed 1 inch further toward the left wall (Blue alliance).
-    // TODO (CodeReview): are you sure it's -1.0 not +1.0???
+    // Garden pickup position (Blue alliance). Adjust x/y here if it needs tuning.
     private static final TrcPose2D GARDEN_PICKUP_POS = new TrcPose2D(
-        RobotParams.Game.BLUE_GARDEN_PICKUP.x - 1.0, RobotParams.Game.BLUE_GARDEN_PICKUP.y,
+        RobotParams.Game.BLUE_GARDEN_PICKUP.x, RobotParams.Game.BLUE_GARDEN_PICKUP.y,
         RobotParams.Game.BLUE_GARDEN_PICKUP.angle);
     // Side lane point between the garden and the park position (Blue alliance), clear of the flower.
     private static final TrcPose2D PARK_VIA_POS = new TrcPose2D(-5.0, 42.0, 0.0);
@@ -70,8 +69,6 @@ public class CmdTuringRightAuto implements TrcRobot.RobotCommand
         WAIT_FOR_VISION,
         CHECK_IF_TIPPED,
         SHOOT_MISSED,
-        DRIVE_OUT,
-        DRIVE_TO_PARK_SIDE,
         GO_TO_PARK,
         DONE
     }   //enum State
@@ -213,7 +210,7 @@ public class CmdTuringRightAuto implements TrcRobot.RobotCommand
                         event, 0.0, false, null,
                         robot.adjustPoseByAlliance(Dashboard.DashboardParams.alliance, GARDEN_PICKUP_POS));
                     sm.waitForEvents(
-                        autoChoices.lookBack? State.DRIVE_BACK_TO_SHOOT_POS: State.DRIVE_TO_PARK_SIDE, event);
+                        autoChoices.lookBack? State.DRIVE_BACK_TO_SHOOT_POS: State.GO_TO_PARK, event);
                     break;
 
                 case DRIVE_BACK_TO_SHOOT_POS:
@@ -237,11 +234,11 @@ public class CmdTuringRightAuto implements TrcRobot.RobotCommand
                     }
                     // Hive up means it is ready to be shot at, so our balls did not tip it.
                     sm.setState(
-                        robot.vision != null && robot.vision.isTargetHiveUp()? State.SHOOT_MISSED: State.DRIVE_OUT);
+                        robot.vision != null && robot.vision.isTargetHiveUp()? State.SHOOT_MISSED: State.GO_TO_PARK);
                     break;
 
                 case SHOOT_MISSED:
-                    // TODO (CodeReview): Don't understand why you are turning ON intake here.
+                    // Intake must be on when shooting because it feeds the balls to the shooter.
                     if (robot.intake != null)
                     {
                         robot.intake.setPower(Intake.Params.INTAKE_POWER);
@@ -250,34 +247,16 @@ public class CmdTuringRightAuto implements TrcRobot.RobotCommand
                     {
                         robot.autoShootTask.autoShoot(
                             null, event, RobotParams.Game.AUTO_BALLS_TO_SHOOT, 6.0, false);
-                        sm.waitForEvents(State.DRIVE_OUT, event);
+                        sm.waitForEvents(State.GO_TO_PARK, event);
                     }
                     else
                     {
-                        sm.setState(State.DRIVE_OUT);
+                        sm.setState(State.GO_TO_PARK);
                     }
                     break;
 
-                case DRIVE_OUT:
-                    // TODO (CodeReview): get rid of this state and make the drive to park have intermediate points
-                    //  to avoid HIVE and FLOWER.
-                    robot.robotBase.purePursuitDrive.start(
-                        event, 0.0, false, null,
-                        robot.adjustPoseByAlliance(Dashboard.DashboardParams.alliance, LOOK_BACK_EXIT_POS));
-//                    sm.waitForEvents(State.DRIVE_TO_PARK_SIDE, event);
-                    sm.waitForEvents(State.GO_TO_PARK, event);
-                    break;
-
-                case DRIVE_TO_PARK_SIDE:
-                    robot.robotBase.purePursuitDrive.setMoveOutputLimit(1.0);
-                    // Go through an intermediate point so we don't run into the flower on the way to park.
-                    robot.robotBase.purePursuitDrive.start(
-                        event, 0.0, false, null,
-                        robot.adjustPoseByAlliance(Dashboard.DashboardParams.alliance, PARK_VIA_POS));
-                    sm.waitForEvents(State.GO_TO_PARK, event);
-                    break;
-
                 case GO_TO_PARK:
+                    robot.robotBase.purePursuitDrive.setMoveOutputLimit(1.0);
                     if (robot.intake != null)
                     {
                         robot.intake.cancel();
@@ -287,9 +266,12 @@ public class CmdTuringRightAuto implements TrcRobot.RobotCommand
                             RobotParams.Game.BLUE_LEFT_PARK_POS: RobotParams.Game.BLUE_RIGHT_PARK_POS;
                     // Keep the current heading, don't turn around to park.
                     TrcPose2D parkPose = new TrcPose2D(parkPos.x, parkPos.y, PARK_VIA_POS.angle);
+                    // Go through an intermediate point so we don't run into the hive or the flower on the way to park.
+                    TrcPose2D[] parkPath = new TrcPose2D[]
+                        {autoChoices.lookBack? LOOK_BACK_EXIT_POS: PARK_VIA_POS, parkPose};
                     robot.robotBase.purePursuitDrive.start(
                         event, 0.0, false, null,
-                        robot.adjustPoseByAlliance(Dashboard.DashboardParams.alliance, parkPose));
+                        robot.adjustPathByAlliance(Dashboard.DashboardParams.alliance, false, false, parkPath));
                     sm.waitForEvents(State.DONE, event);
                     break;
 
