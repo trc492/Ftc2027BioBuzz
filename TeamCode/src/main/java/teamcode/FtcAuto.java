@@ -36,6 +36,8 @@ import ftclib.driverio.FtcValueMenu;
 import ftclib.robotcore.FtcOpMode;
 import teamcode.autocommands.CmdBioBuzzLeftAuto;
 import teamcode.autocommands.CmdBioBuzzRightAuto;
+import teamcode.autocommands.CmdTuringLeftAuto;
+import teamcode.autocommands.CmdTuringRightAuto;
 import teamcode.vision.Vision;
 import trclib.command.CmdPidDrive;
 import trclib.command.CmdPurePursuitDrive;
@@ -55,12 +57,6 @@ public class FtcAuto extends FtcOpMode
     //
     // Auto choices enums.
     //
-    public enum Alliance
-    {
-        Red,
-        Blue
-    }   //enum Alliance
-
     public enum AutoStartPos
     {
         Left,
@@ -70,6 +66,7 @@ public class FtcAuto extends FtcOpMode
     public enum AutoStrategy
     {
         BioBuzzAuto,
+        TuringAuto,
         PurePursuitDrive,
         PidDrive,
         TimedDrive,
@@ -91,7 +88,7 @@ public class FtcAuto extends FtcOpMode
     public enum ScorePos
     {
         Close,
-        Middle,
+        // Middle,
         Far
     }   //enum ScorePos
 
@@ -107,7 +104,7 @@ public class FtcAuto extends FtcOpMode
     public static class AutoChoices
     {
         // Standard choice menus.
-        private FtcChoiceMenu<Alliance> allianceMenu;
+        private FtcChoiceMenu<Robot.Alliance> allianceMenu;
         private FtcChoiceMenu<AutoStartPos> startPosMenu;
         private FtcValueMenu startDelayMenu;
         private FtcChoiceMenu<AutoStrategy> strategyMenu;
@@ -120,13 +117,13 @@ public class FtcAuto extends FtcOpMode
         private FtcValueMenu timedDrivePowerMenu;
         private FtcValueMenu timedDriveTimeMenu;
         // Game specific choice menus.
-        private FtcChoiceMenu<Boolean> useVisionMenu;
+        private FtcChoiceMenu<Boolean> lookBackMenu;
+        private FtcChoiceMenu<Boolean> useTipVisionMenu;
         private FtcChoiceMenu<Boolean> partnerCanScoreMenu;
         private FtcChoiceMenu<DriveLane> driveLaneMenu;
         private FtcChoiceMenu<ScorePos> scorePosMenu;
         private FtcChoiceMenu<ParkPos> parkPosMenu;
         // Standard auto choices.
-        public Alliance alliance = null;
         public AutoStartPos startPos = null;
         public AutoStrategy strategy = null;
         public double startDelay = 0.0;
@@ -139,7 +136,8 @@ public class FtcAuto extends FtcOpMode
         public double timedDriveTime = 0.0;
         public String purePursuitPathFile = null;
         // Game specific choices.
-        public boolean useVision = false;
+        public boolean lookBack = false;
+        public boolean useTipVision = false;
         public boolean partnerCanScore = false;
         public DriveLane driveLane = DriveLane.Side;
         public ScorePos scorePos = ScorePos.Close;
@@ -169,32 +167,37 @@ public class FtcAuto extends FtcOpMode
             timedDrivePowerMenu = new FtcValueMenu("Drive power:", strategyMenu, -1.0, 1.0, 0.1, 0.5, " %.1f");
             timedDriveTimeMenu = new FtcValueMenu("Drive time:", timedDrivePowerMenu, 0.0, 30.0, 1.0, 5.0, " %.0f sec");
             // Game specific choice menus.
-            useVisionMenu = new FtcChoiceMenu<>("Use Vision:", strategyMenu);
-            partnerCanScoreMenu = new FtcChoiceMenu<>("Partner Can Score:", useVisionMenu);
+            lookBackMenu = new FtcChoiceMenu<>("Look Back:", strategyMenu);
+            useTipVisionMenu = new FtcChoiceMenu<>("Use Tip Vision:", strategyMenu);
+            partnerCanScoreMenu = new FtcChoiceMenu<>("Partner Can Score:", useTipVisionMenu);
             driveLaneMenu = new FtcChoiceMenu<>("Drive Lane:", partnerCanScoreMenu);
             scorePosMenu = new FtcChoiceMenu<>("Score Position:", driveLaneMenu);
             parkPosMenu = new FtcChoiceMenu<>("Park Position:", scorePosMenu);
             //
             // Populate choice menus.
             //
-            allianceMenu.addChoice("Red", Alliance.Red, true, startPosMenu);
-            allianceMenu.addChoice("Blue", Alliance.Blue, false, startPosMenu);
+            allianceMenu.addChoice("Red", Robot.Alliance.Red, true, startPosMenu);
+            allianceMenu.addChoice("Blue", Robot.Alliance.Blue, false, startPosMenu);
 
             startPosMenu.addChoice("Start Position Left", AutoStartPos.Left, true, startDelayMenu);
             startPosMenu.addChoice("Start Position Right", AutoStartPos.Right, false, startDelayMenu);
 
-            strategyMenu.addChoice("BioBuzz Auto", AutoStrategy.BioBuzzAuto, false, useVisionMenu);
+            strategyMenu.addChoice("BioBuzz Auto", AutoStrategy.BioBuzzAuto, true, useTipVisionMenu);
+            strategyMenu.addChoice("Turing Auto", AutoStrategy.TuringAuto, false, lookBackMenu);
             strategyMenu.addChoice("PurePursuit Drive", AutoStrategy.PurePursuitDrive, false, ppDrivePathMenu);
             strategyMenu.addChoice("PID Drive", AutoStrategy.PidDrive, false, xTargetMenu);
             strategyMenu.addChoice("Timed Drive", AutoStrategy.TimedDrive, false, timedDrivePowerMenu);
-            strategyMenu.addChoice("Do nothing", AutoStrategy.DoNothing, true);
+            strategyMenu.addChoice("Do nothing", AutoStrategy.DoNothing, false);
 
             ppDrivePathMenu.addChoice("Path 1", PurePursuitDrivePath.Path1, true);
             ppDrivePathMenu.addChoice("Path 2", PurePursuitDrivePath.Path2, false);
 
             // Game specific choices.
-            useVisionMenu.addChoice("Yes", Boolean.TRUE, true, partnerCanScoreMenu);
-            useVisionMenu.addChoice("No", Boolean.FALSE, false, partnerCanScoreMenu);
+            lookBackMenu.addChoice("Yes", Boolean.TRUE, false, parkPosMenu);
+            lookBackMenu.addChoice("No", Boolean.FALSE, true, parkPosMenu);
+
+            useTipVisionMenu.addChoice("Yes", Boolean.TRUE, true, partnerCanScoreMenu);
+            useTipVisionMenu.addChoice("No", Boolean.FALSE, false, partnerCanScoreMenu);
 
             partnerCanScoreMenu.addChoice("Yes", Boolean.TRUE, true, driveLaneMenu);
             partnerCanScoreMenu.addChoice("No", Boolean.FALSE, false, driveLaneMenu);
@@ -203,7 +206,7 @@ public class FtcAuto extends FtcOpMode
             driveLaneMenu.addChoice("Under Hive", DriveLane.Hive, false, scorePosMenu);
 
             scorePosMenu.addChoice("Close", ScorePos.Close, true, parkPosMenu);
-            scorePosMenu.addChoice("Middle", ScorePos.Middle, false, parkPosMenu);
+            // scorePosMenu.addChoice("Middle", ScorePos.Middle, false, parkPosMenu);
             scorePosMenu.addChoice("Far", ScorePos.Far, false, parkPosMenu);
 
             parkPosMenu.addChoice("Left", ParkPos.Left, true);
@@ -235,7 +238,7 @@ public class FtcAuto extends FtcOpMode
             //
             // Fetch choices.
             //
-            alliance = allianceMenu.getCurrentChoiceObject();
+            Dashboard.DashboardParams.alliance = allianceMenu.getCurrentChoiceObject();
             startPos = startPosMenu.getCurrentChoiceObject();
             startDelay = startDelayMenu.getCurrentValue();
             strategy = strategyMenu.getCurrentChoiceObject();
@@ -261,20 +264,18 @@ public class FtcAuto extends FtcOpMode
                     break;
             }
             // Game specific choices.
-            useVision = useVisionMenu.getCurrentChoiceObject();
+            lookBack = lookBackMenu.getCurrentChoiceObject();
+            useTipVision = useTipVisionMenu.getCurrentChoiceObject();
             partnerCanScore = partnerCanScoreMenu.getCurrentChoiceObject();
             driveLane = driveLaneMenu.getCurrentChoiceObject();
             scorePos = scorePosMenu.getCurrentChoiceObject();
             parkPos = parkPosMenu.getCurrentChoiceObject();
-
-            // Update Dashboard with AutoChoice alliance.
-            Dashboard.DashboardParams.alliance = autoChoices.alliance;
             //
             // Show choices.
             //
             if (dashboard != null)
             {
-                dashboard.displayPrintf(1, "Auto Choices: %s", autoChoices);
+                dashboard.displayPrintf(1, "Auto Choices[%s]: %s", Dashboard.DashboardParams.alliance, autoChoices);
             }
         }   //fetchChoices
 
@@ -282,8 +283,7 @@ public class FtcAuto extends FtcOpMode
         @Override
         public String toString()
         {
-            return "alliance=\"" + alliance + "\" " +
-                   "startPos=\"" + startPos + "\" " +
+            return "startPos=\"" + startPos + "\" " +
                    "strategy=\"" + strategy + "\" " +
                    "startDelay=" + startDelay + " sec " +
                    "xDistance=" + xDriveDistance + " ft " +
@@ -295,7 +295,8 @@ public class FtcAuto extends FtcOpMode
                    "timedDriveTime=" + timedDriveTime + " sec " +
                    "ppPathFile=\"" + purePursuitPathFile + "\" " +
                    // Game specific choices.
-                   "useVision=" + useVision + " " +
+                   "lookBack=" + lookBack + " " +
+                   "useTipVision=" + useTipVision + " " +
                    "partnerCanScore=" + partnerCanScore + " " +
                    "driveLane=\"" + driveLane + "\" " +
                    "scorePosition=\"" + scorePos + "\" " +
@@ -346,6 +347,16 @@ public class FtcAuto extends FtcOpMode
                 {
                     autoCommand = autoChoices.startPos == AutoStartPos.Left?
                         new CmdBioBuzzLeftAuto(robot, autoChoices): new CmdBioBuzzRightAuto(robot, autoChoices);
+                    autoInit();
+                }
+                break;
+
+            case TuringAuto:
+                if (robot.robotBase != null)
+                {
+                    autoCommand = autoChoices.startPos == AutoStartPos.Left?
+                        new CmdTuringLeftAuto(robot, autoChoices): new CmdTuringRightAuto(robot, autoChoices);
+                    autoInit();
                 }
                 break;
 
@@ -389,12 +400,12 @@ public class FtcAuto extends FtcOpMode
                 if (!RobotParams.Preferences.useWebcamAprilTagVision)
                 {
                     robot.globalTracer.traceInfo(moduleName, "Enabling LimelightVision for AprilTag.");
-                    robot.vision.setLimelightVisionEnabled(Vision.LimelightPipelineType.AprilTag, true);
+                    robot.vision.setLimelightVisionEnabled(Vision.LimelightPipelineType.AprilTag);
                 }
                 else
                 {
                     robot.globalTracer.traceInfo(moduleName, "Enabling LimelightVision for ColorBlob.");
-                    robot.vision.setLimelightVisionEnabled(Vision.LimelightPipelineType.ColorBlob, true);
+                    robot.vision.setLimelightVisionEnabled(Vision.LimelightPipelineType.ColorBlob);
                 }
             }
 
@@ -410,6 +421,17 @@ public class FtcAuto extends FtcOpMode
 //            }
         }
     }   //robotInit
+
+    /**
+     * This method is called after we fetched auto choices but before the match starts. This contains code to set
+     * things up for autonomous. This saves time because we are doing all these before the match starts.
+     */
+    private void autoInit()
+    {
+        robot.subsystemsInit(true, true);
+        // Set up robot start position according to auto choices (after odometry is enabled, which resets the pose).
+        robot.setRobotStartPosition(autoChoices);
+   }   //autoInit
 
     //
     // Overrides TrcRobot.RobotMode methods.

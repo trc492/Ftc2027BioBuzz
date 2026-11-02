@@ -33,7 +33,7 @@ import teamcode.indicators.RumbleIndicator;
 import teamcode.subsystems.DriveBase;
 import teamcode.subsystems.Intake;
 import teamcode.subsystems.Shooter;
-import teamcode.vision.Vision;
+import teamcode.vision.VisionLocalizer;
 import trclib.robotcore.TrcDbgTrace;
 import trclib.robotcore.TrcRobot;
 import trclib.timer.TrcTimer;
@@ -46,6 +46,7 @@ public class FtcTeleOp extends FtcOpMode
 {
     private final String moduleName = getClass().getSimpleName();
     protected static final boolean traceButtonEvents = true;
+    private static final double TRIGGER_THRESHOLD = 0.5;
 
     protected Robot robot;
     protected FtcGamepad driverGamepad;
@@ -83,6 +84,7 @@ public class FtcTeleOp extends FtcOpMode
         driverGamepad = new FtcGamepad("DriverGamepad", gamepad1);
         driverGamepad.setLeftStickInverted(false, true);
         driverGamepad.setRightStickInverted(false, true);
+        driverGamepad.setTriggerThresholds(TRIGGER_THRESHOLD, TRIGGER_THRESHOLD);
 
         operatorGamepad = new FtcGamepad("OperatorGamepad", gamepad2);
         operatorGamepad.setLeftStickInverted(false, true);
@@ -125,22 +127,6 @@ public class FtcTeleOp extends FtcOpMode
         // Tell robot object opmode is about to start so it can do the necessary start initialization for the mode.
         //
         robot.startMode(nextMode);
-        //
-        // Enable AprilTag vision for re-localization.
-        //
-        if (RobotParams.Preferences.visionRelocalizeEnabled && robot.vision != null)
-        {
-            if (robot.vision.aprilTagWebcamVision != null)
-            {
-                robot.globalTracer.traceInfo(moduleName, "Enabling WebCamVision for AprilTag.");
-                robot.vision.setAprilTagWebcamVisionEnabled(true);
-            }
-            else if (robot.vision.limelightVision != null)
-            {
-                robot.globalTracer.traceInfo(moduleName, "Enabling LimelightVision for AprilTag.");
-                robot.vision.setLimelightVisionEnabled(Vision.LimelightPipelineType.AprilTag, true);
-            }
-        }
         //
         // Enabling gamepads.
         //
@@ -191,6 +177,11 @@ public class FtcTeleOp extends FtcOpMode
 
         if (slowPeriodicLoop)
         {
+//            if (robot.shooter != null && robot.shooter.isTargetTrackingEnabled())
+//            {
+//                robot.shooterSubsystem.getVisionAimError();
+//            }
+
             if (controlsEnabled)
             {
                 //
@@ -212,7 +203,9 @@ public class FtcTeleOp extends FtcOpMode
                     if (robot.shooterSubsystem != null)
                     {
                         robot.shooterSubsystem.subsystemControl(
-                            driverAltFunc, driverGamepad.getLeftStickY(true), driverGamepad.getRightStickX(true));
+                            operatorAltFunc,
+                            operatorGamepad.getLeftStickY(true),
+                            operatorGamepad.getRightStickX(true));
                     }
                 }
             }
@@ -259,65 +252,40 @@ public class FtcTeleOp extends FtcOpMode
         switch (button)
         {
             case A:
-                // This code is for testing subsystems one at a time.
-                // Replace this code for real competition control.
-                if (robot.shooterSubsystem != null)
+                // Toggle the transfer manually.
+                if (pressed && robot.shooterSubsystem != null)
                 {
-                    if (pressed)
-                    {
-                        if (robot.autoShootTask != null)
-                        {
-                            robot.shooterSubsystem.subsystemAction(Shooter.Action.ToggleAutoShoot, !driverAltFunc);
-                        }
-                        else
-                        {
-                            robot.shooterSubsystem.subsystemAction(Shooter.Action.ToggleManualShoot, null);
-                        }
-                    }
-                }
-                else if (robot.intakeSubsystem != null)
-                {
-                    if (pressed)
-                    {
-                        if (robot.autoPickupTask != null)
-                        {
-                            robot.intakeSubsystem.subsystemAction(Intake.Action.ToggleAutoPickup, !driverAltFunc);
-                        }
-                        else
-                        {
-                            if (driverAltFunc)
-                            {
-                                robot.intakeSubsystem.subsystemAction(Intake.Action.ToggleManualIntake, null);
-                            }
-                            else
-                            {
-                                robot.intakeSubsystem.subsystemAction(Intake.Action.ToggleSensorIntake, null);
-                            }
-                        }
-                    }
+                    robot.shooterSubsystem.subsystemAction(Shooter.Action.ToggleManualTransfer, null);
                 }
                 break;
 
             case B:
                 // Toggle Field/Robot drive modes.
-                if (robot.robotDriveBase != null)
+                if (pressed)
                 {
-                    if (pressed)
+                    if (driverAltFunc)
                     {
-                        if (driverAltFunc)
-                        {
-                            robot.robotDriveBase.subsystemAction(DriveBase.Action.ToggleGyroAssist, null);
-                        }
-                        else
-                        {
-                            robot.robotDriveBase.subsystemAction(DriveBase.Action.ToggleDriveMode, null);
-                        }
+                        robot.robotDriveBase.subsystemAction(DriveBase.Action.ToggleGyroAssist, null);
+                    }
+                    else
+                    {
+                        robot.robotDriveBase.subsystemAction(DriveBase.Action.ToggleDriveMode, null);
                     }
                 }
                 break;
 
             case X:
+                if (robot.intakeSubsystem != null && pressed)
+                {
+                    robot.intakeSubsystem.subsystemAction(Intake.Action.DeployIntake, null);
+                }
+                break;
+
             case Y:
+                if (pressed && robot.shooterSubsystem != null)
+                {
+                    robot.shooterSubsystem.subsystemAction(Shooter.Action.ToggleTargetTracking, null);
+                }
                 break;
 
             case LeftBumper:
@@ -329,13 +297,38 @@ public class FtcTeleOp extends FtcOpMode
                 setDriveSpeedMode(pressed, driverAltFunc);
                 break;
 
+            case LeftTriggerButton:
+                if (robot.intakeSubsystem != null)
+                {
+                    if (pressed)
+                    {
+                        robot.intakeSubsystem.subsystemAction(
+                            driverAltFunc? Intake.Action.SetManualEject: Intake.Action.SetManualIntake, true);
+                    }
+                    else
+                    {
+                        // Release both so changing AltFunc while held can't leave the intake running.
+                        robot.intakeSubsystem.subsystemAction(Intake.Action.SetManualIntake, false);
+                        robot.intakeSubsystem.subsystemAction(Intake.Action.SetManualEject, false);
+                    }
+                }
+                break;
+
+            case RightTriggerButton:
+                if (robot.shooterSubsystem != null)
+                {
+                    robot.shooterSubsystem.subsystemAction(
+                        driverAltFunc? Shooter.Action.SetManualShoot: Shooter.Action.SetAutoShoot, pressed);
+                }
+                break;
+
             case DpadUp:
                 // This is for testing/tuning Shooter subsystem, replace this code for competition control.
                 if (robot.shooterSubsystem != null)
                 {
                     if (pressed)
                     {
-                        robot.shooterSubsystem.subsystemAction(Shooter.Action.IncShooterVelocity, null);
+                        robot.shooterSubsystem.subsystemAction(Shooter.Action.IncShootVelocity, null);
                     }
                 }
                 break;
@@ -346,7 +339,7 @@ public class FtcTeleOp extends FtcOpMode
                 {
                     if (pressed)
                     {
-                        robot.shooterSubsystem.subsystemAction(Shooter.Action.DecShooterVelocity, null);
+                        robot.shooterSubsystem.subsystemAction(Shooter.Action.DecShootVelocity, null);
                     }
                 }
                 break;
@@ -357,7 +350,7 @@ public class FtcTeleOp extends FtcOpMode
                 {
                     if (pressed)
                     {
-                        robot.shooterSubsystem.subsystemAction(Shooter.Action.DecShooterVelIncrement, null);
+                        robot.shooterSubsystem.subsystemAction(Shooter.Action.DecShootVelIncrement, null);
                     }
                 }
                 break;
@@ -368,7 +361,7 @@ public class FtcTeleOp extends FtcOpMode
                 {
                     if (pressed)
                     {
-                        robot.shooterSubsystem.subsystemAction(Shooter.Action.IncShooterVelIncrement, null);
+                        robot.shooterSubsystem.subsystemAction(Shooter.Action.IncShootVelIncrement, null);
                     }
                 }
                 break;
@@ -378,11 +371,14 @@ public class FtcTeleOp extends FtcOpMode
                 {
                     if (!driverAltFunc)
                     {
-                        zeroCalibrate();
+                        if (robot.visionLocalizer != null)
+                        {
+                            robot.visionLocalizer.setLocalizationMode(VisionLocalizer.LocalizationMode.OneShot, true);
+                        }
                     }
                     else
                     {
-                        resetSwerveSteering();
+                        zeroCalibrate();
                     }
                 }
                 break;
@@ -390,18 +386,15 @@ public class FtcTeleOp extends FtcOpMode
             case Start:
                 if (pressed)
                 {
-                    if (!operatorAltFunc)
+                    if (!driverAltFunc)
                     {
                         robot.cancelAll();
                         robot.globalTracer.traceInfo(moduleName, ">>>>> Cancel All");
-//                        robot.setRelocalizationMode(
-//                            driverAltFunc? Robot.RelocalizationMode.Continuous: Robot.RelocalizationMode.OneShot);
                     }
                     else
                     {
-                        Dashboard.DashboardParams.alliance =
-                            Dashboard.DashboardParams.alliance == FtcAuto.Alliance.Blue?
-                                FtcAuto.Alliance.Red: FtcAuto.Alliance.Blue;
+                        Dashboard.DashboardParams.alliance = Dashboard.DashboardParams.alliance == Robot.Alliance.Blue?
+                            Robot.Alliance.Red: Robot.Alliance.Blue;
                         robot.globalTracer.traceInfo(
                             moduleName, ">>>>> Toggle alliance: alliance=" + Dashboard.DashboardParams.alliance);
                     }
@@ -429,9 +422,45 @@ public class FtcTeleOp extends FtcOpMode
         switch (button)
         {
             case A:
+                if (pressed && robot.intakeSubsystem != null)
+                {
+                    if (operatorAltFunc)
+                    {
+                        robot.intakeSubsystem.subsystemAction(Intake.Action.ToggleManualEject, null);
+                    }
+                    else
+                    {
+                        robot.intakeSubsystem.subsystemAction(Intake.Action.ToggleManualIntake, null);
+                    }
+                }
+                break;
+
             case B:
+                if (pressed && robot.shooterSubsystem != null)
+                {
+                    if (operatorAltFunc || robot.autoShootTask == null)
+                    {
+                        robot.shooterSubsystem.subsystemAction(Shooter.Action.ToggleManualShoot, null);
+                    }
+                    else
+                    {
+                        robot.shooterSubsystem.subsystemAction(Shooter.Action.ToggleAutoShoot, null);
+                    }
+                }
+                break;
+
             case X:
+                if (pressed && robot.shooterSubsystem != null)
+                {
+                    robot.shooterSubsystem.subsystemAction(Shooter.Action.ToggleTargetTracking, null);
+                }
+                break;
+
             case Y:
+                if (pressed && robot.intakeSubsystem != null)
+                {
+                    robot.intakeSubsystem.subsystemAction(Intake.Action.DeployIntake, null);
+                }
                 break;
 
             case LeftBumper:

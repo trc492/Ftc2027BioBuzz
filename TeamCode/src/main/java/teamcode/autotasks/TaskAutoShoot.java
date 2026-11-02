@@ -24,26 +24,19 @@ package teamcode.autotasks;
 
 import androidx.annotation.NonNull;
 
-import java.util.Arrays;
-
-import ftclib.vision.FtcLimelightVision;
+import teamcode.Dashboard;
 import teamcode.Robot;
-import teamcode.indicators.LEDIndicator;
 import teamcode.subsystems.Shooter;
-import teamcode.vision.Vision;
-import trclib.dataprocessor.TrcLookupTable;
-import trclib.dataprocessor.TrcLookupTable.Interpolation;
-import trclib.dataprocessor.TrcUtil;
-import trclib.pathdrive.TrcPose2D;
 import trclib.robotcore.TrcAutoTask;
 import trclib.robotcore.TrcEvent;
 import trclib.robotcore.TrcOwnershipMgr;
 import trclib.robotcore.TrcRobot;
 import trclib.robotcore.TrcTaskMgr;
+import trclib.subsystem.TrcShooter;
 import trclib.timer.TrcTimer;
 
 /**
- * This class implements auto-assist task.
+ * This class implements auto shoot task.
  */
 public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
 {
@@ -52,26 +45,31 @@ public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
     public enum State
     {
         START,
-        FIND_APRILTAG,
-        AIM_AND_SHOOT,
+        CHECK_TIMED_OUT,
+        WAIT_FOR_HIVE,
+        SHOOT,
         DONE
     }   //enum State
 
     private static class TaskParams
     {
-        boolean useVision;
-        int[] aprilTagIds;
+        int ballsToShoot;
+        double timeout;
+        boolean useVisionTipping;
 
-        TaskParams(boolean useVision, int... aprilTagIds)
+        TaskParams(int ballsToShoot, double timeout, boolean useVisionTipping)
         {
-            this.useVision = useVision;
-            this.aprilTagIds = aprilTagIds;
+            this.ballsToShoot = ballsToShoot;
+            this.timeout = timeout;
+            this.useVisionTipping = useVisionTipping;
         }   //TaskParams
 
         @NonNull
         public String toString()
         {
-            return "useVision=" + useVision + ", aprilTagIds=" + Arrays.toString(aprilTagIds);
+            return "ballsToShoot=" + ballsToShoot +
+                   ", timeout=" + timeout +
+                   ", useVisionTipping=" + useVisionTipping;
         }   //toString
     }   //class TaskParams
 
@@ -79,8 +77,8 @@ public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
     private final TrcEvent event;
 
     private TaskParams taskParams = null;
-    private Double visionExpiredTime = null;
-    private TrcPose2D aprilTagPose = null;
+    private boolean targetTrackingWasEnabled = false;
+    private double expiredTime = 0.0;
 
     /**
      * Constructor: Create an instance of the object.
@@ -89,7 +87,7 @@ public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
      */
     public TaskAutoShoot(Robot robot)
     {
-        super(moduleName, TrcTaskMgr.TaskType.POST_PERIODIC_TASK);
+        super(moduleName);
         this.robot = robot;
         this.event = new TrcEvent(moduleName + ".event");
     }   //TaskAutoShoot
@@ -99,12 +97,14 @@ public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
      *
      * @param owner specifies the owner to acquire subsystem ownerships, can be null if not requiring ownership.
      * @param completionEvent specifies the event to signal when done, can be null if none provided.
-     * @param useVision specifies true to use Vision, false otherwise.
-     * @param aprilTagIds specifies multiple AprilTag IDs for vision to look for, can be null to look for any AprilTag.
+     * @param ballsToShoot specifies the number of balls to shoot.
+     * @param timeout specifies timeout period in seconds waiting for shooter ready, Hive tipped up and shooting.
+     * @param useVisionTipping specifies true to use Vision to detect tipping, false otherwise.
      */
-    public void autoShoot(String owner, TrcEvent completionEvent, boolean useVision, int... aprilTagIds)
+    public void autoShoot(
+        String owner, TrcEvent completionEvent, int ballsToShoot, double timeout, boolean useVisionTipping)
     {
-        taskParams = new TaskParams(useVision, aprilTagIds);
+        taskParams = new TaskParams(ballsToShoot, timeout, useVisionTipping);
         tracer.traceInfo(
             moduleName,
             "autoShoot(owner=" + owner + ", event=" + completionEvent + ", taskParams=(" + taskParams + "))");
@@ -127,8 +127,7 @@ public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
     protected boolean acquireSubsystemsOwnership(String owner)
     {
         return owner == null ||
-               robot.shooter.acquireExclusiveAccess(owner) &&
-               (robot.intake == null || robot.intake.acquireExclusiveAccess(owner));
+               robot.shooter.acquireExclusiveAccess(owner);
     }   //acquireSubsystemsOwnership
 
     /**
@@ -146,13 +145,8 @@ public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
             tracer.traceInfo(
                 moduleName,
                 "Releasing subsystem ownership on behalf of " + owner +
-                "\n\tshooter=" + ownershipMgr.getOwner(robot.shooter) +
-                (robot.intake != null? ("\n\tintake=" + ownershipMgr.getOwner(robot.intake)): ""));
+                "\n\tshooter=" + ownershipMgr.getOwner(robot.shooter));
             robot.shooter.releaseExclusiveAccess(owner);
-            if (robot.intake != null)
-            {
-                robot.intake.releaseExclusiveAccess(owner);
-            }
         }
     }   //releaseSubsystemsOwnership
 
@@ -166,15 +160,17 @@ public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
     protected void stopSubsystems(String owner)
     {
         tracer.traceInfo(moduleName, "Stopping subsystems.");
-        robot.shooter.cancel(owner);
-        if (robot.intake != null)
+        robot.shooter.cancelShooterWait();
+        robot.shooterSubsystem.cancelShootAction();
+        if (!targetTrackingWasEnabled)
         {
-            robot.intake.cancel();
+            // TargetTracking wasn't enabled, so turn it back off.
+            robot.shooter.disableTargetTracking();
         }
     }   //stopSubsystems
 
     /**
-     * This methods is called periodically to run the auto-assist task.
+     * This method is called periodically to run the auto-assist task.
      *
      * @param owner specifies the owner that acquired the subsystem ownerships.
      * @param state specifies the current state of the task.
@@ -190,86 +186,90 @@ public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
         switch (state)
         {
             case START:
-                aprilTagPose = null;
-                if (!taskParams.useVision)
+                targetTrackingWasEnabled = robot.shooter.isTargetTrackingEnabled();
+                // If TargetTracking is not enabled, enable it.
+                if (!targetTrackingWasEnabled)
                 {
-                    // Not using AprilTag vision, skip vision and just score at current positon assuming operator
-                    // has manually aimed at target.
-                    tracer.traceInfo(moduleName, "***** Not using AprilTag Vision.");
-                    sm.setState(State.AIM_AND_SHOOT);
+                    tracer.traceInfo(moduleName, "TargetTracking was not enabled, enable now.");
+                    robot.shooter.enableTargetTracking(
+                        new TrcShooter.TargetTrackingParams(true, true, true), robot.shooterSubsystem::getAimInfo);
                 }
-                else if (robot.vision != null && robot.vision.limelightVision != null)
-                {
-                    tracer.traceInfo(moduleName, "***** Using AprilTag Vision.");
-                    robot.vision.setLimelightPipeline(Vision.LimelightPipelineType.AprilTag);
-                    visionExpiredTime = null;
-                    sm.setState(State.FIND_APRILTAG);
-                }
-                else
-                {
-                    tracer.traceInfo(moduleName, "***** Using AprilTag Vision but Vision is not enabled.");
-                    sm.setState(State.DONE);
-                }
+
+                expiredTime = taskParams.timeout > 0.0? TrcTimer.getCurrentTime() + taskParams.timeout: 0.0;
+                // The ready event is signaled after the aim timeout even if pan/tilt never report on-target.
+                robot.shooter.monitorShooterReady(event, Dashboard.SubsystemShooter.autoShootAimTimeout);
+                sm.waitForEvents(State.CHECK_TIMED_OUT, taskParams.timeout, event);
                 break;
 
-            case FIND_APRILTAG:
-                // Use vision to determine the appropriate AprilTag location.
-                FtcLimelightVision.TargetInfo target = robot.vision.getLimelightDetectedTarget(
-                    FtcLimelightVision.ResultType.Fiducial, taskParams.aprilTagIds, null, -1);
-                if (target != null)
+            case CHECK_TIMED_OUT:
+                if (sm.isTimedout())
                 {
-                    int aprilTagId = (int) target.objId;
-                    aprilTagPose = target.getTargetPose();
-                    tracer.traceInfo(
-                        moduleName,
-                        "***** Vision found AprilTag " + aprilTagId + ": aprilTagPose=" + aprilTagPose);
-                    sm.setState(State.AIM_AND_SHOOT);
+                    tracer.traceInfo(moduleName, "Timed out because Shooter is not on-target.");
+                    sm.setState(State.DONE);
                 }
-                else if (visionExpiredTime == null)
+                else if (!robot.shooter.shootMotor1.isVelocityOnTarget())
                 {
-                    // Can't find AprilTag, set a timeout and try again.
-                    visionExpiredTime = TrcTimer.getCurrentTime() + 1.0;
-                }
-                else if (TrcTimer.getCurrentTime() >= visionExpiredTime)
-                {
-                    // Timed out, moving on.
-                    tracer.traceInfo(moduleName, "***** No AprilTag found.");
-                    if (robot.ledIndicator != null)
+                    // Aim timed out but the flywheel isn't up to speed, don't shoot. Wait for full ready instead.
+                    double remaining = expiredTime > 0.0? expiredTime - TrcTimer.getCurrentTime(): 0.0;
+                    if (expiredTime > 0.0 && remaining <= 0.0)
                     {
-                        // Indicate we timed out and found nothing.
-                        robot.ledIndicator.setStatusPattern(LEDIndicator.NOT_FOUND, true);
+                        tracer.traceInfo(moduleName, "Timed out because Shooter is not on-target.");
+                        sm.setState(State.DONE);
                     }
-                    sm.setState(State.DONE);
+                    else
+                    {
+                        tracer.traceInfo(moduleName, "Aim timed out but flywheel is not ready, keep waiting.");
+                        robot.shooter.monitorShooterReady(event, 0.0);
+                        sm.waitForEvents(State.CHECK_TIMED_OUT, remaining, event);
+                    }
                 }
-                break;
-
-            case AIM_AND_SHOOT:
-                if (aprilTagPose != null)
+                else if (taskParams.useVisionTipping && robot.vision != null &&
+                         robot.vision.isHiveTippedTriggerEnabled())
                 {
-                    // Determine shooter speed, pan and tilt angle according to detected AprilTag pose.
-                    // Use vision distance to look up shooter parameters.
-                    double aprilTagDistance = TrcUtil.magnitude(aprilTagPose.x, aprilTagPose.y);
-                    TrcLookupTable.Entry shootParams =
-                        Shooter.shootParamTable.get(aprilTagDistance, Interpolation.LinearInterpolation);
-
-                    robot.shooter.aimShooter(
-                        owner, shootParams.outputs[0], 0.0, aprilTagPose.angle, shootParams.region.value, event, 0.0,
-                        robot.shooterSubsystem::shoot, null, Shooter.ShooterMotorParams.OFF_DELAY);
-                    tracer.traceInfo(
-                        moduleName, "***** ShootParams: distance=" + aprilTagDistance + ", params=" + shootParams);
+                    sm.setState(State.WAIT_FOR_HIVE);
                 }
                 else
                 {
-                    // We did not use vision, just shoot assuming operator manually aimed.
-                    double shooterVel = robot.shooterSubsystem.shooter1Velocity.getValue();
-                    // ShooterVel is in RPM, aimShooter wants RPS.
-                    robot.shooter.aimShooter(
-                        owner, shooterVel / 60.0, 0.0, null, null, event, 0.0, robot.shooterSubsystem::shoot, null,
-                        Shooter.ShooterMotorParams.OFF_DELAY);
-                    tracer.traceInfo(
-                        moduleName, "***** ManualShoot: shooterVel=" + shooterVel + " RPM");
+                    if (taskParams.useVisionTipping)
+                    {
+                        tracer.traceWarn(moduleName, "HiveTippedTrigger is not enabled or no vision, shoot anyway.");
+                    }
+                    else
+                    {
+                        tracer.traceInfo(moduleName, "Not using HiveTippedTrigger, shoot now.");
+                    }
+                    sm.setState(State.SHOOT);
                 }
-                sm.waitForEvents(State.DONE, event);
+                break;
+
+            case WAIT_FOR_HIVE:
+                if (robot.vision.isTargetHiveUp())
+                {
+                    sm.setState(State.SHOOT);
+                }
+                else if (expiredTime > 0.0 && TrcTimer.getCurrentTime() >= expiredTime)
+                {
+                    tracer.traceInfo(moduleName, "Timed out because Hive is not tipped up.");
+                    sm.setState(State.DONE);
+                }
+                // Otherwise stay in this state and check again next loop.
+                break;
+
+            case SHOOT:
+                double timeout = expiredTime > 0.0? expiredTime - TrcTimer.getCurrentTime(): 0.0;
+                // Shoot if there is no timeout or if timeout hasn't expired yet.
+                if (expiredTime == 0.0 || timeout > 0.0)
+                {
+                    tracer.traceInfo(moduleName, "Shoot " + taskParams.ballsToShoot + " balls.");
+                    Shooter.ShootAction shootAction = new Shooter.ShootAction(taskParams.ballsToShoot, timeout);
+                    robot.shooterSubsystem.shoot(null, event, shootAction);
+                    sm.waitForEvents(State.DONE, event);
+                }
+                else
+                {
+                    tracer.traceInfo(moduleName, "Ran out of time!");
+                    sm.setState(State.DONE);
+                }
                 break;
 
             case DONE:
@@ -279,5 +279,4 @@ public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
                 break;
         }
     }   //runTaskState
-
 }   //class TaskAutoShoot

@@ -55,8 +55,8 @@ SOFTWARE.
             <goBILDA5202SeriesMotor name="blDriveMotor" port="3"/>
             <!-- Servos -->
             <RevBlinkinLedDriver name="StatusLED" port="2" />
-            <Servo name="Spindexer1LED" port="3" />
-            <Servo name="Spindexer2LED" port="4" />
+            <Servo name="IntakeLED" port="3" />
+            <Servo name="ShooterLED" port="4" />
             <Servo name="Spindexer3LED" port="5" />
             <!-- Analog -->
             <!-- Digital -->

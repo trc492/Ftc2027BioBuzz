@@ -25,7 +25,10 @@ package teamcode;
 import com.acmerobotics.dashboard.config.Config;
 
 import teamcode.subsystems.DriveBase;
+import teamcode.subsystems.Intake;
+import teamcode.subsystems.Shooter;
 import trclib.controller.TrcPidController;
+import trclib.dataprocessor.TrcLookupTable;
 import trclib.drivebase.TrcDriveBase;
 import trclib.driverio.TrcGameController;
 
@@ -38,7 +41,7 @@ public class Dashboard
     public static class DashboardParams
     {
         public static boolean updateDashboardEnabled = RobotParams.Preferences.updateDashboard;
-        public static FtcAuto.Alliance alliance = FtcAuto.Alliance.Blue;
+        public static Robot.Alliance alliance = Robot.Alliance.Red;
         public static FtcAuto.AutoChoices autoChoices = FtcAuto.autoChoices;
     }   //class DashboardParams
 
@@ -61,22 +64,48 @@ public class Dashboard
 //    }   //class SubsystemVision
 
     @Config
+    public static class SubsystemShooter
+    {
+        public static TrcLookupTable.Interpolation interpolation = TrcLookupTable.Interpolation.LinearInterpolation;
+        public static boolean useSOTM = true;
+        public static double autoShootAimTimeout = 1.5;     // in seconds
+    }   //class SubsystemShooter
+
+    @Config
+    public static class SubsystemIntake
+    {
+        public static double stowPos = Intake.Params.DEPLOYER_STOW_POS;
+        public static double deployPos = Intake.Params.DEPLOYER_DEPLOY_POS;
+    }   //class SubsystemIntake
+
+    public static String TUNE_TARGET = "TuneTarget";
+    public static String TUNE_INPUT = "TuneInput";
+    public static String INPUT_RANGE_LOW = "InputRangeLow";
+    @Config
     public static class TuneSubsystem
     {
         public static String subsystemName = "";
-        public static TrcPidController.PidCoefficients pidCoeffs = null;
+        public static TrcPidController.PidCoefficients pidCoeffs =
+            new TrcPidController.PidCoefficients(0.0, 0.0, 0.0, 0.0, 0.0);
         public static double pidTolerance = 0.0;
         public static boolean useSoftwarePid = false;
         public static double gravityPower = 0.0;
-        public static double input = 0.0;
         public static double target = 0.0;
     }   //class TuneSubsystem
+
+    @Config
+    public static class TuneDrivePid
+    {
+        public static double xTarget = 48.0;                // in inches, relative to start point
+        public static double yTarget = 0.0;                 // in inches, relative to start point
+        public static double turnTarget = 0.0;              // in degrees, relative to start heading
+    }   //class TuneDrivePid
 
     @Config
     public static class TuneShootTable
     {
         public static double targetDistance = 0.0;
-        public static double shootMotor1Velocity = 2000.0;  // in RPM
+        public static double shootMotor1Velocity = Shooter.ShootMotorParams.DEF_VEL;  // in RPM
         public static double panAngle = 0.0;                // in degrees
         public static double tiltAngle = 26.0;              // in degrees
     }   //class TuneShootTable

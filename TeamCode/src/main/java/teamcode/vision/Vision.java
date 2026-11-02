@@ -25,27 +25,29 @@ package teamcode.vision;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
-import org.firstinspires.ftc.robotcore.external.navigation.Position;
 import org.firstinspires.ftc.vision.VisionProcessor;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
-import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
 
 import java.util.ArrayList;
 import java.util.Comparator;
 
-import ftclib.driverio.FtcDashboard;
 import ftclib.robotcore.FtcOpMode;
+import ftclib.vision.FtcCameraStreamProcessor;
 import ftclib.vision.FtcEocvColorBlobProcessor;
 import ftclib.vision.FtcLimelightVision;
 import ftclib.vision.FtcVision;
 import ftclib.vision.FtcVisionAprilTag;
+import teamcode.Dashboard;
 import teamcode.Robot;
 import teamcode.RobotParams;
 import teamcode.indicators.LEDIndicator;
 import trclib.pathdrive.TrcPose2D;
 import trclib.pathdrive.TrcPose3D;
 import trclib.robotcore.TrcDbgTrace;
+import trclib.robotcore.TrcEvent;
+import trclib.sensor.TrcTrigger;
+import trclib.sensor.TrcTriggerDigitalSource;
+import trclib.vision.TrcHomographyMapper;
 import trclib.vision.TrcOpenCvColorBlobPipeline;
 import trclib.vision.TrcVision;
 
@@ -63,26 +65,27 @@ public class Vision
     public static final TrcVision.CameraInfo limelightInfo = new TrcVision.CameraInfo()
         .setCameraInfo("Limelight3a", 640, 480)
         .setCameraFOV(54.505, 42.239)
-        .setCameraPose(0.0, 0.0, 16.361, 0.0, 18.0, 0.0);
+        // TODO: Need to measure
+        .setCameraPose(0.0, 0.0, 16.361, 18.0, 10.0, 0.0);
     // AprilTag webcam properties
     public static final TrcVision.CameraInfo aprilTagWebcamInfo = new TrcVision.CameraInfo()
         .setCameraInfo("Webcam 1", 640, 480)
-        .setCameraPose(-4.25, 5.5, 10.608, -2.0, -32.346629699, 0.0);
-//    // ColorBlob webcam properties
-//    public static final TrcVision.CameraInfo colorBlobWebcamInfo = new TrcVision.CameraInfo()
-//        .setCameraInfo("Webcam 2", 640, 480)
-//        .setCameraPose(0.0, 2.0, 9.75, 0.0, 15.0, 0.0)
-//        .setHomographyParams(
-//            new TrcHomographyMapper.Rectangle(
-//                0.0, 120.0,                     // Camera Top Left
-//                639.0, 120.0,                   // Camera Top Right
-//                0.0, 479.0,                     // Camera Bottom Left
-//                639.0, 479.0),                  // Camera Bottom Right
-//            new TrcHomographyMapper.Rectangle(
-//                -12.5626, 48.0 - RobotParams.Robot.ROBOT_LENGTH/2.0 - 2.0,  // World Top Left
-//                11.4375, 44.75 - RobotParams.Robot.ROBOT_LENGTH/2.0 - 2.0,  // World Top Right
-//                -2.5625, 21.0 - RobotParams.Robot.ROBOT_LENGTH/2.0 - 2.0,   // World Bottom Left
-//                2.5626, 21.0 - RobotParams.Robot.ROBOT_LENGTH/2.0 - 2.0));  // World Bottom Right
+        .setCameraPose(0.0, 0.0, 14.6, 50.0, 0.0, 0.0);
+    // ColorBlob webcam properties
+    public static final TrcVision.CameraInfo colorBlobWebcamInfo = new TrcVision.CameraInfo()
+        .setCameraInfo("Webcam 2", 640, 480)
+        .setCameraPose(0.0, 2.0, 9.75, 0.0, 15.0, 0.0)
+        .setHomographyParams(
+            new TrcHomographyMapper.Rectangle(
+                0.0, 120.0,                     // Camera Top Left
+                639.0, 120.0,                   // Camera Top Right
+                0.0, 479.0,                     // Camera Bottom Left
+                639.0, 479.0),                  // Camera Bottom Right
+            new TrcHomographyMapper.Rectangle(
+                -12.5626, 48.0 - RobotParams.Robot.robotLength/2.0 - 2.0,   // World Top Left
+                11.4375, 44.75 - RobotParams.Robot.robotLength/2.0 - 2.0,   // World Top Right
+                -2.5625, 21.0 - RobotParams.Robot.robotLength/2.0 - 2.0,    // World Bottom Left
+                2.5626, 21.0 - RobotParams.Robot.robotLength/2.0 - 2.0));   // World Bottom Right
 
     public enum ColorBlobType
     {
@@ -131,6 +134,13 @@ public class Vision
         }   //fromId
     }   //enum LimelightPipelineType
 
+    public enum HiveState
+    {
+        Unknown,
+        AudienceUp,
+        ScoringUp
+    }   //enum HiveState
+
     public static final double POLLEN_DIAMETER = 2.8;
     public static final double NECTAR_DIAMETER = 3.6;
 //    // Warning: EOCV converts camera stream to RGBA whereas Desktop OpenCV converts it to BGRA. Therefore, the correct
@@ -170,12 +180,18 @@ public class Vision
 
     private final TrcDbgTrace tracer;
     private final Robot robot;
+    private final FtcCameraStreamProcessor cameraStreamProcessor;
     public FtcLimelightVision limelightVision;
     public FtcVisionAprilTag aprilTagWebcamVision;
     private AprilTagProcessor aprilTagWebcamProcessor;
 //    public FtcVisionEocvColorBlob colorBlobWebcamVision = null;
 //    private FtcEocvColorBlobProcessor colorBlobWebcamProcessor;
     public FtcVision ftcVision;
+    private int statusUpdateLine = -1;
+    private final TrcTriggerDigitalSource hiveTippedTrigger;
+    private HiveState redHiveState = HiveState.Unknown;
+    private HiveState blueHiveState = HiveState.Unknown;
+    private TrcEvent hiveTippedEvent = null;
 
     /**
      * Constructor: Create an instance of the object.
@@ -191,19 +207,30 @@ public class Vision
         this.tracer = new TrcDbgTrace();
         this.robot = robot;
 
+        if (RobotParams.Preferences.useWebCam && RobotParams.Preferences.useCameraStreamProcessor)
+        {
+            cameraStreamProcessor = new FtcCameraStreamProcessor();
+            visionProcessorsList.add(cameraStreamProcessor);
+            com.acmerobotics.dashboard.FtcDashboard.getInstance().startCameraStream(cameraStreamProcessor, 0);
+        }
+        else
+        {
+            cameraStreamProcessor = null;
+        }
+
         for (TrcVision.CameraInfo camInfo: robot.robotInfo.camInfos)
         {
             if (camInfo == limelightInfo && RobotParams.Preferences.useLimelightVision)
             {
-                tracer.traceInfo(moduleName, "Starting LimelightVision for ColorBlob...");
+                tracer.traceInfo(moduleName, "Creating LimelightVision for ColorBlob...");
                 limelightVision = new FtcLimelightVision(
-                    camInfo, this::getLimelightTargetKnownWidth, this::getLimelightTargetGroundOffset);
-                setLimelightPipeline(LimelightPipelineType.ColorBlob);
+                    camInfo, null, this::getLimelightTargetKnownWidth, this::getLimelightTargetGroundOffset);
+//                limelightVision.tracer.setTraceLevel(TrcDbgTrace.MsgLevel.DEBUG);
             }
             else if (camInfo == aprilTagWebcamInfo && RobotParams.Preferences.useWebCam &&
                      RobotParams.Preferences.useWebcamAprilTagVision)
             {
-                tracer.traceInfo(moduleName, "Starting WebcamVision for AprilTag...");
+                tracer.traceInfo(moduleName, "Creating WebcamVision for AprilTag...");
                 aprilTagWebcam = opMode.hardwareMap.get(WebcamName.class, camInfo.camName);
                 FtcVisionAprilTag.Parameters aprilTagParams = new FtcVisionAprilTag.Parameters()
                     .setDrawTagIdEnabled(true)
@@ -212,7 +239,8 @@ public class Vision
                     .setDrawCubeProjectionEnabled(false)
                     .setOutputUnits(DistanceUnit.INCH, AngleUnit.DEGREES);
                 aprilTagWebcamVision = new FtcVisionAprilTag(
-                    aprilTagParams, AprilTagProcessor.TagFamily.TAG_36h11, camInfo);
+                    aprilTagParams, AprilTagProcessor.TagFamily.TAG_36h11, camInfo, this::getClusterFieldPose);
+//                aprilTagWebcamVision.tracer.setTraceLevel(TrcDbgTrace.MsgLevel.DEBUG);
                 aprilTagWebcamProcessor = aprilTagWebcamVision.getVisionProcessor();
                 visionProcessorsList.add(aprilTagWebcamProcessor);
             }
@@ -221,7 +249,7 @@ public class Vision
 //            {
 //                TrcOpenCvColorBlobPipeline.SolvePnpParams solvePnpParams = null;
 //
-//                tracer.traceInfo(moduleName, "Starting WebcamVision for ColorBlob...");
+//                tracer.traceInfo(moduleName, "Creating WebcamVision for ColorBlob...");
 //                colorBlobWebcam = opMode.hardwareMap.get(WebcamName.class, camInfo.camName);
 //                if (RobotParams.Preferences.useSolvePnp)
 //                {
@@ -260,11 +288,17 @@ public class Vision
             }
         }
 
-        FtcDashboard.getInstance().addStatusUpdate(moduleName, this::updateStatus);
+        hiveTippedTrigger = aprilTagWebcamVision != null?
+            new TrcTriggerDigitalSource(moduleName + ".hiveTippedTrigger", this::getHiveTippedState): null;
+
+        if (RobotParams.Preferences.showVisionStatus)
+        {
+            enableStatusUpdate(8);
+        }
     }   //Vision
 
     /**
-     * This method closes the vision portal and is normally called at the end of an opmode.
+     * This method closes the vision portal and is normally called at the end of an OpMode.
      */
     public void close()
     {
@@ -328,7 +362,7 @@ public class Vision
 //    }   //setActiveWebcam
 
     /**
-     * This method displays the exposure settings on the dashboard. This helps tuning camera exposure.
+     * This method displays the exposure settings on the dashboard. This will help tuning camera exposure.
      *
      * @param lineNum specifies the dashboard line number to display the info.
      */
@@ -348,23 +382,47 @@ public class Vision
     }   //displayExposureSettings
 
     /**
+     * This method enables vision status update to the specified line on the dashboard.
+     *
+     * @param lineNum specifies the line on the dashboard to print vision status.
+     */
+    public void enableStatusUpdate(int lineNum)
+    {
+        statusUpdateLine = lineNum;
+    }   //enableStatusUpdate
+
+    /**
+     * This method disables vision status update on the dashboard.
+     */
+    public void disableStatusUpdate()
+    {
+        statusUpdateLine = -1;
+    }   //disableStatusUpdate
+
+    /**
      * This method enables/disables Limelight vision for the specified pipeline.
      *
-     * @param pipelineType specifies the limelight pipeline type to be selected, ignore if disabled.
-     * @param enabled specifies true to enable, false to disable.
+     * @param pipelineType specifies the limelight pipeline type to be enabled, null to disable.
      */
-    public void setLimelightVisionEnabled(LimelightPipelineType pipelineType, boolean enabled)
+    public void setLimelightVisionEnabled(LimelightPipelineType pipelineType)
     {
-        if (limelightVision != null && enabled ^ limelightVision.isVisionEnabled())
+        if (limelightVision != null)
         {
-            if (enabled)
+            if (pipelineType == null)
             {
-                setLimelightPipeline(pipelineType);
+                limelightVision.setVisionEnabled(-1);
+                limelightVision.setStatusResultType(null);
+                tracer.traceInfo(moduleName, "Disable Limelight Vision.");
             }
-            limelightVision.setVisionEnabled(enabled);
-            tracer.traceInfo(
-                moduleName, "Pipeline %s is %s: running=%s",
-                pipelineType, enabled? "enabled": "disabled", limelightVision.limelight.isRunning());
+            else
+            {
+                limelightVision.setVisionEnabled(pipelineType.id);
+                limelightVision.setStatusResultType(
+                    pipelineType == LimelightPipelineType.AprilTag? FtcLimelightVision.ResultType.Fiducial:
+                    pipelineType == LimelightPipelineType.ColorBlob? FtcLimelightVision.ResultType.Python: null);
+                tracer.traceInfo(moduleName, "Enable Limelight Vision for " + pipelineType);
+                tracer.traceMsg(moduleName, "Limelight pipeline=" + limelightVision.getPipeline());
+            }
         }
     }   //setLimelightVisionEnabled
 
@@ -379,33 +437,16 @@ public class Vision
     }   //isLimelightVisionEnabled
 
     /**
-     * This method sets the Limelight pipeline.
-     *
-     * @param pipelineType specifies the pipeline type.
-     */
-    public void setLimelightPipeline(LimelightPipelineType pipelineType)
-    {
-        if (limelightVision != null && limelightVision.isVisionEnabled())
-        {
-            limelightVision.setPipeline(pipelineType.id);
-            limelightVision.setStatusResultType(
-                pipelineType == LimelightPipelineType.AprilTag? FtcLimelightVision.ResultType.Fiducial:
-                pipelineType == LimelightPipelineType.ColorBlob? FtcLimelightVision.ResultType.Python: null);
-        }
-    }   //setLimelightPipeline
-
-    /**
      * This method calls Limelight vision to detect the object.
      *
      * @param resultType specifies the result type to look for.
      * @param matchIds specifies the object ID(s) to match for, null if no matching required.
      * @param comparator specifies the comparator to sort the array if provided, can be null if not provided.
-     * @param lineNum specifies the dashboard line number to display the detected object info, -1 to disable printing.
      * @return detected Limelight object info.
      */
     public FtcLimelightVision.TargetInfo getLimelightDetectedTarget(
         FtcLimelightVision.ResultType resultType, Object matchIds,
-        Comparator<? super FtcLimelightVision.TargetInfo> comparator, int lineNum)
+        Comparator<? super FtcLimelightVision.TargetInfo> comparator)
     {
         FtcLimelightVision.TargetInfo targetInfo = null;
         LimelightPipelineType pipelineType;
@@ -421,10 +462,10 @@ public class Vision
                 switch (pipelineType)
                 {
                     case AprilTag:
-                        targetName = RobotParams.Game.getAprilTagClusterName((int) targetInfo.objId);
+                        // We are not using Limelight for AprilTag, so we should never come here.
+                        targetName = RobotParams.Game.getClusterName((int) targetInfo.objId);
                         if (robot.ledIndicator != null)
                         {
-                            robot.ledIndicator.setAprilTagPatternsOff();
                             robot.ledIndicator.setStatusPattern(targetName, true);
                         }
                         break;
@@ -443,10 +484,10 @@ public class Vision
                 }
             }
 
-            if (lineNum != -1)
+            if (statusUpdateLine != -1)
             {
                 robot.dashboard.displayPrintf(
-                    lineNum, "%s(pipeline=%s): %s",
+                    statusUpdateLine, "%s(pipeline=%s): %s",
                     targetName, pipelineType, targetInfo != null? targetInfo: "Not found.");
             }
         }
@@ -480,12 +521,41 @@ public class Vision
     }   //isVisionProcessorEnabled
 
     /**
+     * This method enables/disables the CameraStream processor.
+     *
+     * @param enabled specifies true to enable, false to disable.
+     */
+    public void setCameraStreamEnabled(boolean enabled)
+    {
+        if (ftcVision != null && cameraStreamProcessor != null)
+        {
+            tracer.traceInfo(moduleName, "%s CameraStream Processor.", enabled? "Enabling": "Disabling");
+            cameraStreamProcessor.setCameraStreamEnabled(ftcVision, enabled);
+        }
+    }   //setCameraStreamEnabled
+
+    /**
+     * This method checks if the CameraStream processor is enabled.
+     *
+     * @return true if enabled, false if disabled.
+     */
+    public boolean isCameraStreamEnabled()
+    {
+        return cameraStreamProcessor != null && cameraStreamProcessor.isCameraStreamEnabled();
+    }   //isAprilTagVisionEnabled
+
+    /**
      * This method enables/disables AprilTag Webcam Vision.
      *
      * @param enabled specifies true to enable, false to disable.
      */
     public void setAprilTagWebcamVisionEnabled(boolean enabled)
     {
+        tracer.traceInfo(moduleName, "%s AprilTagWebcamVision", enabled? "Enabling": "Disabling");
+        if (!enabled && hiveTippedTrigger != null)
+        {
+            hiveTippedTrigger.disableTrigger();
+        }
         setVisionProcessorEnabled(aprilTagWebcamProcessor, enabled);
     }   //setAprilTagWebcamVisionEnabled
 
@@ -503,25 +573,24 @@ public class Vision
      * This method calls AprilTag Webcam Vision to detect the AprilTag.
      *
      * @param aprilTagIds specifies an array of AprilTag ID to look for, null if match to any ID.
-     * @param lineNum specifies the dashboard line number to display the detected object info, -1 to disable printing.
      * @return detected AprilTag object info.
      */
-    public FtcVisionAprilTag.TargetInfo getWebcamDetectedAprilTag(int[] aprilTagIds, int lineNum)
+    public FtcVisionAprilTag.TargetInfo getWebcamDetectedAprilTag(int[] aprilTagIds)
     {
-        FtcVisionAprilTag.TargetInfo aprilTagInfo = aprilTagWebcamVision.getBestDetectedSingle(aprilTagIds, null);
+        // In this season, there is no single AprilTag. They are all clusters, so we should never come here.
+        FtcVisionAprilTag.TargetInfo aprilTagInfo =
+            aprilTagWebcamVision.getBestDetectedSingle(null, aprilTagIds, null);
 
         if (aprilTagInfo != null && robot.ledIndicator != null)
         {
-            int id = ((AprilTagSingleDetection)aprilTagInfo.aprilTagDetection).id;
-            robot.ledIndicator.setAprilTagPatternsOff();
-            robot.ledIndicator.setStatusPattern(
-                RobotParams.Game.getAprilTagClusterName(id), true);
+            int id = aprilTagInfo.singleAprilTagId;
+            robot.ledIndicator.setStatusPattern(RobotParams.Game.getClusterName(id), true);
         }
 
-        if (lineNum != -1)
+        if (statusUpdateLine != -1)
         {
             robot.dashboard.displayPrintf(
-                lineNum, "AprilTag: %s", aprilTagInfo != null ? aprilTagInfo : "Not found.");
+                statusUpdateLine, "AprilTag: %s", aprilTagInfo != null ? aprilTagInfo : "Not found.");
         }
 
         return aprilTagInfo;
@@ -530,29 +599,255 @@ public class Vision
     /**
      * This method calls AprilTag Webcam Vision to detect the AprilTag cluster.
      *
+     * @param lastTimestamp specifies the timestamp of the detected target in a previous call, null if not provided.
+     *                      In the case when there is no fresh data, the last cached target data will be returned if
+     *                      it is newer than lastTimestamp.
      * @param clusterName specifies the name of the cluster to look for, null if matching for any.
-     * @param lineNum specifies the dashboard line number to display the detected object info, -1 to disable printing.
+     * @param comparator specifies the comparator to sort the array if provided, can be null if not provided.
      * @return detected AprilTag obj info.
      */
-    public FtcVisionAprilTag.TargetInfo getWebcamDetectedCluster(String clusterName, int lineNum)
+    public FtcVisionAprilTag.TargetInfo getWebcamDetectedCluster(
+        Double lastTimestamp, String clusterName, Comparator<? super FtcVisionAprilTag.TargetInfo> comparator)
     {
-        FtcVisionAprilTag.TargetInfo aprilTagInfo =
-            aprilTagWebcamVision.getBestDetectedCluster(clusterName, null);
+        FtcVisionAprilTag.TargetInfo clusterInfo =
+            aprilTagWebcamVision.getBestDetectedCluster(lastTimestamp, clusterName, comparator);
 
-        if (aprilTagInfo != null && robot.ledIndicator != null)
-        {
-            robot.ledIndicator.setAprilTagPatternsOff();
-            robot.ledIndicator.setStatusPattern((String) aprilTagInfo.label, true);
-        }
+//        if (clusterInfo != null && robot.ledIndicator != null)
+//        {
+//            robot.ledIndicator.setStatusPattern(clusterInfo.label, true);
+//        }
 
-        if (lineNum != -1)
+        if (statusUpdateLine != -1)
         {
             robot.dashboard.displayPrintf(
-                lineNum, "AprilTag: %s", aprilTagInfo != null ? aprilTagInfo : "Not found.");
+                statusUpdateLine, "Cluster: %s", clusterInfo != null? clusterInfo: "not found.");
         }
 
-        return aprilTagInfo;
-    }   //getWebcamDetectedAprilTag
+        return clusterInfo;
+    }   //getWebcamDetectedCluster
+
+    /**
+     * This method returns the 3D field pose of the AprilTag cluster detected.
+     *
+     * @param targetInfo specifies target info that contains the detected AprilTag cluster name.
+     * @return 3D field pose of the AprilTag cluster.
+     */
+    private TrcPose3D getClusterFieldPose(TrcVision.TargetInfo targetInfo)
+    {
+        TrcPose3D fieldPose = null;
+
+        switch (targetInfo.label)
+        {
+            case RobotParams.Game.RED_AUDIENCE_CLUSTER:
+                fieldPose = RobotParams.Game.redAudienceCluster.trcPose3d;
+                break;
+
+            case RobotParams.Game.RED_SCORING_CLUSTER:
+                fieldPose = RobotParams.Game.redScoringCluster.trcPose3d;
+                break;
+
+            case RobotParams.Game.BLUE_AUDIENCE_CLUSTER:
+                fieldPose = RobotParams.Game.blueAudienceCluster.trcPose3d;
+                break;
+
+            case RobotParams.Game.BLUE_SCORING_CLUSTER:
+                fieldPose = RobotParams.Game.blueScoringCluster.trcPose3d;
+                break;
+        }
+
+        return fieldPose;
+    }   //getClusterFieldPose
+
+    /**
+     * This method is called by hiveTippedTrigger periodically to determines whether the hive has tipped.
+     * Note that this method returns true only if the detected hive has changed tipped state whether it tipped to
+     * audience or scoring side. Once the caller gets the notification that the hive has tipped, it must determine
+     * which side it has tipped by calling getHiveState().
+     *
+     * @return true if the hive has changed tipped state, false if no change or vision didn't detect cluster.
+     */
+    private boolean getHiveTippedState()
+    {
+        boolean tippedStateChanged = false;
+        boolean isRedAlliance = Dashboard.DashboardParams.alliance == Robot.Alliance.Red;
+        // Look for the highest cluster.
+        FtcVisionAprilTag.TargetInfo targetInfo = getWebcamDetectedCluster(
+            null,
+            isRedAlliance? RobotParams.Game.RED_ALLIANCE_CLUSTER_PREFIX: RobotParams.Game.BLUE_ALLIANCE_CLUSTER_PREFIX,
+            this::compareTargetHeight);
+
+        if (targetInfo != null)
+        {
+            HiveState hiveState = getHiveState(targetInfo);
+            if (isRedAlliance)
+            {
+                // tippedStateChanged set to true if the hiveState has changed from before.
+                tippedStateChanged = hiveState != redHiveState;
+                if (tippedStateChanged)
+                {
+                    tracer.traceDebug(
+                        moduleName, "RedHiveState changed: %s->%s (target=%s)",
+                        redHiveState, hiveState, targetInfo);
+                }
+                redHiveState = hiveState;
+            }
+            else
+            {
+                // tippedStateChanged set to true if the hiveState has changed from before.
+                tippedStateChanged = hiveState != blueHiveState;
+                if (tippedStateChanged)
+                {
+                    tracer.traceDebug(
+                        moduleName, "BlueHiveState changed: %s->%s (target=%s)",
+                        blueHiveState, hiveState, targetInfo);
+                }
+                blueHiveState = hiveState;
+            }
+
+            if (robot.ledIndicator != null)
+            {
+                boolean inShootingZone = robot.fieldZoneTrigger != null && robot.fieldZoneTrigger.isInShootingZone();
+                robot.ledIndicator.setStatusPattern(
+                    LEDIndicator.RED_HIVE_UP,
+                    inShootingZone && (redHiveState == HiveState.AudienceUp || redHiveState == HiveState.ScoringUp));
+                robot.ledIndicator.setStatusPattern(
+                    LEDIndicator.BLUE_HIVE_UP,
+                    inShootingZone && (blueHiveState == HiveState.AudienceUp || blueHiveState == HiveState.ScoringUp));
+            }
+        }
+        else
+        {
+            redHiveState = HiveState.Unknown;
+            blueHiveState = HiveState.Unknown;
+        }
+
+        return tippedStateChanged;
+    }   //getHiveTippedState
+
+    /**
+     * This method determines the hive state from the detection result.
+     * Note: this method assumes hiveTippedTrigger is enabled.
+     *
+     * @param targetInfo specifies vision detection result.
+     * @return computed hive state.
+     */
+    private HiveState getHiveState(TrcVision.TargetInfo targetInfo)
+    {
+        TrcPose3D targetPose = targetInfo.getTargetPose3d();
+        boolean isAudienceCluster = targetInfo.label.contains(RobotParams.Game.AUDIENCE_CLUSTER_SUFFIX);
+        boolean isUp = targetPose.z >= RobotParams.Game.HIVE_HEIGHT_UP_THRESHOLD;
+        boolean isDown = targetPose.z <= RobotParams.Game.HIVE_HEIGHT_LOW_THRESHOLD;
+        HiveState hiveState =
+            isAudienceCluster && isUp || !isAudienceCluster && isDown? HiveState.AudienceUp:
+            !isAudienceCluster && isUp || isAudienceCluster && isDown? HiveState.ScoringUp:
+                HiveState.Unknown;
+
+        tracer.traceDebug(moduleName,
+            "%s: targetPose=%s, hiveState=%s, redHiveState=%s, blueHiveState=%s",
+            targetInfo.label, targetPose, hiveState, redHiveState, blueHiveState);
+        return hiveState;
+    }   //getHiveState
+
+    /**
+     * This method returns the state of the alliance hive.
+     *
+     * @param alliance specifies the alliance color.
+     * @return alliance hive state.
+     */
+    public HiveState getHiveState(Robot.Alliance alliance)
+    {
+        return !hiveTippedTrigger.isEnabled()? HiveState.Unknown:
+               alliance == Robot.Alliance.Red? redHiveState: blueHiveState;
+    }   //getHiveState
+
+    /**
+     * This method enables the Hive Trigger monitor.
+     *
+     * @param event specifies the event to signal when the hive tipped state has changed.
+     */
+    public void enableHiveTippedTrigger(TrcEvent event)
+    {
+        if (isAprilTagWebcamVisionEnabled())
+        {
+            // OnActive is not HiveUp but HiveStateChanged, so event is signaled when hive changes state to either
+            // up or unknown.
+            hiveTippedEvent = event;
+            hiveTippedTrigger.enableTrigger(TrcTrigger.TriggerMode.OnActive, event);
+        }
+    }   //enableHiveTippedTrigger
+
+    /**
+     * This method disables the Hive Trigger monitor.
+     */
+    public void disableHiveTippedTrigger()
+    {
+        if (isAprilTagWebcamVisionEnabled())
+        {
+            hiveTippedTrigger.disableTrigger();
+            hiveTippedEvent = null;
+        }
+    }   //disableHiveTippedTrigger
+
+    /**
+     * This method checks if the HiveTippedTrigger is enabled.
+     *
+     * @return true if trigger is enabled, false if disabled.
+     */
+    public boolean isHiveTippedTriggerEnabled()
+    {
+        return hiveTippedTrigger != null && hiveTippedTrigger.isEnabled();
+    }   //isHiveTippedTriggerEnabled
+
+    /**
+     * This method returns the event that will be signaled when Hive Tipped is triggered.
+     *
+     * @return monitoring event.
+     */
+    public TrcEvent getHiveTippedEvent()
+    {
+        return hiveTippedEvent;
+    }   //getHiveTippedEvent
+
+    /**
+     * This method checks if a given hiveCluster is in the up position.
+     *
+     * @param hiveCluster specifies the Hive Cluster.
+     * @return true if hive cluster is up, false otherwise.
+     */
+    private boolean isHiveUp(RobotParams.Game.HiveCluster hiveCluster)
+    {
+        boolean hiveUp = false;
+
+        if (hiveCluster == RobotParams.Game.redAudienceCluster)
+        {
+            hiveUp = getHiveState(Robot.Alliance.Red) == Vision.HiveState.AudienceUp;
+        }
+        else if (hiveCluster == RobotParams.Game.redScoringCluster)
+        {
+            hiveUp = getHiveState(Robot.Alliance.Red) == Vision.HiveState.ScoringUp;
+        }
+        else if (hiveCluster == RobotParams.Game.blueAudienceCluster)
+        {
+            hiveUp = getHiveState(Robot.Alliance.Blue) == Vision.HiveState.AudienceUp;
+        }
+        else if (hiveCluster == RobotParams.Game.blueScoringCluster)
+        {
+            hiveUp = getHiveState(Robot.Alliance.Blue) == Vision.HiveState.ScoringUp;
+        }
+
+        return hiveUp;
+    }   //isHiveUp
+
+    /**
+     * This method checks if the robot is in shooting zone and if the hive cluster for that zone is in up position.
+     *
+     * @return true if hive is ready to be shot at, false otherwise.
+     */
+    public boolean isTargetHiveUp()
+    {
+        return robot.fieldZoneTrigger != null && robot.fieldZoneTrigger.targetHiveCluster != null &&
+               isHiveUp(robot.fieldZoneTrigger.targetHiveCluster);
+    }   //isTargetHiveUp
 
 //    /**
 //     * This method enables/disables ColorBlob Webcam Vision for the specified ColorBlob type.
@@ -657,35 +952,32 @@ public class Vision
 //     *
 //     * @param colorBlobType specifies the ColorBlob type to be detected, can be null for any type.
 //     * @param groundOffset specifies the ground offset of the detected sample.
-//     * @param lineNum specifies the dashboard line number to display the detected object info, -1 to disable printing.
 //     * @return detected color blob object info.
 //     */
-//    public TrcVisionTargetInfo<TrcOpenCvColorBlobPipeline.DetectedObject> getWebcamDetectedColorBlob(
-//        ColorBlobType colorBlobType, double groundOffset, int lineNum)
+//    public TrcVision.TargetInfo getWebcamDetectedColorBlob(ColorBlobType colorBlobType, double groundOffset)
 //    {
-//        TrcVisionTargetInfo<TrcOpenCvColorBlobPipeline.DetectedObject> colorBlobInfo = null;
+//        TrcVision.TargetInfo colorBlobInfo = null;
 //
 //        if (isColorBlobWebcamVisionEnabled(colorBlobType))
 //        {
-//            colorBlobInfo = colorBlobWebcamVision == null? null:
-//                colorBlobWebcamVision.getBestDetectedTargetInfo(
-//                    this::colorBlobFilter, colorBlobType, this::compareDistanceY, groundOffset, colorBlobWebcamInfo.camPose.z);
+//            colorBlobInfo = colorBlobWebcamVision != null?
+//                colorBlobWebcamVision.getBestDetectedTarget(this::colorBlobFilter, colorBlobType, this::compareDistanceY): null;
 //        }
 //
 //        if (colorBlobInfo != null && robot.ledIndicator != null)
 //        {
-//            robot.ledIndicator.setColorBlobPatternState(colorBlobInfo.detectedObj.label, true);
+//            robot.ledIndicator.setColorBlobPatternState(colorBlobInfo.label, true);
 //        }
 //
-//        if (lineNum != -1)
+//        if (statusUpdateLine != -1)
 //        {
 //            if (colorBlobInfo != null)
 //            {
-//                robot.dashboard.displayPrintf(lineNum, "%s: %s", colorBlobInfo.detectedObj.label, colorBlobInfo);
+//                robot.dashboard.displayPrintf(statusUpdateLine, "%s: %s", colorBlobInfo.label, colorBlobInfo);
 //            }
 //            else
 //            {
-//                robot.dashboard.displayPrintf(lineNum, "No ColorBlob found.");
+//                robot.dashboard.displayPrintf(statusUpdateLine, "No ColorBlob found.");
 //            }
 //        }
 //
@@ -693,80 +985,30 @@ public class Vision
 //    }   //getWebcamDetectedColorBlob
 
     /**
-     * This method calculates the robot's absolute field location with the detected AprilTagInfo.
-     *
-     * @param aprilTagInfo specifies the detected AprilTag info.
-     * @param camPose3d specifies the camera pose on the robot, can be null if not provided in which case the returned
-     *        pose is the camera field pose.
-     * @return robot field location.
-     */
-    public TrcPose2D getRobotFieldPose(FtcVisionAprilTag.TargetInfo aprilTagInfo, TrcPose3D camPose3d)
-    {
-        TrcPose2D robotPose = null;
-
-        if (aprilTagInfo != null && aprilTagInfo.aprilTagDetection.robotPose != null)
-        {
-            Pose3D cameraFieldPose3d = aprilTagInfo.aprilTagDetection.robotPose;
-            Position position = cameraFieldPose3d.getPosition();
-            double ftcYaw = cameraFieldPose3d.getOrientation().getYaw();
-
-            if (camPose3d != null)
-            {
-                double robotFtcYawDeg = ftcYaw + camPose3d.yaw;
-                double robotFtcYawRad = Math.toRadians(robotFtcYawDeg);
-                double cosYaw = Math.cos(robotFtcYawRad);
-                double sinYaw = Math.sin(robotFtcYawRad);
-                double robotToCamFieldX = camPose3d.x * sinYaw + camPose3d.y * cosYaw;
-                double robotToCamFieldY = -camPose3d.x * cosYaw + camPose3d.y * sinYaw;
-                double robotFieldX = position.x - robotToCamFieldX;
-                double robotFieldY = position.y - robotToCamFieldY;
-                double robotTrcHeading = (90.0 - ftcYaw) - camPose3d.yaw;
-
-                robotPose = new TrcPose2D(robotFieldX, robotFieldY, robotTrcHeading);
-            }
-            else
-            {
-                // If camPose3d is null, return the raw camera field pose translated to TrcLib convention
-                robotPose = new TrcPose2D(position.x, position.y, 90.0 - ftcYaw);
-            }
-
-            tracer.traceInfo(
-                moduleName,
-                "robotPose3d=" + aprilTagInfo.aprilTagDetection.robotPose +
-                    ", camPose3d=" + camPose3d +
-                    ", trcRobotPose=" + robotPose);
-        }
-
-        return robotPose;
-    }   //getRobotFieldPose
-
-    /**
      * This method uses vision to find an AprilTag and uses the AprilTag's absolute field location and its relative
      * position from the camera to calculate the robot's absolute field location.
      *
-     * @param camPose3d specifies the camera pose on the robot, can be null if not provided in which case the returned
-     *        pose is the camera field pose.
      * @return robot field location.
      */
-    public TrcPose2D getRobotFieldPose(TrcPose3D camPose3d)
+    public TrcPose2D getRobotFieldPose()
     {
         TrcPose2D robotPose = null;
 
         if (isAprilTagWebcamVisionEnabled())
         {
-            // Find any AprilTag in view.
-            FtcVisionAprilTag.TargetInfo aprilTagInfo = getWebcamDetectedAprilTag(null, -1);
+            // Find any AprilTag Cluster in view.
+            FtcVisionAprilTag.TargetInfo clusterInfo = getWebcamDetectedCluster(null, null, null);
 
-            if (aprilTagInfo != null)
+            if (clusterInfo != null)
             {
-                robotPose = getRobotFieldPose(aprilTagInfo, camPose3d);
+                robotPose = clusterInfo.getRobotPose();
             }
         }
         else if (isLimelightVisionEnabled() &&
             LimelightPipelineType.fromId(limelightVision.getPipeline()) == LimelightPipelineType.AprilTag)
         {
             FtcLimelightVision.TargetInfo aprilTagInfo =
-                getLimelightDetectedTarget(FtcLimelightVision.ResultType.Fiducial, null, null, -1);
+                getLimelightDetectedTarget(FtcLimelightVision.ResultType.Fiducial, null, null);
 
             if (aprilTagInfo != null)
             {
@@ -807,7 +1049,8 @@ public class Vision
      */
     private Double getLimelightTargetKnownWidth(Object targetType)
     {
-        ColorBlobType colorBlobType = ColorBlobType.fromId((int) targetType);
+        double targetId = (Double) targetType;
+        ColorBlobType colorBlobType = ColorBlobType.fromId((int) targetId);
         Double width;
 
         switch (colorBlobType)
@@ -833,27 +1076,13 @@ public class Vision
      * This method is called to get the target offset from ground so that vision can accurately calculate the
      * target position from the camera.
      *
-     * @param targetType specifies the detected target type.
+     * @param targetId specifies the detected target ID.
      * @return target ground offset in inches.
      */
-    private double getLimelightTargetGroundOffset(Object targetType)
+    private double getLimelightTargetGroundOffset(Object targetId)
     {
-        FtcLimelightVision.ResultType resultType = (FtcLimelightVision.ResultType) targetType;
-        double offset;
-
-        switch (resultType)
-        {
-            case Fiducial:
-                offset = RobotParams.Game.APRILTAG_CLUSTER_Z;
-                break;
-
-            case Python:
-            default:
-                offset = 0.0;
-                break;
-        }
-
-        return offset;
+        // If targetId is an integer, it's the AprilTag ID, otherwise, it's either pollen or nectar ID string.
+        return targetId instanceof Integer? RobotParams.Game.APRILTAG_CLUSTER_Z: 0.0;
     }   //getLimelightTargetGroundOffset
 
     /**
@@ -897,9 +1126,23 @@ public class Vision
     }   //colorBlobFilter
 
     /**
-     * This method is called by the Arrays.sort to sort the target object by increasing distance Y.
+     * This method is called by the Arrays sort to sort the target objects by decreasing target height.
      *
-     * @param a specifies the first target
+     * @param a specifies the first target.
+     * @param b specifies the second target.
+     * @return negative value if a has closer distance than b, 0 if a and b have equal distances, positive value
+     *         if a has higher distance than b.
+     */
+    public int compareTargetHeight(TrcVision.TargetInfo a, TrcVision.TargetInfo b)
+    {
+
+        return (int)((b.getTargetPose3d().z - a.getTargetPose3d().z)*1000);
+    }   //compareTargetHeight
+
+    /**
+     * This method is called by the Arrays sort to sort the target objects by decreasing distance Y.
+     *
+     * @param a specifies the first target.
      * @param b specifies the second target.
      * @return negative value if a has closer distance than b, 0 if a and b have equal distances, positive value
      *         if a has higher distance than b.
@@ -909,38 +1152,5 @@ public class Vision
     {
         return (int)((b.getTargetDistance() - a.getTargetDistance())*100);
     }   //compareDistanceY
-
-    /**
-     * This method update the dashboard with vision status.
-     *
-     * @param lineNum specifies the starting line number to print the subsystem status.
-     * @param slowLoop specifies true if this is a slow loop, false otherwise.
-     * @return updated line number for the next subsystem to print.
-     */
-    public int updateStatus(int lineNum, boolean slowLoop)
-    {
-        if (RobotParams.Preferences.showVisionStatus)
-        {
-            if (slowLoop)
-            {
-                if (limelightVision != null)
-                {
-                    lineNum = limelightVision.updateStatus(lineNum);
-                }
-
-                if (aprilTagWebcamVision != null)
-                {
-                    lineNum = aprilTagWebcamVision.updateStatus(lineNum);
-                }
-//
-//                if (colorBlobWebcamVision != null)
-//                {
-//                    lineNum = colorBlobWebcamVision.updateStatus(lineNum);
-//                }
-            }
-        }
-
-        return lineNum;
-    }   //updateStatus
 
 }   //class Vision

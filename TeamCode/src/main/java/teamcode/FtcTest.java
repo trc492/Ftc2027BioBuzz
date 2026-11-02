@@ -32,7 +32,9 @@ import ftclib.driverio.FtcDashboard;
 import ftclib.driverio.FtcGamepad;
 import ftclib.driverio.FtcMenu;
 import ftclib.driverio.FtcValueMenu;
+import ftclib.vision.FtcLimelightVision;
 import teamcode.vision.Vision;
+import teamcode.vision.VisionLocalizer;
 import trclib.command.CmdDriveMotorsTest;
 import trclib.command.CmdPidDrive;
 import trclib.command.CmdPurePursuitDrive;
@@ -43,6 +45,7 @@ import trclib.drivebase.TrcDriveBase.MotorIndex;
 import trclib.motor.TrcMotor;
 import trclib.pathdrive.TrcPose2D;
 import trclib.robotcore.TrcDbgTrace;
+import trclib.robotcore.TrcEvent;
 import trclib.robotcore.TrcRobot;
 import trclib.subsystem.TrcShooter.AimInfo;
 import trclib.subsystem.TrcSubsystem;
@@ -210,7 +213,9 @@ public class FtcTest extends FtcTeleOp
     private TrcPose2D tuneDriveEndPoint = null;
     private boolean tuneDriveAtEndPoint = false;
     // Vision.
-    private boolean fpsMeterEnabled = false;
+    private TrcEvent hiveTippedEvent = null;
+    private boolean runVisionTest = true;
+//    private boolean fpsMeterEnabled = false;
 //    private Vision.ColorBlobType testVisionColorBlobType = null;
 
     //
@@ -344,12 +349,15 @@ public class FtcTest extends FtcTeleOp
                     {
                         robot.globalTracer.traceInfo(moduleName, "Enabling AprilTagVision for Webcam.");
                         robot.vision.setAprilTagWebcamVisionEnabled(true);
+                        robot.vision.setCameraStreamEnabled(true);
+                        hiveTippedEvent = new TrcEvent(testChoices.test.toString() + ".hiveTipped");
+                        robot.vision.enableHiveTippedTrigger(hiveTippedEvent);
                     }
 
                     if (robot.vision.limelightVision != null)
                     {
                         robot.globalTracer.traceInfo(moduleName, "Enabling ColorBlobVision for Limelight.");
-                        robot.vision.setLimelightVisionEnabled(Vision.LimelightPipelineType.ColorBlob, true);
+                        robot.vision.setLimelightVisionEnabled(Vision.LimelightPipelineType.ColorBlob);
                     }
 //
 //                    if (robot.vision.colorBlobWebcamVision != null)
@@ -357,6 +365,14 @@ public class FtcTest extends FtcTeleOp
 //                        robot.globalTracer.traceInfo(moduleName, "Enabling ColorBlobVision for Webcam.");
 //                        robot.vision.setColorBlobWebcamVisionEnabled(null, true);
 //                    }
+                }
+                break;
+
+            case TuneShootTable:
+                // Tracking would override the Dashboard values.
+                if (robot.shooterSubsystem != null)
+                {
+                    robot.shooterSubsystem.disableTargetTracking();
                 }
                 break;
 
@@ -560,9 +576,32 @@ public class FtcTest extends FtcTeleOp
                 break;
 
             case VisionTest:
-                if (robot.vision != null && slowPeriodicLoop)
+                if (robot.vision != null && runVisionTest && slowPeriodicLoop)
                 {
-                    lineNum = robot.vision.updateStatus(lineNum, true);
+                    if (robot.robotBase != null)
+                    {
+                        robot.dashboard.displayPrintf(
+                            lineNum++, "RobotPose: " + robot.robotBase.driveBase.getFieldPosition());
+                    }
+
+                    if (hiveTippedEvent.isSignaled())
+                    {
+                        robot.dashboard.displayPrintf(
+                            lineNum++, "redHive=%s, blueHive=%s",
+                            robot.vision.getHiveState(Robot.Alliance.Red),
+                            robot.vision.getHiveState(Robot.Alliance.Blue));
+                        hiveTippedEvent.clear();
+                    }
+
+                    if (robot.vision.isLimelightVisionEnabled())
+                    {
+                        FtcLimelightVision.TargetInfo targetInfo = robot.vision.getLimelightDetectedTarget(
+                            FtcLimelightVision.ResultType.Python, null, null);
+                        if (targetInfo != null)
+                        {
+                            robot.globalTracer.traceInfo(moduleName, "targetInfo=" + targetInfo);
+                        }
+                    }
                 }
                 break;
 
@@ -578,7 +617,7 @@ public class FtcTest extends FtcTeleOp
             case TuneShootTable:
                 if (robot.vision != null && slowPeriodicLoop)
                 {
-                    TrcPose2D targetPose = robot.getShooterToTargetPose();
+                    TrcPose2D targetPose = robot.shooterSubsystem.getShooterToTargetPose();
                     if (targetPose != null)
                     {
                         Dashboard.TuneShootTable.targetDistance = Math.hypot(targetPose.x, targetPose.y);
@@ -671,9 +710,10 @@ public class FtcTest extends FtcTeleOp
                 {
                     if (pressed)
                     {
-                        if (robot.shooter.isActive())
+                        // isActive goes false once aimed, so use the flywheel target to check if spun up.
+                        if (robot.shooter.getShootMotor1TargetRPM() > 0.0)
                         {
-                            if (robot.shooter.shooterMotor1.isVelocityOnTarget())
+                            if (robot.shooter.shootMotor1.isVelocityOnTarget())
                             {
                                 // Shooter is ready, go shoot.
                                 robot.shooterSubsystem.shoot(moduleName, null, null);
@@ -686,8 +726,7 @@ public class FtcTest extends FtcTeleOp
                         else
                         {
                             AimInfo aimInfo = new AimInfo(
-                                Dashboard.TuneShootTable.shootMotor1Velocity, null,
-                                robot.shooter.panMotor != null? Dashboard.TuneShootTable.panAngle: null,
+                                Dashboard.TuneShootTable.shootMotor1Velocity, null, null,
                                 robot.shooter.tiltMotor != null? Dashboard.TuneShootTable.tiltAngle: null);
                             robot.shooter.aimShooter(moduleName, aimInfo);
                             robot.globalTracer.traceInfo(
@@ -696,10 +735,35 @@ public class FtcTest extends FtcTeleOp
                     }
                     passToTeleOp = false;
                 }
+                else if (testChoices.test == Test.VisionTest && robot.vision != null)
+                {
+                    // Release to run Vision Test, press to pause. This is useful to freeze the debug console so we
+                    // can examine the data.
+                    runVisionTest = !pressed;
+                    passToTeleOp = false;
+                }
+                break;
+
+            case X:
+                if (testChoices.test == Test.SubsystemsTest && robot.intakeSubsystem != null)
+                {
+                    // Toggle the intake deployer between stow and deploy positions.
+                    if (pressed)
+                    {
+                        if (robot.intakeSubsystem.isDeployed())
+                        {
+                            robot.intakeSubsystem.stow();
+                        }
+                        else
+                        {
+                            robot.intakeSubsystem.deploy();
+                        }
+                    }
+                    passToTeleOp = false;
+                }
                 break;
 
             case B:
-            case X:
             case Y:
             case LeftBumper:
             case RightBumper:
@@ -743,8 +807,10 @@ public class FtcTest extends FtcTeleOp
                         {
                             int pipelineIndex = (robot.vision.limelightVision.getPipeline() + 1) %
                                                 Vision.NUM_LIMELIGHT_PIPELINES;
-                            robot.vision.limelightVision.setPipeline(pipelineIndex);
-                            robot.globalTracer.traceInfo(moduleName, "Switch Limelight pipeline to " + pipelineIndex);
+                            Vision.LimelightPipelineType pipelineType =
+                                Vision.LimelightPipelineType.fromId(pipelineIndex);
+                            robot.vision.setLimelightVisionEnabled(pipelineType);
+                            robot.globalTracer.traceInfo(moduleName, "Switch Limelight pipeline to " + pipelineType);
                         }
 //                        else if (robot.vision.colorBlobWebcamVision != null)
 //                        {
@@ -895,9 +961,9 @@ public class FtcTest extends FtcTeleOp
                                 tuneDriveStartPoint = robot.robotBase.driveBase.getFieldPosition();
                                 tuneDriveEndPoint = tuneDriveStartPoint.addRelativePose(
                                     new TrcPose2D(
-                                        testChoices.driveXTarget*12.0,
-                                        testChoices.driveYTarget*12.0,
-                                        testChoices.turnTarget));
+                                        Dashboard.TuneDrivePid.xTarget,
+                                        Dashboard.TuneDrivePid.yTarget,
+                                        Dashboard.TuneDrivePid.turnTarget));
                             }
                             // In FTC, the PID controllers used by PurePursuit are accessible in Dashboard.
                             // So there is no need to update PurePursuit with new PID coefficients from Dashboard.
@@ -924,9 +990,26 @@ public class FtcTest extends FtcTeleOp
                     {
                         if (pressed)
                         {
-                            fpsMeterEnabled = !fpsMeterEnabled;
-                            robot.vision.setFpsMeterEnabled(fpsMeterEnabled);
-                            robot.globalTracer.traceInfo(moduleName, "fpsMeterEnabled = %s", fpsMeterEnabled);
+                            if (!driverAltFunc)
+                            {
+                                if (robot.visionLocalizer != null)
+                                {
+                                    robot.visionLocalizer.setLocalizationMode(VisionLocalizer.LocalizationMode.OneShot, true);
+                                    robot.globalTracer.traceInfo(
+                                        moduleName, "LocalizeRobot: robotPose= %s",
+                                        robot.robotBase.driveBase.getFieldPosition());
+                                }
+                            }
+                            else
+                            {
+                                Dashboard.DashboardParams.alliance = Dashboard.DashboardParams.alliance == Robot.Alliance.Blue?
+                                    Robot.Alliance.Red: Robot.Alliance.Blue;
+                                robot.globalTracer.traceInfo(
+                                    moduleName, ">>>>> Toggle alliance: alliance=" + Dashboard.DashboardParams.alliance);
+//                                fpsMeterEnabled = !fpsMeterEnabled;
+//                                robot.vision.setFpsMeterEnabled(fpsMeterEnabled);
+//                                robot.globalTracer.traceInfo(moduleName, "fpsMeterEnabled = %s", fpsMeterEnabled);
+                            }
                         }
                         passToTeleOp = false;
                     }
@@ -939,11 +1022,9 @@ public class FtcTest extends FtcTeleOp
                         {
                             if (!driverAltFunc)
                             {
-                                // Update shooter velocity, pan, tilt and start it up to aim.
+                                // Update shooter velocity and tilt and start it up to aim.
                                 AimInfo aimInfo = new AimInfo(
-                                    Dashboard.TuneShootTable.shootMotor1Velocity, null,
-                                    robot.shooter.panMotor != null?
-                                        Dashboard.TuneShootTable.panAngle: null,
+                                    Dashboard.TuneShootTable.shootMotor1Velocity, null, null,
                                     robot.shooter.tiltMotor != null?
                                         Dashboard.TuneShootTable.tiltAngle: null);
                                 robot.shooter.aimShooter(moduleName, aimInfo);
@@ -951,6 +1032,7 @@ public class FtcTest extends FtcTeleOp
                             else
                             {
                                 // Shutdown shooter.
+                                robot.shooterSubsystem.cancelShootAction();
                                 robot.shooter.cancel(moduleName);
                             }
                         }

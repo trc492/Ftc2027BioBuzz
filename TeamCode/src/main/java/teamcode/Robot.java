@@ -31,15 +31,15 @@ import ftclib.driverio.FtcDashboard;
 import ftclib.driverio.FtcMatchInfo;
 import ftclib.robotcore.FtcOpMode;
 import ftclib.sensor.FtcRobotBattery;
-import ftclib.vision.FtcLimelightVision;
-import ftclib.vision.FtcVisionAprilTag;
 import teamcode.autotasks.TaskAutoPickup;
 import teamcode.autotasks.TaskAutoShoot;
 import teamcode.indicators.LEDIndicator;
 import teamcode.subsystems.DriveBase;
+import teamcode.subsystems.FieldZoneTrigger;
 import teamcode.subsystems.Intake;
 import teamcode.subsystems.Shooter;
 import teamcode.vision.Vision;
+import teamcode.vision.VisionLocalizer;
 import trclib.motor.TrcMotor;
 import trclib.motor.TrcServo;
 import trclib.pathdrive.TrcPose2D;
@@ -51,21 +51,20 @@ import trclib.sensor.TrcDigitalInput;
 import trclib.subsystem.TrcRollerIntake;
 import trclib.subsystem.TrcShooter;
 import trclib.subsystem.TrcSubsystem;
-import trclib.vision.TrcVisionRelocalize;
 
 /**
  * This class creates the robot object that consists of sensors, indicators, drive base and all the subsystems.
  */
 public class Robot
 {
-    public enum RelocalizationMode
-    {
-        Disabled,
-        OneShot,
-        Continuous
-    }   //enum RelocalizationMode
-
     private final String moduleName = getClass().getSimpleName();
+
+    public enum Alliance
+    {
+        Red,
+        Blue
+    }   //enum Alliance
+
     // Global objects.
     public final TrcDbgTrace globalTracer = TrcDbgTrace.getGlobalTracer();
     public final FtcOpMode opMode;
@@ -75,14 +74,14 @@ public class Robot
     public DriveBase robotDriveBase;
     public FtcRobotBase.RobotInfo robotInfo;
     public FtcRobotBase robotBase;
+    public FieldZoneTrigger fieldZoneTrigger;
     private static TrcPose2D endOfAutoRobotPose = null;
     // Sensors and indicators.
     public FtcRobotBattery battery;
     public LEDIndicator ledIndicator;
     // Vision.
     public Vision vision;
-    private RelocalizationMode relocalizationMode = RelocalizationMode.Disabled;
-    public TrcVisionRelocalize trcVisionRelocalize = null;
+    public VisionLocalizer visionLocalizer;
     //
     // Other subsystems.
     //
@@ -114,19 +113,23 @@ public class Robot
         robotDriveBase = new DriveBase(this);
         robotInfo = robotDriveBase.getRobotInfo();
         robotBase = robotDriveBase.getRobotBase();
+        if (robotBase != null)
+        {
+            fieldZoneTrigger = new FieldZoneTrigger(this);
+        }
 
         // Create and initialize sensors and indicators.
         battery = RobotParams.Preferences.useBatteryMonitor? new FtcRobotBattery(): null;
-        ledIndicator = RobotParams.Preferences.useLED && robotInfo.indicatorNames != null?
-            new LEDIndicator(robotInfo.indicatorNames): null;
+        ledIndicator = RobotParams.Preferences.useLED && robotInfo.indicatorsInfo != null?
+            new LEDIndicator(robotInfo.indicatorsInfo): null;
 
         // Create and initialize Vision subsystem.
         if (RobotParams.Preferences.useVision && robotInfo.camInfos != null && robotInfo.camInfos.length > 0)
         {
             vision = new Vision(this);
-            if (RobotParams.Preferences.visionRelocalizeEnabled && robotBase != null)
+            if (RobotParams.Preferences.visionLocalizationEnabled && robotBase != null)
             {
-                trcVisionRelocalize = new TrcVisionRelocalize(100);
+                visionLocalizer = new VisionLocalizer(this);
             }
         }
 
@@ -152,21 +155,48 @@ public class Robot
                     intakeSubsystem = new Intake(this);
                     intake = intakeSubsystem.getIntake();
                 }
+                // Create autotasks.
+                if (RobotParams.Preferences.useAutoShoot && shooter != null)
+                {
+                    autoShootTask = new TaskAutoShoot(this);
+                }
+
+                if (RobotParams.Preferences.useAutoPickup && intake != null)
+                {
+                    autoPickupTask = new TaskAutoPickup(this);
+                }
                 // Zero calibrate all subsystems only in Auto or if TeleOp is run standalone without prior Auto.
                 // There is no reason to zero calibrate again if Auto was run right before TeleOp.
-                if (runMode == TrcRobot.RunMode.AUTO_MODE || FtcAuto.autoChoices.alliance == null)
+                if (runMode == TrcRobot.RunMode.AUTO_MODE || FtcAuto.autoChoices.strategy == null)
                 {
                     zeroCalibrate(null, null);
                 }
-
-                if (FtcAuto.autoChoices.alliance == null)
-                {
-                    // We are running standalone TeleOp or Test, so we did not run AutoChoice menus to determine the alliance.
-                    // Use Dashboard to get the alliance color.
-                    FtcAuto.autoChoices.alliance = Dashboard.DashboardParams.alliance;
-                }
             }
         }
+
+        if (runMode != TrcRobot.RunMode.AUTO_MODE)
+        {
+            if (endOfAutoRobotPose != null)
+            {
+                // Auto already localized the robot location at start and odometry has been updating robot
+                // location. Don't need to do it again, just restore the saved RobotPose at the end of Auto.
+                subsystemsInit(false, false);
+                // We had a previous autonomous run that saved the robot position at the end, restore it.
+                if (robotBase != null)
+                {
+                    robotBase.driveBase.setFieldPosition(endOfAutoRobotPose);
+                }
+                globalTracer.traceInfo(moduleName, "Restore saved RobotPose=" + endOfAutoRobotPose);
+            }
+            else
+            {
+                // We are runing a standalone TeleOp (without prior autonomous), so we don't know the robot's
+                // location. Let's do robot localization.
+                subsystemsInit(true, false);
+            }
+        }
+        // Consume it so it's no longer valid for next run.
+        endOfAutoRobotPose = null;
         speak("Init complete");
 
         Dashboard.DashboardParams.updateDashboardEnabled = RobotParams.Preferences.updateDashboard;
@@ -185,8 +215,51 @@ public class Robot
     @Override
     public String toString()
     {
-        return robotInfo != null? robotInfo.robotName: RobotParams.Preferences.robotType.toString();
+        return RobotParams.Preferences.robotType.toString();
     }   //toString
+
+    /**
+     * This method called by all OpModes to initialize all subsystems way before match starts.
+     *
+     * @param doLocalization specifies true to perform robot localization by vision, false to skip it.
+     * @param localizePositionOnly specifies true to localize robot for position only (not heading), false otherwise.
+     */
+    public void subsystemsInit(boolean doLocalization, boolean localizePositionOnly)
+    {
+        // Enable odometry for all OpModes. We may need odometry in TeleOp for auto-assist drive.
+        // This resets the pose, so it must be done before the robot start position is set.
+        if (robotBase != null)
+        {
+            robotBase.driveBase.setOdometryEnabled(true);
+        }
+       // Initialize vision for AprilTag clusters which is required by Vision Localization.
+        if (vision != null)
+        {
+            vision.setAprilTagWebcamVisionEnabled(true);
+        }
+        // FieldZoneTrigger requires robot field position. If we have Vision Localization, do it.
+        // If we don't, let's hope the robot knows where it is.
+        if (doLocalization && visionLocalizer != null)
+        {
+            visionLocalizer.setLocalizationMode(VisionLocalizer.LocalizationMode.OneShot, localizePositionOnly);
+        }
+        // Enable FieldZoneTrigger.
+        if (fieldZoneTrigger != null)
+        {
+            fieldZoneTrigger.setFieldZoneTriggerEnabled(true);
+        }
+        // Enable HiveTippedTrigger (also requires Vision).
+        if (vision != null)
+        {
+            TrcEvent hiveTippedEvent = new TrcEvent(moduleName + ".hiveTipped");
+            vision.enableHiveTippedTrigger(hiveTippedEvent);
+        }
+        // Enable target tracking.
+        if (shooterSubsystem != null)
+        {
+            shooterSubsystem.enableTargetTracking(true, true, true);
+        }
+    }   //subsystemsInit
 
     /**
      * This method is call when the robot mode is about to start. It contains code to initialize robot hardware
@@ -205,18 +278,6 @@ public class Robot
                 // But it might give you some insight if somehow autonomous wasn't performing as expected.
                 robotBase.gyro.setElapsedTimerEnabled(true);
             }
-            //
-            // Enable odometry for all opmodes. We may need odometry in TeleOp for auto-assist drive.
-            //
-            robotBase.driveBase.setOdometryEnabled(true);
-            if (runMode == TrcRobot.RunMode.TELEOP_MODE && endOfAutoRobotPose != null)
-            {
-                // We had a previous autonomous run that saved the robot position at the end, restore it.
-                robotBase.driveBase.setFieldPosition(endOfAutoRobotPose);
-                globalTracer.traceInfo(moduleName, "Restore saved RobotPose=" + endOfAutoRobotPose);
-            }
-            // Consume it so it's no longer valid for next run.
-            endOfAutoRobotPose = null;
         }
         // Start performance timers.
         TrcDigitalInput.setElapsedTimerEnabled(true);
@@ -225,10 +286,10 @@ public class Robot
     }   //startMode
 
     /**
-     * This method is call when the robot mode is about to end. It contains code to cleanup robot hardware before
+     * This method is call when the robot mode is about to end. It contains code to clean up robot hardware before
      * exiting the robot mode.
      *
-     * @param runMode specifies the robot mode it is about to stop, can be used to cleanup mode specific hardware.
+     * @param runMode specifies the robot mode it is about to stop, can be used to clean up mode specific hardware.
      */
     public void stopMode(TrcRobot.RunMode runMode)
     {
@@ -258,12 +319,15 @@ public class Robot
             if (vision.isLimelightVisionEnabled())
             {
                 globalTracer.traceInfo(moduleName, "Disabling LimelightVision.");
-                vision.setLimelightVisionEnabled(Vision.LimelightPipelineType.AprilTag, false);
+                vision.setLimelightVisionEnabled(null);
             }
 
             if (vision.isAprilTagWebcamVisionEnabled())
             {
                 globalTracer.traceInfo(moduleName, "Disabling Webcam AprilTagVision.");
+                vision.setCameraStreamEnabled(false);
+                vision.disableStatusUpdate();
+                vision.disableHiveTippedTrigger();
                 vision.setAprilTagWebcamVisionEnabled(false);
             }
 
@@ -307,13 +371,6 @@ public class Robot
      */
     public void periodic(double elapsedTime, boolean slowPeriodicLoop)
     {
-        if (relocalizationMode != RelocalizationMode.Disabled && trcVisionRelocalize != null)
-        {
-            if (relocalizeRobot() && relocalizationMode == RelocalizationMode.OneShot)
-            {
-                relocalizationMode = RelocalizationMode.Disabled;
-            }
-        }
     }   //periodic
 
     /**
@@ -352,121 +409,6 @@ public class Robot
     }   //turtle
 
     /**
-     * This method relocalizes the robot using vision. This method assumes vision and relocalize
-     * is enabled.
-     *
-     * @return true if vision sees AprilTag and relocalize successfully, false otherwise.
-     */
-    private boolean relocalizeRobot()
-    {
-        TrcPose2D robotPose = robotBase.driveBase.getFieldPosition();
-        double currTimestampSec = System.nanoTime()/1_000_000_000.0;
-        trcVisionRelocalize.addTimedPose(currTimestampSec, robotPose);
-
-        String visionId = null;
-        TrcPose2D visionPose = null;
-        double visionTimestampSec = 0.0;
-        if (vision.isAprilTagWebcamVisionEnabled())
-        {
-            FtcVisionAprilTag.TargetInfo aprilTagInfo =
-                vision.getWebcamDetectedCluster(null, -1);
-            if (aprilTagInfo != null)
-            {
-                visionId = aprilTagInfo.label;
-                visionPose = aprilTagInfo.getRobotPose();
-                visionTimestampSec = aprilTagInfo.timestampSec;
-            }
-        }
-        else
-        {
-            // Using Limelight MT2 for relocalization.
-            double limelightYaw = -robotPose.angle;
-            limelightYaw = (limelightYaw + 180.0) % 360.0;
-            if (limelightYaw < 0) limelightYaw += 360.0;
-            limelightYaw -= 180.0;
-            vision.limelightVision.updateRobotHeading(limelightYaw);
-
-            FtcLimelightVision.TargetInfo aprilTagInfo =
-                vision.getLimelightDetectedTarget(FtcLimelightVision.ResultType.Fiducial, null, null, -1);
-            if (aprilTagInfo != null)
-            {
-                int aprilTagId = (int) aprilTagInfo.objId;
-                visionId = RobotParams.Game.getAprilTagClusterName(aprilTagId);
-                visionPose = aprilTagInfo.getRobotPose();
-                visionTimestampSec = aprilTagInfo.timestampSec;
-            }
-        }
-
-        if (visionPose != null)
-        {
-            TrcPose2D robotVel = robotBase.driveBase.getRobotVelocity();
-            TrcPose2D relocalizedPose =
-                Math.hypot(robotVel.x, robotVel.y) > 0.01 || Math.abs(robotVel.angle) > 1.0?
-                    trcVisionRelocalize.getRelocalizedPose(visionTimestampSec, visionPose, robotPose):
-                    visionPose;
-
-            robotBase.driveBase.setFieldPosition(relocalizedPose);
-            globalTracer.traceDebug(
-                moduleName,
-                "VisionRelocalize: currTime=%f, Relocalize %s->%s, VisionPose[%s](time=%d, pose=%s)",
-                currTimestampSec, robotPose, relocalizedPose, visionId, visionTimestampSec, visionPose);
-            return true;
-        }
-
-        return false;
-    }   //relocalizeRobot
-
-    /**
-     * This method sets the relocalization mode.
-     *
-     * @param relocalizationMode specifies the relocalization mode.
-     */
-    public void setRelocalizationMode(RelocalizationMode relocalizationMode)
-    {
-        if (vision != null && RobotParams.Preferences.visionRelocalizeEnabled && trcVisionRelocalize != null)
-        {
-            globalTracer.traceInfo(moduleName, "setRelocalizationMode to " + relocalizationMode);
-            this.relocalizationMode = relocalizationMode;
-        }
-    }   //setRelocalizationMode
-
-    /**
-     * This method returns the relative pose from the shooter to the target.
-     *
-     * @return relative pose from the shooter to the target.
-     */
-    public TrcPose2D getShooterToTargetPose()
-    {
-        TrcPose2D robotFieldPose = robotBase.driveBase.getFieldPosition();
-        TrcPose2D goalFieldPose;
-        TrcPose2D shooterFieldPose;
-        TrcPose2D targetPose;
-
-        if (FtcAuto.autoChoices.alliance == FtcAuto.Alliance.Red)
-        {
-            goalFieldPose = robotFieldPose.x < 0.0?
-                RobotParams.Game.redLeftHiveAprilTags.trcPose3d.toPose2D():
-                RobotParams.Game.redRightHiveAprilTags.trcPose3d.toPose2D();
-        }
-        else
-        {
-            goalFieldPose = robotFieldPose.x < 0.0?
-                RobotParams.Game.blueRightHiveAprilTags.trcPose3d.toPose2D():
-                RobotParams.Game.blueLeftHiveAprilTags.trcPose3d.toPose2D();
-        }
-
-        shooterFieldPose = robotFieldPose.addRelativePose(Shooter.robotToShooterPose);
-        targetPose = goalFieldPose.relativeTo(shooterFieldPose);
-        // targetPose angle should be the robot's bearing to target.
-        targetPose.angle = Math.toDegrees(Math.atan2(targetPose.x, targetPose.y));
-        globalTracer.traceDebug(
-            moduleName, "robotPose=%s, shooterPose=%s, goalPose=%s, targetPose=%s",
-            robotFieldPose, shooterFieldPose, goalFieldPose, targetPose);
-
-        return targetPose;
-    }   //getShooterDistanceToTarget
-
-    /**
      * This method sets the robot's starting position according to the autonomous choices.
      *
      * @param autoChoices specifies all the auto choices.
@@ -474,7 +416,7 @@ public class Robot
     public void setRobotStartPosition(FtcAuto.AutoChoices autoChoices)
     {
         TrcPose2D startPose = adjustPoseByAlliance(
-            autoChoices.alliance, false,
+            Dashboard.DashboardParams.alliance, false,
             autoChoices.startPos == FtcAuto.AutoStartPos.Left?
                 RobotParams.Game.STARTPOSE_BLUE_LEFT: RobotParams.Game.STARTPOSE_BLUE_RIGHT);
         robotBase.driveBase.setFieldPosition(startPose);
@@ -492,11 +434,11 @@ public class Robot
      * @return pose adjusted to be in the specified alliance in inches.
      */
     public TrcPose2D adjustPoseByAlliance(
-        FtcAuto.Alliance alliance, boolean isTileUnit, boolean relativePose, double x, double y, double heading)
+        Robot.Alliance alliance, boolean isTileUnit, boolean relativePose, double x, double y, double heading)
     {
         TrcPose2D newPose = new TrcPose2D(x, y, heading);
 
-        if (alliance == FtcAuto.Alliance.Red)
+        if (alliance == Robot.Alliance.Red)
         {
             if (relativePose)
             {
@@ -544,7 +486,7 @@ public class Robot
      * @return pose adjusted to be in the specified alliance in inches.
      */
     public TrcPose2D adjustPoseByAlliance(
-        FtcAuto.Alliance alliance, boolean isTileUnit, double x, double y, double heading)
+        Robot.Alliance alliance, boolean isTileUnit, double x, double y, double heading)
     {
         return adjustPoseByAlliance(alliance, isTileUnit, false, x, y, heading);
     }   //adjustPoseByAlliance
@@ -558,7 +500,7 @@ public class Robot
      * @param heading specifies heading in the blue alliance in degrees.
      * @return pose adjusted to be in the specified alliance in inches.
      */
-    public TrcPose2D adjustPoseByAlliance(FtcAuto.Alliance alliance, double x, double y, double heading)
+    public TrcPose2D adjustPoseByAlliance(Robot.Alliance alliance, double x, double y, double heading)
     {
         return adjustPoseByAlliance(alliance, false, false, x, y, heading);
     }   //adjustPoseByAlliance
@@ -573,7 +515,7 @@ public class Robot
      * @return pose adjusted to be in the specified alliance in inches.
      */
     public TrcPose2D adjustPoseByAlliance(
-        FtcAuto.Alliance alliance, boolean isTileUnit, boolean relativePose, TrcPose2D pose)
+        Robot.Alliance alliance, boolean isTileUnit, boolean relativePose, TrcPose2D pose)
     {
         return adjustPoseByAlliance(alliance, isTileUnit, relativePose, pose.x, pose.y, pose.angle);
     }   //adjustPoseByAlliance
@@ -586,7 +528,7 @@ public class Robot
      * @param pose specifies pose in the blue alliance in the specified unit.
      * @return pose adjusted to be in the specified alliance in inches.
      */
-    public TrcPose2D adjustPoseByAlliance(FtcAuto.Alliance alliance, boolean isTileUnit, TrcPose2D pose)
+    public TrcPose2D adjustPoseByAlliance(Robot.Alliance alliance, boolean isTileUnit, TrcPose2D pose)
     {
         return adjustPoseByAlliance(alliance, isTileUnit, false, pose.x, pose.y, pose.angle);
     }   //adjustPoseByAlliance
@@ -598,7 +540,7 @@ public class Robot
      * @param pose specifies pose in the blue alliance in tile unit.
      * @return pose adjusted to be in the specified alliance in inches.
      */
-    public TrcPose2D adjustPoseByAlliance(FtcAuto.Alliance alliance, TrcPose2D pose)
+    public TrcPose2D adjustPoseByAlliance(Robot.Alliance alliance, TrcPose2D pose)
     {
         return adjustPoseByAlliance(alliance, false, false, pose.x, pose.y, pose.angle);
     }   //adjustPoseByAlliance
@@ -613,7 +555,7 @@ public class Robot
      * @return poses adjusted to be in the specified alliance in inches.
      */
     public TrcPose2D[] adjustPathByAlliance(
-        FtcAuto.Alliance alliance, boolean isTileUnit, boolean relativePose, TrcPose2D... poses)
+        Robot.Alliance alliance, boolean isTileUnit, boolean relativePose, TrcPose2D... poses)
     {
         return Stream.of(poses)
                      .map(pose -> adjustPoseByAlliance(alliance, isTileUnit, relativePose, pose))

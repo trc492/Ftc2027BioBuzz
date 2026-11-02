@@ -26,9 +26,11 @@ import android.annotation.SuppressLint;
 
 import androidx.annotation.NonNull;
 
+import com.acmerobotics.dashboard.config.Config;
+
 import java.util.Arrays;
 
-import teamcode.indicators.LEDIndicator;
+import teamcode.subsystems.DriveBase;
 import teamcode.subsystems.DriveBase.RobotType;
 import trclib.pathdrive.TrcPose2D;
 import trclib.pathdrive.TrcPose3D;
@@ -44,45 +46,47 @@ public class RobotParams
      * subsystems, one can test the rest of the robot without the fear of code crashing when some subsystems are not
      * found.
      */
+    @Config
     public static class Preferences
     {
         // Global config
-        public static final RobotType robotType                 = RobotType.DecodeRobot;
-        public static final boolean inCompetition               = false;
-        public static final boolean useTraceLog                 = true;
-        public static final boolean useLoopPerformanceMonitor   = true;
-        public static final boolean useBatteryMonitor           = false;
+        public static RobotType robotType                       = RobotType.BioBuzzRobot;
+        public static boolean inCompetition                     = false;
+        public static boolean useTraceLog                       = true;
+        public static boolean useLoopPerformanceMonitor         = true;
+        public static boolean useBatteryMonitor                 = false;
         // Driver feedback
         // Status Update: Dashboard Update may affect robot loop time, don't do it when in competition.
-        public static final boolean updateDashboard             = !inCompetition;   // Start up default value.
-        public static final boolean useLED                      = false;
-        public static final boolean useRumble                   = false;
+        public static boolean updateDashboard                   = !inCompetition;   // Start up default value.
+        public static boolean useLED                            = true;
+        public static boolean useRumble                         = false;
         // Vision
-        public static final boolean useVision                   = true;
-        public static final boolean showVisionStatus            = true;
-        public static final boolean visionRelocalizeEnabled     = false;
-        public static final boolean useLimelightVision          = true;
-        public static final boolean useWebCam                   = true;
-        public static final boolean useWebcamAprilTagVision     = true;
-        public static final boolean useWebcamColorBlobVision    = false;
-        public static final boolean useSolvePnp                 = false;
-        public static final boolean showVisionView              = true;     // For both HDMI and Dashboard
-        public static final boolean showVisionStat              = true;     // For HDMI
-        public static final boolean streamWebcamToDashboard     = true;
+        public static boolean useVision                         = true;
+        public static boolean showVisionStatus                  = true;
+        public static boolean visionLocalizationEnabled         = true;
+        public static boolean useLimelightVision                = false;
+        public static boolean useCameraStreamProcessor          = true;
+        public static boolean useWebCam                         = true;
+        public static boolean useWebcamAprilTagVision           = true;
+        public static boolean useWebcamColorBlobVision          = false;
+        public static boolean useSolvePnp                       = false;
+        public static boolean showVisionView                    = true;     // For both HDMI and Dashboard
+        public static boolean showVisionStat                    = true;     // For HDMI
+        public static boolean streamWebcamToDashboard           = true;
         // Subsystem Switches
-        public static final boolean useSubsystems               = true;
+        public static boolean useSubsystems                     = true;
         // Drive Base Subsystem
-        public static final boolean useDriveBase                = false;
-        public static final boolean showDriveBaseStatus         = false;
-        public static final boolean showPidDrive                = false;
-        public static final boolean showDriveBaseGraph          = false;
-        public static final boolean tuneDriveBase               = false;
+        public static boolean useDriveBase                      = true;
+        public static boolean showDriveBaseStatus               = true;
+        public static boolean showPidDrive                      = false;
+        public static boolean showDriveBaseGraph                = false;
+        public static boolean tuneDriveBase                     = false;
         // Other Subsystems
-        public static final boolean useShooter                  = false;
-        public static final boolean useIntake                   = false;
+        public static boolean useShooter                        = true;
+        public static boolean useIntake                         = true;
         // Auto Tasks
-        public static final boolean useAutoShoot                = false;
-        public static final boolean useAutoPickup               = false;
+        public static boolean useAutoShoot                      = true;
+        public static boolean useAutoPickup                     = false;
     }   //class Preferences
 
     /**
@@ -96,8 +100,38 @@ public class RobotParams
         public static final String purePursuitPathFile1         = teamFolderPath + "/PurePursuitPath1.csv";
         public static final String purePursuitPathFile2         = teamFolderPath + "/PurePursuitPath2.csv";
         public static final String steerZeroCalFile             = teamFolderPath + "/SteerZeroCalibration.txt";
-        public static final double ROBOT_LENGTH                 = 18.0;     //inches
-        public static final double ROBOT_WIDTH                  = 18.0;     //inches
+        private static final double[] robotDimensions           = getRobotDimensions();
+        public static final double robotLength                  = robotDimensions[0];
+        public static final double robotWidth                   = robotDimensions[1];
+
+        /**
+         * This method is called to fetch the selected robot length and width.
+         *
+         * @return selected robot length and width.
+         */
+        private static double[] getRobotDimensions()
+        {
+            double[] dimensions = null;
+
+            switch (RobotParams.Preferences.robotType)
+            {
+                case BioBuzzRobot:
+                    dimensions = new double[]
+                        {DriveBase.BioBuzzRobotInfo.ROBOT_LENGTH, DriveBase.BioBuzzRobotInfo.ROBOT_WIDTH};
+                    break;
+
+                case DecodeRobot:
+                    dimensions = new double[]
+                        {DriveBase.DecodeRobotInfo.ROBOT_LENGTH, DriveBase.DecodeRobotInfo.ROBOT_WIDTH};
+                    break;
+
+                case VisionOnly:
+                    dimensions = new double[] {0.0, 0.0};
+                    break;
+            }
+
+            return dimensions;
+        }   //getRobotDimensions
     }   //class Robot
 
     /**
@@ -112,75 +146,129 @@ public class RobotParams
         public static final double TELEOP_PERIOD                = 120.0;    // 2 minutes teleop period
         public static final double MIN_TIME_TO_PARK             = 0.0;      // min time left to cycle instead of park
         public static final double TIP_WAIT_TIMEOUT             = 0.0;      // max time to wait for tipping
+        public static final int AUTO_BALLS_TO_SHOOT             = 4;        // balls to shoot per auto scoring
+        public static final double AUTO_SHOOT_TIMEOUT           = 5.0;      // max time to wait for shooter/tipping
         //
         // AprilTag locations.
         //
-        public static class HiveAprilTags
+        public static class HiveCluster
         {
-            String name;
-            TrcPose3D trcPose3d;
-            int[] aprilTagIds;
+            public String name;
+            public TrcPose3D trcPose3d;
+            public int[] aprilTagIds;
 
-            HiveAprilTags(String name, TrcPose3D pose, int[] aprilTagIds)
+            HiveCluster(String name, TrcPose3D pose, int[] aprilTagIds)
             {
                 this.name = name;
                 this.trcPose3d = pose;
                 this.aprilTagIds = aprilTagIds;
-            }   //HiveAprilTags
+            }   //HiveCluster
 
             @NonNull
             public String toString()
             {
                 return "name=" + name + ", pose=" + trcPose3d + ", aprilTagIds=" + Arrays.toString(aprilTagIds);
             }   //toString
-        }   //class HiveAprilTags
+        }   //class HiveCluster
 
-        private static final double APRILTAG_CLUSTER_X          = 13.106;
+        public static final String RED_ALLIANCE_CLUSTER_PREFIX  = "RED";
+        public static final String BLUE_ALLIANCE_CLUSTER_PREFIX = "BLUE";
+        public static final String AUDIENCE_CLUSTER_SUFFIX      = " AUDIENCE";
+        public static final String SCORING_CLUSTER_SUFFIX       = " SCORING";
+        public static final String RED_AUDIENCE_CLUSTER         = RED_ALLIANCE_CLUSTER_PREFIX + AUDIENCE_CLUSTER_SUFFIX;
+        public static final String RED_SCORING_CLUSTER          = RED_ALLIANCE_CLUSTER_PREFIX + SCORING_CLUSTER_SUFFIX;
+        public static final String BLUE_AUDIENCE_CLUSTER        = BLUE_ALLIANCE_CLUSTER_PREFIX + AUDIENCE_CLUSTER_SUFFIX;
+        public static final String BLUE_SCORING_CLUSTER         = BLUE_ALLIANCE_CLUSTER_PREFIX + SCORING_CLUSTER_SUFFIX;
+        private static final double APRILTAG_CLUSTER_X          = 16.050;
         private static final double APRILTAG_CLUSTER_Y          = 12.75;
-        public static final double APRILTAG_CLUSTER_Z           = 49.787;
-        public static final HiveAprilTags redLeftHiveAprilTags  =
-            new HiveAprilTags(
-                LEDIndicator.RED_LEFT_HIVE,
-                new TrcPose3D(-APRILTAG_CLUSTER_X, -APRILTAG_CLUSTER_Y, APRILTAG_CLUSTER_Z),
+        public static final double APRILTAG_CLUSTER_Z           = 59.064;
+        public static final double APRILTAG_PITCH_UP            = 60.0;
+        public static final double APRILTAG_YAW_AUDIENCE        = -90.0;
+        public static final double APRILTAG_YAW_SCORING         = 90.0;
+        public static final double HIVE_HEIGHT_LOW_THRESHOLD    = 36.0;
+        public static final double HIVE_HEIGHT_UP_THRESHOLD     = 54.0;
+
+        public static final HiveCluster redScoringCluster       =
+            new HiveCluster(
+                RED_SCORING_CLUSTER,
+                new TrcPose3D(
+                    -APRILTAG_CLUSTER_X, -APRILTAG_CLUSTER_Y, APRILTAG_CLUSTER_Z,
+                    APRILTAG_PITCH_UP, 0.0, APRILTAG_YAW_SCORING),
                 new int[] {30, 31, 32, 33});
-        public static final HiveAprilTags redRightHiveAprilTags =
-            new HiveAprilTags(
-                LEDIndicator.RED_RIGHT_HIVE,
-                new TrcPose3D(APRILTAG_CLUSTER_X, -APRILTAG_CLUSTER_Y, APRILTAG_CLUSTER_Z),
+        public static final HiveCluster redAudienceCluster      =
+            new HiveCluster(
+                RED_AUDIENCE_CLUSTER,
+                new TrcPose3D(
+                    APRILTAG_CLUSTER_X, -APRILTAG_CLUSTER_Y, APRILTAG_CLUSTER_Z,
+                    APRILTAG_PITCH_UP, 0.0, APRILTAG_YAW_AUDIENCE),
                 new int[] {34, 35, 36, 37});
-        public static final HiveAprilTags blueLeftHiveAprilTags =
-            new HiveAprilTags(
-                LEDIndicator.BLUE_LEFT_HIVE,
-                new TrcPose3D(APRILTAG_CLUSTER_X, APRILTAG_CLUSTER_Y, APRILTAG_CLUSTER_Z),
+        public static final HiveCluster blueAudienceCluster     =
+            new HiveCluster(
+                BLUE_AUDIENCE_CLUSTER,
+                new TrcPose3D(
+                    APRILTAG_CLUSTER_X, APRILTAG_CLUSTER_Y, APRILTAG_CLUSTER_Z,
+                    APRILTAG_PITCH_UP, 0.0, APRILTAG_YAW_AUDIENCE),
                 new int[] {38, 39, 40, 41});
-        public static final HiveAprilTags blueRightHiveAprilTags=
-            new HiveAprilTags(
-                LEDIndicator.BLUE_RIGHT_HIVE,
-                new TrcPose3D(-APRILTAG_CLUSTER_X, APRILTAG_CLUSTER_Y, APRILTAG_CLUSTER_Z),
+        public static final HiveCluster blueScoringCluster      =
+            new HiveCluster(
+                BLUE_SCORING_CLUSTER,
+                new TrcPose3D(
+                    -APRILTAG_CLUSTER_X, APRILTAG_CLUSTER_Y, APRILTAG_CLUSTER_Z,
+                    APRILTAG_PITCH_UP, 0.0, APRILTAG_YAW_SCORING),
                 new int[] {42, 43, 44, 45});
+
+        /**
+         * This method returns the cluster 3D field pose matching the given cluster name.
+         *
+         * @param clusterName specifies the cluster name to match.
+         * @return 3D cluster field pose.
+         */
+        public static TrcPose3D getClusterPose(String clusterName)
+        {
+            HiveCluster hiveCluster = null;
+
+            if (clusterName.equals(redScoringCluster.name))
+            {
+                hiveCluster = redScoringCluster;
+            }
+            else if (clusterName.equals(redAudienceCluster.name))
+            {
+                hiveCluster = redAudienceCluster;
+            }
+            else if (clusterName.equals(blueAudienceCluster.name))
+            {
+                hiveCluster = blueAudienceCluster;
+            }
+            else if (clusterName.equals(blueScoringCluster.name))
+            {
+                hiveCluster = blueScoringCluster;
+            }
+
+            return hiveCluster != null? hiveCluster.trcPose3d: null;
+        }   //getClusterPose
 
         /**
          * This method checks if the given AprilTag ID is part of the given Hive cluster.
          *
-         * @param hiveAprilTags specifies the hive cluster.
+         * @param hiveCluster specifies the hive cluster.
          * @param aprilTagId specifies the AprilTags to match.
          * @return hive cluster name if it has a match, null if no match.
          */
-        private static String matchHiveAprilTagIds(HiveAprilTags hiveAprilTags, int aprilTagId)
+        private static String matchHiveCluster(HiveCluster hiveCluster, int aprilTagId)
         {
             String clusterName = null;
 
-            for (int i = 0; i < hiveAprilTags.aprilTagIds.length; i++)
+            for (int i = 0; i < hiveCluster.aprilTagIds.length; i++)
             {
-                if (aprilTagId == hiveAprilTags.aprilTagIds[i])
+                if (aprilTagId == hiveCluster.aprilTagIds[i])
                 {
-                    clusterName = hiveAprilTags.name;
+                    clusterName = hiveCluster.name;
                     break;
                 }
             }
 
             return clusterName;
-        }   //matchHiveAprilTagIds
+        }   //matchHiveCluster
 
         /**
          * This method matches the give AprilTag ID to the AprilTag clusters and return the corresponding cluster name.
@@ -188,90 +276,136 @@ public class RobotParams
          * @param aprilTagId specifies the AprilTag ID to match.
          * @return name of the matching AprilTag cluster.
          */
-        public static String getAprilTagClusterName(int aprilTagId)
+        public static String getClusterName(int aprilTagId)
         {
-            String clusterName = matchHiveAprilTagIds(redLeftHiveAprilTags, aprilTagId);
+            String clusterName = matchHiveCluster(redScoringCluster, aprilTagId);
 
             if (clusterName == null)
             {
-                clusterName = matchHiveAprilTagIds(redRightHiveAprilTags, aprilTagId);
+                clusterName = matchHiveCluster(redAudienceCluster, aprilTagId);
             }
 
             if (clusterName == null)
             {
-                clusterName = matchHiveAprilTagIds(blueLeftHiveAprilTags, aprilTagId);
+                clusterName = matchHiveCluster(blueAudienceCluster, aprilTagId);
             }
 
             if (clusterName == null)
             {
-                clusterName = matchHiveAprilTagIds(blueRightHiveAprilTags, aprilTagId);
+                clusterName = matchHiveCluster(blueScoringCluster, aprilTagId);
             }
 
             return clusterName;
-        }   //getAprilTagClusterName
+        }   //getClusterName
+        //
+        // Field grid zones.
+        //
+        public static final double[] fieldXThresholdPoints      = new double[]
+        {
+            -2*Field.fullTileInches, -1*Field.fullTileInches, 1*Field.fullTileInches, 2*Field.fullTileInches
+        };
+        public static final double[] fieldYThresholdPoints      = new double[]
+        {
+            -2*Field.fullTileInches, -1*Field.fullTileInches, 1*Field.fullTileInches, 2*Field.fullTileInches
+        };
+        //          RED ALLIANCE
+        //  +===+===+===+===+===+===+
+        //  |R  |   |   |   |   |R  |
+        //  +---+---+---+---+---+---+
+        //  |RB |R  |   |   |R  |RB |
+        //  +---+---+---+---+---+---+
+        //  |RB |RB | r | r |RB |RB |
+        //  +---+---+---+---+---+---+
+        //  |RB |RB | b | b |RB |RB |
+        //  +---+---+---+---+---+---+
+        //  |RB | B |   |   | B |RB |
+        //  +---+---+---+---+---+---+
+        //  | B |   |   |   |   | B |
+        //  +===+===+===+===+===+===+
+        //          BLUE ALLIANCE
+        public static final boolean[][] redZoneMap              = new boolean[][]
+        {
+            // Red Alliance
+            {true,  false,  false,  false,  true},
+            {true,  true,   false,  true,   true},
+            {true,  true,   false,  true,   true},
+            {true,  false,  false,  false,  true},
+            {false, false,  false,  false,  false}
+            // Blue Alliance
+        };
+        public static final boolean[][] blueZoneMap             = new boolean[][]
+        {
+            // Red Alliance
+            {false, false,  false,  false,  false},
+            {true,  false,  false,  false,  true},
+            {true,  true,   false,  true,   true},
+            {true,  true,   false,  true,   true},
+            {true,  false,  false,  false,  true}
+            // Blue Alliance
+        };
         //
         // Robot starting locations.
         //
-        public static final double STARTPOS_BLUE_LEFT_X             = Field.halfFieldInches - Robot.ROBOT_LENGTH/2.0;
-        public static final double STARTPOS_BLUE_RIGHT_X            = -Field.halfFieldInches - Robot.ROBOT_LENGTH/2.0;
-        public static final double STARTPOS_BLUE_Y                  = 0.5*Field.fullTileInches;
-        public static final TrcPose2D STARTPOSE_BLUE_LEFT           =
-            new TrcPose2D(STARTPOS_BLUE_LEFT_X, STARTPOS_BLUE_Y, -90.0);
-        public static final TrcPose2D STARTPOSE_BLUE_RIGHT          =
-            new TrcPose2D(STARTPOS_BLUE_RIGHT_X, STARTPOS_BLUE_Y, 90.0);
+        public static final double STARTPOS_BLUE_LEFT_X         =
+            Field.halfFieldInches - Robot.robotLength/2.0;    // 61.62
+        public static final double STARTPOS_BLUE_RIGHT_X        =
+            -Field.halfFieldInches + Robot.robotWidth/2.0;    // -61.62
+        public static final double STARTPOS_BLUE_Y              =
+            0.5*Field.fullTileInches;                                   // 11.77
+        public static final TrcPose2D STARTPOSE_BLUE_LEFT       =
+            new TrcPose2D(STARTPOS_BLUE_LEFT_X, STARTPOS_BLUE_Y, -90.0);     // (61.62, 11.77, 90.0)
+        public static final TrcPose2D STARTPOSE_BLUE_RIGHT      =
+            new TrcPose2D(STARTPOS_BLUE_RIGHT_X, STARTPOS_BLUE_Y, 0.0);     // (-61.62, 11.77, 0.0)
         //
         // Game element locations.
         //
-        public static final TrcPose2D BLUE_LEFT_FLOWER_PICKUP       =
-            new TrcPose2D(Field.halfFieldInches - 0.5*Field.fullTileInches, Field.fullTileInches, 90.0);
-        public static final TrcPose2D BLUE_MIDDLE_FLOWER_PICKUP     =
-            new TrcPose2D(-Field.fullTileInches, Field.halfFieldInches - 0.5*Field.fullTileInches, 0.0);
+        public static final TrcPose2D BLUE_LEFT_FLOWER_APPROACH =
+            new TrcPose2D(46.5, Field.fullTileInches, 90.0);                // (46.5, 23.54, 90.0)
+        public static final TrcPose2D BLUE_LEFT_FLOWER_PICKUP   =
+            new TrcPose2D(Field.halfFieldInches - 0.5*Field.fullTileInches, Field.fullTileInches, 90.0); // (58.85, 23.54, 90.0)
+        public static final TrcPose2D BLUE_MIDDLE_FLOWER_APPROACH=
+            new TrcPose2D(30.0, 42.0, 90.0);                                  // (30.0, 42.0, 90.0)
+        public static final TrcPose2D BLUE_MIDDLE_FLOWER_PICKUP =
+            new TrcPose2D(-Field.fullTileInches, Field.halfFieldInches - 0.5*Field.fullTileInches, 0.0); // (-23.54, 58.85, 0.0)
 
-        public static final TrcPose2D BLUE_GARDEN_PICKUP            =
-            new TrcPose2D(-Field.halfFieldInches + 0.5*Robot.ROBOT_WIDTH, 2.0*Field.fullTileInches, 0.0);
+        public static final TrcPose2D BLUE_GARDEN_PICKUP        =
+            new TrcPose2D(-Field.halfFieldInches + 0.5*Robot.robotLength,
+                          Field.halfFieldInches - 0.5*Robot.robotLength, 0.0); // (-61.62, 61.62, 0.0)
+        public static final TrcPose2D BLUE_LOOK_BACK            =
+            new TrcPose2D(
+                -Field.halfFieldInches + 0.5*Robot.robotWidth + 24,
+                Field.halfFieldInches - 0.5*Robot.robotLength - 48, 0.0);       // (-37.62, 13.62, 0.0)
 
-        public static final TrcPose2D BLUE_LEFT_CLOSE_SCORE_POS     =
-            new TrcPose2D(0.0, 0.0, 0.0);
-        public static final TrcPose2D BLUE_LEFT_MIDDLE_SCORE_POS    =
-            new TrcPose2D(0.0, 0.0, 0.0);
-        public static final TrcPose2D BLUE_LEFT_FAR_SCORE_POS       =
-            new TrcPose2D(0.0, 0.0, 0.0);
+        public static final TrcPose2D BLUE_LEFT_CLOSE_SCORE_POS =
+            new TrcPose2D(34.5, 0.5*Field.fullTileInches, 90.0);                // (34.5, 11.77, 90.0)
+        public static final TrcPose2D BLUE_LEFT_MIDDLE_SCORE_POS=
+            new TrcPose2D(46.5, 0.5*Field.fullTileInches, 90.0);                // (46.5, 11.77, 90.0)
+        public static final TrcPose2D BLUE_LEFT_FAR_SCORE_POS   =
+            new TrcPose2D(58.5, 0.5*Field.fullTileInches, 90.0);                // (58.5, 11.77, 90.0)
 
-        public static final TrcPose2D BLUE_RIGHT_CLOSE_SCORE_POS    =
-            new TrcPose2D(0.0, 0.0, 0.0);
-        public static final TrcPose2D BLUE_RIGHT_MIDDLE_SCORE_POS   =
-            new TrcPose2D(0.0, 0.0, 0.0);
-        public static final TrcPose2D BLUE_RIGHT_FAR_SCORE_POS      =
-            new TrcPose2D(0.0, 0.0, 0.0);
+        public static final TrcPose2D BLUE_RIGHT_CLOSE_SCORE_POS=
+            new TrcPose2D(-34.5, 0.5*Field.fullTileInches, 0.0);                // (-34.5, 11.77, 0.0)
+        public static final TrcPose2D BLUE_RIGHT_MIDDLE_SCORE_POS=
+            new TrcPose2D(-46.5, 0.5*Field.fullTileInches, 0.0);                // (-46.5, 11.77, 0.0)
+        public static final TrcPose2D BLUE_RIGHT_FAR_SCORE_POS  =
+            new TrcPose2D(-58.5, 0.5*Field.fullTileInches, 0.0);                // (-58.5, 11.77, 0.0)
 
-        public static final TrcPose2D BLUE_LEFT_PARK_POS            =
-            new TrcPose2D(0.0, 0.0, 0.0);
-        public static final TrcPose2D BLUE_RIGHT_PARK_POS           =
-            new TrcPose2D(0.0, 0.0, 0.0);
+        public static final TrcPose2D BLUE_LEFT_PARK_POS        =
+            new TrcPose2D(Field.halfFieldInches - 24.0, Field.halfFieldInches - 14.0, 90.0);    // (46.62, 56.62, 90.0)
+        public static final TrcPose2D BLUE_RIGHT_PARK_POS       =
+            new TrcPose2D(Field.halfFieldInches - 47.0, Field.halfFieldInches - 14.0, 90.0); // (23.62, 56.62, 90.0)
 
         public static final TrcPose2D[] BLUE_SIDE_DRIVE_TO_LEFT_SIDE_PATH =
         {
-            new TrcPose2D(0.0, 0.0, 0.0),
-            new TrcPose2D(0.0, 0.0, 0.0),
-            new TrcPose2D(0.0, 0.0, 0.0)
+            new TrcPose2D(-35.0, 42.0, 90.0),                                 // (-35.0, 42.0, 90.0)
+            new TrcPose2D(-5.0, 42.0, 90.0),                                  // (-5.0, 42.0, 90.0)
+            new TrcPose2D(30.0, 42.0, 90.0)                                   // (30.0, 42.0, 90.0)
         };
         public static final TrcPose2D[] BLUE_HIVE_DRIVE_TO_LEFT_SIDE_PATH =
         {
-            new TrcPose2D(0.0, 0.0, 0.0),
-            new TrcPose2D(0.0, 0.0, 0.0),
-            new TrcPose2D(0.0, 0.0, 0.0)
-        };
-        public static final TrcPose2D[] BLUE_SIDE_DRIVE_TO_RIGHT_SIDE_PATH =
-        {
-            new TrcPose2D(0.0, 0.0, 0.0),
-            new TrcPose2D(0.0, 0.0, 0.0),
-            new TrcPose2D(0.0, 0.0, 0.0)
-        };
-        public static final TrcPose2D[] BLUE_HIVE_DRIVE_TO_RIGHT_SIDE_PATH =
-        {
-            new TrcPose2D(0.0, 0.0, 0.0),
-            new TrcPose2D(0.0, 0.0, 0.0),
-            new TrcPose2D(0.0, 0.0, 0.0)
+            new TrcPose2D(-35.0, 13.0, 90.0),                                 // (-35.0, 13.0, 90.0)
+            new TrcPose2D(0.0, 13.0, 90.0),                                   // (0.0, 13.0, 90.0)
+            new TrcPose2D(30.0, 13.0, 90.0)                                   // (30.0, 13.0, 90.0)
         };
 
     }   //class Game
@@ -312,6 +446,9 @@ public class RobotParams
         //https://www.gobilda.com/5203-series-yellow-jacket-planetary-gear-motor-5-2-1-ratio-24mm-length-8mm-rex-shaft-1150-rpm-3-3-5v-encoder/
         public static final double GOBILDA_1150_ENC_PPR         = ((1.0+(46.0/11.0))*28.0);
         public static final double GOBILDA_1150_MAX_RPM         = 1150.0;
+        //https://www.gobilda.com/5000-series-12vdc-motor/
+        public static final double GOBILDA_5000_ENC_PPR         = 28.0;
+        public static final double GOBILDA_5000_MAX_RPM         = 5800.0;
         public static final double GOBILDA_1150_MAX_VEL_PPS     = GOBILDA_1150_ENC_PPR*GOBILDA_1150_MAX_RPM/60.0;
         //https://www.revrobotics.com/rev-41-1300/
         public static final double REV_COREHEX_ENC_PPR          = 288.0;

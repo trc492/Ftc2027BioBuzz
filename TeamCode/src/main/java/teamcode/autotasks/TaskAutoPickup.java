@@ -25,7 +25,6 @@ package teamcode.autotasks;
 import androidx.annotation.NonNull;
 
 import ftclib.vision.FtcLimelightVision;
-import teamcode.FtcAuto;
 import teamcode.Robot;
 import teamcode.indicators.LEDIndicator;
 import teamcode.vision.Vision;
@@ -54,10 +53,10 @@ public class TaskAutoPickup extends TrcAutoTask<TaskAutoPickup.State>
 
     private static class TaskParams
     {
-        FtcAuto.Alliance alliance;
+        Robot.Alliance alliance;
         boolean useVision;
 
-        TaskParams(FtcAuto.Alliance alliance, boolean useVision)
+        TaskParams(Robot.Alliance alliance, boolean useVision)
         {
             this.alliance = alliance;
             this.useVision = useVision;
@@ -85,7 +84,7 @@ public class TaskAutoPickup extends TrcAutoTask<TaskAutoPickup.State>
      */
     public TaskAutoPickup(Robot robot)
     {
-        super(moduleName, TrcTaskMgr.TaskType.POST_PERIODIC_TASK);
+        super(moduleName);
         this.robot = robot;
         this.pickupEvent = new TrcEvent(moduleName + ".pickupEvent");
         this.driveEvent = new TrcEvent(moduleName + ".driveEvent");
@@ -99,7 +98,7 @@ public class TaskAutoPickup extends TrcAutoTask<TaskAutoPickup.State>
      * @param alliance specifies the alliance color for vision processing.
      * @param useVision specifies true to use Vision, false otherwise.
      */
-    public void autoPickup(String owner, TrcEvent completionEvent, FtcAuto.Alliance alliance, boolean useVision)
+    public void autoPickup(String owner, TrcEvent completionEvent, Robot.Alliance alliance, boolean useVision)
     {
         taskParams = new TaskParams(alliance, useVision);
         tracer.traceInfo(
@@ -182,7 +181,7 @@ public class TaskAutoPickup extends TrcAutoTask<TaskAutoPickup.State>
     }   //stopSubsystems
 
     /**
-     * This methods is called periodically to run the auto-assist task.
+     * This method is called periodically to run the auto-assist task.
      *
      * @param owner specifies the owner that acquired the subsystem ownerships.
      * @param state specifies the current state of the task.
@@ -209,7 +208,7 @@ public class TaskAutoPickup extends TrcAutoTask<TaskAutoPickup.State>
                 else if (robot.vision != null && robot.vision.limelightVision != null)
                 {
                     tracer.traceInfo(moduleName, "***** Using Limelight ColorBlob Vision.");
-                    robot.vision.setLimelightPipeline(Vision.LimelightPipelineType.ColorBlob);
+                    robot.vision.setLimelightVisionEnabled(Vision.LimelightPipelineType.ColorBlob);
                     visionExpiredTime = null;
                     sm.setState(State.FIND_OBJ);
                 }
@@ -221,11 +220,10 @@ public class TaskAutoPickup extends TrcAutoTask<TaskAutoPickup.State>
                 break;
 
             case FIND_OBJ:
+                // TODO: should we pick up Nectar as well???
                 // Use vision to determine the appropriate object location.
                 FtcLimelightVision.TargetInfo target = robot.vision.getLimelightDetectedTarget(
-                    FtcLimelightVision.ResultType.Python,
-                    taskParams.alliance == FtcAuto.Alliance.Red? LEDIndicator.RED_NECTAR: LEDIndicator.BLUE_NECTAR,
-                    null, -1);
+                    FtcLimelightVision.ResultType.Python, LEDIndicator.YELLOW_POLLEN, null);
                 if (target != null)
                 {
                     targetPose = target.getTargetPose();
