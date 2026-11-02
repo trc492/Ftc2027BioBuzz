@@ -1,0 +1,73 @@
+FtcAuto.startMode_INFO [0.002844625] ***** Starting autonomous: 20261101@151749 *****
+FtcAuto.startMode_MSG [0.00480025] <Info name="MatchInfo" date="Sun Nov 01 15:17:09 PST 2026" type="PRACTICE" number=1 />
+FtcAuto.startMode_MSG [0.007356709] <Info name="AutoChoices" startPos="Right" strategy="TuringAuto" startDelay=0.0 sec xDistance=4.0 ft yDistance=4.0 ft turnDegrees=90.0 deg drivePower=0.5 turnPower=0.5 timedDrivePower=0.5 timedDriveTime=5.0 sec ppPathFile="/sdcard/FIRST/ftc3543/PurePursuitPath1.csv" lookBack=true useTipVision=true partnerCanScore=true driveLane="Side" scorePosition="Close" parkPosition="Right"  />
+FieldZoneTrigger.setTargetHive_INFO [0.027656127] Set Target Hive to RED_AUDIENCE.
+FieldZoneTrigger.setTargetHive_INFO [0.030635211] xTriggerInfo=(value=62.016,zone=2->4), yTriggerInfo=(value=0.000,zone=2->2), inShootingZone=true
+CmdTuringRightAuto.cmdPeriodic_MSG [0.032352836] <Event name="StateInfo" time="0.031963169" tag="vvvvv" CmdTuringRightAuto.state="START" />
+Intake.deploy_INFO [0.044079587] >>>>> Deploy Intake.
+CmdTuringRightAuto.cmdPeriodic_MSG [0.044881379] <Event name="StateInfo" time="0.044540129" tag="^^^^^" CmdTuringRightAuto.state="START" />
+CmdTuringRightAuto.cmdPeriodic_MSG [0.051056838] <Event name="StateInfo" time="0.050730463" tag="vvvvv" CmdTuringRightAuto.state="DRIVE_TO_SHOOT_POS" />
+CmdTuringRightAuto.cmdPeriodic_MSG [0.060332714] <Event name="StateInfo" time="0.059336672" tag="^^^^^" CmdTuringRightAuto.state="DRIVE_TO_SHOOT_POS" RobotPose=(x=62.016198,y=-11.747653,angle=178.642983) TargetPose=(x=44.330000,y=-11.770000,angle=180.000000) vel=(x=-0.000102,y=0.000029,angle=0.000949) Path=TrcPath(degrees=true, [Waypoint(simple=true,index=0,pose=(x=0.000000,y=0.000000,angle=0.000000),vel=0.0), Waypoint(simple=true,index=1,pose=(x=17.681767,y=-0.396507,angle=1.357017),vel=0.0)]) />
+Robot.cancelAll_INFO [4.186192337] Cancel all operations.
+TaskAutoShoot.cancel_INFO [4.186946295] Canceling auto task operation.
+TaskAutoShoot.cancel_INFO [4.187520004] Canceling auto task operation.
+Shooter.cancel_INFO [4.255781386] owner=null
+Shooter.disableTargetTracking_INFO [4.257241761] Disable Target Tracking.
+Shooter.stopTargetTracking_INFO [4.258641761] Stop TargetTracking.
+Shooter.PanMotor1.cancel_INFO [4.260548969] Cancel: stopping motor.
+Shooter.TiltMotor.cancel_INFO [4.26749647] Cancel: stopping motor.
+Shooter.ShootMotor1.cancel_INFO [4.269446262] Cancel: stopping motor.
+Shooter.ShootMotor1.cancel_INFO [4.276370138] Cancel: stopping motor.
+Shooter.TiltMotor.cancel_INFO [4.277262638] Cancel: stopping motor.
+Shooter.PanMotor1.cancel_INFO [4.281770638] Cancel: stopping motor.
+Shooter.TransferMotor.cancel_INFO [4.287817764] Cancel: stopping motor.
+Intake.Motor.cancel_INFO [4.288766264] Cancel: stopping motor.
+Robot.stopMode_INFO [4.297781098] Saved robot pose=(x=61.234390,y=-5.077871,angle=156.729414)
+Robot.stopMode_INFO [4.30286339] Disabling Webcam AprilTagVision.
+Vision.setCameraStreamEnabled_INFO [4.303817724] Disabling CameraStream Processor.
+Vision.setAprilTagWebcamVisionEnabled_INFO [4.305476432] Disabling AprilTagWebcamVision
+Robot.stopMode_INFO [4.310767558] Turning all LED indicators OFF.
+TrcDigitalInput.getInput.printElapsedTime_INFO [4.319008017] TrcDigitalInput.getInput: avgElapsed=0.0, minElapsed=0.0, maxElapsed=0.0
+TrcMotor.getPos.printElapsedTime_INFO [4.321068934] TrcMotor.getPos: avgElapsed=3.0108250397989107E-4, minElapsed=4.666E-6, maxElapsed=0.010498251
+TrcMotor.setPower.printElapsedTime_INFO [4.322803767] TrcMotor.setPower: avgElapsed=0.0020791100364372468, minElapsed=1.6916E-5, maxElapsed=0.017389461
+TrcMotor.setVel.printElapsedTime_INFO [4.324575642] TrcMotor.setVel: avgElapsed=0.0, minElapsed=0.0, maxElapsed=0.0
+TrcMotor.setPos.printElapsedTime_INFO [4.325324351] TrcMotor.setPos: avgElapsed=0.0, minElapsed=0.0, maxElapsed=0.0
+TrcMotor.setCurrent.printElapsedTime_INFO [4.325844101] TrcMotor.setCurrent: avgElapsed=0.0, minElapsed=0.0, maxElapsed=0.0
+TrcServo.setPos.printElapsedTime_INFO [4.326451351] TrcServo.setPos: avgElapsed=0.006456334, minElapsed=0.006456334, maxElapsed=0.006456334
+FtcAuto.stopMode_INFO [4.327698809] ***** Stopping autonomous: 20261101@151753 *****
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [4.328392976] FtcDashboard.task: STANDALONE_TASK=0.0017938487310366624/0.011864917674462705
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [4.328966976] flDriveMotor.pidCtrlTask: OUTPUT_TASK=9.859237674260455E-6/0.01275804782216933
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [4.329710435] frDriveMotor.pidCtrlTask: OUTPUT_TASK=3.4679704182250936E-6/0.012758049309758586
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [4.330312435] blDriveMotor.pidCtrlTask: OUTPUT_TASK=3.5905443726623596E-6/0.012758049607276436
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [4.331211935] brDriveMotor.pidCtrlTask: OUTPUT_TASK=3.030210472628358E-6/0.012758049607276436
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [4.331886852] TrcMecanumDrive.odometryTask: INPUT_TASK=0.008865526391422737/0.012763113929884275
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [4.332702352] purePursuitDrive.driveTask: OUTPUT_TASK=0.02474682007368421/0.04304230432631579
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [4.334299227] TrcMecanumDrive.absOdoHeadingWrap.converterTask: STANDALONE_TASK=2.1715439133260487E-5/2.68195279019276E-4
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [4.335100144] FieldZoneTrigger.gridX.triggerTask: PRE_PERIODIC_TASK=0.0010971606507537688/0.010475993515075376
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [4.335711769] FieldZoneTrigger.gridY.triggerTask: PRE_PERIODIC_TASK=2.8206688442211056E-5/0.010463116942211055
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [4.33650656] StatusLED: OUTPUT_TASK=1.2144578348062543E-4/0.012757264538069342
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [4.337189935] IntakeLED: OUTPUT_TASK=2.2159192454112848E-4/0.012757119398708362
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [4.338479686] ShooterLED: OUTPUT_TASK=2.3620779503738952E-4/0.012754586002719238
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [4.339185519] Vision.hiveTippedTrigger.triggerTask: PRE_PERIODIC_TASK=4.7452413567839196E-4/0.010463108150753768
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [4.339905061] VisionLocalizer.localization: PRE_PERIODIC_TASK=3.535586582914573E-4/0.010454057688442212
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [4.340553727] Shooter.ShootMotor1.pidCtrlTask: OUTPUT_TASK=1.0973200101971448E-4/0.012751159067980966
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [4.341770269] Shooter.ShootMotor2.pidCtrlTask: OUTPUT_TASK=3.515067641060503E-6/0.012751158472807615
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [4.344307478] Shooter.TiltEncoder.converterTask: STANDALONE_TASK=2.558858541702249E-4/5.34627984500427E-4
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [4.34508127] Shooter.TiltMotor.pidCtrlTask: OUTPUT_TASK=9.537490180088345E-5/0.012750423285423038
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [4.345969978] Shooter.PanEncoder.converterTask: STANDALONE_TASK=2.4784370046899865E-4/5.242988973102746E-4
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [4.347103686] Shooter.PanMotor1.pidCtrlTask: OUTPUT_TASK=1.2942587529731565E-4/0.01275042457356439
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [4.347836353] Shooter.PanMotor2.pidCtrlTask: OUTPUT_TASK=3.922587155963303E-6/0.012750425267414203
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [4.348486478] Shooter.targetTracking: POST_PERIODIC_TASK=0.006894406324120602/0.010398365472361809
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [4.350605728] Shooter.TransferMotor.pidCtrlTask: OUTPUT_TASK=3.585039755351682E-6/0.012750425267414203
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [4.351274812] Intake.Motor.pidCtrlTask: OUTPUT_TASK=3.332323819232076E-6/0.012750425267414203
+FtcOpMode.printPerformanceMetrics_INFO [4.354834604] [FtcAutonomous] Main robot thread average elapsed times:
+       robotInit=8.493208s
+    initPeriodic=0.000002s
+       startMode=0.000074s
+    loopInterval=0.010477s (95.449Hz)
+             sdk=0.000646s
+ prePeriodicTask=0.002151s
+        periodic=0.000294s
+postPeriodicTask=0.007002s
+         loopSum=0.009839s
+        stopMode=0.000000s

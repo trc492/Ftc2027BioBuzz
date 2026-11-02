@@ -1,0 +1,476 @@
+FtcTeleOp.startMode_INFO [0.001347208] ***** Starting TeleOp: 20261101@134245 *****
+FieldZoneTrigger.setTargetHive_INFO [0.017807418] Not in shooting zone: Don't know Target Hive.
+FieldZoneTrigger.setTargetHive_INFO [0.036724628] xTriggerInfo=(value=0.000,zone=2->2), yTriggerInfo=(value=57.436,zone=2->4), inShootingZone=false
+FieldZoneTrigger.setTargetHive_INFO [0.037492003] Not in shooting zone: Don't know Target Hive.
+FieldZoneTrigger.setTargetHive_INFO [0.038768628] xTriggerInfo=(value=26.041,zone=2->3), yTriggerInfo=(value=57.436,zone=2->4), inShootingZone=false
+FieldZoneTrigger.setTargetHive_INFO [1.31178059] Not in shooting zone: Don't know Target Hive.
+FieldZoneTrigger.setTargetHive_INFO [1.31828184] xTriggerInfo=(value=22.175,zone=3->2), yTriggerInfo=(value=57.436,zone=2->4), inShootingZone=false
+FieldZoneTrigger.setTargetHive_INFO [2.669015393] Not in shooting zone: Don't know Target Hive.
+FieldZoneTrigger.setTargetHive_INFO [2.67303106] xTriggerInfo=(value=24.725,zone=2->3), yTriggerInfo=(value=57.436,zone=2->4), inShootingZone=false
+FtcTeleOp.driverButtonEvent_INFO [2.906704208] ##### button=LeftTriggerButton, pressed=true
+Intake.Motor.cancel_INFO [2.908465875] Cancel: stopping motor.
+Intake.subsystemAction_INFO [2.936216503] >>>>> Manual Intake On
+FieldZoneTrigger.setTargetHive_INFO [3.02071147] Set Target Hive to BLUE_AUDIENCE.
+FieldZoneTrigger.setTargetHive_INFO [3.022842095] xTriggerInfo=(value=24.725,zone=2->3), yTriggerInfo=(value=47.041,zone=4->3), inShootingZone=true
+FtcTeleOp.driverButtonEvent_INFO [3.465254389] ##### button=LeftTriggerButton, pressed=false
+Intake.Motor.cancel_INFO [3.466328306] Cancel: stopping motor.
+Intake.subsystemAction_INFO [3.496999684] >>>>> Manual Intake Off
+FieldZoneTrigger.setTargetHive_INFO [4.564581458] Set Target Hive to BLUE_AUDIENCE.
+FieldZoneTrigger.setTargetHive_INFO [4.571535959] xTriggerInfo=(value=24.725,zone=2->3), yTriggerInfo=(value=22.055,zone=3->2), inShootingZone=true
+FieldZoneTrigger.setTargetHive_INFO [5.832462127] Not in shooting zone: Don't know Target Hive.
+FieldZoneTrigger.setTargetHive_INFO [5.836421794] xTriggerInfo=(value=23.115,zone=3->2), yTriggerInfo=(value=22.055,zone=3->2), inShootingZone=false
+FieldZoneTrigger.setTargetHive_INFO [8.508333438] Set Target Hive to BLUE_SCORING.
+FieldZoneTrigger.setTargetHive_INFO [8.510790438] xTriggerInfo=(value=-23.639,zone=2->1), yTriggerInfo=(value=22.055,zone=3->2), inShootingZone=true
+FtcTeleOp.driverButtonEvent_INFO [8.623279283] ##### button=Y, pressed=true
+Shooter.disableTargetTracking_INFO [8.628704575] Disable Target Tracking.
+Shooter.stopTargetTracking_INFO [8.630165242] Stop TargetTracking.
+Shooter.PanMotor1.cancel_INFO [8.632289742] Cancel: stopping motor.
+Shooter.TiltMotor.cancel_INFO [8.648392077] Cancel: stopping motor.
+Shooter.ShootMotor1.cancel_INFO [8.653397369] Cancel: stopping motor.
+Shooter.subsystemAction_INFO [8.659767661] >>>>> TargetTracking=false
+FtcTeleOp.driverButtonEvent_INFO [8.706819624] ##### button=Y, pressed=false
+FieldZoneTrigger.setTargetHive_INFO [8.925528521] Set Target Hive to BLUE_SCORING.
+FieldZoneTrigger.setTargetHive_INFO [8.931159439] xTriggerInfo=(value=-47.963,zone=1->0), yTriggerInfo=(value=22.055,zone=3->2), inShootingZone=true
+FtcTeleOp.driverButtonEvent_INFO [9.711808267] ##### button=Y, pressed=true
+Shooter.enableTargetTracking_INFO [9.712723809] Enable TargetTracking (trackingParams=(trackFlywheelVel=true,trackTiltPos=true,trackPanPos=true)).
+Shooter.ShootMotor1.cancel_INFO [9.714759934] Cancel: stopping motor.
+Shooter.TiltMotor.cancel_INFO [9.74503377] Cancel: stopping motor.
+Shooter.PanMotor1.cancel_INFO [9.754328896] Cancel: stopping motor.
+Shooter.subsystemAction_INFO [9.773314357] >>>>> TargetTracking=true
+FtcTeleOp.driverButtonEvent_INFO [9.830630946] ##### button=Y, pressed=false
+FtcTeleOp.driverButtonEvent_INFO [12.925724423] ##### button=Back, pressed=true
+VisionLocalizer.setLocalizationMode_INFO [12.926632382] Set Localization Mode to OneShot
+FtcTeleOp.driverButtonEvent_INFO [13.242173747] ##### button=Back, pressed=false
+FtcTeleOp.driverButtonEvent_INFO [15.071948847] ##### button=Y, pressed=true
+Shooter.disableTargetTracking_INFO [15.072666639] Disable Target Tracking.
+Shooter.stopTargetTracking_INFO [15.077092681] Stop TargetTracking.
+Shooter.PanMotor1.cancel_INFO [15.07788339] Cancel: stopping motor.
+Shooter.TiltMotor.cancel_INFO [15.088716766] Cancel: stopping motor.
+Shooter.ShootMotor1.cancel_INFO [15.096788058] Cancel: stopping motor.
+Shooter.subsystemAction_INFO [15.107524309] >>>>> TargetTracking=false
+FtcTeleOp.driverButtonEvent_INFO [15.175460774] ##### button=Y, pressed=false
+FtcTeleOp.driverButtonEvent_INFO [15.718141079] ##### button=Y, pressed=true
+Shooter.enableTargetTracking_INFO [15.719250871] Enable TargetTracking (trackingParams=(trackFlywheelVel=true,trackTiltPos=true,trackPanPos=true)).
+Shooter.ShootMotor1.cancel_INFO [15.721615704] Cancel: stopping motor.
+Shooter.TiltMotor.cancel_INFO [15.755237583] Cancel: stopping motor.
+Shooter.PanMotor1.cancel_INFO [15.777049876] Cancel: stopping motor.
+Shooter.subsystemAction_INFO [15.802103462] >>>>> TargetTracking=true
+FtcTeleOp.driverButtonEvent_INFO [15.917082557] ##### button=Y, pressed=false
+FtcTeleOp.driverButtonEvent_INFO [17.02549796] ##### button=Y, pressed=true
+Shooter.disableTargetTracking_INFO [17.026365085] Disable Target Tracking.
+Shooter.stopTargetTracking_INFO [17.02710271] Stop TargetTracking.
+Shooter.PanMotor1.cancel_INFO [17.027887002] Cancel: stopping motor.
+Shooter.TiltMotor.cancel_INFO [17.040025878] Cancel: stopping motor.
+Shooter.ShootMotor1.cancel_INFO [17.046519254] Cancel: stopping motor.
+Shooter.subsystemAction_INFO [17.063688214] >>>>> TargetTracking=false
+FtcTeleOp.driverButtonEvent_INFO [17.119239636] ##### button=Y, pressed=false
+FieldZoneTrigger.setTargetHive_INFO [19.282544062] Set Target Hive to BLUE_SCORING.
+FieldZoneTrigger.setTargetHive_INFO [19.284285021] xTriggerInfo=(value=-47.963,zone=1->0), yTriggerInfo=(value=23.574,zone=2->3), inShootingZone=true
+FtcTeleOp.driverButtonEvent_INFO [19.64166189] ##### button=Back, pressed=true
+VisionLocalizer.setLocalizationMode_INFO [19.64226739] Set Localization Mode to OneShot
+FtcTeleOp.driverButtonEvent_INFO [20.366578754] ##### button=Back, pressed=false
+FieldZoneTrigger.setTargetHive_INFO [25.895196518] Set Target Hive to BLUE_SCORING.
+FieldZoneTrigger.setTargetHive_INFO [25.897175477] xTriggerInfo=(value=-47.963,zone=1->0), yTriggerInfo=(value=2.104,zone=3->2), inShootingZone=true
+FieldZoneTrigger.setTargetHive_INFO [25.897934393] Set Target Hive to BLUE_AUDIENCE.
+FieldZoneTrigger.setTargetHive_INFO [25.899364727] xTriggerInfo=(value=NaN,zone=0->4), yTriggerInfo=(value=2.104,zone=3->2), inShootingZone=true
+FieldZoneTrigger.setTargetHive_INFO [25.976323901] Set Target Hive to BLUE_AUDIENCE.
+FieldZoneTrigger.setTargetHive_INFO [25.97867736] xTriggerInfo=(value=NaN,zone=0->4), yTriggerInfo=(value=34.085,zone=2->3), inShootingZone=true
+FieldZoneTrigger.setTargetHive_INFO [25.979344985] Set Target Hive to BLUE_SCORING.
+FieldZoneTrigger.setTargetHive_INFO [25.980740027] xTriggerInfo=(value=-58.205,zone=4->0), yTriggerInfo=(value=34.085,zone=2->3), inShootingZone=true
+VisionLocalizer.localizeRobot_INFO [27.271900948] VisionLocalize: currTime=217.614, localize (x=-48.872041,y=34.008443,angle=191.608854)->(x=-44.590451,y=29.969137,angle=121.049179)->(x=-48.378177,y=29.006748,angle=191.609838), VisionPose[RED SCORING](time=217.585, pose=(x=-44.597231,y=29.973227,angle=121.049152))
+VisionLocalizer.setLocalizationMode_INFO [27.275884532] Set Localization Mode to Disabled
+FtcTeleOp.driverButtonEvent_INFO [27.288905991] ##### button=Back, pressed=true
+VisionLocalizer.setLocalizationMode_INFO [27.289634283] Set Localization Mode to OneShot
+VisionLocalizer.localizeRobot_INFO [27.404765628] VisionLocalize: currTime=217.758, localize (x=-48.381607,y=28.992435,angle=-168.351664)->(x=-44.617780,y=29.982689,angle=121.219946)->(x=-48.414039,y=29.032429,angle=-168.351664), VisionPose[RED SCORING](time=217.719, pose=(x=-44.602007,y=29.972388,angle=121.189019))
+VisionLocalizer.setLocalizationMode_INFO [27.406825378] Set Localization Mode to Disabled
+FtcTeleOp.driverButtonEvent_INFO [27.564999436] ##### button=Back, pressed=false
+FtcTeleOp.driverButtonEvent_INFO [30.511180732] ##### button=Y, pressed=true
+Shooter.enableTargetTracking_INFO [30.512060982] Enable TargetTracking (trackingParams=(trackFlywheelVel=true,trackTiltPos=true,trackPanPos=true)).
+Shooter.ShootMotor1.cancel_INFO [30.512824565] Cancel: stopping motor.
+Shooter.TiltMotor.cancel_INFO [30.532192109] Cancel: stopping motor.
+Shooter.PanMotor1.cancel_INFO [30.532944317] Cancel: stopping motor.
+Shooter.subsystemAction_INFO [30.544578027] >>>>> TargetTracking=true
+FtcTeleOp.driverButtonEvent_INFO [30.761651257] ##### button=Y, pressed=false
+FtcTeleOp.driverButtonEvent_INFO [31.583896715] ##### button=A, pressed=true
+Shooter.subsystemAction_INFO [31.609427759] >>>>> Manual Transfer On
+FtcTeleOp.driverButtonEvent_INFO [31.66602889] ##### button=A, pressed=false
+FtcTeleOp.driverButtonEvent_INFO [34.474396213] ##### button=Y, pressed=true
+Shooter.disableTargetTracking_INFO [34.475424339] Disable Target Tracking.
+Shooter.stopTargetTracking_INFO [34.476310714] Stop TargetTracking.
+Shooter.PanMotor1.cancel_INFO [34.47711863] Cancel: stopping motor.
+Shooter.TiltMotor.cancel_INFO [34.484271756] Cancel: stopping motor.
+Shooter.ShootMotor1.cancel_INFO [34.487293715] Cancel: stopping motor.
+Shooter.subsystemAction_INFO [34.504525383] >>>>> TargetTracking=false
+FtcTeleOp.driverButtonEvent_INFO [34.599019851] ##### button=Y, pressed=false
+FtcTeleOp.driverButtonEvent_INFO [34.751901616] ##### button=A, pressed=true
+Shooter.TransferMotor.cancel_INFO [34.75386395] Cancel: stopping motor.
+Shooter.subsystemAction_INFO [34.77070216] >>>>> Manual Transfer Off
+FtcTeleOp.driverButtonEvent_INFO [34.906999757] ##### button=A, pressed=false
+FieldZoneTrigger.setTargetHive_INFO [34.907778799] Set Target Hive to BLUE_SCORING.
+FieldZoneTrigger.setTargetHive_INFO [34.910847132] xTriggerInfo=(value=-47.024,zone=0->1), yTriggerInfo=(value=34.085,zone=2->3), inShootingZone=true
+FieldZoneTrigger.setTargetHive_INFO [35.244284583] Not in shooting zone: Don't know Target Hive.
+FieldZoneTrigger.setTargetHive_INFO [35.246672458] xTriggerInfo=(value=-47.024,zone=0->1), yTriggerInfo=(value=48.800,zone=3->4), inShootingZone=false
+FtcTeleOp.driverButtonEvent_INFO [35.755156009] ##### button=LeftTriggerButton, pressed=true
+Intake.Motor.cancel_INFO [35.756827842] Cancel: stopping motor.
+Intake.subsystemAction_INFO [35.771792677] >>>>> Manual Intake On
+FieldZoneTrigger.setTargetHive_INFO [35.8329861] Set Target Hive to BLUE_SCORING.
+FieldZoneTrigger.setTargetHive_INFO [35.836079517] xTriggerInfo=(value=-47.024,zone=0->1), yTriggerInfo=(value=45.995,zone=4->3), inShootingZone=true
+FieldZoneTrigger.setTargetHive_INFO [35.836649725] Not in shooting zone: Don't know Target Hive.
+FieldZoneTrigger.setTargetHive_INFO [35.838408184] xTriggerInfo=(value=-23.372,zone=1->2), yTriggerInfo=(value=45.995,zone=4->3), inShootingZone=false
+FtcTeleOp.driverButtonEvent_INFO [35.969332989] ##### button=LeftTriggerButton, pressed=false
+Intake.Motor.cancel_INFO [35.970886114] Cancel: stopping motor.
+Intake.subsystemAction_INFO [35.982193157] >>>>> Manual Intake Off
+FieldZoneTrigger.setTargetHive_INFO [36.555069131] Not in shooting zone: Don't know Target Hive.
+FieldZoneTrigger.setTargetHive_INFO [36.556695756] xTriggerInfo=(value=-23.372,zone=1->2), yTriggerInfo=(value=48.018,zone=3->4), inShootingZone=false
+FtcTeleOp.driverButtonEvent_INFO [37.048943972] ##### button=RightStickButton, pressed=true
+FtcTeleOp.driverButtonEvent_INFO [38.342324769] ##### button=RightStickButton, pressed=false
+FtcTeleOp.driverButtonEvent_INFO [39.027420671] ##### button=RightStickButton, pressed=true
+FtcTeleOp.driverButtonEvent_INFO [39.305925907] ##### button=RightStickButton, pressed=false
+FtcTeleOp.driverButtonEvent_INFO [39.682011445] ##### button=RightStickButton, pressed=true
+FieldZoneTrigger.setTargetHive_INFO [39.685493945] Not in shooting zone: Don't know Target Hive.
+FieldZoneTrigger.setTargetHive_INFO [39.688371237] xTriggerInfo=(value=-23.682,zone=2->1), yTriggerInfo=(value=48.018,zone=3->4), inShootingZone=false
+FtcTeleOp.driverButtonEvent_INFO [39.832022918] ##### button=RightStickButton, pressed=false
+FieldZoneTrigger.setTargetHive_INFO [41.164155719] Set Target Hive to BLUE_SCORING.
+FieldZoneTrigger.setTargetHive_INFO [41.165702427] xTriggerInfo=(value=-23.682,zone=2->1), yTriggerInfo=(value=46.626,zone=4->3), inShootingZone=true
+FieldZoneTrigger.setTargetHive_INFO [43.660788803] Not in shooting zone: Don't know Target Hive.
+FieldZoneTrigger.setTargetHive_INFO [43.663134387] xTriggerInfo=(value=-23.682,zone=2->1), yTriggerInfo=(value=49.772,zone=3->4), inShootingZone=false
+FtcTeleOp.driverButtonEvent_INFO [44.173214521] ##### button=LeftTriggerButton, pressed=true
+Intake.Motor.cancel_INFO [44.174370396] Cancel: stopping motor.
+Intake.subsystemAction_INFO [44.199168774] >>>>> Manual Intake On
+FieldZoneTrigger.setTargetHive_INFO [46.071382545] Set Target Hive to BLUE_SCORING.
+FieldZoneTrigger.setTargetHive_INFO [46.07277467] xTriggerInfo=(value=-23.682,zone=2->1), yTriggerInfo=(value=46.562,zone=4->3), inShootingZone=true
+FtcTeleOp.driverButtonEvent_INFO [46.081188963] ##### button=LeftTriggerButton, pressed=false
+Intake.Motor.cancel_INFO [46.082155838] Cancel: stopping motor.
+Intake.subsystemAction_INFO [46.093031214] >>>>> Manual Intake Off
+FieldZoneTrigger.setTargetHive_INFO [47.915711231] Not in shooting zone: Don't know Target Hive.
+FieldZoneTrigger.setTargetHive_INFO [47.917418064] xTriggerInfo=(value=-23.423,zone=1->2), yTriggerInfo=(value=46.562,zone=4->3), inShootingZone=false
+FieldZoneTrigger.setTargetHive_INFO [47.952574401] Not in shooting zone: Don't know Target Hive.
+FieldZoneTrigger.setTargetHive_INFO [47.961880902] xTriggerInfo=(value=-23.423,zone=1->2), yTriggerInfo=(value=47.525,zone=3->4), inShootingZone=false
+FieldZoneTrigger.setTargetHive_INFO [48.532896043] Not in shooting zone: Don't know Target Hive.
+FieldZoneTrigger.setTargetHive_INFO [48.53519671] xTriggerInfo=(value=-23.423,zone=1->2), yTriggerInfo=(value=46.995,zone=4->3), inShootingZone=false
+FieldZoneTrigger.setTargetHive_INFO [48.592744007] Not in shooting zone: Don't know Target Hive.
+FieldZoneTrigger.setTargetHive_INFO [48.596291841] xTriggerInfo=(value=-23.423,zone=1->2), yTriggerInfo=(value=47.221,zone=3->4), inShootingZone=false
+FieldZoneTrigger.setTargetHive_INFO [50.455130361] Not in shooting zone: Don't know Target Hive.
+FieldZoneTrigger.setTargetHive_INFO [50.456407569] xTriggerInfo=(value=-23.423,zone=1->2), yTriggerInfo=(value=46.843,zone=4->3), inShootingZone=false
+FtcTeleOp.driverButtonEvent_INFO [51.932498301] ##### button=B, pressed=true
+DriveBase.setDriveOrientation_INFO [51.937305843] driveOrientation=Field
+DriveBase.subsystemAction_INFO [51.938219926] >>>>> Enabling FIELD mode.
+FtcTeleOp.driverButtonEvent_INFO [52.013255851] ##### button=B, pressed=false
+FieldZoneTrigger.setTargetHive_INFO [52.431447851] Not in shooting zone: Don't know Target Hive.
+FieldZoneTrigger.setTargetHive_INFO [52.433965518] xTriggerInfo=(value=-23.423,zone=1->2), yTriggerInfo=(value=47.466,zone=3->4), inShootingZone=false
+FieldZoneTrigger.setTargetHive_INFO [52.879006313] Not in shooting zone: Don't know Target Hive.
+FieldZoneTrigger.setTargetHive_INFO [52.882200355] xTriggerInfo=(value=-24.092,zone=2->1), yTriggerInfo=(value=47.466,zone=3->4), inShootingZone=false
+FieldZoneTrigger.setTargetHive_INFO [53.33548365] Set Target Hive to BLUE_SCORING.
+FieldZoneTrigger.setTargetHive_INFO [53.336773984] xTriggerInfo=(value=-24.092,zone=2->1), yTriggerInfo=(value=46.235,zone=4->3), inShootingZone=true
+FieldZoneTrigger.setTargetHive_INFO [53.588349634] Set Target Hive to BLUE_SCORING.
+FieldZoneTrigger.setTargetHive_INFO [53.589591259] xTriggerInfo=(value=-48.178,zone=1->0), yTriggerInfo=(value=46.235,zone=4->3), inShootingZone=true
+FtcTeleOp.driverButtonEvent_INFO [54.071470724] ##### button=Y, pressed=true
+Shooter.enableTargetTracking_INFO [54.073042224] Enable TargetTracking (trackingParams=(trackFlywheelVel=true,trackTiltPos=true,trackPanPos=true)).
+Shooter.ShootMotor1.cancel_INFO [54.075916016] Cancel: stopping motor.
+Shooter.TiltMotor.cancel_INFO [54.107620478] Cancel: stopping motor.
+Shooter.PanMotor1.cancel_INFO [54.110388395] Cancel: stopping motor.
+Shooter.subsystemAction_INFO [54.122576563] >>>>> TargetTracking=true
+FtcTeleOp.driverButtonEvent_INFO [54.226610281] ##### button=Y, pressed=false
+FtcTeleOp.driverButtonEvent_INFO [56.41787621] ##### button=A, pressed=true
+Shooter.subsystemAction_INFO [56.432317503] >>>>> Manual Transfer On
+FtcTeleOp.driverButtonEvent_INFO [56.537508555] ##### button=A, pressed=false
+FtcTeleOp.driverButtonEvent_INFO [57.919735111] ##### button=Y, pressed=true
+Shooter.disableTargetTracking_INFO [57.920397778] Disable Target Tracking.
+Shooter.stopTargetTracking_INFO [57.920892153] Stop TargetTracking.
+Shooter.PanMotor1.cancel_INFO [57.921471111] Cancel: stopping motor.
+Shooter.TiltMotor.cancel_INFO [57.931889737] Cancel: stopping motor.
+Shooter.ShootMotor1.cancel_INFO [57.936741613] Cancel: stopping motor.
+Shooter.subsystemAction_INFO [57.951806489] >>>>> TargetTracking=false
+FtcTeleOp.driverButtonEvent_INFO [58.026718455] ##### button=Y, pressed=false
+FtcTeleOp.driverButtonEvent_INFO [58.290834023] ##### button=A, pressed=true
+Shooter.TransferMotor.cancel_INFO [58.291792148] Cancel: stopping motor.
+Shooter.subsystemAction_INFO [58.306917983] >>>>> Manual Transfer Off
+FtcTeleOp.driverButtonEvent_INFO [58.345767987] ##### button=A, pressed=false
+FtcTeleOp.driverButtonEvent_INFO [58.8903695] ##### button=LeftTriggerButton, pressed=true
+Intake.Motor.cancel_INFO [58.891186167] Cancel: stopping motor.
+Intake.subsystemAction_INFO [58.904864751] >>>>> Manual Intake On
+FieldZoneTrigger.setTargetHive_INFO [58.91014421] Set Target Hive to BLUE_SCORING.
+FieldZoneTrigger.setTargetHive_INFO [58.914486836] xTriggerInfo=(value=-46.669,zone=0->1), yTriggerInfo=(value=46.235,zone=4->3), inShootingZone=true
+FtcTeleOp.driverButtonEvent_INFO [60.181371463] ##### button=LeftTriggerButton, pressed=false
+Intake.Motor.cancel_INFO [60.183452797] Cancel: stopping motor.
+Intake.subsystemAction_INFO [60.192500881] >>>>> Manual Intake Off
+FieldZoneTrigger.setTargetHive_INFO [60.987586919] Set Target Hive to BLUE_SCORING.
+FieldZoneTrigger.setTargetHive_INFO [60.991315003] xTriggerInfo=(value=-47.747,zone=1->0), yTriggerInfo=(value=46.235,zone=4->3), inShootingZone=true
+FtcTeleOp.driverButtonEvent_INFO [61.220882943] ##### button=LeftTriggerButton, pressed=true
+Intake.Motor.cancel_INFO [61.221672484] Cancel: stopping motor.
+Intake.subsystemAction_INFO [61.235888319] >>>>> Manual Intake On
+FieldZoneTrigger.setTargetHive_INFO [62.464726776] Set Target Hive to BLUE_SCORING.
+FieldZoneTrigger.setTargetHive_INFO [62.466169943] xTriggerInfo=(value=-47.747,zone=1->0), yTriggerInfo=(value=23.535,zone=3->2), inShootingZone=true
+FieldZoneTrigger.setTargetHive_INFO [62.601750623] Set Target Hive to BLUE_SCORING.
+FieldZoneTrigger.setTargetHive_INFO [62.603239873] xTriggerInfo=(value=-47.747,zone=1->0), yTriggerInfo=(value=23.611,zone=2->3), inShootingZone=true
+FtcTeleOp.driverButtonEvent_INFO [63.607197766] ##### button=LeftTriggerButton, pressed=false
+Intake.Motor.cancel_INFO [63.609045766] Cancel: stopping motor.
+Intake.subsystemAction_INFO [63.62946506] >>>>> Manual Intake Off
+FieldZoneTrigger.setTargetHive_INFO [63.849764123] Set Target Hive to BLUE_SCORING.
+FieldZoneTrigger.setTargetHive_INFO [63.85193354] xTriggerInfo=(value=-47.747,zone=1->0), yTriggerInfo=(value=22.569,zone=3->2), inShootingZone=true
+FtcTeleOp.driverButtonEvent_INFO [65.471894703] ##### button=Y, pressed=true
+Shooter.enableTargetTracking_INFO [65.472866828] Enable TargetTracking (trackingParams=(trackFlywheelVel=true,trackTiltPos=true,trackPanPos=true)).
+Shooter.ShootMotor1.cancel_INFO [65.474652703] Cancel: stopping motor.
+Shooter.TiltMotor.cancel_INFO [65.494052914] Cancel: stopping motor.
+Shooter.PanMotor1.cancel_INFO [65.498667372] Cancel: stopping motor.
+Shooter.subsystemAction_INFO [65.507781665] >>>>> TargetTracking=true
+FtcTeleOp.driverButtonEvent_INFO [65.579870589] ##### button=Y, pressed=false
+FtcTeleOp.driverButtonEvent_INFO [68.425252458] ##### button=A, pressed=true
+Shooter.subsystemAction_INFO [68.435885168] >>>>> Manual Transfer On
+FtcTeleOp.driverButtonEvent_INFO [68.523199676] ##### button=A, pressed=false
+FtcTeleOp.driverButtonEvent_INFO [69.928984151] ##### button=Y, pressed=true
+Shooter.disableTargetTracking_INFO [69.931157651] Disable Target Tracking.
+Shooter.stopTargetTracking_INFO [69.932377401] Stop TargetTracking.
+Shooter.PanMotor1.cancel_INFO [69.934565776] Cancel: stopping motor.
+Shooter.TiltMotor.cancel_INFO [69.945432694] Cancel: stopping motor.
+Shooter.ShootMotor1.cancel_INFO [69.948012778] Cancel: stopping motor.
+Shooter.subsystemAction_INFO [69.952049736] >>>>> TargetTracking=false
+FtcTeleOp.driverButtonEvent_INFO [70.036320703] ##### button=Y, pressed=false
+FieldZoneTrigger.setTargetHive_INFO [70.330442066] Set Target Hive to BLUE_SCORING.
+FieldZoneTrigger.setTargetHive_INFO [70.33266865] xTriggerInfo=(value=-46.726,zone=0->1), yTriggerInfo=(value=22.569,zone=3->2), inShootingZone=true
+FieldZoneTrigger.setTargetHive_INFO [72.785135813] Not in shooting zone: Don't know Target Hive.
+FieldZoneTrigger.setTargetHive_INFO [72.786800646] xTriggerInfo=(value=-46.726,zone=0->1), yTriggerInfo=(value=-24.400,zone=2->1), inShootingZone=false
+FtcTeleOp.driverButtonEvent_INFO [72.931084661] ##### button=LeftTriggerButton, pressed=true
+Intake.Motor.cancel_INFO [72.932739578] Cancel: stopping motor.
+Intake.subsystemAction_INFO [72.954024538] >>>>> Manual Intake On
+FieldZoneTrigger.setTargetHive_INFO [73.574517434] Not in shooting zone: Don't know Target Hive.
+FieldZoneTrigger.setTargetHive_INFO [73.575837517] xTriggerInfo=(value=-46.726,zone=0->1), yTriggerInfo=(value=-47.872,zone=1->0), inShootingZone=false
+FtcTeleOp.driverButtonEvent_INFO [74.239137167] ##### button=LeftTriggerButton, pressed=false
+Intake.Motor.cancel_INFO [74.240245792] Cancel: stopping motor.
+Intake.subsystemAction_INFO [74.260397336] >>>>> Manual Intake Off
+FieldZoneTrigger.setTargetHive_INFO [74.639442999] Not in shooting zone: Don't know Target Hive.
+FieldZoneTrigger.setTargetHive_INFO [74.643258583] xTriggerInfo=(value=-23.457,zone=1->2), yTriggerInfo=(value=-47.872,zone=1->0), inShootingZone=false
+FieldZoneTrigger.setTargetHive_INFO [75.644575725] Not in shooting zone: Don't know Target Hive.
+FieldZoneTrigger.setTargetHive_INFO [75.64595035] xTriggerInfo=(value=-23.457,zone=1->2), yTriggerInfo=(value=-46.459,zone=0->1), inShootingZone=false
+FieldZoneTrigger.setTargetHive_INFO [75.788959198] Not in shooting zone: Don't know Target Hive.
+FieldZoneTrigger.setTargetHive_INFO [75.790525448] xTriggerInfo=(value=25.557,zone=2->3), yTriggerInfo=(value=-46.459,zone=0->1), inShootingZone=false
+FieldZoneTrigger.setTargetHive_INFO [76.309407209] Set Target Hive to BLUE_AUDIENCE.
+FieldZoneTrigger.setTargetHive_INFO [76.311012834] xTriggerInfo=(value=48.078,zone=3->4), yTriggerInfo=(value=-46.459,zone=0->1), inShootingZone=true
+FieldZoneTrigger.setTargetHive_INFO [76.951101356] Set Target Hive to BLUE_AUDIENCE.
+FieldZoneTrigger.setTargetHive_INFO [76.960446066] xTriggerInfo=(value=48.078,zone=3->4), yTriggerInfo=(value=-21.900,zone=1->2), inShootingZone=true
+FtcTeleOp.driverButtonEvent_INFO [81.076092979] ##### button=LeftTriggerButton, pressed=true
+Intake.Motor.cancel_INFO [81.076883979] Cancel: stopping motor.
+Intake.subsystemAction_INFO [81.104380857] >>>>> Manual Intake On
+FieldZoneTrigger.setTargetHive_INFO [81.159277196] Set Target Hive to BLUE_AUDIENCE.
+FieldZoneTrigger.setTargetHive_INFO [81.164163196] xTriggerInfo=(value=48.078,zone=3->4), yTriggerInfo=(value=25.439,zone=2->3), inShootingZone=true
+FieldZoneTrigger.setTargetHive_INFO [82.192846841] Set Target Hive to BLUE_AUDIENCE.
+FieldZoneTrigger.setTargetHive_INFO [82.194626008] xTriggerInfo=(value=48.078,zone=3->4), yTriggerInfo=(value=47.995,zone=3->4), inShootingZone=true
+FieldZoneTrigger.setTargetHive_INFO [82.798163152] Not in shooting zone: Don't know Target Hive.
+FieldZoneTrigger.setTargetHive_INFO [82.799491111] xTriggerInfo=(value=46.804,zone=4->3), yTriggerInfo=(value=47.995,zone=3->4), inShootingZone=false
+FtcTeleOp.driverButtonEvent_INFO [83.830071173] ##### button=LeftTriggerButton, pressed=false
+Intake.Motor.cancel_INFO [83.831288589] Cancel: stopping motor.
+Intake.subsystemAction_INFO [83.843021466] >>>>> Manual Intake Off
+FieldZoneTrigger.setTargetHive_INFO [84.429954899] Set Target Hive to BLUE_AUDIENCE.
+FieldZoneTrigger.setTargetHive_INFO [84.431608941] xTriggerInfo=(value=46.804,zone=4->3), yTriggerInfo=(value=46.862,zone=4->3), inShootingZone=true
+FieldZoneTrigger.setTargetHive_INFO [84.61556721] Not in shooting zone: Don't know Target Hive.
+FieldZoneTrigger.setTargetHive_INFO [84.621640002] xTriggerInfo=(value=22.027,zone=3->2), yTriggerInfo=(value=46.862,zone=4->3), inShootingZone=false
+FieldZoneTrigger.setTargetHive_INFO [84.718881387] Not in shooting zone: Don't know Target Hive.
+FieldZoneTrigger.setTargetHive_INFO [84.720472429] xTriggerInfo=(value=22.027,zone=3->2), yTriggerInfo=(value=47.831,zone=3->4), inShootingZone=false
+FieldZoneTrigger.setTargetHive_INFO [85.897429214] Not in shooting zone: Don't know Target Hive.
+FieldZoneTrigger.setTargetHive_INFO [85.898778755] xTriggerInfo=(value=-23.859,zone=2->1), yTriggerInfo=(value=47.831,zone=3->4), inShootingZone=false
+FieldZoneTrigger.setTargetHive_INFO [86.050543729] Set Target Hive to BLUE_SCORING.
+FieldZoneTrigger.setTargetHive_INFO [86.052067104] xTriggerInfo=(value=-23.859,zone=2->1), yTriggerInfo=(value=46.242,zone=4->3), inShootingZone=true
+FieldZoneTrigger.setTargetHive_INFO [86.688955751] Set Target Hive to BLUE_SCORING.
+FieldZoneTrigger.setTargetHive_INFO [86.691192543] xTriggerInfo=(value=-23.859,zone=2->1), yTriggerInfo=(value=23.066,zone=3->2), inShootingZone=true
+FieldZoneTrigger.setTargetHive_INFO [86.778249219] Set Target Hive to BLUE_SCORING.
+FieldZoneTrigger.setTargetHive_INFO [86.781078094] xTriggerInfo=(value=-47.485,zone=1->0), yTriggerInfo=(value=23.066,zone=3->2), inShootingZone=true
+FtcTeleOp.driverButtonEvent_INFO [87.067836623] ##### button=LeftTriggerButton, pressed=true
+Intake.Motor.cancel_INFO [87.068820415] Cancel: stopping motor.
+Intake.subsystemAction_INFO [87.084658791] >>>>> Manual Intake On
+FtcTeleOp.driverButtonEvent_INFO [87.418902116] ##### button=Y, pressed=true
+Shooter.enableTargetTracking_INFO [87.421443408] Enable TargetTracking (trackingParams=(trackFlywheelVel=true,trackTiltPos=true,trackPanPos=true)).
+Shooter.ShootMotor1.cancel_INFO [87.423291992] Cancel: stopping motor.
+Shooter.TiltMotor.cancel_INFO [87.447341369] Cancel: stopping motor.
+Shooter.PanMotor1.cancel_INFO [87.448043119] Cancel: stopping motor.
+Shooter.subsystemAction_INFO [87.455606328] >>>>> TargetTracking=true
+FtcTeleOp.driverButtonEvent_INFO [87.509727126] ##### button=Y, pressed=false
+FtcTeleOp.driverButtonEvent_INFO [87.510553126] ##### button=LeftTriggerButton, pressed=false
+Intake.Motor.cancel_INFO [87.521954377] Cancel: stopping motor.
+Intake.subsystemAction_INFO [87.527298877] >>>>> Manual Intake Off
+FtcTeleOp.driverButtonEvent_INFO [87.883067496] ##### button=A, pressed=true
+Shooter.TransferMotor.cancel_INFO [87.888647664] Cancel: stopping motor.
+Shooter.subsystemAction_INFO [87.902382832] >>>>> Manual Transfer Off
+FtcTeleOp.driverButtonEvent_INFO [87.979926798] ##### button=A, pressed=false
+FtcTeleOp.driverButtonEvent_INFO [89.145893582] ##### button=A, pressed=true
+Shooter.subsystemAction_INFO [89.167496167] >>>>> Manual Transfer On
+FtcTeleOp.driverButtonEvent_INFO [89.331220642] ##### button=A, pressed=false
+FtcTeleOp.driverButtonEvent_INFO [90.63951319] ##### button=LeftTriggerButton, pressed=true
+Intake.Motor.cancel_INFO [90.640546565] Cancel: stopping motor.
+Intake.subsystemAction_INFO [90.653010066] >>>>> Manual Intake On
+FtcTeleOp.driverButtonEvent_INFO [90.886600965] ##### button=LeftTriggerButton, pressed=false
+Intake.Motor.cancel_INFO [90.889202049] Cancel: stopping motor.
+Intake.subsystemAction_INFO [90.895588674] >>>>> Manual Intake Off
+FtcTeleOp.driverButtonEvent_INFO [91.232373] ##### button=LeftTriggerButton, pressed=true
+Intake.Motor.cancel_INFO [91.235121375] Cancel: stopping motor.
+Intake.subsystemAction_INFO [91.247490084] >>>>> Manual Intake On
+FtcTeleOp.driverButtonEvent_INFO [91.989936992] ##### button=Y, pressed=true
+Shooter.disableTargetTracking_INFO [91.991439368] Disable Target Tracking.
+Shooter.stopTargetTracking_INFO [91.992428701] Stop TargetTracking.
+Shooter.PanMotor1.cancel_INFO [91.993377201] Cancel: stopping motor.
+Shooter.TiltMotor.cancel_INFO [92.021791371] Cancel: stopping motor.
+Shooter.ShootMotor1.cancel_INFO [92.026618163] Cancel: stopping motor.
+Shooter.subsystemAction_INFO [92.040663664] >>>>> TargetTracking=false
+FtcTeleOp.driverButtonEvent_INFO [92.042564456] ##### button=LeftTriggerButton, pressed=false
+Intake.Motor.cancel_INFO [92.046810831] Cancel: stopping motor.
+Intake.subsystemAction_INFO [92.057410874] >>>>> Manual Intake Off
+FtcTeleOp.driverButtonEvent_INFO [92.091213003] ##### button=Y, pressed=false
+FtcTeleOp.driverButtonEvent_INFO [92.298915565] ##### button=A, pressed=true
+Shooter.TransferMotor.cancel_INFO [92.300419107] Cancel: stopping motor.
+Shooter.subsystemAction_INFO [92.311868191] >>>>> Manual Transfer Off
+FtcTeleOp.driverButtonEvent_INFO [92.392049991] ##### button=A, pressed=false
+FieldZoneTrigger.setTargetHive_INFO [92.568565509] Set Target Hive to BLUE_SCORING.
+FieldZoneTrigger.setTargetHive_INFO [92.571874468] xTriggerInfo=(value=-47.485,zone=1->0), yTriggerInfo=(value=24.216,zone=2->3), inShootingZone=true
+FtcTeleOp.driverButtonEvent_INFO [92.791523115] ##### button=LeftTriggerButton, pressed=true
+Intake.Motor.cancel_INFO [92.792279406] Cancel: stopping motor.
+Intake.subsystemAction_INFO [92.819896742] >>>>> Manual Intake On
+FieldZoneTrigger.setTargetHive_INFO [94.605327422] Set Target Hive to BLUE_SCORING.
+FieldZoneTrigger.setTargetHive_INFO [94.606904464] xTriggerInfo=(value=-47.051,zone=0->1), yTriggerInfo=(value=24.216,zone=2->3), inShootingZone=true
+FieldZoneTrigger.setTargetHive_INFO [95.664345278] Set Target Hive to BLUE_SCORING.
+FieldZoneTrigger.setTargetHive_INFO [95.665946237] xTriggerInfo=(value=-47.051,zone=0->1), yTriggerInfo=(value=23.084,zone=3->2), inShootingZone=true
+FtcTeleOp.driverButtonEvent_INFO [95.847783797] ##### button=LeftTriggerButton, pressed=false
+Intake.Motor.cancel_INFO [95.849183797] Cancel: stopping motor.
+Intake.subsystemAction_INFO [95.864643298] >>>>> Manual Intake Off
+FieldZoneTrigger.setTargetHive_INFO [95.933090472] Set Target Hive to BLUE_SCORING.
+FieldZoneTrigger.setTargetHive_INFO [95.935129805] xTriggerInfo=(value=-49.513,zone=1->0), yTriggerInfo=(value=23.084,zone=3->2), inShootingZone=true
+FtcTeleOp.driverButtonEvent_INFO [97.07109867] ##### button=Y, pressed=true
+Shooter.enableTargetTracking_INFO [97.072013628] Enable TargetTracking (trackingParams=(trackFlywheelVel=true,trackTiltPos=true,trackPanPos=true)).
+Shooter.ShootMotor1.cancel_INFO [97.074684712] Cancel: stopping motor.
+Shooter.TiltMotor.cancel_INFO [97.106000673] Cancel: stopping motor.
+Shooter.PanMotor1.cancel_INFO [97.110223715] Cancel: stopping motor.
+Shooter.subsystemAction_INFO [97.126432509] >>>>> TargetTracking=true
+FtcTeleOp.driverButtonEvent_INFO [97.225910102] ##### button=Y, pressed=false
+FtcTeleOp.driverButtonEvent_INFO [98.304449794] ##### button=A, pressed=true
+Shooter.subsystemAction_INFO [98.340690839] >>>>> Manual Transfer On
+FtcTeleOp.driverButtonEvent_INFO [98.376968343] ##### button=A, pressed=false
+FtcTeleOp.driverButtonEvent_INFO [98.668040038] ##### button=LeftTriggerButton, pressed=true
+Intake.Motor.cancel_INFO [98.670444247] Cancel: stopping motor.
+Intake.subsystemAction_INFO [98.704572459] >>>>> Manual Intake On
+FtcTeleOp.driverButtonEvent_INFO [98.978285611] ##### button=LeftTriggerButton, pressed=false
+Intake.Motor.cancel_INFO [98.979064361] Cancel: stopping motor.
+Intake.subsystemAction_INFO [98.982920778] >>>>> Manual Intake Off
+FtcTeleOp.driverButtonEvent_INFO [99.089229789] ##### button=LeftTriggerButton, pressed=true
+Intake.Motor.cancel_INFO [99.090086414] Cancel: stopping motor.
+Intake.subsystemAction_INFO [99.107205499] >>>>> Manual Intake On
+FtcTeleOp.driverButtonEvent_INFO [99.276149933] ##### button=LeftTriggerButton, pressed=false
+Intake.Motor.cancel_INFO [99.276980016] Cancel: stopping motor.
+Intake.subsystemAction_INFO [99.295893143] >>>>> Manual Intake Off
+FtcTeleOp.driverButtonEvent_INFO [99.97963542] ##### button=LeftTriggerButton, pressed=true
+Intake.Motor.cancel_INFO [99.980618045] Cancel: stopping motor.
+Intake.subsystemAction_INFO [99.999146464] >>>>> Manual Intake On
+FtcTeleOp.driverButtonEvent_INFO [100.190658316] ##### button=LeftTriggerButton, pressed=false
+Intake.Motor.cancel_INFO [100.192460233] Cancel: stopping motor.
+Intake.subsystemAction_INFO [100.197675525] >>>>> Manual Intake Off
+FtcTeleOp.driverButtonEvent_INFO [100.289834326] ##### button=LeftTriggerButton, pressed=true
+Intake.Motor.cancel_INFO [100.290660618] Cancel: stopping motor.
+Intake.subsystemAction_INFO [100.301554953] >>>>> Manual Intake On
+FtcTeleOp.driverButtonEvent_INFO [100.577575189] ##### button=LeftTriggerButton, pressed=false
+Intake.Motor.cancel_INFO [100.579445647] Cancel: stopping motor.
+Intake.subsystemAction_INFO [100.598224607] >>>>> Manual Intake Off
+FtcTeleOp.driverButtonEvent_INFO [100.637766736] ##### button=LeftTriggerButton, pressed=true
+Intake.Motor.cancel_INFO [100.63854782] Cancel: stopping motor.
+Intake.subsystemAction_INFO [100.647528821] >>>>> Manual Intake On
+FtcTeleOp.driverButtonEvent_INFO [100.922579557] ##### button=LeftTriggerButton, pressed=false
+Intake.Motor.cancel_INFO [100.923397682] Cancel: stopping motor.
+Intake.subsystemAction_INFO [100.92640739] >>>>> Manual Intake Off
+FtcTeleOp.driverButtonEvent_INFO [101.276698509] ##### button=A, pressed=true
+Shooter.TransferMotor.cancel_INFO [101.282942509] Cancel: stopping motor.
+Shooter.subsystemAction_INFO [101.297349969] >>>>> Manual Transfer Off
+FtcTeleOp.driverButtonEvent_INFO [101.442701192] ##### button=A, pressed=false
+FtcTeleOp.driverButtonEvent_INFO [101.573411039] ##### button=Y, pressed=true
+Shooter.disableTargetTracking_INFO [101.575500247] Disable Target Tracking.
+Shooter.stopTargetTracking_INFO [101.576666622] Stop TargetTracking.
+Shooter.PanMotor1.cancel_INFO [101.586566373] Cancel: stopping motor.
+Shooter.TiltMotor.cancel_INFO [101.600538083] Cancel: stopping motor.
+Shooter.ShootMotor1.cancel_INFO [101.611300001] Cancel: stopping motor.
+Shooter.subsystemAction_INFO [101.62104896] >>>>> TargetTracking=false
+FtcTeleOp.driverButtonEvent_INFO [101.655181547] ##### button=Y, pressed=false
+FieldZoneTrigger.setTargetHive_INFO [101.91957624] Set Target Hive to BLUE_SCORING.
+FieldZoneTrigger.setTargetHive_INFO [101.923091407] xTriggerInfo=(value=-49.513,zone=1->0), yTriggerInfo=(value=24.992,zone=2->3), inShootingZone=true
+FtcTeleOp.driverButtonEvent_INFO [104.012869284] ##### button=LeftTriggerButton, pressed=true
+Intake.Motor.cancel_INFO [104.014156701] Cancel: stopping motor.
+Intake.subsystemAction_INFO [104.031385161] >>>>> Manual Intake On
+FieldZoneTrigger.setTargetHive_INFO [106.021644611] Set Target Hive to BLUE_SCORING.
+FieldZoneTrigger.setTargetHive_INFO [106.023020111] xTriggerInfo=(value=-49.513,zone=1->0), yTriggerInfo=(value=23.213,zone=3->2), inShootingZone=true
+FieldZoneTrigger.setTargetHive_INFO [106.311641515] Set Target Hive to BLUE_SCORING.
+FieldZoneTrigger.setTargetHive_INFO [106.314932973] xTriggerInfo=(value=-49.513,zone=1->0), yTriggerInfo=(value=23.754,zone=2->3), inShootingZone=true
+FieldZoneTrigger.setTargetHive_INFO [107.067106966] Set Target Hive to BLUE_SCORING.
+FieldZoneTrigger.setTargetHive_INFO [107.068455924] xTriggerInfo=(value=-49.513,zone=1->0), yTriggerInfo=(value=47.118,zone=3->4), inShootingZone=true
+FieldZoneTrigger.setTargetHive_INFO [108.661274584] Set Target Hive to BLUE_SCORING.
+FieldZoneTrigger.setTargetHive_INFO [108.664052126] xTriggerInfo=(value=-49.513,zone=1->0), yTriggerInfo=(value=46.883,zone=4->3), inShootingZone=true
+FieldZoneTrigger.setTargetHive_INFO [109.085880919] Set Target Hive to BLUE_SCORING.
+FieldZoneTrigger.setTargetHive_INFO [109.088397419] xTriggerInfo=(value=-49.513,zone=1->0), yTriggerInfo=(value=47.282,zone=3->4), inShootingZone=true
+FieldZoneTrigger.setTargetHive_INFO [109.320446567] Set Target Hive to BLUE_SCORING.
+FieldZoneTrigger.setTargetHive_INFO [109.321966151] xTriggerInfo=(value=-49.513,zone=1->0), yTriggerInfo=(value=46.264,zone=4->3), inShootingZone=true
+FtcTeleOp.driverButtonEvent_INFO [109.780441697] ##### button=LeftTriggerButton, pressed=false
+Intake.Motor.cancel_INFO [109.781560238] Cancel: stopping motor.
+Intake.subsystemAction_INFO [109.79313124] >>>>> Manual Intake Off
+FieldZoneTrigger.setTargetHive_INFO [109.812729783] Set Target Hive to BLUE_SCORING.
+FieldZoneTrigger.setTargetHive_INFO [109.814431658] xTriggerInfo=(value=-49.513,zone=1->0), yTriggerInfo=(value=23.243,zone=3->2), inShootingZone=true
+FieldZoneTrigger.setTargetHive_INFO [110.287484123] Set Target Hive to BLUE_SCORING.
+FieldZoneTrigger.setTargetHive_INFO [110.289633123] xTriggerInfo=(value=-46.660,zone=0->1), yTriggerInfo=(value=23.243,zone=3->2), inShootingZone=true
+FieldZoneTrigger.setTargetHive_INFO [110.591333153] Set Target Hive to BLUE_SCORING.
+FieldZoneTrigger.setTargetHive_INFO [110.59469257] xTriggerInfo=(value=-46.660,zone=0->1), yTriggerInfo=(value=23.926,zone=2->3), inShootingZone=true
+FieldZoneTrigger.setTargetHive_INFO [111.254762595] Not in shooting zone: Don't know Target Hive.
+FieldZoneTrigger.setTargetHive_INFO [111.263803096] xTriggerInfo=(value=-23.346,zone=1->2), yTriggerInfo=(value=23.926,zone=2->3), inShootingZone=false
+FieldZoneTrigger.setTargetHive_INFO [112.626608441] Not in shooting zone: Don't know Target Hive.
+FieldZoneTrigger.setTargetHive_INFO [112.629489525] xTriggerInfo=(value=-23.346,zone=1->2), yTriggerInfo=(value=49.183,zone=3->4), inShootingZone=false
+FieldZoneTrigger.setTargetHive_INFO [112.63191765] Not in shooting zone: Don't know Target Hive.
+FieldZoneTrigger.setTargetHive_INFO [112.6356224] xTriggerInfo=(value=24.521,zone=2->3), yTriggerInfo=(value=49.183,zone=3->4), inShootingZone=false
+Robot.cancelAll_INFO [120.5920332] Cancel all operations.
+TaskAutoShoot.cancel_INFO [120.592855116] Canceling auto task operation.
+TaskAutoShoot.cancel_INFO [120.593310116] Canceling auto task operation.
+Shooter.cancel_INFO [120.601821242] owner=null
+Shooter.ShootMotor1.cancel_INFO [120.603040409] Cancel: stopping motor.
+Shooter.TiltMotor.cancel_INFO [120.606638701] Cancel: stopping motor.
+Shooter.PanMotor1.cancel_INFO [120.60856866] Cancel: stopping motor.
+Shooter.TransferMotor.cancel_INFO [120.611275035] Cancel: stopping motor.
+Intake.Motor.cancel_INFO [120.614839494] Cancel: stopping motor.
+Robot.stopMode_INFO [120.622298578] Disabling Webcam AprilTagVision.
+Vision.setCameraStreamEnabled_INFO [120.623193994] Disabling CameraStream Processor.
+Vision.setAprilTagWebcamVisionEnabled_INFO [120.624180994] Disabling AprilTagWebcamVision
+Robot.stopMode_INFO [120.625491161] Turning all LED indicators OFF.
+TrcDigitalInput.getInput.printElapsedTime_INFO [120.634477996] TrcDigitalInput.getInput: avgElapsed=0.0, minElapsed=0.0, maxElapsed=0.0
+TrcMotor.getPos.printElapsedTime_INFO [120.640220913] TrcMotor.getPos: avgElapsed=8.741113116258741E-4, minElapsed=2.625E-6, maxElapsed=0.028250544
+TrcMotor.setPower.printElapsedTime_INFO [120.641054496] TrcMotor.setPower: avgElapsed=0.00696940934965035, minElapsed=5.833E-6, maxElapsed=0.030992503
+TrcMotor.setVel.printElapsedTime_INFO [120.64168158] TrcMotor.setVel: avgElapsed=0.0, minElapsed=0.0, maxElapsed=0.0
+TrcMotor.setPos.printElapsedTime_INFO [120.642280955] TrcMotor.setPos: avgElapsed=0.0, minElapsed=0.0, maxElapsed=0.0
+TrcMotor.setCurrent.printElapsedTime_INFO [120.643147496] TrcMotor.setCurrent: avgElapsed=0.0, minElapsed=0.0, maxElapsed=0.0
+TrcServo.setPos.printElapsedTime_INFO [120.643818621] TrcServo.setPos: avgElapsed=0.0, minElapsed=0.0, maxElapsed=0.0
+FtcTeleOp.stopMode_INFO [120.646990497] ***** Stopping TeleOp: 20261101@134445 *****
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [120.648419664] FtcDashboard.task: STANDALONE_TASK=0.0021739248946941263/0.012238824747691996
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [120.649033914] flDriveMotor.pidCtrlTask: OUTPUT_TASK=1.4390967441558442E-4/0.015665985475584416
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [120.649779414] frDriveMotor.pidCtrlTask: OUTPUT_TASK=1.0726008688311687E-4/0.015665985627012987
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [120.650452289] blDriveMotor.pidCtrlTask: OUTPUT_TASK=1.7114694766233766E-4/0.015665986271038962
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [120.651069747] brDriveMotor.pidCtrlTask: OUTPUT_TASK=9.017231554343592E-5/0.015665357907544475
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [120.652698706] TrcMecanumDrive.odometryTask: INPUT_TASK=0.010581039842816315/0.01566821377760457
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [120.653985539] TrcMecanumDrive.absOdoHeadingWrap.converterTask: STANDALONE_TASK=1.8586611342831675E-5/1.707004863495522E-4
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [120.654648789] FieldZoneTrigger.gridX.triggerTask: PRE_PERIODIC_TASK=0.0029568070522451285/0.011344812473030217
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [120.655354039] FieldZoneTrigger.gridY.triggerTask: PRE_PERIODIC_TASK=1.1902686604537324E-4/0.011345942650475383
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [120.656010873] StatusLED: OUTPUT_TASK=2.4173351681599793E-4/0.01566535858927412
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [120.656594498] IntakeLED: OUTPUT_TASK=3.0933466679651994E-4/0.015662230964809763
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [120.657331248] ShooterLED: OUTPUT_TASK=3.0310252382807426E-4/0.01566034973172315
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [120.658550415] Vision.hiveTippedTrigger.triggerTask: PRE_PERIODIC_TASK=2.565030073425586E-4/0.01134593680231573
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [120.65923904] VisionLocalizer.localization: PRE_PERIODIC_TASK=6.816247029862792E-4/0.00581557897417272
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [120.660046665] Shooter.ShootMotor1.pidCtrlTask: OUTPUT_TASK=8.258796792624335E-4/0.01565850493325542
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [120.660845248] Shooter.ShootMotor2.pidCtrlTask: OUTPUT_TASK=4.020003116478379E-6/0.015658504213608624
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [120.661579957] Shooter.TiltEncoder.converterTask: STANDALONE_TASK=2.1867993328612712E-4/4.618312745947601E-4
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [120.662288707] Shooter.TiltMotor.pidCtrlTask: OUTPUT_TASK=5.793450167510713E-4/0.015658503986365407
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [120.663512832] Shooter.PanEncoder.converterTask: STANDALONE_TASK=2.1740153711663924E-4/4.597979959872874E-4
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [120.66441904] Shooter.PanMotor1.pidCtrlTask: OUTPUT_TASK=9.017437769120893E-4/0.015658504327360084
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [120.665125165] Shooter.PanMotor2.pidCtrlTask: OUTPUT_TASK=3.942686574915606E-6/0.015658288576733317
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [120.665765665] Shooter.targetTracking: POST_PERIODIC_TASK=0.008302947114323259/0.06665363684362681
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [120.666482582] Shooter.TransferMotor.pidCtrlTask: OUTPUT_TASK=3.2455524539080758E-6/0.015658288349519604
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [120.668062249] Intake.Motor.pidCtrlTask: OUTPUT_TASK=1.1167370293430279E-5/0.015658288084393665
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [120.669587957] DriverGamepad.buttonEventTask: PRE_PERIODIC_TASK=1.7443779996234585E-4/0.011346235635131319
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [120.670481916] OperatorGamepad.buttonEventTask: PRE_PERIODIC_TASK=1.0617924691706674E-5/0.011346270367222066
+FtcOpMode.printPerformanceMetrics_INFO [120.671867916] [FtcTeleOp] Main robot thread average elapsed times:
+       robotInit=2.466571s
+    initPeriodic=NaNs
+       startMode=0.000053s
+    loopInterval=0.011345s (88.144Hz)
+             sdk=0.000187s
+ prePeriodicTask=0.003811s
+        periodic=0.005774s
+postPeriodicTask=0.001293s
+         loopSum=0.011164s
+        stopMode=0.000000s
