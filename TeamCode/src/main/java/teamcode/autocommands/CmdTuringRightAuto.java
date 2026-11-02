@@ -219,24 +219,24 @@ public class CmdTuringRightAuto implements TrcRobot.RobotCommand
                     robot.robotBase.purePursuitDrive.start(
                         event, 0.0, false, null,
                         robot.adjustPoseByAlliance(Dashboard.DashboardParams.alliance, SHOOT_POS));
-                    sm.waitForEvents(State.WAIT_FOR_VISION, event);
+                    sm.waitForEvents(State.SHOOT_MISSED, event);
                     break;
 
-                case WAIT_FOR_VISION:
-                    // TODO (CodeReview): turn this time, 1 sec is too long.
-                    timer.set(LOOK_BACK_SETTLE_TIME, event);
-                    sm.waitForEvents(State.CHECK_IF_TIPPED, event);
-                    break;
-
-                case CHECK_IF_TIPPED:
-                    if (robot.intake != null)
-                    {
-                        robot.intake.cancel();
-                    }
-                    // Hive up means it is ready to be shot at, so our balls did not tip it.
-                    sm.setState(
-                        robot.vision != null && robot.vision.isTargetHiveUp()? State.SHOOT_MISSED: State.GO_TO_PARK);
-                    break;
+//                case WAIT_FOR_VISION:
+//                    // TODO (CodeReview): turn this time, 1 sec is too long.
+//                    timer.set(LOOK_BACK_SETTLE_TIME, event);
+//                    sm.waitForEvents(State.CHECK_IF_TIPPED, event);
+//                    break;
+//
+//                case CHECK_IF_TIPPED:
+//                    if (robot.intake != null)
+//                    {
+//                        robot.intake.cancel();
+//                    }
+//                    // Hive up means it is ready to be shot at, so our balls did not tip it.
+//                    sm.setState(
+//                        robot.vision != null && robot.vision.isTargetHiveUp()? State.SHOOT_MISSED: State.GO_TO_PARK);
+//                    break;
 
                 case SHOOT_MISSED:
                     // Intake must be on when shooting because it feeds the balls to the shooter.
