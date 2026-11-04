@@ -1,5 +1,5 @@
 FtcAuto.startMode_INFO [0.004234126] ***** Starting autonomous: 20261101@154205 *****
-FtcAuto.startMode_MSG [0.005901001] <Info name="MatchInfo" date="Sun Nov 01 15:41:10 PST 2026" type="QUALIFICATION" number=15 />
+FtcAuto.startMode_MSG [0.005901001] <Info name="MatchInfo" date="Sun Nov 01 15:41:10 PST 2026" type="QUALIFICATION" number=16 />
 FtcAuto.startMode_MSG [0.00756496] <Info name="AutoChoices" startPos="Left" strategy="TuringAuto" startDelay=0.0 sec xDistance=4.0 ft yDistance=4.0 ft turnDegrees=90.0 deg drivePower=0.5 turnPower=0.5 timedDrivePower=0.5 timedDriveTime=5.0 sec ppPathFile="/sdcard/FIRST/ftc3543/PurePursuitPath1.csv" lookBack=false useTipVision=true partnerCanScore=true driveLane="Side" scorePosition="Close" parkPosition="Left"  />
 VisionLocalizer.localizeRobot_INFO [0.057777715] VisionLocalize: currTime=102.450, localize (x=61.614125,y=11.770218,angle=-89.998035)->(x=57.954331,y=12.224164,angle=-95.285090)->(x=58.864967,y=12.233447,angle=-89.998035), VisionPose[RED AUDIENCE](time=102.391, pose=(x=57.954331,y=12.224164,angle=-95.285090))
 VisionLocalizer.setLocalizationMode_INFO [0.060746007] Set Localization Mode to Disabled
