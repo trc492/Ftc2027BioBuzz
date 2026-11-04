@@ -147,7 +147,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         // Offsets are distances from robot center in inches
         public static double TURRET_X_OFFSET                    = 0.0;
         public static double TURRET_Y_OFFSET                    = -12.016 + (RobotParams.Robot.robotLength/2.0);
-        public static double CAM_DISTANCE_FROM_TURRET           = 3.922696; // inches from turret center
+        public static double CAM_DISTANCE_FROM_TURRET           = 4.177886188;  // inches from turret center
         public static TrcPose2D camPoseOnTurret                 =
             new TrcPose2D(0.0, CAM_DISTANCE_FROM_TURRET, 0.0);
         public static TrcPose2D shooterPoseOnRobot              =

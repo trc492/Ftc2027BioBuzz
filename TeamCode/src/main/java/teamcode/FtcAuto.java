@@ -283,7 +283,8 @@ public class FtcAuto extends FtcOpMode
         @Override
         public String toString()
         {
-            return "startPos=\"" + startPos + "\" " +
+            return "alliance=\"" + Dashboard.DashboardParams.alliance + "\" " +
+                   "startPos=\"" + startPos + "\" " +
                    "strategy=\"" + strategy + "\" " +
                    "startDelay=" + startDelay + " sec " +
                    "xDistance=" + xDriveDistance + " ft " +
