@@ -1,0 +1,196 @@
+FtcAuto.startMode_INFO [0.006943125] ***** Starting autonomous: 20261101@140800 *****
+FtcAuto.startMode_MSG [0.009462834] <Info name="MatchInfo" date="Sun Nov 01 14:06:06 PST 2026" type="QUALIFICATION" number=1 />
+FtcAuto.startMode_MSG [0.010569709] <Info name="AutoChoices" startPos="Right" strategy="TuringAuto" startDelay=0.0 sec xDistance=4.0 ft yDistance=4.0 ft turnDegrees=90.0 deg drivePower=0.5 turnPower=0.5 timedDrivePower=0.5 timedDriveTime=5.0 sec ppPathFile="/sdcard/FIRST/ftc3543/PurePursuitPath1.csv" lookBack=true useTipVision=true partnerCanScore=true driveLane="Side" scorePosition="Close" parkPosition="Right"  />
+FieldZoneTrigger.setTargetHive_INFO [0.027864961] Set Target Hive to RED_AUDIENCE.
+FieldZoneTrigger.setTargetHive_INFO [0.033392628] xTriggerInfo=(value=61.868,zone=2->4), yTriggerInfo=(value=0.000,zone=2->2), inShootingZone=true
+CmdTuringRightAuto.cmdPeriodic_MSG [0.035624753] <Event name="StateInfo" time="0.035296336" tag="vvvvv" CmdTuringRightAuto.state="START" />
+Intake.deploy_INFO [0.046231796] >>>>> Deploy Intake.
+CmdTuringRightAuto.cmdPeriodic_MSG [0.046992171] <Event name="StateInfo" time="0.046675421" tag="^^^^^" CmdTuringRightAuto.state="START" />
+VisionLocalizer.localizeRobot_INFO [0.150758723] VisionLocalize: currTime=247.260, localize (x=61.868329,y=-11.772072,angle=-180.002782)->(x=56.259185,y=-11.750523,angle=-90.842994)->(x=59.496811,y=-14.630074,angle=-539.998233), VisionPose[RED AUDIENCE](time=247.210, pose=(x=56.259185,y=-11.750523,angle=-90.842994))
+VisionLocalizer.setLocalizationMode_INFO [0.15172239] Set Localization Mode to Disabled
+CmdTuringRightAuto.cmdPeriodic_MSG [0.156655932] <Event name="StateInfo" time="0.152143265" tag="vvvvv" CmdTuringRightAuto.state="DRIVE_TO_SHOOT_POS" />
+CmdTuringRightAuto.cmdPeriodic_MSG [0.165489058] <Event name="StateInfo" time="0.165138183" tag="^^^^^" CmdTuringRightAuto.state="DRIVE_TO_SHOOT_POS" RobotPose=(x=59.496806,y=-14.630087,angle=-179.998188) TargetPose=(x=44.330000,y=-11.770000,angle=180.000000) vel=(x=-0.002274,y=0.000700,angle=0.008472) Path=TrcPath(degrees=true, [Waypoint(simple=true,index=0,pose=(x=0.000000,y=0.000000,angle=0.000000),vel=0.0), Waypoint(simple=true,index=1,pose=(x=15.166896,y=-2.859608,angle=359.998188),vel=0.0)]) />
+FieldZoneTrigger.setTargetHive_INFO [0.784412495] Set Target Hive to RED_AUDIENCE.
+FieldZoneTrigger.setTargetHive_INFO [0.786207412] xTriggerInfo=(value=46.509,zone=4->3), yTriggerInfo=(value=0.000,zone=2->2), inShootingZone=true
+purePursuitDrive.driveTask_INFO [1.030541853] Done: index=1/2, stalled=false, timeout=false, posOnTarget=true, headingOnTarget=true, robotPose=(x=43.010288,y=-11.796201,angle=179.565472)
+purePursuitDrive.driveTask_INFO [1.043631563] Signal completion event (CmdTuringRightAuto=CLEARED).
+CmdTuringRightAuto.cmdPeriodic_MSG [1.063448565] <Event name="StateInfo" time="1.063122773" tag="vvvvv" CmdTuringRightAuto.state="SCORE_PRELOAD" />
+Intake.Motor.cancel_INFO [1.064213606] Cancel: stopping motor.
+TaskAutoShoot.autoShoot_INFO [1.091240609] autoShoot(owner=null, event=(CmdTuringRightAuto=SIGNALED), taskParams=(ballsToShoot=4, timeout=6.0, useVisionTipping=false))
+CmdTuringRightAuto.cmdPeriodic_MSG [1.098561735] <Event name="StateInfo" time="1.095790318" tag="^^^^^" CmdTuringRightAuto.state="SCORE_PRELOAD" />
+TaskAutoShoot.autoTask_MSG [1.14683724] <Event name="StateInfo" time="1.146462448" tag="vvvvv" TaskAutoShoot.state="START" />
+TaskAutoShoot.autoTask_MSG [1.147799448] <Event name="StateInfo" time="1.147376531" tag="^^^^^" TaskAutoShoot.state="START" />
+Shooter.targetTrackingTask_INFO [2.655324558] Shooter is TimedOut: rpm1=2057.142857/2059.647856, rpm2=-0.000000/0.000000, tilt=9.466429/8.991196, pan=89.345324/82.740191
+TaskAutoShoot.autoTask_MSG [2.656004433] <Event name="StateInfo" time="2.65568185" tag="vvvvv" TaskAutoShoot.state="CHECK_TIMED_OUT" />
+TaskAutoShoot.runTaskState_INFO [2.656635308] Not using HiveTippedTrigger, shoot now.
+TaskAutoShoot.autoTask_MSG [2.658999267] <Event name="StateInfo" time="2.658620683" tag="^^^^^" TaskAutoShoot.state="CHECK_TIMED_OUT" />
+TaskAutoShoot.autoTask_MSG [2.664730517] <Event name="StateInfo" time="2.664371476" tag="vvvvv" TaskAutoShoot.state="SHOOT" />
+TaskAutoShoot.runTaskState_INFO [2.667816351] Shoot 4 balls.
+Shooter.shoot_INFO [2.669332434] shootAction(owner=null,event=(TaskAutoShoot.event=CLEARED),ballsToShoot=4,timeout=4.479734897613525)
+TaskAutoShoot.autoTask_MSG [2.693702645] <Event name="StateInfo" time="2.693319395" tag="^^^^^" TaskAutoShoot.state="SHOOT" />
+Shooter.TransferMotor.cancel_INFO [7.172289387] Cancel: stopping motor.
+TaskAutoShoot.autoTask_MSG [7.18392368] <Event name="StateInfo" time="7.183553555" tag="vvvvv" TaskAutoShoot.state="DONE" />
+TaskAutoShoot.stopSubsystems_INFO [7.184656346] Stopping subsystems.
+TaskAutoShoot.autoTask_MSG [7.185918388] <Event name="StateInfo" time="7.184973388" tag="^^^^^" TaskAutoShoot.state="DONE" />
+CmdTuringRightAuto.cmdPeriodic_MSG [7.197610139] <Event name="StateInfo" time="7.197258389" tag="vvvvv" CmdTuringRightAuto.state="RETURN_TO_START" />
+CmdTuringRightAuto.cmdPeriodic_MSG [7.200714348] <Event name="StateInfo" time="7.200347723" tag="^^^^^" CmdTuringRightAuto.state="RETURN_TO_START" RobotPose=(x=42.991588,y=-11.683557,angle=-181.288233) TargetPose=(x=61.870000,y=-11.770000,angle=180.000000) vel=(x=0.404433,y=-0.114603,angle=-3.748066) Path=TrcPath(degrees=true, [Waypoint(simple=true,index=0,pose=(x=0.000000,y=0.000000,angle=0.000000),vel=0.0), Waypoint(simple=true,index=1,pose=(x=-18.871697,y=0.510846,angle=361.288233),vel=0.0)]) />
+FieldZoneTrigger.setTargetHive_INFO [7.525331797] Set Target Hive to RED_AUDIENCE.
+FieldZoneTrigger.setTargetHive_INFO [7.527105422] xTriggerInfo=(value=47.892,zone=3->4), yTriggerInfo=(value=0.000,zone=2->2), inShootingZone=true
+purePursuitDrive.driveTask_INFO [8.490878936] Done: index=1/2, stalled=false, timeout=false, posOnTarget=true, headingOnTarget=true, robotPose=(x=59.872427,y=-11.612270,angle=-180.546461)
+purePursuitDrive.driveTask_INFO [8.506811521] Signal completion event (CmdTuringRightAuto=CLEARED).
+CmdTuringRightAuto.cmdPeriodic_MSG [8.511978688] <Event name="StateInfo" time="8.511606813" tag="vvvvv" CmdTuringRightAuto.state="PICKUP_GARDEN" />
+Intake.Motor.cancel_INFO [8.514495188] Cancel: stopping motor.
+CmdTuringRightAuto.cmdPeriodic_MSG [8.576851195] <Event name="StateInfo" time="8.576439361" tag="^^^^^" CmdTuringRightAuto.state="PICKUP_GARDEN" RobotPose=(x=59.854871,y=-11.612370,angle=-180.604149) TargetPose=(x=61.620000,y=-61.620000,angle=180.000000) vel=(x=-0.466232,y=-0.068758,angle=-1.936388) Path=TrcPath(degrees=true, [Waypoint(simple=true,index=0,pose=(x=0.000000,y=0.000000,angle=0.000000),vel=0.0), Waypoint(simple=true,index=1,pose=(x=-1.270550,y=50.022123,angle=360.546461),vel=0.0)]) />
+FieldZoneTrigger.setTargetHive_INFO [10.014709089] Set Target Hive to RED_AUDIENCE.
+FieldZoneTrigger.setTargetHive_INFO [10.016575756] xTriggerInfo=(value=47.892,zone=3->4), yTriggerInfo=(value=-23.662,zone=2->1), inShootingZone=true
+FieldZoneTrigger.setTargetHive_INFO [12.064556628] Set Target Hive to RED_AUDIENCE.
+FieldZoneTrigger.setTargetHive_INFO [12.067212254] xTriggerInfo=(value=47.892,zone=3->4), yTriggerInfo=(value=-47.771,zone=1->0), inShootingZone=true
+purePursuitDrive.xPosPid.isStalled_INFO [14.230565388] PID stalled (stallTime=0.25209736824035645/0.2, error=-2.509622978762195, errorRate=-0.04784280354303199/0.1).
+purePursuitDrive.yPosPid.isStalled_INFO [14.233103763] PID stalled (stallTime=5.1859307289123535/0.2, error=1.9381517746971895, errorRate=-0.02865156774649901/0.1).
+purePursuitDrive.xPosPid.isStalled_INFO [14.274742975] PID stalled (stallTime=0.29624462127685547/0.2, error=-2.5076023833271677, errorRate=0.045804575141290285/0.1).
+purePursuitDrive.yPosPid.isStalled_INFO [14.275420809] PID stalled (stallTime=5.228347301483154/0.2, error=1.9363189131765495, errorRate=-0.041544372490293774/0.1).
+purePursuitDrive.xPosPid.isStalled_INFO [14.314308146] PID stalled (stallTime=0.3358285427093506/0.2, error=-2.508116693468537, errorRate=-0.01299838562510861/0.1).
+purePursuitDrive.xPosPid.isStalled_INFO [14.370927652] PID stalled (stallTime=0.3925309181213379/0.2, error=-2.5092059382384164, errorRate=-0.019202352451597713/0.1).
+purePursuitDrive.xPosPid.isStalled_INFO [14.442864909] PID stalled (stallTime=0.4645240306854248/0.2, error=-2.515091776892554, errorRate=-0.08177047362557571/0.1).
+purePursuitDrive.xPosPid.isStalled_INFO [14.746647148] PID stalled (stallTime=0.25011777877807617/0.2, error=-2.5241061879402267, errorRate=-0.0021781877737774417/0.1).
+purePursuitDrive.yPosPid.isStalled_INFO [14.74713919] PID stalled (stallTime=0.303586483001709/0.2, error=1.8784241117182034, errorRate=-0.08678319365262566/0.1).
+purePursuitDrive.turnPid.isStalled_INFO [14.747562398] PID stalled (stallTime=0.47165656089782715/0.2, error=-0.2109385533703403, errorRate=-0.016148810282342795/0.1).
+purePursuitDrive.driveTask_INFO [14.748257731] Done: index=1/2, stalled=true, timeout=false, posOnTarget=false, headingOnTarget=true, robotPose=(x=59.102826,y=-59.732296,angle=-179.789061)
+purePursuitDrive.driveTask_INFO [14.756095399] Signal completion event (CmdTuringRightAuto=CLEARED).
+CmdTuringRightAuto.cmdPeriodic_MSG [14.761234274] <Event name="StateInfo" time="14.760008983" tag="vvvvv" CmdTuringRightAuto.state="DRIVE_BACK_TO_SHOOT_POS" />
+CmdTuringRightAuto.cmdPeriodic_MSG [14.793521486] <Event name="StateInfo" time="14.793060944" tag="^^^^^" CmdTuringRightAuto.state="DRIVE_BACK_TO_SHOOT_POS" RobotPose=(x=59.102524,y=-59.732209,angle=-179.786247) TargetPose=(x=44.330000,y=-11.770000,angle=180.000000) vel=(x=-0.039290,y=0.012249,angle=0.366954) Path=TrcPath(degrees=true, [Waypoint(simple=true,index=0,pose=(x=0.000000,y=0.000000,angle=0.000000),vel=0.0), Waypoint(simple=true,index=1,pose=(x=14.949303,y=-47.907584,angle=359.789061),vel=0.0)]) />
+FieldZoneTrigger.setTargetHive_INFO [15.380562836] Set Target Hive to RED_AUDIENCE.
+FieldZoneTrigger.setTargetHive_INFO [15.38326542] xTriggerInfo=(value=47.892,zone=3->4), yTriggerInfo=(value=-47.077,zone=0->1), inShootingZone=true
+FieldZoneTrigger.setTargetHive_INFO [15.710459453] Set Target Hive to RED_AUDIENCE.
+FieldZoneTrigger.setTargetHive_INFO [15.715892912] xTriggerInfo=(value=46.754,zone=4->3), yTriggerInfo=(value=-47.077,zone=0->1), inShootingZone=true
+FieldZoneTrigger.setTargetHive_INFO [15.985927856] Set Target Hive to RED_AUDIENCE.
+FieldZoneTrigger.setTargetHive_INFO [15.987296648] xTriggerInfo=(value=46.754,zone=4->3), yTriggerInfo=(value=-22.038,zone=1->2), inShootingZone=true
+purePursuitDrive.driveTask_INFO [16.416091024] Done: index=1/2, stalled=false, timeout=false, posOnTarget=true, headingOnTarget=true, robotPose=(x=44.289911,y=-9.859700,angle=-539.780169)
+purePursuitDrive.driveTask_INFO [16.42647465] Signal completion event (CmdTuringRightAuto=CLEARED).
+CmdTuringRightAuto.cmdPeriodic_MSG [16.430686609] <Event name="StateInfo" time="16.42953715" tag="vvvvv" CmdTuringRightAuto.state="SHOOT_MISSED" />
+Intake.Motor.cancel_INFO [16.432293109] Cancel: stopping motor.
+TaskAutoShoot.autoShoot_INFO [16.456623653] autoShoot(owner=null, event=(CmdTuringRightAuto=SIGNALED), taskParams=(ballsToShoot=4, timeout=6.0, useVisionTipping=false))
+CmdTuringRightAuto.cmdPeriodic_MSG [16.459132862] <Event name="StateInfo" time="16.458801237" tag="^^^^^" CmdTuringRightAuto.state="SHOOT_MISSED" />
+TaskAutoShoot.autoTask_MSG [16.472366655] <Event name="StateInfo" time="16.47200878" tag="vvvvv" TaskAutoShoot.state="START" />
+TaskAutoShoot.autoTask_MSG [16.474703196] <Event name="StateInfo" time="16.474331905" tag="^^^^^" TaskAutoShoot.state="START" />
+Shooter.targetTrackingTask_INFO [17.982875806] Shooter is TimedOut: rpm1=2085.714286/2096.484820, rpm2=-0.000000/0.000000, tilt=9.671253/9.912121, pan=73.308960/75.584028
+TaskAutoShoot.autoTask_MSG [17.984554348] <Event name="StateInfo" time="17.984253056" tag="vvvvv" TaskAutoShoot.state="CHECK_TIMED_OUT" />
+TaskAutoShoot.runTaskState_INFO [17.989265932] Not using HiveTippedTrigger, shoot now.
+TaskAutoShoot.autoTask_MSG [17.989921307] <Event name="StateInfo" time="17.989573932" tag="^^^^^" TaskAutoShoot.state="CHECK_TIMED_OUT" />
+TaskAutoShoot.autoTask_MSG [18.001893058] <Event name="StateInfo" time="18.001025641" tag="vvvvv" TaskAutoShoot.state="SHOOT" />
+TaskAutoShoot.runTaskState_INFO [18.002716433] Shoot 4 balls.
+Shooter.shoot_INFO [18.0036731] shootAction(owner=null,event=(TaskAutoShoot.event=CLEARED),ballsToShoot=4,timeout=4.471839904785156)
+TaskAutoShoot.autoTask_MSG [18.024128269] <Event name="StateInfo" time="18.023734227" tag="^^^^^" TaskAutoShoot.state="SHOOT" />
+Shooter.TransferMotor.cancel_INFO [22.489307384] Cancel: stopping motor.
+TaskAutoShoot.autoTask_MSG [22.512705178] <Event name="StateInfo" time="22.512363636" tag="vvvvv" TaskAutoShoot.state="DONE" />
+TaskAutoShoot.stopSubsystems_INFO [22.513437553] Stopping subsystems.
+TaskAutoShoot.autoTask_MSG [22.514930887] <Event name="StateInfo" time="22.513737387" tag="^^^^^" TaskAutoShoot.state="DONE" />
+CmdTuringRightAuto.cmdPeriodic_MSG [22.519916346] <Event name="StateInfo" time="22.519585596" tag="vvvvv" CmdTuringRightAuto.state="GO_TO_PARK" />
+CmdTuringRightAuto.cmdPeriodic_MSG [22.527671763] <Event name="StateInfo" time="22.527326138" tag="^^^^^" CmdTuringRightAuto.state="GO_TO_PARK" RobotPose=(x=44.225767,y=-9.133512,angle=-178.688745) TargetPose=(x=-23.620000,y=-56.620000,angle=180.000000) vel=(x=-0.098457,y=0.032776,angle=0.925247) Path=TrcPath(degrees=true, [Waypoint(simple=true,index=0,pose=(x=0.000000,y=0.000000,angle=0.000000),vel=0.0), Waypoint(simple=true,index=1,pose=(x=-0.719011,y=26.857068,angle=358.688745),vel=0.0), Waypoint(simple=true,index=2,pose=(x=66.741333,y=49.026616,angle=358.688745),vel=0.0)]) />
+FieldZoneTrigger.setTargetHive_INFO [23.211360373] Set Target Hive to RED_AUDIENCE.
+FieldZoneTrigger.setTargetHive_INFO [23.228011917] xTriggerInfo=(value=46.754,zone=4->3), yTriggerInfo=(value=-24.511,zone=2->1), inShootingZone=true
+Intake.Motor.cancel_INFO [23.479171359] Cancel: stopping motor.
+FieldZoneTrigger.setTargetHive_INFO [24.862325706] Not in shooting zone: Don't know Target Hive.
+FieldZoneTrigger.setTargetHive_INFO [24.865312373] xTriggerInfo=(value=23.116,zone=3->2), yTriggerInfo=(value=-24.511,zone=2->1), inShootingZone=false
+FieldZoneTrigger.setTargetHive_INFO [24.961869508] Not in shooting zone: Don't know Target Hive.
+FieldZoneTrigger.setTargetHive_INFO [24.965061508] xTriggerInfo=(value=23.116,zone=3->2), yTriggerInfo=(value=-47.208,zone=1->0), inShootingZone=false
+FieldZoneTrigger.setTargetHive_INFO [25.895981685] Not in shooting zone: Don't know Target Hive.
+FieldZoneTrigger.setTargetHive_INFO [25.897448768] xTriggerInfo=(value=-24.022,zone=2->1), yTriggerInfo=(value=-47.208,zone=1->0), inShootingZone=false
+purePursuitDrive.xPosPid.isStalled_INFO [27.636487235] PID stalled (stallTime=0.20377182960510254/0.2, error=-2.4917370740837548, errorRate=0.048436648089458585/0.1).
+purePursuitDrive.yPosPid.isStalled_INFO [27.637178485] PID stalled (stallTime=4.6109559535980225/0.2, error=-0.6961265067879197, errorRate=9.696028372401572E-4/0.1).
+purePursuitDrive.xPosPid.isStalled_INFO [27.676939947] PID stalled (stallTime=0.24426794052124023/0.2, error=-2.490948477141032, errorRate=0.019406674086319818/0.1).
+purePursuitDrive.yPosPid.isStalled_INFO [27.678000447] PID stalled (stallTime=4.651604890823364/0.2, error=-0.6960306341652114, errorRate=0.0023594374518323686/0.1).
+purePursuitDrive.xPosPid.isStalled_INFO [27.717014368] PID stalled (stallTime=0.2843952178955078/0.2, error=-2.4888255196208355, errorRate=0.0529383076229173/0.1).
+purePursuitDrive.yPosPid.isStalled_INFO [27.717924368] PID stalled (stallTime=4.691673040390015/0.2, error=-0.6960135801856211, errorRate=4.2529535288759356E-4/0.1).
+purePursuitDrive.xPosPid.isStalled_INFO [27.772102332] PID stalled (stallTime=0.339400053024292/0.2, error=-2.485848632839012, errorRate=0.05409935196969196/0.1).
+purePursuitDrive.yPosPid.isStalled_INFO [27.77331479] PID stalled (stallTime=4.746585130691528/0.2, error=-0.6959075163889068, errorRate=0.0019274694621968411/0.1).
+purePursuitDrive.xPosPid.isStalled_INFO [27.830796754] PID stalled (stallTime=0.39816904067993164/0.2, error=-2.480769475798322, errorRate=0.086578593401587/0.1).
+purePursuitDrive.yPosPid.isStalled_INFO [27.831496754] PID stalled (stallTime=4.8052778244018555/0.2, error=-0.6957804989735692, errorRate=0.002162905799230962/0.1).
+purePursuitDrive.xPosPid.isStalled_INFO [27.896198052] PID stalled (stallTime=0.4636361598968506/0.2, error=-2.4781567682520773, errorRate=0.03981459577545469/0.1).
+purePursuitDrive.yPosPid.isStalled_INFO [27.896834469] PID stalled (stallTime=4.870659112930298/0.2, error=-0.6957138248976165, errorRate=0.0010169842406015375/0.1).
+purePursuitDrive.xPosPid.isStalled_INFO [27.931577514] PID stalled (stallTime=0.4989330768585205/0.2, error=-2.4784012367341006, errorRate=-0.00692863168722617/0.1).
+purePursuitDrive.yPosPid.isStalled_INFO [27.932323014] PID stalled (stallTime=4.906055212020874/0.2, error=-0.6957502916787135, errorRate=-0.0010334785998622317/0.1).
+purePursuitDrive.xPosPid.isStalled_INFO [27.97037531] PID stalled (stallTime=0.5377912521362305/0.2, error=-2.4787956533051876, errorRate=-0.01014567478321019/0.1).
+purePursuitDrive.yPosPid.isStalled_INFO [27.970964477] PID stalled (stallTime=4.944782257080078/0.2, error=-0.6957940802510336, errorRate=-0.0011264533351932821/0.1).
+purePursuitDrive.xPosPid.isStalled_INFO [28.020796898] PID stalled (stallTime=0.5882363319396973/0.2, error=-2.4763627201510197, errorRate=0.048257626858568374/0.1).
+purePursuitDrive.yPosPid.isStalled_INFO [28.021358357] PID stalled (stallTime=4.9951958656311035/0.2, error=-0.6957628371858746, errorRate=6.197025133176744E-4/0.1).
+purePursuitDrive.xPosPid.isStalled_INFO [28.266787423] PID stalled (stallTime=0.21270251274108887/0.2, error=-2.461581112438651, errorRate=0.06015180558614588/0.1).
+purePursuitDrive.yPosPid.isStalled_INFO [28.267389715] PID stalled (stallTime=5.241194486618042/0.2, error=-0.6932425342197988, errorRate=0.0010559021092753202/0.1).
+purePursuitDrive.turnPid.isStalled_INFO [28.267838881] PID stalled (stallTime=0.29640769958496094/0.2, error=0.06834788179151019, errorRate=0.07156577338981526/0.1).
+purePursuitDrive.driveTask_INFO [28.268465965] Done: index=2/3, stalled=true, timeout=false, posOnTarget=false, headingOnTarget=true, robotPose=(x=-26.080752,y=-57.316178,angle=-180.068348)
+purePursuitDrive.driveTask_INFO [28.278215216] Signal completion event (CmdTuringRightAuto=CLEARED).
+CmdTuringRightAuto.cmdPeriodic_MSG [28.283662966] <Event name="StateInfo" time="28.283315883" tag="vvvvv" CmdTuringRightAuto.state="DONE" />
+Robot.cancelAll_INFO [28.285376216] Cancel all operations.
+TaskAutoShoot.cancel_INFO [28.287872008] Canceling auto task operation.
+Shooter.cancel_INFO [28.293357384] owner=null
+Shooter.disableTargetTracking_INFO [28.295118759] Disable Target Tracking.
+Shooter.stopTargetTracking_INFO [28.296610926] Stop TargetTracking.
+Shooter.PanMotor1.cancel_INFO [28.299911135] Cancel: stopping motor.
+Shooter.TiltMotor.cancel_INFO [28.311804136] Cancel: stopping motor.
+Shooter.ShootMotor1.cancel_INFO [28.315182511] Cancel: stopping motor.
+Shooter.ShootMotor1.cancel_INFO [28.323081137] Cancel: stopping motor.
+Shooter.TiltMotor.cancel_INFO [28.324454304] Cancel: stopping motor.
+Shooter.PanMotor1.cancel_INFO [28.325128346] Cancel: stopping motor.
+Shooter.TransferMotor.cancel_INFO [28.325729762] Cancel: stopping motor.
+Intake.Motor.cancel_INFO [28.326209846] Cancel: stopping motor.
+CmdTuringRightAuto.cmdPeriodic_MSG [28.34081943] <Event name="StateInfo" time="28.340431514" tag="^^^^^" CmdTuringRightAuto.state="DONE" />
+Robot.cancelAll_INFO [30.107057858] Cancel all operations.
+TaskAutoShoot.cancel_INFO [30.107612316] Canceling auto task operation.
+Shooter.cancel_INFO [30.115470692] owner=null
+Shooter.ShootMotor1.cancel_INFO [30.123067151] Cancel: stopping motor.
+Shooter.TiltMotor.cancel_INFO [30.125209151] Cancel: stopping motor.
+Shooter.PanMotor1.cancel_INFO [30.127270068] Cancel: stopping motor.
+Shooter.TransferMotor.cancel_INFO [30.134235069] Cancel: stopping motor.
+Intake.Motor.cancel_INFO [30.139031528] Cancel: stopping motor.
+Robot.stopMode_INFO [30.169993989] Saved robot pose=(x=-26.115247,y=-57.312199,angle=-180.003038)
+Robot.stopMode_INFO [30.170797239] Disabling Webcam AprilTagVision.
+Vision.setCameraStreamEnabled_INFO [30.171551489] Disabling CameraStream Processor.
+Vision.setAprilTagWebcamVisionEnabled_INFO [30.174142656] Disabling AprilTagWebcamVision
+Robot.stopMode_INFO [30.177276907] Turning all LED indicators OFF.
+TrcDigitalInput.getInput.printElapsedTime_INFO [30.180613282] TrcDigitalInput.getInput: avgElapsed=0.0, minElapsed=0.0, maxElapsed=0.0
+TrcMotor.getPos.printElapsedTime_INFO [30.18227199] TrcMotor.getPos: avgElapsed=2.3987400107978405E-4, minElapsed=3.208E-6, maxElapsed=0.012844709
+TrcMotor.setPower.printElapsedTime_INFO [30.184132824] TrcMotor.setPower: avgElapsed=0.002438007382926829, minElapsed=5.833E-6, maxElapsed=0.01845696
+TrcMotor.setVel.printElapsedTime_INFO [30.186196949] TrcMotor.setVel: avgElapsed=0.0, minElapsed=0.0, maxElapsed=0.0
+TrcMotor.setPos.printElapsedTime_INFO [30.187503033] TrcMotor.setPos: avgElapsed=0.0, minElapsed=0.0, maxElapsed=0.0
+TrcMotor.setCurrent.printElapsedTime_INFO [30.189532158] TrcMotor.setCurrent: avgElapsed=0.0, minElapsed=0.0, maxElapsed=0.0
+TrcServo.setPos.printElapsedTime_INFO [30.191153533] TrcServo.setPos: avgElapsed=0.00517125, minElapsed=0.00517125, maxElapsed=0.00517125
+FtcAuto.stopMode_INFO [30.1959112] ***** Stopping autonomous: 20261101@140830 *****
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.199760909] FtcDashboard.task: STANDALONE_TASK=0.0037202750973204506/0.01345045695796394
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.201504784] TrcWatchdogMgr: STANDALONE_TASK=3.3561255223880595E-4/0.9932045332537314
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.203240493] flDriveMotor.pidCtrlTask: OUTPUT_TASK=1.0870188568588469E-5/0.013422015024950298
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.205306076] frDriveMotor.pidCtrlTask: OUTPUT_TASK=3.6360813040453236E-6/0.013421741525196302
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.206601076] blDriveMotor.pidCtrlTask: OUTPUT_TASK=3.5291639002087266E-6/0.013421738713149787
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.20790016] brDriveMotor.pidCtrlTask: OUTPUT_TASK=3.141688798330186E-6/0.013421736278004175
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.209224618] TrcMecanumDrive.odometryTask: INPUT_TASK=0.008631059936661033/0.013423487017897983
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.210802827] purePursuitDrive.driveTask: OUTPUT_TASK=0.025824965307692307/0.0864543406123077
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.212584035] TrcMecanumDrive.absOdoHeadingWrap.converterTask: STANDALONE_TASK=2.146107770678768E-5/2.520053186344027E-4
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.214055785] FieldZoneTrigger.gridX.triggerTask: PRE_PERIODIC_TASK=0.0010017472473837707/0.005160099585006004
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.21614266] FieldZoneTrigger.gridY.triggerTask: PRE_PERIODIC_TASK=3.875940435752273E-5/0.005162516130382569
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.216956702] StatusLED: OUTPUT_TASK=1.2505467975350363E-4/0.013421728015902992
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.217768702] IntakeLED: OUTPUT_TASK=2.2195636060033793E-4/0.013421715898220853
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.218887536] ShooterLED: OUTPUT_TASK=2.1858292943047411E-4/0.013420411181791075
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.219665119] Vision.hiveTippedTrigger.triggerTask: PRE_PERIODIC_TASK=4.114374788128324E-4/0.005162483506090239
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.220340328] VisionLocalizer.localization: PRE_PERIODIC_TASK=0.0317476275/0.031842274
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.220986953] Shooter.ShootMotor1.pidCtrlTask: OUTPUT_TASK=4.240215801033592E-4/0.013419663555257404
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.222555536] Shooter.ShootMotor2.pidCtrlTask: OUTPUT_TASK=3.6497799642218247E-6/0.013419658772311667
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.223300745] Shooter.TiltEncoder.converterTask: STANDALONE_TASK=2.3923365590945752E-4/5.16253267056031E-4
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.224000745] Shooter.TiltMotor.pidCtrlTask: OUTPUT_TASK=2.3634556827668455E-4/0.013419656395448221
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.224718245] Shooter.PanEncoder.converterTask: STANDALONE_TASK=2.395832913145945E-4/5.175752897511065E-4
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.226951828] Shooter.PanMotor1.pidCtrlTask: OUTPUT_TASK=4.268533989266547E-4/0.01341965401848539
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.230184662] Shooter.PanMotor2.pidCtrlTask: OUTPUT_TASK=3.7998739938388153E-6/0.013418984392626454
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.231696079] Shooter.targetTracking: POST_PERIODIC_TASK=0.0029116662509858044/0.005566019034700316
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.233491579] Shooter.shootVelTrigger.triggerTask: PRE_PERIODIC_TASK=0.0020574749350649353/0.0428238774090909
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.235581954] Shooter.TransferMotor.pidCtrlTask: OUTPUT_TASK=3.8176116466262544E-6/0.013418983088343436
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.237257288] Intake.Motor.pidCtrlTask: OUTPUT_TASK=3.0326165540540544E-6/0.013418697538453896
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.239114329] TaskAutoShoot: POST_PERIODIC_TASK=1.6869673872472782E-4/0.033228311139968894
+FtcOpMode.printPerformanceMetrics_INFO [30.242628038] [FtcAutonomous] Main robot thread average elapsed times:
+       robotInit=12.024344s
+    initPeriodic=0.000002s
+       startMode=0.000077s
+    loopInterval=0.005160s (193.787Hz)
+             sdk=0.000370s
+ prePeriodicTask=0.001766s
+        periodic=0.000118s
+postPeriodicTask=0.002653s
+         loopSum=0.004793s
+        stopMode=0.000000s
