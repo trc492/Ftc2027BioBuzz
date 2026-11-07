@@ -56,6 +56,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
 {
     public static final String SUBSYSTEM_NAME = "Shooter";
     private static final boolean NEED_ZERO_CAL = false;  //TODO: Do we need ZeroCal?
+    private static final boolean SHOOTER_V2 = RobotParams.Preferences.robotType == DriveBase.RobotType.BioBuzzRobotV2;
 
     private static final boolean HAS_PAN = true;
     private static final boolean HAS_TILT = true;
@@ -64,7 +65,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     public static final class ShootMotorParams
     {
         // Shooter motor1 and motor2 are mechanically tied together and therefore one is a follower of the other.
-        private static final boolean HAS_TWO_MOTORS             = true;
+        private static final boolean HAS_TWO_MOTORS             = !SHOOTER_V2;
         public static final MotorType MOTOR_TYPE                = MotorType.DcMotor;
         public static final boolean MOTOR_VOLTCOMP_ENABLED      = false;
         public static final boolean MOTOR_BRAKE_ENABLED         = false;
@@ -86,14 +87,14 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                 .setPidControlParams(PID_TOLERANCE, USE_SOFTWARE_PID);
 
         // output->motor: 30T->20T
-        public static final double GEAR_RATIO                   = 30.0/20.0;
+        public static final double GEAR_RATIO                   = SHOOTER_V2? 1.0: 30.0/20.0;
         public static final double ENCODER_CPR                  = RobotParams.MotorSpec.GOBILDA_5000_ENC_PPR;
         public static final double REV_PER_COUNT                = 1.0/(ENCODER_CPR * GEAR_RATIO);
         public static final double OFF_DELAY                    = 0.5;      // in sec
 
         // These are for tuning shooter motor with gamepad.
         public static final double MIN_VEL                      = 10.0;     // in RPM
-        public static final double MAX_VEL                      = 3000.0;   // in RPM
+        public static final double MAX_VEL                      = SHOOTER_V2? 4500.0: 3000.0;   // in RPM
         public static final double MIN_VEL_INC                  = 1.0;      // in RPM
         public static final double MAX_VEL_INC                  = 1000.0;   // in RPM
         public static final double DEF_VEL                      = 2200.0;   // in RPM
@@ -178,7 +179,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                 .setPidControlParams(PID_TOLERANCE, USE_SOFTWARE_PID);
 
         // output->motor: 245T->20T
-        public static final double GEAR_RATIO                   = 245.0/20.0;
+        public static final double GEAR_RATIO                   = SHOOTER_V2? (182.0/12.0) * (30.0/24.0): 245.0/20.0;
         public static final double ENCODER_CPR                  = 1.0;  //Axon servo analog encoder (0.0 to 1.0 range)
         public static final double DEG_PER_COUNT                = 360.0 / (ENCODER_CPR * GEAR_RATIO);
         public static final double ENC_ZERO_OFFSET              = 0.526667;
@@ -845,10 +846,10 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                 {
                     robot.shooter.aimShooter(
                         instanceName, Dashboard.TuneShootTable.shootMotor1Velocity, 0.0, null, null, null,
-                        0.0, robot.shooterSubsystem::shoot, null, Shooter.ShootMotorParams.OFF_DELAY);
+                        0.0, robot.shooterSubsystem::shoot, null, ShootMotorParams.OFF_DELAY);
 //                    robot.shooter.aimShooter(
 //                        instanceName, robot.shooterSubsystem.shootMotorVelocity.getValue(), 0.0, null, null, null,
-//                        0.0, robot.shooterSubsystem::shoot, null, Shooter.ShootMotorParams.OFF_DELAY);
+//                        0.0, robot.shooterSubsystem::shoot, null, ShootMotorParams.OFF_DELAY);
                     shooter.tracer.traceInfo(instanceName, ">>>>> Manual Shoot");
                 }
                 break;
@@ -997,7 +998,8 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             motor = shooter.getShootMotor1();
             dashboard.displayPrintf(
                 lineNum++, "%sMotor1: power=%.3f, current=%.3f/%.3f, vel=%.3f, target=%.3f",
-                SUBSYSTEM_NAME, motor.getPower(), motor.getCurrent(), motor.getFollower(0).getCurrent(),
+                SUBSYSTEM_NAME, motor.getPower(), motor.getCurrent(),
+                SHOOTER_V2? 0.0: motor.getFollower(0).getCurrent(),
                 shooter.getShootMotor1RPM(), shooter.getShootMotor1TargetRPM());
 
             motor = shooter.getPanMotor();

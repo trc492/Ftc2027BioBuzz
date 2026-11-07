@@ -64,6 +64,7 @@ public class DriveBase extends TrcSubsystem<DriveBase.Action>
      */
     public enum RobotType
     {
+        BioBuzzRobotV2,
         BioBuzzRobot,
         DecodeRobot,
         // This is useful for developing Vision code where all you need is a Robot Controller and camera.
@@ -71,9 +72,9 @@ public class DriveBase extends TrcSubsystem<DriveBase.Action>
     }   //enum RobotType
 
     /**
-     * This class contains the 2027 BioBuzz Drive Base Parameters.
+     * This class contains the 2027 BioBuzz Drive Base V2 Parameters.
      */
-    public static class BioBuzzRobotInfo extends FtcRobotBase.RobotInfo
+    public static class BioBuzzRobotV2Info extends FtcRobotBase.RobotInfo
     {
         public static final double ROBOT_LENGTH = 18.0;
         public static final double ROBOT_WIDTH = 17.5;
@@ -88,6 +89,52 @@ public class DriveBase extends TrcSubsystem<DriveBase.Action>
         private static final TrcPidController.PidCoefficients turnPidCoeffs =
             new TrcPidController.PidCoefficients(0.04, 0.0, 0.002, 0.0, 0.0);
         // TODO: Need tuning
+        private static final TrcPidController.PidCoefficients velPidCoeffs =
+            new TrcPidController.PidCoefficients(0.0, 0.0, 0.0, 0.0, 0.0);
+
+        public static TrcDriveBase.BaseParams baseParams = new TrcDriveBase.BaseParams()
+            .setPidTolerances(2.0, 2.0)
+            .setXPidParams(xDrivePidCoeffs, 1.0)
+            .setYPidParams(yDrivePidCoeffs, 1.0)
+            .setTurnPidParams(turnPidCoeffs, 0.5)
+            .setVelocityPidParams(velPidCoeffs);
+
+        public BioBuzzRobotV2Info()
+        {
+            this.setBaseParams(baseParams)
+                .setRobotInfo(ROBOT_WIDTH, ROBOT_LENGTH, 384.0*TrcUtil.INCHES_PER_MM, 312.0*TrcUtil.INCHES_PER_MM)
+                .setDriveMotorInfo(
+                    FtcMotorActuator.MotorType.DcMotor,
+                    new String[] {"flDriveMotor", "frDriveMotor", "blDriveMotor", "brDriveMotor"},
+                    new boolean[] {true, false, true, false})
+                .setPinpointOdometry(
+                    "pinpointOdo", -24.0*2, -24.0 * 6.5, GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD,
+                    true, true, -180.0, 180.0)
+                .setPidStallDetectionEnabled(true)
+                .setPidDriveParams(false)
+                .setPurePursuitDriveParams(6.0, true, false)
+                .setVisionInfo(Vision.aprilTagWebcamInfo, null, Vision.limelightInfo)
+                .setIndicators(
+                    new IndicatorInfo(IndicatorType.GoBildaPrism, LEDIndicator.STATUS_LED_NAME),
+                    new IndicatorInfo(IndicatorType.GoBildaIndicatorLight, LEDIndicator.INTAKE_LED_NAME),
+                    new IndicatorInfo(IndicatorType.GoBildaIndicatorLight, LEDIndicator.SHOOTER_LED_NAME));
+        }   //BioBuzzRobotV2Info
+    }   //class BioBuzzRobotV2Info
+
+    /**
+     * This class contains the 2027 BioBuzz Drive Base Parameters.
+     */
+    public static class BioBuzzRobotInfo extends FtcRobotBase.RobotInfo
+    {
+        public static final double ROBOT_LENGTH = 18.0;
+        public static final double ROBOT_WIDTH = 17.5;
+
+        private static final TrcPidController.PidCoefficients xDrivePidCoeffs =
+            new TrcPidController.PidCoefficients(0.06, 0.0, 0.0001, 0.0, 0.0);
+        private static final TrcPidController.PidCoefficients yDrivePidCoeffs =
+            new TrcPidController.PidCoefficients(0.025, 0.02, 0.003, 0.0, 5.0);
+        private static final TrcPidController.PidCoefficients turnPidCoeffs =
+            new TrcPidController.PidCoefficients(0.04, 0.0, 0.002, 0.0, 0.0);
         private static final TrcPidController.PidCoefficients velPidCoeffs =
             new TrcPidController.PidCoefficients(0.0, 0.0, 0.0, 0.0, 0.0);
 
@@ -204,6 +251,11 @@ public class DriveBase extends TrcSubsystem<DriveBase.Action>
         dashboard = FtcDashboard.getInstance();
         switch (RobotParams.Preferences.robotType)
         {
+            case BioBuzzRobotV2:
+                robotInfo = new BioBuzzRobotV2Info();
+                robotBase = RobotParams.Preferences.useDriveBase? new FtcMecanumBase(robotInfo): null;
+                break;
+
             case BioBuzzRobot:
                 robotInfo = new BioBuzzRobotInfo();
                 robotBase = RobotParams.Preferences.useDriveBase? new FtcMecanumBase(robotInfo): null;
