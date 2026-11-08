@@ -1,5 +1,5 @@
 FtcAuto.startMode_INFO [0.002844625] ***** Starting autonomous: 20261101@151749 *****
-FtcAuto.startMode_MSG [0.00480025] <Info name="MatchInfo" date="Sun Nov 01 15:17:09 PST 2026" type="PRACTICE" number=1 />
+FtcAuto.startMode_MSG [0.00480025] <Info name="MatchInfo" date="Sun Nov 01 15:17:09 PST 2026" type="QUALIFICATION" number=13 />
 FtcAuto.startMode_MSG [0.007356709] <Info name="AutoChoices" startPos="Right" strategy="TuringAuto" startDelay=0.0 sec xDistance=4.0 ft yDistance=4.0 ft turnDegrees=90.0 deg drivePower=0.5 turnPower=0.5 timedDrivePower=0.5 timedDriveTime=5.0 sec ppPathFile="/sdcard/FIRST/ftc3543/PurePursuitPath1.csv" lookBack=true useTipVision=true partnerCanScore=true driveLane="Side" scorePosition="Close" parkPosition="Right"  />
 FieldZoneTrigger.setTargetHive_INFO [0.027656127] Set Target Hive to RED_AUDIENCE.
 FieldZoneTrigger.setTargetHive_INFO [0.030635211] xTriggerInfo=(value=62.016,zone=2->4), yTriggerInfo=(value=0.000,zone=2->2), inShootingZone=true
