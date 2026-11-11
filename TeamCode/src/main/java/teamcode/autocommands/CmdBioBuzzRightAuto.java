@@ -22,6 +22,8 @@
 
 package teamcode.autocommands;
 
+import java.util.Arrays;
+
 import teamcode.Dashboard;
 import teamcode.FtcAuto;
 import teamcode.FtcAuto.AutoChoices;
@@ -50,7 +52,6 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
         CHECK_IF_PRELOAD_TIPPED,
         SHOOT_MISSED_PRELOAD,
         DRIVE_TO_LEFT_SIDE,
-        DRIVE_TO_GARDEN_SCORE_POS,
         SCORE_GARDEN_POLLEN,
         PICKUP_LEFT_SIDE_FLOWER,
         DRIVE_TO_FLOWER_SCORE_POS,
@@ -242,28 +243,34 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
                     break;
 
                 case DRIVE_TO_LEFT_SIDE:
-                    nextState = !shooterIsEmpty? State.DRIVE_TO_GARDEN_SCORE_POS:
-                                autoChoices.partnerCanScore? State.PICKUP_MIDDLE_FLOWER: State.PICKUP_LEFT_SIDE_FLOWER;
-                    TrcPose2D[] driveToLeftSidePath =
+                    TrcPose2D[] lanePath =
                         autoChoices.driveLane == FtcAuto.DriveLane.Side?
                             RobotParams.Game.BLUE_SIDE_DRIVE_TO_LEFT_SIDE_PATH:
                             RobotParams.Game.BLUE_HIVE_DRIVE_TO_LEFT_SIDE_PATH;
-                    robot.robotBase.purePursuitDrive.start(
-                        event, 0.0, false, null,
-                        robot.adjustPathByAlliance(
-                            Dashboard.DashboardParams.alliance, false, false, driveToLeftSidePath));
-                    sm.waitForEvents(nextState, event);
-                    break;
-
-                case DRIVE_TO_GARDEN_SCORE_POS:
-                    TrcPose2D gardenScorePos =
-                        autoChoices.scorePos == FtcAuto.ScorePos.Close ? RobotParams.Game.BLUE_LEFT_CLOSE_SCORE_POS :
-                        // autoChoices.scorePos == FtcAuto.ScorePos.Middle ? RobotParams.Game.BLUE_LEFT_MIDDLE_SCORE_POS :
-                            RobotParams.Game.BLUE_LEFT_FAR_SCORE_POS;
-                    robot.robotBase.purePursuitDrive.start(
-                        event, 0.0, false, null,
-                        robot.adjustPoseByAlliance(Dashboard.DashboardParams.alliance, gardenScorePos));
-                    sm.waitForEvents(State.SCORE_GARDEN_POLLEN, event);
+                    if (!shooterIsEmpty)
+                    {
+                        // Still holding pollen: lane and score position are one continuous path.
+                        TrcPose2D scorePos =
+                            autoChoices.scorePos == FtcAuto.ScorePos.Close?
+                                RobotParams.Game.BLUE_LEFT_CLOSE_SCORE_POS: RobotParams.Game.BLUE_LEFT_FAR_SCORE_POS;
+                        TrcPose2D[] path = Arrays.copyOf(lanePath, lanePath.length + 1);
+                        path[lanePath.length] = scorePos;
+                        robot.robotBase.purePursuitDrive.start(
+                            event, 0.0, false, null,
+                            robot.adjustPathByAlliance(Dashboard.DashboardParams.alliance, false, false, path));
+                        sm.waitForEvents(State.SCORE_GARDEN_POLLEN, event);
+                    }
+                    else
+                    {
+                        // Shooter is empty: just drive the lane, then go pick up a flower.
+                        robot.robotBase.purePursuitDrive.start(
+                            event, 0.0, false, null,
+                            robot.adjustPathByAlliance(Dashboard.DashboardParams.alliance, false, false, lanePath));
+                        sm.waitForEvents(
+                            autoChoices.partnerCanScore? State.PICKUP_MIDDLE_FLOWER:
+                                                         State.PICKUP_LEFT_SIDE_FLOWER,
+                            event);
+                    }
                     break;
 
                 case SCORE_GARDEN_POLLEN:
@@ -379,13 +386,21 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
                     break;
 
                 case DRIVE_TO_PARK_SIDE:
-                    TrcPose2D[] parkSidePath =
-                        autoChoices.driveLane == FtcAuto.DriveLane.Side ?
-                            RobotParams.Game.BLUE_SIDE_DRIVE_TO_LEFT_SIDE_PATH : RobotParams.Game.BLUE_HIVE_DRIVE_TO_LEFT_SIDE_PATH;
+                    TrcPose2D[] parkLanePath =
+                        autoChoices.driveLane == FtcAuto.DriveLane.Side?
+                            RobotParams.Game.BLUE_SIDE_DRIVE_TO_LEFT_SIDE_PATH:
+                            RobotParams.Game.BLUE_HIVE_DRIVE_TO_LEFT_SIDE_PATH;
+                    TrcPose2D parkSidePose =
+                        autoChoices.parkPos == FtcAuto.ParkPos.Left?
+                            RobotParams.Game.BLUE_LEFT_PARK_POS: RobotParams.Game.BLUE_RIGHT_PARK_POS;
+                    // Lane and destination are one continuous path so we don't stop at the end of the lane.
+                    TrcPose2D[] parkPath = Arrays.copyOf(parkLanePath, parkLanePath.length + 1);
+                    parkPath[parkLanePath.length] = parkSidePose;
                     robot.robotBase.purePursuitDrive.start(
                         event, 0.0, false, null,
-                        robot.adjustPathByAlliance(Dashboard.DashboardParams.alliance, false, false, parkSidePath));
-                    sm.waitForEvents(State.GO_TO_PARK, event);
+                        robot.adjustPathByAlliance(
+                            Dashboard.DashboardParams.alliance, false, false, parkPath));
+                    sm.waitForEvents(State.DONE, event);
                     break;
 
                 case GO_TO_PARK:

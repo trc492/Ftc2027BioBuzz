@@ -22,6 +22,8 @@
 
 package teamcode.autocommands;
 
+import java.util.Arrays;
+
 import teamcode.Dashboard;
 import teamcode.FtcAuto;
 import teamcode.FtcAuto.AutoChoices;
@@ -262,14 +264,21 @@ public class CmdBioBuzzLeftAuto implements TrcRobot.RobotCommand
                     break;
 
                 case DRIVE_TO_PARK_SIDE:
-                    TrcPose2D[] parkSidePath =
-                        autoChoices.driveLane == FtcAuto.DriveLane.Side ?
-                            RobotParams.Game.BLUE_SIDE_DRIVE_TO_LEFT_SIDE_PATH : RobotParams.Game.BLUE_HIVE_DRIVE_TO_LEFT_SIDE_PATH;
+                    TrcPose2D[] parkLanePath =
+                        autoChoices.driveLane == FtcAuto.DriveLane.Side?
+                            RobotParams.Game.BLUE_SIDE_DRIVE_TO_LEFT_SIDE_PATH:
+                            RobotParams.Game.BLUE_HIVE_DRIVE_TO_LEFT_SIDE_PATH;
+                    TrcPose2D parkSidePose =
+                        autoChoices.parkPos == FtcAuto.ParkPos.Left?
+                            RobotParams.Game.BLUE_LEFT_PARK_POS: RobotParams.Game.BLUE_RIGHT_PARK_POS;
+                    // Lane and destination are one continuous path so we don't stop at the end of the lane.
+                    TrcPose2D[] parkPath = Arrays.copyOf(parkLanePath, parkLanePath.length + 1);
+                    parkPath[parkLanePath.length] = parkSidePose;
                     robot.robotBase.purePursuitDrive.start(
                         event, 0.0, false, null,
                         robot.adjustPathByAlliance(
-                            Dashboard.DashboardParams.alliance, false, false, parkSidePath));
-                    sm.waitForEvents(State.GO_TO_PARK, event);
+                            Dashboard.DashboardParams.alliance, false, false, parkPath));
+                    sm.waitForEvents(State.DONE, event);
                     break;
 
                 case GO_TO_PARK:
