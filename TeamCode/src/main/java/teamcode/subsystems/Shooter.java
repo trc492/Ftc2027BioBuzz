@@ -55,8 +55,7 @@ import trclib.timer.TrcTimer;
 public class Shooter extends TrcSubsystem<Shooter.Action>
 {
     public static final String SUBSYSTEM_NAME = "Shooter";
-    private static final boolean NEED_ZERO_CAL = false;  //TODO: Do we need ZeroCal?
-    private static final boolean SHOOTER_V2 = RobotParams.Preferences.robotType == DriveBase.RobotType.BioBuzzRobotV2;
+    private static final boolean NEED_ZERO_CAL = false;
 
     private static final boolean HAS_PAN = true;
     private static final boolean HAS_TILT = true;
@@ -65,7 +64,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     public static final class ShootMotorParams
     {
         // Shooter motor1 and motor2 are mechanically tied together and therefore one is a follower of the other.
-        private static final boolean HAS_TWO_MOTORS             = !SHOOTER_V2;
+        private static final boolean HAS_TWO_MOTORS             = false;
         public static final MotorType MOTOR_TYPE                = MotorType.DcMotor;
         public static final boolean MOTOR_VOLTCOMP_ENABLED      = false;
         public static final boolean MOTOR_BRAKE_ENABLED         = false;
@@ -87,14 +86,14 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                 .setPidControlParams(PID_TOLERANCE, USE_SOFTWARE_PID);
 
         // output->motor: 30T->20T
-        public static final double GEAR_RATIO                   = SHOOTER_V2? 1.0: 30.0/20.0;
+        public static final double GEAR_RATIO                   = 1.0;  // 30.0/20.0;
         public static final double ENCODER_CPR                  = RobotParams.MotorSpec.GOBILDA_5000_ENC_PPR;
         public static final double REV_PER_COUNT                = 1.0/(ENCODER_CPR * GEAR_RATIO);
         public static final double OFF_DELAY                    = 0.5;      // in sec
 
         // These are for tuning shooter motor with gamepad.
         public static final double MIN_VEL                      = 10.0;     // in RPM
-        public static final double MAX_VEL                      = SHOOTER_V2? 4500.0: 3000.0;   // in RPM
+        public static final double MAX_VEL                      = 4500.0;   //3000.0;   // in RPM
         public static final double MIN_VEL_INC                  = 1.0;      // in RPM
         public static final double MAX_VEL_INC                  = 1000.0;   // in RPM
         public static final double DEF_VEL                      = 2200.0;   // in RPM
@@ -131,7 +130,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
 
         public static final double DEG_PER_COUNT                = 360.0;
         public static final double POS_OFFSET                   = -90.0;
-        public static final double ENC_ZERO_OFFSET              = 0.775455; //0.229545;
+        public static final double ENC_ZERO_OFFSET              = 0.579394; //0.229545;
         public static final double MIN_POS                      = -80.0;
         public static final double MAX_POS                      = 270.0;
         public static final double FRONT_POS                    = 0.0;
@@ -161,7 +160,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final boolean MOTOR_VOLTCOMP_ENABLED      = false;    // CRServo power is regulated
         public static final boolean MOTOR_BRAKE_ENABLED         = false;    // not applicable for CRServo
         public static final String MOTOR_NAME                   = SUBSYSTEM_NAME + ".TiltMotor";
-        public static final boolean MOTOR_INVERTED              = true;
+        public static final boolean MOTOR_INVERTED              = false;
         public static final String ENCODER_NAME                 = SUBSYSTEM_NAME + ".TiltEncoder";
         public static final boolean ENCODER_INVERTED            = MOTOR_INVERTED;
         public static final boolean ENCODER_WRAPPED             = true;
@@ -179,10 +178,10 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                 .setPidControlParams(PID_TOLERANCE, USE_SOFTWARE_PID);
 
         // output->motor: 245T->20T
-        public static final double GEAR_RATIO                   = SHOOTER_V2? (182.0/12.0) * (30.0/24.0): 245.0/20.0;
+        public static final double GEAR_RATIO                   = (182.0/13.0) * (24.0/30.0);   //245.0/20.0;
         public static final double ENCODER_CPR                  = 1.0;  //Axon servo analog encoder (0.0 to 1.0 range)
         public static final double DEG_PER_COUNT                = 360.0 / (ENCODER_CPR * GEAR_RATIO);
-        public static final double ENC_ZERO_OFFSET              = 0.526667;
+        public static final double ENC_ZERO_OFFSET              = 0.234545;
         public static final double POS_OFFSET                   = 0.0;
         public static final double MIN_POS                      = 0.0;
         public static final double MAX_POS                      = 17.0;
@@ -247,26 +246,18 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         DecShootVelIncrement
     }   //enum Action
 
-    private static final TrcLookupTable.Region[] regions =
-    {
-        new TrcLookupTable.Region(5.0, new double[][] {null, null, null}),
-        new TrcLookupTable.Region(10.0, new double[][] {null, null, null}),
-        new TrcLookupTable.Region(11.0, new double[][] {null, null, null}),
-        new TrcLookupTable.Region(13.0, new double[][] {null, null, null}),
-        new TrcLookupTable.Region(14.0, new double[][] {null, null, null}),
-        new TrcLookupTable.Region(15.0, new double[][] {null, null, null}),
-        new TrcLookupTable.Region(17.0, new double[][] {null, null, null})
-    };
+    private static final TrcLookupTable.Region region =
+        new TrcLookupTable.Region(0.0, new double[][] {null, null, null});
 
     public static final TrcLookupTable shootParamsTable = new TrcLookupTable()
-        //        name,                 distance,   region,             ShooterVel(RPM), TiltAngle, ToF
-        .addEntry(null,                 19.5,       regions[0],         1900.0, 5.0, 1.0)
-        .addEntry(null,                 29.0,       regions[1],         2100.0, 10.0, 1.0)
-        .addEntry(null,                 39.5,       regions[2],         2200.0, 11.0, 1.0)
-        .addEntry(null,                 49.0,       regions[3],         2200.0, 13.0, 1.0)
-        .addEntry(null,                 55.0,       regions[4],         2300.0, 14.0, 1.0)
-        .addEntry(null,                 60.5,       regions[5],         2375.0, 16.0, 1.0)
-        .addEntry(null,                 69.0,       regions[6],         2575.0, 17.0, 1.0);
+        //        name,                 distance,   region,         ShooterVel(RPM), TiltAngle, ToF
+        .addEntry(null,                 19.5,       region,         1900.0, 5.0, 1.0)
+        .addEntry(null,                 29.0,       region,         2100.0, 10.0, 1.0)
+        .addEntry(null,                 39.5,       region,         2200.0, 11.0, 1.0)
+        .addEntry(null,                 49.0,       region,         2200.0, 13.0, 1.0)
+        .addEntry(null,                 55.0,       region,         2300.0, 14.0, 1.0)
+        .addEntry(null,                 60.5,       region,         2375.0, 16.0, 1.0)
+        .addEntry(null,                 69.0,       region,         2575.0, 17.0, 1.0);
 
     private final Robot robot;
     private final FtcDashboard dashboard;
@@ -343,6 +334,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             ShootMotorParams.MIN_VEL, ShootMotorParams.MAX_VEL,
             ShootMotorParams.MIN_VEL_INC, ShootMotorParams.MAX_VEL_INC,
             ShootMotorParams.DEF_VEL, ShootMotorParams.DEF_VEL_INC);
+
         // Configure shoot motor1. No need to configure shoot motor2 because it is a follower.
         TrcMotor motor = shooter.getShootMotor1();
         motor.setPositionSensorScaleAndOffset(ShootMotorParams.REV_PER_COUNT, 0.0);
@@ -431,16 +423,17 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
 
     /**
      * This method is called by TargetTracking task periodically to get AimInfo for tracking the target.
+     * We are doing target tracking by odometry.
      *
      * @return AimInfo containing information to aim at the target.
      */
     public TrcShooter.AimInfo getAimInfo()
     {
         TrcShooter.AimInfo aimInfo = null;
+        TrcPose2D targetPose = getShooterToTargetPose();
 
-        if (robot.fieldZoneTrigger != null && robot.fieldZoneTrigger.targetFieldPose != null)
+        if (targetPose != null)
         {
-            TrcPose2D targetPose = getShooterToTargetPose();
             TrcLookupTable.Entry shootParams =
                 shootParamsTable.get(
                     Math.hypot(targetPose.x, targetPose.y), Dashboard.SubsystemShooter.interpolation);
@@ -513,7 +506,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     }   //getVisionAimError
 
     /**
-     * This method returns the relative target pose from the shooter.
+     * This method returns the relative target pose from the shooter by odometry.
      *
      * @return relative target pose from the shooter.
      */
@@ -521,6 +514,8 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     {
         TrcPose2D targetPose = null;
 
+        // We only track target when the robot is in Shooting zone. Shooting zone is tracked only if fieldZoneTrigger
+        // is enabled. If fieldZoneTrigger is not enabled, we are not tracking target and will return null.
         if (robot.fieldZoneTrigger != null && robot.fieldZoneTrigger.targetFieldPose != null)
         {
             TrcPose2D robotFieldPose = robot.robotBase.driveBase.getFieldPosition();
@@ -753,11 +748,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     {
         // Shooter does not need zero calibration.
         // Tilter has absolute encoder and therefore no need for zero calibration.
-        // Zero calibrate turret (pan).
-        if (shooter.panMotor != null)
-        {
-            shooter.panMotor.zeroCalibrate(owner, PanMotorParams.ZERO_CAL_POWER, completionEvent, 0.0);
-        }
+        // Pan has absolute encoder and therefore no need for zero calibration.
     }   //zeroCalibrate
 
     /**
@@ -997,9 +988,8 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
 
             motor = shooter.getShootMotor1();
             dashboard.displayPrintf(
-                lineNum++, "%sMotor1: power=%.3f, current=%.3f/%.3f, vel=%.3f, target=%.3f",
+                lineNum++, "%sMotor1: power=%.3f, current=%.3f, vel=%.3f, target=%.3f",
                 SUBSYSTEM_NAME, motor.getPower(), motor.getCurrent(),
-                SHOOTER_V2? 0.0: motor.getFollower(0).getCurrent(),
                 shooter.getShootMotor1RPM(), shooter.getShootMotor1TargetRPM());
 
             motor = shooter.getPanMotor();
