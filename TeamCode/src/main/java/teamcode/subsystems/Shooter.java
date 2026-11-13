@@ -63,8 +63,6 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
 
     public static final class ShootMotorParams
     {
-        // Shooter motor1 and motor2 are mechanically tied together and therefore one is a follower of the other.
-        private static final boolean HAS_TWO_MOTORS             = false;
         public static final MotorType MOTOR_TYPE                = MotorType.DcMotor;
         public static final boolean MOTOR_VOLTCOMP_ENABLED      = false;
         public static final boolean MOTOR_BRAKE_ENABLED         = false;
@@ -291,14 +289,6 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             .setShootMotor1(
                 ShootMotorParams.MOTOR1_NAME, ShootMotorParams.MOTOR_TYPE, ShootMotorParams.MOTOR1_INVERTED,
                 ShootMotorParams.MOTOR_VOLTCOMP_ENABLED, ShootMotorParams.MOTOR_BRAKE_ENABLED);
-
-        if (ShootMotorParams.HAS_TWO_MOTORS)
-        {
-            // Motor2 is a follower.
-            shooterParams.setShootMotor2(
-                ShootMotorParams.MOTOR2_NAME, ShootMotorParams.MOTOR_TYPE, ShootMotorParams.MOTOR2_INVERTED,
-                ShootMotorParams.MOTOR_VOLTCOMP_ENABLED, ShootMotorParams.MOTOR_BRAKE_ENABLED, true);
-        }
 
         if (HAS_PAN)
         {
