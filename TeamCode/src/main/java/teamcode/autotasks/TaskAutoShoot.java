@@ -160,7 +160,7 @@ public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
     protected void stopSubsystems(String owner)
     {
         tracer.traceInfo(moduleName, "Stopping subsystems.");
-        robot.shooter.cancelShooterWait();
+        robot.shooter.cancelShooterMonitor();
         robot.shooterSubsystem.cancelShootAction();
         if (!targetTrackingWasEnabled)
         {
