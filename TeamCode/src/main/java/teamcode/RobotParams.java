@@ -62,22 +62,25 @@ public class RobotParams
         public static boolean useRumble                         = false;
         // Vision
         public static boolean useVision                         = true;
-        public static boolean showVisionStatus                  = true;
-        public static boolean visionLocalizationEnabled         = true;
+        public static boolean debugVision                       = true;
+        public static boolean showVisionStatus                  = !inCompetition && debugVision;
+        public static boolean visionLocalizationEnabled         = !inCompetition && debugVision;
         public static boolean useLimelightVision                = false;
-        public static boolean useCameraStreamProcessor          = true;
+        public static boolean useCameraStreamProcessor          = !inCompetition && debugVision;
         public static boolean useWebCam                         = true;
         public static boolean useWebcamAprilTagVision           = true;
         public static boolean useWebcamColorBlobVision          = false;
         public static boolean useSolvePnp                       = false;
-        public static boolean showVisionView                    = true;     // For both HDMI and Dashboard
-        public static boolean showVisionStat                    = true;     // For HDMI
-        public static boolean streamWebcamToDashboard           = true;
+        public static boolean showVisionView                    = !inCompetition && debugVision;    // For both HDMI
+        // and Dashboard
+        public static boolean showVisionStat                    = !inCompetition && debugVision;    // For HDMI
+        public static boolean streamWebcamToDashboard           = !inCompetition && debugVision;
         // Subsystem Switches
         public static boolean useSubsystems                     = true;
         // Drive Base Subsystem
         public static boolean useDriveBase                      = true;
-        public static boolean showDriveBaseStatus               = true;
+        public static boolean debugDriveBase                    = false;
+        public static boolean showDriveBaseStatus               = !inCompetition && debugDriveBase;
         public static boolean showPidDrive                      = false;
         public static boolean showDriveBaseGraph                = false;
         public static boolean tuneDriveBase                     = false;

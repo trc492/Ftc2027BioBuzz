@@ -71,10 +71,10 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final String MOTOR2_NAME                  = SUBSYSTEM_NAME + ".ShootMotor2";
         public static final boolean MOTOR2_INVERTED             = MOTOR1_INVERTED;  // Same direction as motor1
 
-        public static final double PID_KP                       = 0.1;
+        public static final double PID_KP                       = 0.2;
         public static final double PID_KI                       = 0.0;
         public static final double PID_KD                       = 0.0;
-        public static final double PID_KF                       = 0.0185;
+        public static final double PID_KF                       = 0.02;
         public static final double PID_IZONE                    = 0.0;
         public static final double PID_TOLERANCE                = 1.0;      // in RPS (60 RPM)
         public static final boolean USE_SOFTWARE_PID            = true;
@@ -114,11 +114,11 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final boolean ENCODER_INVERTED            = MOTOR1_INVERTED;
         public static final boolean ENCODER_WRAPPED             = true;
 
-        public static final double PID_KP                       = 0.007;
-        public static final double PID_KI                       = 0.0;
-        public static final double PID_KD                       = 0.0;
+        public static final double PID_KP                       = 0.016;
+        public static final double PID_KI                       = 0.05;
+        public static final double PID_KD                       = 0.0003;
         public static final double PID_KF                       = 0.0;
-        public static final double PID_IZONE                    = 0.0;
+        public static final double PID_IZONE                    = 5.0;
         public static final double PID_TOLERANCE                = 1.0;
         public static final boolean USE_SOFTWARE_PID            = true;
         public static final TrcMotor.PidParams motorPidParams   =
@@ -128,7 +128,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
 
         public static final double DEG_PER_COUNT                = 360.0;
         public static final double POS_OFFSET                   = -90.0;
-        public static final double ENC_ZERO_OFFSET              = 0.579394; //0.229545;
+        public static final double ENC_ZERO_OFFSET              = 0.566667;
         public static final double MIN_POS                      = -80.0;
         public static final double MAX_POS                      = 270.0;
         public static final double FRONT_POS                    = 0.0;
@@ -163,11 +163,11 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final boolean ENCODER_INVERTED            = MOTOR_INVERTED;
         public static final boolean ENCODER_WRAPPED             = true;
 
-        public static final double PID_KP                       = 0.06;
-        public static final double PID_KI                       = 0.0;
-        public static final double PID_KD                       = 0.0;
+        public static final double PID_KP                       = 0.15;
+        public static final double PID_KI                       = 0.3;
+        public static final double PID_KD                       = 0.003;
         public static final double PID_KF                       = 0.0;
-        public static final double PID_IZONE                    = 0.0;
+        public static final double PID_IZONE                    = 0.2;
         public static final double PID_TOLERANCE                = 0.5;
         public static final boolean USE_SOFTWARE_PID            = true;
         public static final TrcMotor.PidParams motorPidParams   =
@@ -179,10 +179,10 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final double GEAR_RATIO                   = (182.0/13.0) * (24.0/30.0);   //245.0/20.0;
         public static final double ENCODER_CPR                  = 1.0;  //Axon servo analog encoder (0.0 to 1.0 range)
         public static final double DEG_PER_COUNT                = 360.0 / (ENCODER_CPR * GEAR_RATIO);
-        public static final double ENC_ZERO_OFFSET              = 0.234545;
+        public static final double ENC_ZERO_OFFSET              = 0.033939;
         public static final double POS_OFFSET                   = 0.0;
         public static final double MIN_POS                      = 0.0;
-        public static final double MAX_POS                      = 17.0;
+        public static final double MAX_POS                      = 10.0;
         public static final double POS_PRESET_TOLERANCE         = 0.5;
         public static final double[] posPresets                 = {MIN_POS, 2.0, 4.0, 6.0, 8.0, MAX_POS};
 
