@@ -127,7 +127,8 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                 .setPidControlParams(PID_TOLERANCE, USE_SOFTWARE_PID);
 
         public static final double DEG_PER_COUNT                = 360.0;
-        public static final double POS_OFFSET                   = -90.0;
+        public static final double HARD_STOP_OFFSET             = 4.659422672;
+        public static final double POS_OFFSET                   = -90.0 + HARD_STOP_OFFSET;
         public static final double ENC_ZERO_OFFSET              = 0.566667;
         public static final double MIN_POS                      = -80.0;
         public static final double MAX_POS                      = 270.0;
