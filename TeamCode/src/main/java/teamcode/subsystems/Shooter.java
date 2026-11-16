@@ -114,9 +114,9 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final boolean ENCODER_INVERTED            = MOTOR1_INVERTED;
         public static final boolean ENCODER_WRAPPED             = true;
 
-        public static final double PID_KP                       = 0.016;
-        public static final double PID_KI                       = 0.05;
-        public static final double PID_KD                       = 0.0003;
+        public static final double PID_KP                       = 0.011;
+        public static final double PID_KI                       = 0.044;
+        public static final double PID_KD                       = 0.000275;
         public static final double PID_KF                       = 0.0;
         public static final double PID_IZONE                    = 5.0;
         public static final double PID_TOLERANCE                = 1.0;
@@ -129,9 +129,9 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final double DEG_PER_COUNT                = 360.0;
         public static final double HARD_STOP_OFFSET             = 4.659422672;
         public static final double POS_OFFSET                   = -90.0 + HARD_STOP_OFFSET;
-        public static final double ENC_ZERO_OFFSET              = 0.566667;
-        public static final double MIN_POS                      = -80.0;
-        public static final double MAX_POS                      = 270.0;
+        public static final double ENC_ZERO_OFFSET              = 0.762727;
+        public static final double MIN_POS                      = -85.0;
+        public static final double MAX_POS                      = 265.0;
         public static final double FRONT_POS                    = 0.0;
         public static final double POS_PRESET_TOLERANCE         = 10.0;
         public static final double[] posPresets                 =
