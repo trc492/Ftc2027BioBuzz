@@ -129,7 +129,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final double DEG_PER_COUNT                = 360.0;
         public static final double HARD_STOP_OFFSET             = 4.659422672;
         public static final double POS_OFFSET                   = -90.0 + HARD_STOP_OFFSET;
-        public static final double ENC_ZERO_OFFSET              = 0.762727;
+        public static final double ENC_ZERO_OFFSET              = 0.705758;
         public static final double MIN_POS                      = -85.0;
         public static final double MAX_POS                      = 265.0;
         public static final double FRONT_POS                    = 0.0;
@@ -180,7 +180,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final double GEAR_RATIO                   = (182.0/13.0) * (24.0/30.0);   //245.0/20.0;
         public static final double ENCODER_CPR                  = 1.0;  //Axon servo analog encoder (0.0 to 1.0 range)
         public static final double DEG_PER_COUNT                = 360.0 / (ENCODER_CPR * GEAR_RATIO);
-        public static final double ENC_ZERO_OFFSET              = 0.033939;
+        public static final double ENC_ZERO_OFFSET              = 0.836061;
         public static final double POS_OFFSET                   = 0.0;
         public static final double MIN_POS                      = 0.0;
         public static final double MAX_POS                      = 10.0;
@@ -376,6 +376,26 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     {
         return shooter;
     }   //getShooter
+
+    /**
+     * This method resets the pan and tilt absolute encoders' wrap value converters. After a robot power cycle, the
+     * converters may have latched a stale reading at construction time, causing a bogus revolution count. Call this
+     * once the hub has been reading valid data (e.g. at start of a mode) and before any pan/tilt motion.
+     */
+    public void resetAbsoluteEncoders()
+    {
+        TrcMotor motor = shooter.getPanMotor();
+        if (motor != null && motor.getEncoder() != null)
+        {
+            motor.resetPosition(0.0);
+        }
+
+        motor = shooter.getTiltMotor();
+        if (motor != null && motor.getEncoder() != null)
+        {
+            motor.resetPosition(0.0);
+        }
+    }   //resetAbsoluteEncoders
 
     //
     // Target Tracking.
