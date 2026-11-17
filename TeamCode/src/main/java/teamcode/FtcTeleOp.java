@@ -345,22 +345,30 @@ public class FtcTeleOp extends FtcOpMode
                 break;
 
             case DpadLeft:
-                // This is for testing/tuning Shooter subsystem, replace this code for competition control.
-                if (robot.shooterSubsystem != null)
+                if (pressed)
                 {
-                    if (pressed)
+                    if (!driverAltFunc)
                     {
+                        robot.relocalizeToPose(RobotParams.Game.CORNER_POSE_BLUE_LEFT);
+                    }
+                    else if (robot.shooterSubsystem != null)
+                    {
+                        // This is for testing/tuning Shooter subsystem.
                         robot.shooterSubsystem.subsystemAction(Shooter.Action.DecShootVelIncrement, null);
                     }
                 }
                 break;
 
             case DpadRight:
-                // This is for testing/tuning Shooter subsystem, replace this code for competition control.
-                if (robot.shooterSubsystem != null)
+                if (pressed)
                 {
-                    if (pressed)
+                    if (!driverAltFunc)
                     {
+                        robot.relocalizeToPose(RobotParams.Game.CORNER_POSE_BLUE_RIGHT);
+                    }
+                    else if (robot.shooterSubsystem != null)
+                    {
+                        // This is for testing/tuning Shooter subsystem.
                         robot.shooterSubsystem.subsystemAction(Shooter.Action.IncShootVelIncrement, null);
                     }
                 }

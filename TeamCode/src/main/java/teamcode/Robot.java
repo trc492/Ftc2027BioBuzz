@@ -423,6 +423,23 @@ public class Robot
     }   //setRobotStartPosition
 
     /**
+     * This method relocalizes the robot by resetting its field pose to a known field position (e.g. an alliance-wall
+     * corner). The robot must already be physically at that position.
+     *
+     * @param bluePose specifies the known robot pose in the blue alliance, adjusted for the current alliance.
+     */
+    public void relocalizeToPose(TrcPose2D bluePose)
+    {
+        if (robotBase != null)
+        {
+            TrcPose2D pose = adjustPoseByAlliance(Dashboard.DashboardParams.alliance, bluePose);
+            robotBase.driveBase.setFieldPosition(pose);
+            globalTracer.traceInfo(
+                moduleName, "Relocalize: alliance=" + Dashboard.DashboardParams.alliance + ", pose=" + pose);
+        }
+    }   //relocalizeToPose
+
+    /**
      * This method adjusts the given pose in the blue alliance to be the specified alliance.
      *
      * @param alliance specifies the alliance to be converted to.

@@ -360,6 +360,17 @@ public class RobotParams
         public static final TrcPose2D STARTPOSE_BLUE_RIGHT      =
             new TrcPose2D(STARTPOS_BLUE_RIGHT_X, STARTPOS_BLUE_Y, 0.0);     // (-61.62, 11.77, 0.0)
         //
+        // Corner relocalization poses: robot pushed square into an alliance-wall corner, back against the
+        // alliance wall, facing the field (heading 180). Left/right are from the Blue driver's perspective.
+        //
+        public static final double CORNER_RELOCALIZE_HEADING    = 180.0;
+        public static final TrcPose2D CORNER_POSE_BLUE_LEFT     =                         // (61.87, 61.62, 180.0)
+            new TrcPose2D(Field.halfFieldInches - Robot.robotWidth/2.0,
+                          Field.halfFieldInches - Robot.robotLength/2.0, CORNER_RELOCALIZE_HEADING);
+        public static final TrcPose2D CORNER_POSE_BLUE_RIGHT    =                         // (-61.87, 61.62, 180.0)
+            new TrcPose2D(-Field.halfFieldInches + Robot.robotWidth/2.0,
+                          Field.halfFieldInches - Robot.robotLength/2.0, CORNER_RELOCALIZE_HEADING);
+        //
         // Game element locations.
         //
         public static final TrcPose2D BLUE_LEFT_FLOWER_APPROACH =
