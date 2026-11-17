@@ -27,6 +27,9 @@ import androidx.annotation.NonNull;
 import ftclib.driverio.FtcDashboard;
 import ftclib.motor.FtcMotorActuator;
 import ftclib.motor.FtcMotorActuator.MotorType;
+import ftclib.robotcore.FtcOpMode;
+import ftclib.sensor.FtcAnalogEncoder;
+import ftclib.sensor.FtcMotorEncoder;
 import ftclib.subsystem.FtcShooter;
 import ftclib.vision.FtcVisionAprilTag;
 import teamcode.Dashboard;
@@ -37,6 +40,7 @@ import trclib.dataprocessor.TrcLookupTable;
 import trclib.motor.TrcMotor;
 import trclib.pathdrive.TrcPose2D;
 import trclib.robotcore.TrcEvent;
+import trclib.sensor.TrcEncoder;
 import trclib.sensor.TrcTrigger;
 import trclib.sensor.TrcTriggerThresholdRange;
 import trclib.subsystem.TrcShooter;
@@ -56,7 +60,9 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
 {
     public static final String SUBSYSTEM_NAME = "Shooter";
     private static final boolean NEED_ZERO_CAL = false;
-
+    // An unpowered Axon servo encoder reads 0 V.
+    private static final double ABS_ENC_MIN_VALID_READING = 0.002;
+    private static final double ABS_ENC_WAIT_TIMEOUT = 0.5;     // in seconds
     private static final boolean HAS_PAN = true;
     private static final boolean HAS_TILT = true;
     private static final boolean HAS_TRANSFER = true;
@@ -103,13 +109,14 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
 
     public static final class PanMotorParams
     {
+        public static final boolean USE_MELONBOTIC_ENC          = true;
         public static final MotorType MOTOR_TYPE                = MotorType.CRServo;
         public static final boolean MOTOR_VOLTCOMP_ENABLED      = false;    // CRServo power is regulated
         public static final boolean MOTOR_BRAKE_ENABLED         = false;    // not applicable for CRServo
         public static final String MOTOR1_NAME                  = SUBSYSTEM_NAME + ".PanMotor1";
         public static final boolean MOTOR1_INVERTED             = false;
         public static final String MOTOR2_NAME                  = SUBSYSTEM_NAME + ".PanMotor2";
-        public static final boolean MOTOR2_INVERTED             = MOTOR1_INVERTED;  // motor2 is same direction as motor1
+        public static final boolean MOTOR2_INVERTED             = MOTOR1_INVERTED;  // same direction as motor 1
         public static final String ENCODER_NAME                 = SUBSYSTEM_NAME + ".PanEncoder";
         public static final boolean ENCODER_INVERTED            = MOTOR1_INVERTED;
         public static final boolean ENCODER_WRAPPED             = true;
@@ -125,14 +132,34 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             new TrcMotor.PidParams()
                 .setPidCoefficients(PID_KP, PID_KI, PID_KD, PID_KF, PID_IZONE)
                 .setPidControlParams(PID_TOLERANCE, USE_SOFTWARE_PID);
+        public static final String MOTOR_ENCODER_NAME           = SUBSYSTEM_NAME + ".motorEncoder";
+        public static final boolean MOTOR_ENCODER_INVERTED      = false;
+        public static final double MELONBOTICS_KP               = 0.011;
+        public static final double MELONBOTICS_KI               = 0.044;
+        public static final double MELONBOTICS_KD               = 0.000275;
+        public static final double MELONBOTICS_KF               = 0.0;
+        public static final double MELONBOTICS_IZONE            = 5.0;
+        public static final TrcMotor.PidParams melonboticsPidParams =
+            new TrcMotor.PidParams()
+                .setPidCoefficients(MELONBOTICS_KP, MELONBOTICS_KI, MELONBOTICS_KD, MELONBOTICS_KF, MELONBOTICS_IZONE)
+                .setPidControlParams(PID_TOLERANCE, USE_SOFTWARE_PID);
 
         public static final double DEG_PER_COUNT                = 360.0;
         public static final double HARD_STOP_OFFSET             = 4.659422672;
         public static final double POS_OFFSET                   = -90.0 + HARD_STOP_OFFSET;
         public static final double ENC_ZERO_OFFSET              = 0.705758;
-        public static final double MIN_POS                      = -85.0;
-        public static final double MAX_POS                      = 265.0;
+        // Melonbotics encoder Scale
+        public static final double MELONBOTICS_CPR              = 2048.0;
+        public static final double MELONBOTICS_GEAR_RATIO       = 2.0;
+        public static final double MELONBOTICS_DEG_PER_COUNT    = 360.0/(MELONBOTICS_CPR*MELONBOTICS_GEAR_RATIO);
+        public static final double SOFT_LIMIT_MARGIN            = 2.0;
+        public static final double MIN_POS                      = POS_OFFSET + SOFT_LIMIT_MARGIN;
+        public static final double MAX_POS                      =
+            POS_OFFSET + 360.0 - 2.0*HARD_STOP_OFFSET - SOFT_LIMIT_MARGIN;
         public static final double FRONT_POS                    = 0.0;
+        // The turret can't be inside the hard stop, so put the wrap point at its center. Every absolute reading
+        // then maps to a unique angle in [ABS_SYNC_MIN, ABS_SYNC_MIN + 360).
+        public static final double ABS_SYNC_MIN                 = POS_OFFSET - HARD_STOP_OFFSET;   // = -90.0
         public static final double POS_PRESET_TOLERANCE         = 10.0;
         public static final double[] posPresets                 =
             {MIN_POS, -45.0, 0.0, 45.0, 90.0, 135.0, 180.0, 225.0, MAX_POS};
@@ -176,8 +203,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                 .setPidCoefficients(PID_KP, PID_KI, PID_KD, PID_KF, PID_IZONE)
                 .setPidControlParams(PID_TOLERANCE, USE_SOFTWARE_PID);
 
-        // output->motor: 245T->20T
-        public static final double GEAR_RATIO                   = (182.0/13.0) * (24.0/30.0);   //245.0/20.0;
+        public static final double GEAR_RATIO                   = (182.0/13.0) * (24.0/30.0);
         public static final double ENCODER_CPR                  = 1.0;  //Axon servo analog encoder (0.0 to 1.0 range)
         public static final double DEG_PER_COUNT                = 360.0 / (ENCODER_CPR * GEAR_RATIO);
         public static final double ENC_ZERO_OFFSET              = 0.836061;
@@ -261,6 +287,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     private final Robot robot;
     private final FtcDashboard dashboard;
     private final TrcShooter shooter;
+    private final FtcAnalogEncoder turretAbsEnc;
     private final TrcTriggerThresholdRange shootVelTrigger;
     public final TrcDiscreteValue shootMotorVelocity;
     private final TrcMotor transfer;
@@ -291,18 +318,42 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                 ShootMotorParams.MOTOR1_NAME, ShootMotorParams.MOTOR_TYPE, ShootMotorParams.MOTOR1_INVERTED,
                 ShootMotorParams.MOTOR_VOLTCOMP_ENABLED, ShootMotorParams.MOTOR_BRAKE_ENABLED);
 
+        TrcEncoder motorEncoder = null;
         if (HAS_PAN)
         {
-            shooterParams.setPanMotor(
-                PanMotorParams.MOTOR1_NAME, PanMotorParams.MOTOR_TYPE, PanMotorParams.MOTOR1_INVERTED,
-                PanMotorParams.MOTOR_VOLTCOMP_ENABLED, PanMotorParams.MOTOR_BRAKE_ENABLED,
-                PanMotorParams.ENCODER_NAME, PanMotorParams.ENCODER_INVERTED, PanMotorParams.ENCODER_WRAPPED,
-                new TrcShooter.PanTiltParams(
-                    PanMotorParams.POWER_LIMIT, PanMotorParams.MIN_POS, PanMotorParams.MAX_POS))
-                .addPanFollower(
-                    PanMotorParams.MOTOR2_NAME, PanMotorParams.MOTOR_TYPE, PanMotorParams.MOTOR2_INVERTED,
-                    PanMotorParams.MOTOR_VOLTCOMP_ENABLED, PanMotorParams.MOTOR_BRAKE_ENABLED)
-                .setPanMotorPosPresets(PanMotorParams.POS_PRESET_TOLERANCE, PanMotorParams.posPresets);
+            if (PanMotorParams.USE_MELONBOTIC_ENC)
+            {
+                turretAbsEnc = new FtcAnalogEncoder(PanMotorParams.ENCODER_NAME, false);
+                turretAbsEnc.setInverted(PanMotorParams.ENCODER_INVERTED);
+                turretAbsEnc.setScaleAndOffset(
+                    PanMotorParams.DEG_PER_COUNT, PanMotorParams.POS_OFFSET, PanMotorParams.ENC_ZERO_OFFSET);
+                motorEncoder = new FtcMotorEncoder(PanMotorParams.MOTOR_ENCODER_NAME);
+
+                shooterParams.setPanMotor(
+                    PanMotorParams.MOTOR1_NAME, PanMotorParams.MOTOR_TYPE, PanMotorParams.MOTOR1_INVERTED,
+                    PanMotorParams.MOTOR_VOLTCOMP_ENABLED, PanMotorParams.MOTOR_BRAKE_ENABLED, motorEncoder,
+                    new TrcShooter.PanTiltParams(
+                        PanMotorParams.POWER_LIMIT, PanMotorParams.MIN_POS, PanMotorParams.MAX_POS));
+            }
+            else
+            {
+                turretAbsEnc = null;
+                shooterParams.setPanMotor(
+                    PanMotorParams.MOTOR1_NAME, PanMotorParams.MOTOR_TYPE, PanMotorParams.MOTOR1_INVERTED,
+                    PanMotorParams.MOTOR_VOLTCOMP_ENABLED, PanMotorParams.MOTOR_BRAKE_ENABLED,
+                    PanMotorParams.ENCODER_NAME, PanMotorParams.ENCODER_INVERTED, PanMotorParams.ENCODER_WRAPPED,
+                    new TrcShooter.PanTiltParams(
+                        PanMotorParams.POWER_LIMIT, PanMotorParams.MIN_POS, PanMotorParams.MAX_POS));
+            }
+
+            shooterParams.addPanFollower(
+                PanMotorParams.MOTOR2_NAME, PanMotorParams.MOTOR_TYPE, PanMotorParams.MOTOR2_INVERTED,
+                PanMotorParams.MOTOR_VOLTCOMP_ENABLED, PanMotorParams.MOTOR_BRAKE_ENABLED);
+            shooterParams.setPanMotorPosPresets(PanMotorParams.POS_PRESET_TOLERANCE, PanMotorParams.posPresets);
+        }
+        else
+        {
+            turretAbsEnc = null;
         }
 
         if (HAS_TILT)
@@ -335,9 +386,18 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         motor = shooter.getPanMotor();
         if (motor != null)
         {
-            motor.setPositionSensorScaleAndOffset(
-                PanMotorParams.DEG_PER_COUNT, PanMotorParams.POS_OFFSET, PanMotorParams.ENC_ZERO_OFFSET);
-            motor.setPositionPidParameters(PanMotorParams.motorPidParams, null);
+            if (turretAbsEnc != null)
+            {
+                motorEncoder.setScaleAndOffset(
+                    PanMotorParams.MELONBOTICS_DEG_PER_COUNT, PanMotorParams.POS_OFFSET, 0.0);
+                motor.setPositionPidParameters(PanMotorParams.melonboticsPidParams, null);
+            }
+            else
+            {
+                motor.setPositionSensorScaleAndOffset(
+                    PanMotorParams.DEG_PER_COUNT, PanMotorParams.POS_OFFSET, PanMotorParams.ENC_ZERO_OFFSET);
+                motor.setPositionPidParameters(PanMotorParams.motorPidParams, null);
+            }
             motor.setSoftPositionLimits(PanMotorParams.MIN_POS, PanMotorParams.MAX_POS, false);
         }
 
@@ -378,24 +438,94 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     }   //getShooter
 
     /**
-     * This method resets the pan and tilt absolute encoders' wrap value converters. After a robot power cycle, the
-     * converters may have latched a stale reading at construction time, causing a bogus revolution count. Call this
-     * once the hub has been reading valid data (e.g. at start of a mode) and before any pan/tilt motion.
+     * This method initializes the pan and tilt positions from the Axon absolute encoders. The Axon encoders read 0
+     * until the servos are powered, and the servo power injector may not power them until a servo command is sent.
+     * So this method wakes the servos, waits for valid encoder readings, then syncs the pan quadrature encoder (or
+     * re-latches the analog wrap converters). It must be called once during init, before Target Tracking is enabled.
      */
-    public void resetAbsoluteEncoders()
+    public void initAbsoluteEncoders()
     {
-        TrcMotor motor = shooter.getPanMotor();
-        if (motor != null && motor.getEncoder() != null)
+        TrcMotor panMotor = shooter.getPanMotor();
+        TrcMotor tiltMotor = shooter.getTiltMotor();
+
+        // Send a servo command to wake up the servo power injector.
+        if (panMotor != null) panMotor.setPower(0.0);
+        if (tiltMotor != null) tiltMotor.setPower(0.0);
+
+        if (panMotor != null)
         {
-            motor.resetPosition(0.0);
+            if (turretAbsEnc != null)
+            {
+                // Melonbotics: sync the quadrature encoder to the absolute encoder.
+                waitForAbsEncoder("Pan", turretAbsEnc);
+                double absAngle = getAbsTurretAngle();
+                panMotor.resetScaledPosition(absAngle);
+                shooter.tracer.traceInfo(
+                    instanceName, "Turret sync: absRaw=%f, absAngle=%f, quadAngle=%f",
+                    turretAbsEnc.getRawPosition(), absAngle, panMotor.getPosition());
+            }
+            else if (panMotor.getEncoder() instanceof FtcAnalogEncoder)
+            {
+                // Analog only: re-latch the wrap converter. Note: assumes the turret is below the encoder's raw wrap
+                // point (~+20.6 deg), otherwise it latches one revolution low.
+                FtcAnalogEncoder panEnc = (FtcAnalogEncoder) panMotor.getEncoder();
+                waitForAbsEncoder("Pan", panEnc);
+                panEnc.reset(0.0);
+            }
         }
 
-        motor = shooter.getTiltMotor();
-        if (motor != null && motor.getEncoder() != null)
+        if (tiltMotor != null && tiltMotor.getEncoder() instanceof FtcAnalogEncoder)
         {
-            motor.resetPosition(0.0);
+            // Re-latch the wrap converter. Assumes tilt is below the encoder's raw wrap point (~+5.3 deg) at init.
+            FtcAnalogEncoder tiltEnc = (FtcAnalogEncoder) tiltMotor.getEncoder();
+            waitForAbsEncoder("Tilt", tiltEnc);
+            tiltEnc.reset(0.0);
         }
-    }   //resetAbsoluteEncoders
+    }   //initAbsoluteEncoders
+
+    /**
+     * This method waits for an Axon analog encoder to report a valid (powered) reading.
+     *
+     * @param name specifies the encoder name for tracing.
+     * @param encoder specifies the analog encoder.
+     * @return true if a valid reading was seen, false if timed out.
+     */
+    private boolean waitForAbsEncoder(String name, FtcAnalogEncoder encoder)
+    {
+        double expiredTime = TrcTimer.getCurrentTime() + ABS_ENC_WAIT_TIMEOUT;
+        double raw = 0.0;
+        boolean valid = false;
+
+        while (!valid && TrcTimer.getCurrentTime() < expiredTime)
+        {
+            FtcOpMode.getInstance().clearBulkCacheInManualMode();
+            raw = encoder.getRawPosition();
+            valid = raw > ABS_ENC_MIN_VALID_READING;
+            if (!valid)
+            {
+                Thread.yield();
+            }
+        }
+
+        if (!valid)
+        {
+            shooter.tracer.traceWarn(
+                instanceName, "%s abs encoder still reads %f after %.1f sec.", name, raw, ABS_ENC_WAIT_TIMEOUT);
+        }
+
+        return valid;
+    }   //waitForAbsEncoder
+
+    /**
+     * This method reads the turret angle from the absolute encoder and maps it into the turret's travel range.
+     *
+     * @return turret angle in degrees.
+     */
+    private double getAbsTurretAngle()
+    {
+        double angle = turretAbsEnc.getScaledPosition();
+        return PanMotorParams.ABS_SYNC_MIN + ((angle - PanMotorParams.ABS_SYNC_MIN)%360.0 + 360.0)%360.0;
+    }   //getAbsTurretAngle
 
     //
     // Target Tracking.
@@ -1009,7 +1139,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                 dashboard.displayPrintf(
                     lineNum++, "%sPanMotor: power=%.3f, pos=%.3f/%.3f (rawEnc=%f)",
                     SUBSYSTEM_NAME, motor.getPower(), motor.getPosition(), motor.getPidTarget(),
-                    motor.getEncoderRawPosition());
+                    turretAbsEnc != null? turretAbsEnc.getRawPosition(): motor.getEncoderRawPosition());
             }
 
             motor = shooter.getTiltMotor();
@@ -1075,7 +1205,14 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         }
         else if (shooter.panMotor != null && subsystemName.equalsIgnoreCase(PanMotorParams.MOTOR1_NAME))
         {
-            Dashboard.TuneSubsystem.pidCoeffs.setAs(PanMotorParams.motorPidParams.pidCoeffs);
+            if (turretAbsEnc != null)
+            {
+                Dashboard.TuneSubsystem.pidCoeffs.setAs(PanMotorParams.melonboticsPidParams.pidCoeffs);
+            }
+            else
+            {
+                Dashboard.TuneSubsystem.pidCoeffs.setAs(PanMotorParams.motorPidParams.pidCoeffs);
+            }
             Dashboard.TuneSubsystem.pidTolerance = PanMotorParams.PID_TOLERANCE;
             Dashboard.TuneSubsystem.useSoftwarePid = PanMotorParams.USE_SOFTWARE_PID;
             Dashboard.TuneSubsystem.target = PanMotorParams.FRONT_POS;

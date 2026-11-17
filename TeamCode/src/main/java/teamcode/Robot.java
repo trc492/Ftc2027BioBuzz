@@ -254,9 +254,10 @@ public class Robot
             TrcEvent hiveTippedEvent = new TrcEvent(moduleName + ".hiveTipped");
             vision.enableHiveTippedTrigger(hiveTippedEvent);
         }
-        // Enable target tracking.
+        // Initialize pan/tilt positions from the absolute encoders before Target Tracking uses them.
         if (shooterSubsystem != null)
         {
+            shooterSubsystem.initAbsoluteEncoders();
             shooterSubsystem.enableTargetTracking(true, true, true);
         }
     }   //subsystemsInit
@@ -278,12 +279,6 @@ public class Robot
                 // But it might give you some insight if somehow autonomous wasn't performing as expected.
                 robotBase.gyro.setElapsedTimerEnabled(true);
             }
-        }
-        if (shooterSubsystem != null)
-        {
-            // Axon encoders may latch a bad first reading after power cycle. Re-latch now that the hub has been
-            // reading for a while.
-            shooterSubsystem.resetAbsoluteEncoders();
         }
         // Start performance timers.
         TrcDigitalInput.setElapsedTimerEnabled(true);
