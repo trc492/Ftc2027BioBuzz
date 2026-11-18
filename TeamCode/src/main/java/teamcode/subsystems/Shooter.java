@@ -109,7 +109,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
 
     public static final class PanMotorParams
     {
-        public static final boolean USE_MELONBOTIC_ENC          = true;
+        public static final boolean USE_MELONBOTIC_ENC          = false;
         public static final MotorType MOTOR_TYPE                = MotorType.CRServo;
         public static final boolean MOTOR_VOLTCOMP_ENABLED      = false;    // CRServo power is regulated
         public static final boolean MOTOR_BRAKE_ENABLED         = false;    // not applicable for CRServo
@@ -264,6 +264,9 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         SetAutoShoot,
         SetManualShoot,
         ToggleManualTransfer,
+        SetManualTransfer,
+        SetManualReverseTransfer,
+        ToggleManualReverseTransfer,
         ToggleTargetTracking,
         IncShootVelocity,
         DecShootVelocity,
@@ -436,6 +439,28 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     {
         return shooter;
     }   //getShooter
+
+    /**
+     * This method resets the wrap value converters of the pan and tilt analog absolute encoders. After a robot power
+     * cycle, the converters may have latched a stale reading at construction time, causing a bogus revolution count.
+     * Call this once the hub has been reading valid data (e.g. at start of a mode) and before any pan/tilt motion.
+     * The pan is skipped if it uses the quadrature encoder because resetting that would zero the turret angle (it is
+     * synced to the absolute encoder in initAbsoluteEncoders instead).
+     */
+    public void resetAbsoluteEncoders()
+    {
+        TrcMotor motor = shooter.getPanMotor();
+        if (motor != null && motor.getEncoder() instanceof FtcAnalogEncoder)
+        {
+            motor.resetPosition(0.0);
+        }
+
+        motor = shooter.getTiltMotor();
+        if (motor != null && motor.getEncoder() instanceof FtcAnalogEncoder)
+        {
+            motor.resetPosition(0.0);
+        }
+    }   //resetAbsoluteEncoders
 
     /**
      * This method initializes the pan and tilt positions from the Axon absolute encoders. The Axon encoders read 0
@@ -1022,6 +1047,59 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                     {
                         transfer.cancel();
                         shooter.tracer.traceInfo(instanceName, ">>>>> Manual Transfer Off");
+                    }
+                }
+                break;
+
+            case SetManualTransfer:
+                if (transfer != null)
+                {
+                    boolean transferOn = context != null && (Boolean) context;
+
+                    if (transferOn)
+                    {
+                        transfer.setPower(TransferParams.TRANSFER_POWER);
+                        shooter.tracer.traceInfo(instanceName, ">>>>> Manual Transfer On");
+                    }
+                    else
+                    {
+                        transfer.cancel();
+                        shooter.tracer.traceInfo(instanceName, ">>>>> Manual Transfer Off");
+                    }
+                }
+                break;
+
+            case SetManualReverseTransfer:
+                if (transfer != null)
+                {
+                    boolean reverseOn = context != null && (Boolean) context;
+
+                    if (reverseOn)
+                    {
+                        transfer.setPower(-TransferParams.TRANSFER_POWER);
+                        shooter.tracer.traceInfo(instanceName, ">>>>> Manual Reverse Transfer On");
+                    }
+                    else
+                    {
+                        transfer.cancel();
+                        shooter.tracer.traceInfo(instanceName, ">>>>> Manual Reverse Transfer Off");
+                    }
+                }
+                break;
+
+            case ToggleManualReverseTransfer:
+                if (transfer != null)
+                {
+                    // Toggle on the actual motor state, so it also turns off a transfer started by something else.
+                    if (transfer.getPower() == 0.0)
+                    {
+                        transfer.setPower(-TransferParams.TRANSFER_POWER);
+                        shooter.tracer.traceInfo(instanceName, ">>>>> Manual Reverse Transfer On");
+                    }
+                    else
+                    {
+                        transfer.cancel();
+                        shooter.tracer.traceInfo(instanceName, ">>>>> Manual Reverse Transfer Off");
                     }
                 }
                 break;

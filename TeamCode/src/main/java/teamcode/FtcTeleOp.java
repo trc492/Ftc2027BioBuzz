@@ -56,6 +56,8 @@ public class FtcTeleOp extends FtcOpMode
     private double drivePowerScale;
     private double turnPowerScale;
     protected boolean driverAltFunc = false;
+    // True if the intake trigger started the transfer, so releasing it won't stop a transfer started by a shoot.
+    private boolean intakeTransferOn = false;
     protected boolean operatorAltFunc = false;
     protected boolean controlsEnabled = false;
 
@@ -252,10 +254,13 @@ public class FtcTeleOp extends FtcOpMode
         switch (button)
         {
             case A:
-                // Toggle the transfer manually.
+                // Toggle the transfer manually, reversed when AltFunc is held.
                 if (pressed && robot.shooterSubsystem != null)
                 {
-                    robot.shooterSubsystem.subsystemAction(Shooter.Action.ToggleManualTransfer, null);
+                    robot.shooterSubsystem.subsystemAction(
+                        driverAltFunc?
+                            Shooter.Action.ToggleManualReverseTransfer: Shooter.Action.ToggleManualTransfer,
+                        null);
                 }
                 break;
 
@@ -310,6 +315,24 @@ public class FtcTeleOp extends FtcOpMode
                         // Release both so changing AltFunc while held can't leave the intake running.
                         robot.intakeSubsystem.subsystemAction(Intake.Action.SetManualIntake, false);
                         robot.intakeSubsystem.subsystemAction(Intake.Action.SetManualEject, false);
+                    }
+                }
+
+                if (robot.shooterSubsystem != null)
+                {
+                    if (pressed)
+                    {
+                        // Run the transfer along with the intake, reversed when ejecting (AltFunc).
+                        robot.shooterSubsystem.subsystemAction(
+                            driverAltFunc? Shooter.Action.SetManualReverseTransfer: Shooter.Action.SetManualTransfer,
+                            true);
+                        intakeTransferOn = true;
+                    }
+                    else if (intakeTransferOn)
+                    {
+                        // Stop it either way (transfer cancel is the same for forward and reverse).
+                        robot.shooterSubsystem.subsystemAction(Shooter.Action.SetManualTransfer, false);
+                        intakeTransferOn = false;
                     }
                 }
                 break;
