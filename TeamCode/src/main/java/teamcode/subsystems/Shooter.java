@@ -123,7 +123,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final boolean MOTOR2_INVERTED             = MOTOR1_INVERTED;  // same direction as motor 1
         public static final String ENCODER_NAME                 = SUBSYSTEM_NAME + ".PanEncoder";
         public static final boolean ENCODER_INVERTED            = MOTOR1_INVERTED;
-        public static final boolean ENCODER_WRAPPED             = true;
+        public static final boolean ENCODER_WRAPPED             = false;
 
         public static final double PID_KP                       = 0.011;
         public static final double PID_KI                       = 0.044;
@@ -161,8 +161,8 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final double MAX_POS                      =
             POS_OFFSET + 360.0 - 2.0*HARD_STOP_OFFSET - SOFT_LIMIT_MARGIN;
         public static final double FRONT_POS                    = 0.0;
-        // The turret can't be inside the hard stop, so put the wrap point at its center. Every absolute reading
-        // then maps to a unique angle in [ABS_SYNC_MIN, ABS_SYNC_MIN + 360).
+        // The turret can't be inside the hard stop, so put the encoder wrap point at its center. Every absolute
+        // reading then maps to a unique angle in [ABS_SYNC_MIN, ABS_SYNC_MIN + 360).
         public static final double ABS_SYNC_MIN                 = POS_OFFSET - HARD_STOP_OFFSET;   // = -90.0
         public static final double POS_PRESET_TOLERANCE         = 10.0;
         public static final double[] posPresets                 =
@@ -193,7 +193,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final boolean MOTOR_INVERTED              = false;
         public static final String ENCODER_NAME                 = SUBSYSTEM_NAME + ".TiltEncoder";
         public static final boolean ENCODER_INVERTED            = MOTOR_INVERTED;
-        public static final boolean ENCODER_WRAPPED             = true;
+        public static final boolean ENCODER_WRAPPED             = false;
 
         public static final double PID_KP                       = 0.145;
         public static final double PID_KI                       = 0.7;
@@ -214,6 +214,9 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final double POS_OFFSET                   = 0.0;
         public static final double MIN_POS                      = 0.0;
         public static final double MAX_POS                      = 10.1;
+        // Put the encoder wrap point half a servo revolution from the middle of travel, i.e. in the middle of the
+        // unreachable range. DEG_PER_COUNT is the tilt angle of one servo revolution (~32.1 deg).
+        public static final double UNWRAP_MIN_POS               = (MIN_POS + MAX_POS)/2.0 - DEG_PER_COUNT/2.0; // ~-11.1
         public static final double POS_PRESET_TOLERANCE         = 0.5;
         public static final double[] posPresets                 = {MIN_POS, 2.0, 4.0, 6.0, 8.0, MAX_POS};
 
@@ -334,6 +337,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                 turretAbsEnc.setInverted(PanMotorParams.ENCODER_INVERTED);
                 turretAbsEnc.setScaleAndOffset(
                     PanMotorParams.DEG_PER_COUNT, PanMotorParams.POS_OFFSET, PanMotorParams.ENC_ZERO_OFFSET);
+                turretAbsEnc.setUnwrapWindow(PanMotorParams.ABS_SYNC_MIN);
                 motorEncoder = new FtcMotorEncoder(PanMotorParams.MOTOR_ENCODER_NAME);
                 motorEncoder.setInverted(PanMotorParams.MOTOR_ENCODER_INVERTED);
 
@@ -404,6 +408,10 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             {
                 motor.setPositionSensorScaleAndOffset(
                     PanMotorParams.DEG_PER_COUNT, PanMotorParams.POS_OFFSET, PanMotorParams.ENC_ZERO_OFFSET);
+                if (motor.getEncoder() instanceof FtcAnalogEncoder)
+                {
+                    ((FtcAnalogEncoder) motor.getEncoder()).setUnwrapWindow(PanMotorParams.ABS_SYNC_MIN);
+                }
                 motor.setPositionPidParameters(PanMotorParams.motorPidParams, null);
             }
             motor.setSoftPositionLimits(PanMotorParams.MIN_POS, PanMotorParams.MAX_POS, false);
@@ -415,6 +423,10 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         {
             motor.setPositionSensorScaleAndOffset(
                 TiltMotorParams.DEG_PER_COUNT, TiltMotorParams.POS_OFFSET, TiltMotorParams.ENC_ZERO_OFFSET);
+            if (motor.getEncoder() instanceof FtcAnalogEncoder)
+            {
+                ((FtcAnalogEncoder) motor.getEncoder()).setUnwrapWindow(TiltMotorParams.UNWRAP_MIN_POS);
+            }
             motor.setPositionPidParameters(TiltMotorParams.motorPidParams, null);
             motor.setSoftPositionLimits(TiltMotorParams.MIN_POS, TiltMotorParams.MAX_POS, false);
         }
@@ -445,33 +457,12 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         return shooter;
     }   //getShooter
 
-//    /**
-//     * This method resets the wrap value converters of the pan and tilt analog absolute encoders. After a robot power
-//     * cycle, the converters may have latched a stale reading at construction time, causing a bogus revolution count.
-//     * Call this once the hub has been reading valid data (e.g. at start of a mode) and before any pan/tilt motion.
-//     * The pan is skipped if it uses the quadrature encoder because resetting that would zero the turret angle (it is
-//     * synced to the absolute encoder in initAbsoluteEncoders instead).
-//     */
-//    public void resetAbsoluteEncoders()
-//    {
-//        TrcMotor motor = shooter.getPanMotor();
-//        if (motor != null && motor.getEncoder() instanceof FtcAnalogEncoder)
-//        {
-//            motor.resetPosition(0.0);
-//        }
-//
-//        motor = shooter.getTiltMotor();
-//        if (motor != null && motor.getEncoder() instanceof FtcAnalogEncoder)
-//        {
-//            motor.resetPosition(0.0);
-//        }
-//    }   //resetAbsoluteEncoders
-
     /**
-     * This method initializes the pan and tilt positions from the Axon absolute encoders. The Axon encoders read 0
-     * until the servos are powered, and the servo power injector may not power them until a servo command is sent.
-     * So this method wakes the servos, waits for valid encoder readings, then syncs the pan quadrature encoder (or
-     * re-latches the analog wrap converters). It must be called once during init, before Target Tracking is enabled.
+     * This method initializes the pan and tilt from the Axon absolute encoders. The Axon encoders read 0 until the
+     * servos are powered, and the servo power injector may not power them until a servo command is sent. So this
+     * method wakes the servos, waits for settled encoder readings, then syncs the pan quadrature encoder if used.
+     * The analog encoders use fixed unwrap windows, so they need no reset. It must be called once during init,
+     * before Target Tracking is enabled.
      */
     public void initAbsoluteEncoders()
     {
@@ -488,7 +479,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             {
                 // Melonbotics: sync the quadrature encoder to the absolute encoder.
                 waitForAbsEncoder("Pan", turretAbsEnc);
-                double absAngle = getAbsTurretAngle();
+                double absAngle = turretAbsEnc.getScaledPosition();
                 panMotor.resetScaledPosition(absAngle);
                 shooter.tracer.traceInfo(
                     instanceName, "Turret sync: absRaw=%f, absAngle=%f, quadAngle=%f",
@@ -496,20 +487,13 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             }
             else if (panMotor.getEncoder() instanceof FtcAnalogEncoder)
             {
-                // Analog only: re-latch the wrap converter. Note: assumes the turret is below the encoder's raw wrap
-                // point (~+20.6 deg), otherwise it latches one revolution low.
-                FtcAnalogEncoder panEnc = (FtcAnalogEncoder) panMotor.getEncoder();
-                waitForAbsEncoder("Pan", panEnc);
-                panEnc.reset(0.0);
+                waitForAbsEncoder("Pan", (FtcAnalogEncoder) panMotor.getEncoder());
             }
         }
 
         if (tiltMotor != null && tiltMotor.getEncoder() instanceof FtcAnalogEncoder)
         {
-            // Re-latch the wrap converter. Assumes tilt is below the encoder's raw wrap point (~+5.3 deg) at init.
-            FtcAnalogEncoder tiltEnc = (FtcAnalogEncoder) tiltMotor.getEncoder();
-            waitForAbsEncoder("Tilt", tiltEnc);
-            tiltEnc.reset(0.0);
+            waitForAbsEncoder("Tilt", (FtcAnalogEncoder) tiltMotor.getEncoder());
         }
     }   //initAbsoluteEncoders
 
@@ -560,17 +544,6 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
 
         return settled;
     }   //waitForAbsEncoder
-
-    /**
-     * This method reads the turret angle from the absolute encoder and maps it into the turret's travel range.
-     *
-     * @return turret angle in degrees.
-     */
-    private double getAbsTurretAngle()
-    {
-        double angle = turretAbsEnc.getScaledPosition();
-        return PanMotorParams.ABS_SYNC_MIN + ((angle - PanMotorParams.ABS_SYNC_MIN)%360.0 + 360.0)%360.0;
-    }   //getAbsTurretAngle
 
     //
     // Target Tracking.

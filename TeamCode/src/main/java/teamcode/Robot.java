@@ -280,14 +280,6 @@ public class Robot
                 robotBase.gyro.setElapsedTimerEnabled(true);
             }
         }
-//        if (shooterSubsystem != null)
-//        {
-//            // Axon encoders may latch a bad first reading after power cycle. Re-latch now that the hub has been
-//            // reading for a while.
-//            shooterSubsystem.traceAbsEncoders("StartMode", false);
-//            shooterSubsystem.resetAbsoluteEncoders();
-//            shooterSubsystem.traceAbsEncoders("AfterReset", false);
-//        }
         // Start performance timers.
         TrcDigitalInput.setElapsedTimerEnabled(true);
         TrcMotor.setElapsedTimerEnabled(true);
