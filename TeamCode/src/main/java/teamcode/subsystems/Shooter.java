@@ -216,7 +216,8 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final double MAX_POS                      = 10.1;
         // Put the encoder wrap point half a servo revolution from the middle of travel, i.e. in the middle of the
         // unreachable range. DEG_PER_COUNT is the tilt angle of one servo revolution (~32.1 deg).
-        public static final double UNWRAP_MIN_POS               = (MIN_POS + MAX_POS)/2.0 - DEG_PER_COUNT/2.0; // ~-11.1
+        public static final double UNWRAP_MIN_POS               = (MIN_POS + MAX_POS)/2.0 - DEG_PER_COUNT/2.0; // ~-11
+        private static final double TILT_SANITY_MARGIN          = 2.0; // in degrees, about one hood gear tooth.
         public static final double POS_PRESET_TOLERANCE         = 0.5;
         public static final double[] posPresets                 = {MIN_POS, 2.0, 4.0, 6.0, 8.0, MAX_POS};
 
@@ -494,6 +495,16 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         if (tiltMotor != null && tiltMotor.getEncoder() instanceof FtcAnalogEncoder)
         {
             waitForAbsEncoder("Tilt", (FtcAnalogEncoder) tiltMotor.getEncoder());
+
+            double tiltPos = tiltMotor.getPosition();
+            if (tiltPos < TiltMotorParams.MIN_POS - TiltMotorParams.TILT_SANITY_MARGIN ||
+                tiltPos > TiltMotorParams.MAX_POS + TiltMotorParams.TILT_SANITY_MARGIN)
+            {
+                shooter.tracer.traceWarn(
+                    instanceName,
+                    "Tilt reads %.1f deg at init, outside its travel: check hood gear mesh/zero offset.",
+                    tiltPos);
+            }
         }
     }   //initAbsoluteEncoders
 
