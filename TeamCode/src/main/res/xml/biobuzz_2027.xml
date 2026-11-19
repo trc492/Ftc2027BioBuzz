@@ -30,7 +30,7 @@ SOFTWARE.
             <!-- Motors -->
             <goBILDA5202SeriesMotor name="brDriveMotor" port="0"/>
             <goBILDA5202SeriesMotor name="Shooter.ShootMotor1" port="1"/>
-            <goBILDA5202SeriesMotor name="Shooter.ShootMotor2" port="2" />
+            <goBILDA5202SeriesMotor name="Shooter.MotorEncoder" port="2" />
             <goBILDA5202SeriesMotor name="frDriveMotor" port="3"/>
             <!-- Servos -->
             <ContinuousRotationServo name="Shooter.PanMotor1" port="0" />

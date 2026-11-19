@@ -60,9 +60,13 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
 {
     public static final String SUBSYSTEM_NAME = "Shooter";
     private static final boolean NEED_ZERO_CAL = false;
-    // An unpowered Axon servo encoder reads 0 V.
+
+    // An unpowered Axon servo encoder reads 0 V, and its output ramps up for ~50-100 msec after power is applied.
     private static final double ABS_ENC_MIN_VALID_READING = 0.002;
-    private static final double ABS_ENC_WAIT_TIMEOUT = 0.5;     // in seconds
+    private static final double ABS_ENC_SETTLE_TOLERANCE = 0.002;   // normalized (~0.7 deg on pan)
+    private static final double ABS_ENC_SETTLE_TIME = 0.1;          // in seconds
+    private static final double ABS_ENC_WAIT_TIMEOUT = 1.0;         // in seconds
+
     private static final boolean HAS_PAN = true;
     private static final boolean HAS_TILT = true;
     private static final boolean HAS_TRANSFER = true;
@@ -109,7 +113,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
 
     public static final class PanMotorParams
     {
-        public static final boolean USE_MELONBOTIC_ENC          = false;
+        public static final boolean USE_MELONBOTIC_ENC          = true;
         public static final MotorType MOTOR_TYPE                = MotorType.CRServo;
         public static final boolean MOTOR_VOLTCOMP_ENABLED      = false;    // CRServo power is regulated
         public static final boolean MOTOR_BRAKE_ENABLED         = false;    // not applicable for CRServo
@@ -132,7 +136,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             new TrcMotor.PidParams()
                 .setPidCoefficients(PID_KP, PID_KI, PID_KD, PID_KF, PID_IZONE)
                 .setPidControlParams(PID_TOLERANCE, USE_SOFTWARE_PID);
-        public static final String MOTOR_ENCODER_NAME           = SUBSYSTEM_NAME + ".motorEncoder";
+        public static final String MOTOR_ENCODER_NAME           = SUBSYSTEM_NAME + ".MotorEncoder";
         public static final boolean MOTOR_ENCODER_INVERTED      = false;
         public static final double MELONBOTICS_KP               = 0.011;
         public static final double MELONBOTICS_KI               = 0.044;
@@ -147,7 +151,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final double DEG_PER_COUNT                = 360.0;
         public static final double HARD_STOP_OFFSET             = 4.659422672;
         public static final double POS_OFFSET                   = -90.0 + HARD_STOP_OFFSET;
-        public static final double ENC_ZERO_OFFSET              = 0.705758;
+        public static final double ENC_ZERO_OFFSET              = 0.706970;
         // Melonbotics encoder Scale
         public static final double MELONBOTICS_CPR              = 2048.0;
         public static final double MELONBOTICS_GEAR_RATIO       = 2.0;
@@ -331,6 +335,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                 turretAbsEnc.setScaleAndOffset(
                     PanMotorParams.DEG_PER_COUNT, PanMotorParams.POS_OFFSET, PanMotorParams.ENC_ZERO_OFFSET);
                 motorEncoder = new FtcMotorEncoder(PanMotorParams.MOTOR_ENCODER_NAME);
+                motorEncoder.setInverted(PanMotorParams.MOTOR_ENCODER_INVERTED);
 
                 shooterParams.setPanMotor(
                     PanMotorParams.MOTOR1_NAME, PanMotorParams.MOTOR_TYPE, PanMotorParams.MOTOR1_INVERTED,
@@ -440,27 +445,27 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         return shooter;
     }   //getShooter
 
-    /**
-     * This method resets the wrap value converters of the pan and tilt analog absolute encoders. After a robot power
-     * cycle, the converters may have latched a stale reading at construction time, causing a bogus revolution count.
-     * Call this once the hub has been reading valid data (e.g. at start of a mode) and before any pan/tilt motion.
-     * The pan is skipped if it uses the quadrature encoder because resetting that would zero the turret angle (it is
-     * synced to the absolute encoder in initAbsoluteEncoders instead).
-     */
-    public void resetAbsoluteEncoders()
-    {
-        TrcMotor motor = shooter.getPanMotor();
-        if (motor != null && motor.getEncoder() instanceof FtcAnalogEncoder)
-        {
-            motor.resetPosition(0.0);
-        }
-
-        motor = shooter.getTiltMotor();
-        if (motor != null && motor.getEncoder() instanceof FtcAnalogEncoder)
-        {
-            motor.resetPosition(0.0);
-        }
-    }   //resetAbsoluteEncoders
+//    /**
+//     * This method resets the wrap value converters of the pan and tilt analog absolute encoders. After a robot power
+//     * cycle, the converters may have latched a stale reading at construction time, causing a bogus revolution count.
+//     * Call this once the hub has been reading valid data (e.g. at start of a mode) and before any pan/tilt motion.
+//     * The pan is skipped if it uses the quadrature encoder because resetting that would zero the turret angle (it is
+//     * synced to the absolute encoder in initAbsoluteEncoders instead).
+//     */
+//    public void resetAbsoluteEncoders()
+//    {
+//        TrcMotor motor = shooter.getPanMotor();
+//        if (motor != null && motor.getEncoder() instanceof FtcAnalogEncoder)
+//        {
+//            motor.resetPosition(0.0);
+//        }
+//
+//        motor = shooter.getTiltMotor();
+//        if (motor != null && motor.getEncoder() instanceof FtcAnalogEncoder)
+//        {
+//            motor.resetPosition(0.0);
+//        }
+//    }   //resetAbsoluteEncoders
 
     /**
      * This method initializes the pan and tilt positions from the Axon absolute encoders. The Axon encoders read 0
@@ -509,36 +514,51 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     }   //initAbsoluteEncoders
 
     /**
-     * This method waits for an Axon analog encoder to report a valid (powered) reading.
+     * This method waits for an Axon analog encoder to report a valid and settled reading. An unpowered Axon reads 0
+     * and its output ramps up after power is applied, so the reading must stay within tolerance for a settle period.
      *
      * @param name specifies the encoder name for tracing.
      * @param encoder specifies the analog encoder.
-     * @return true if a valid reading was seen, false if timed out.
+     * @return true if the reading settled, false if timed out.
      */
     private boolean waitForAbsEncoder(String name, FtcAnalogEncoder encoder)
     {
         double expiredTime = TrcTimer.getCurrentTime() + ABS_ENC_WAIT_TIMEOUT;
+        double settleStartTime = 0.0;
+        double refRaw = -1.0;
         double raw = 0.0;
-        boolean valid = false;
+        boolean settled = false;
 
-        while (!valid && TrcTimer.getCurrentTime() < expiredTime)
+        while (!settled && TrcTimer.getCurrentTime() < expiredTime)
         {
             FtcOpMode.getInstance().clearBulkCacheInManualMode();
             raw = encoder.getRawPosition();
-            valid = raw > ABS_ENC_MIN_VALID_READING;
-            if (!valid)
+            double currTime = TrcTimer.getCurrentTime();
+
+            if (raw <= ABS_ENC_MIN_VALID_READING || Math.abs(raw - refRaw) > ABS_ENC_SETTLE_TOLERANCE)
+            {
+                // Not powered yet or still changing, restart the settle window from this reading.
+                refRaw = raw;
+                settleStartTime = currTime;
+            }
+            else if (currTime - settleStartTime >= ABS_ENC_SETTLE_TIME)
+            {
+                settled = true;
+            }
+
+            if (!settled)
             {
                 Thread.yield();
             }
         }
 
-        if (!valid)
+        if (!settled)
         {
             shooter.tracer.traceWarn(
-                instanceName, "%s abs encoder still reads %f after %.1f sec.", name, raw, ABS_ENC_WAIT_TIMEOUT);
+                instanceName, "%s abs encoder not settled after %.1f sec (raw=%f).", name, ABS_ENC_WAIT_TIMEOUT, raw);
         }
 
-        return valid;
+        return settled;
     }   //waitForAbsEncoder
 
     /**
