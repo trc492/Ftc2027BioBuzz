@@ -151,7 +151,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final double DEG_PER_COUNT                = 360.0;
         public static final double HARD_STOP_OFFSET             = 4.659422672;
         public static final double POS_OFFSET                   = -90.0 + HARD_STOP_OFFSET;
-        public static final double ENC_ZERO_OFFSET              = 0.706970;
+        public static final double ENC_ZERO_OFFSET              = 0.700909;
         // Melonbotics encoder Scale
         public static final double MELONBOTICS_CPR              = 2048.0;
         public static final double MELONBOTICS_GEAR_RATIO       = 2.0;
@@ -195,11 +195,11 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final boolean ENCODER_INVERTED            = MOTOR_INVERTED;
         public static final boolean ENCODER_WRAPPED             = true;
 
-        public static final double PID_KP                       = 0.15;
-        public static final double PID_KI                       = 0.3;
+        public static final double PID_KP                       = 0.145;
+        public static final double PID_KI                       = 0.7;
         public static final double PID_KD                       = 0.003;
         public static final double PID_KF                       = 0.0;
-        public static final double PID_IZONE                    = 0.2;
+        public static final double PID_IZONE                    = 0.5;
         public static final double PID_TOLERANCE                = 0.5;
         public static final boolean USE_SOFTWARE_PID            = true;
         public static final TrcMotor.PidParams motorPidParams   =
@@ -210,14 +210,14 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final double GEAR_RATIO                   = (182.0/13.0) * (24.0/30.0);
         public static final double ENCODER_CPR                  = 1.0;  //Axon servo analog encoder (0.0 to 1.0 range)
         public static final double DEG_PER_COUNT                = 360.0 / (ENCODER_CPR * GEAR_RATIO);
-        public static final double ENC_ZERO_OFFSET              = 0.836061;
+        public static final double ENC_ZERO_OFFSET              = 0.586061;
         public static final double POS_OFFSET                   = 0.0;
         public static final double MIN_POS                      = 0.0;
-        public static final double MAX_POS                      = 10.0;
+        public static final double MAX_POS                      = 10.1;
         public static final double POS_PRESET_TOLERANCE         = 0.5;
         public static final double[] posPresets                 = {MIN_POS, 2.0, 4.0, 6.0, 8.0, MAX_POS};
 
-        public static final double POWER_LIMIT                  = 1.0;
+        public static final double POWER_LIMIT                  = 0.5;
     }   //class TiltMotorParams
 
     public static final class TransferParams
