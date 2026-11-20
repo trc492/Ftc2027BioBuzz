@@ -114,7 +114,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
 
     public static final class PanMotorParams
     {
-        public static final boolean USE_MELONBOTIC_ENC          = true;
+        public static final boolean USE_MELONBOTIC_ENC          = false;
         public static final MotorType MOTOR_TYPE                = MotorType.CRServo;
         public static final boolean MOTOR_VOLTCOMP_ENABLED      = false;    // CRServo power is regulated
         public static final boolean MOTOR_BRAKE_ENABLED         = false;    // not applicable for CRServo
@@ -178,7 +178,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         // Offsets are distances from robot center in inches
         public static double TURRET_X_OFFSET                    = 0.0;
         public static double TURRET_Y_OFFSET                    = RobotParams.Robot.robotLength/2.0 - 4.593;
-        public static double CAM_DISTANCE_FROM_TURRET           = 2.77016985;   // inches from turret center
+        public static double CAM_DISTANCE_FROM_TURRET           = -2.77016985;   // inches from turret center
         public static TrcPose2D camPoseOnTurret                 =
             new TrcPose2D(0.0, CAM_DISTANCE_FROM_TURRET, 0.0);
         public static TrcPose2D shooterPoseOnRobot              =
@@ -211,16 +211,16 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final double GEAR_RATIO                   = (182.0/13.0) * (24.0/30.0);
         public static final double ENCODER_CPR                  = 1.0;  //Axon servo analog encoder (0.0 to 1.0 range)
         public static final double DEG_PER_COUNT                = 360.0 / (ENCODER_CPR * GEAR_RATIO);
-        public static final double ENC_ZERO_OFFSET              = 0.586061;
-        public static final double POS_OFFSET                   = 0.0;
-        public static final double MIN_POS                      = 0.0;
-        public static final double MAX_POS                      = 10.1;
+        public static final double ENC_ZERO_OFFSET              = 0.497879;
+        public static final double POS_OFFSET                   = 5.0;
+        public static final double MIN_POS                      = 5.0;
+        public static final double MAX_POS                      = 15.1;
         // Put the encoder wrap point half a servo revolution from the middle of travel, i.e. in the middle of the
         // unreachable range. DEG_PER_COUNT is the tilt angle of one servo revolution (~32.1 deg).
-        public static final double UNWRAP_MIN_POS               = (MIN_POS + MAX_POS)/2.0 - DEG_PER_COUNT/2.0; // ~-11
+        public static final double UNWRAP_MIN_POS               = (MIN_POS + MAX_POS)/2.0 - DEG_PER_COUNT/2.0; // ~-6
         private static final double TILT_SANITY_MARGIN          = 2.0; // in degrees, about one hood gear tooth.
         public static final double POS_PRESET_TOLERANCE         = 0.5;
-        public static final double[] posPresets                 = {MIN_POS, 2.0, 4.0, 6.0, 8.0, MAX_POS};
+        public static final double[] posPresets                 = {MIN_POS, 7.0, 9.0, 11.0, 13.0, MAX_POS};
 
         public static final double POWER_LIMIT                  = 0.5;
     }   //class TiltMotorParams
@@ -288,13 +288,13 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
 
     public static final TrcLookupTable shootParamsTable = new TrcLookupTable()
         //        name,                 distance,   region,         ShooterVel(RPM), TiltAngle, ToF
-        .addEntry(null,                 19.5,       region,         1900.0, 5.0, 1.0)
-        .addEntry(null,                 29.0,       region,         2100.0, 10.0, 1.0)
-        .addEntry(null,                 39.5,       region,         2200.0, 11.0, 1.0)
-        .addEntry(null,                 49.0,       region,         2200.0, 13.0, 1.0)
-        .addEntry(null,                 55.0,       region,         2300.0, 14.0, 1.0)
-        .addEntry(null,                 60.5,       region,         2375.0, 16.0, 1.0)
-        .addEntry(null,                 69.0,       region,         2575.0, 17.0, 1.0);
+        .addEntry(null,                 17.0,       region,         2100.0, 5.0, 1.0)
+        .addEntry(null,                 26.5,       region,         2200.0, 7.0, 1.0)
+        .addEntry(null,                 36.5,       region,         2300.0, 10.0, 1.0)
+        .addEntry(null,                 48.5,       region,         2425.0, 12.0, 1.0)
+        .addEntry(null,                 51.5,       region,         2450.0, 13.0, 1.0)
+        .addEntry(null,                 58.2,       region,         2475.0, 14.0, 1.0)
+        .addEntry(null,                 67.0,       region,         2575.0, 14.0, 1.0);
 
     private final Robot robot;
     private final FtcDashboard dashboard;
