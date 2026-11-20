@@ -86,6 +86,7 @@ public class RobotParams
         public static boolean tuneDriveBase                     = false;
         // Other Subsystems
         public static boolean useShooter                        = true;
+        public static boolean debugTurret                       = false;
         public static boolean useIntake                         = true;
         // Auto Tasks
         public static boolean useAutoShoot                      = true;
