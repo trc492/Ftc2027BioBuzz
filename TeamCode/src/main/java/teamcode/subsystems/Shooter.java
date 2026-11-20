@@ -60,6 +60,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
 {
     public static final String SUBSYSTEM_NAME = "Shooter";
     private static final boolean NEED_ZERO_CAL = false;
+    private static final double TURRET_DIAG_INTERVAL = 0.1;   // in seconds
 
     // An unpowered Axon servo encoder reads 0 V, and its output ramps up for ~50-100 msec after power is applied.
     private static final double ABS_ENC_MIN_VALID_READING = 0.002;
@@ -137,7 +138,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                 .setPidCoefficients(PID_KP, PID_KI, PID_KD, PID_KF, PID_IZONE)
                 .setPidControlParams(PID_TOLERANCE, USE_SOFTWARE_PID);
         public static final String MOTOR_ENCODER_NAME           = SUBSYSTEM_NAME + ".MotorEncoder";
-        public static final boolean MOTOR_ENCODER_INVERTED      = false;
+        public static final boolean MOTOR_ENCODER_INVERTED      = true;
         public static final double MELONBOTICS_KP               = 0.011;
         public static final double MELONBOTICS_KI               = 0.044;
         public static final double MELONBOTICS_KD               = 0.000275;
@@ -153,7 +154,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final double POS_OFFSET                   = -90.0 + HARD_STOP_OFFSET;
         public static final double ENC_ZERO_OFFSET              = 0.700909;
         // Melonbotics encoder Scale
-        public static final double MELONBOTICS_CPR              = 2048.0;
+        public static final double MELONBOTICS_CPR              = 4096.0;
         public static final double MELONBOTICS_GEAR_RATIO       = 2.0;
         public static final double MELONBOTICS_DEG_PER_COUNT    = 360.0/(MELONBOTICS_CPR*MELONBOTICS_GEAR_RATIO);
         public static final double SOFT_LIMIT_MARGIN            = 2.0;
@@ -312,6 +313,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     private double prevPanPower = 0.0;
     private boolean triggerShoot = false;
     private boolean triggerManual = false;
+    private double nextTurretDiagTime = 0.0;
 
     /**
      * Constructor: Creates an instance of the object.
@@ -345,6 +347,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                 shooterParams.setPanMotor(
                     PanMotorParams.MOTOR1_NAME, PanMotorParams.MOTOR_TYPE, PanMotorParams.MOTOR1_INVERTED,
                     PanMotorParams.MOTOR_VOLTCOMP_ENABLED, PanMotorParams.MOTOR_BRAKE_ENABLED, motorEncoder,
+                    PanMotorParams.MOTOR_ENCODER_INVERTED,
                     new TrcShooter.PanTiltParams(
                         PanMotorParams.POWER_LIMIT, PanMotorParams.MIN_POS, PanMotorParams.MAX_POS));
             }
@@ -457,6 +460,28 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     {
         return shooter;
     }   //getShooter
+
+    /**
+     * This method traces the turret state for debugging: absolute angle, quadrature angle and counts, PID target and
+     * power. It is throttled to TURRET_DIAG_INTERVAL.
+     *
+     * @param label specifies the label to identify the caller.
+     */
+    public void traceTurret(String label)
+    {
+        double currTime = TrcTimer.getCurrentTime();
+        TrcMotor panMotor = shooter.getPanMotor();
+
+        if (panMotor != null && currTime >= nextTurretDiagTime)
+        {
+            nextTurretDiagTime = currTime + TURRET_DIAG_INTERVAL;
+            shooter.tracer.traceInfo(
+                instanceName, "TurretDiag[%s] abs=%.1f, quad=%.1f, counts=%.0f, target=%.1f, power=%.2f",
+                label, turretAbsEnc != null? turretAbsEnc.getScaledPosition(): Double.NaN, panMotor.getPosition(),
+                panMotor.getEncoder() != null? panMotor.getEncoder().getRawPosition(): Double.NaN,
+                panMotor.getPidTarget(), panMotor.getPower());
+        }
+    }   //traceTurret
 
     /**
      * This method initializes the pan and tilt from the Axon absolute encoders. The Axon encoders read 0 until the
