@@ -258,7 +258,10 @@ public class Robot
         if (shooterSubsystem != null)
         {
             shooterSubsystem.initAbsoluteEncoders();
-//            shooterSubsystem.enableTargetTracking(true, true, true);
+            if (!RobotParams.Preferences.debugTurret)
+            {
+                shooterSubsystem.enableTargetTracking(true, true, true);
+            }
         }
     }   //subsystemsInit
 

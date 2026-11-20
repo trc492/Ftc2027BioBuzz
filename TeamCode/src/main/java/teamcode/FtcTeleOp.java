@@ -208,7 +208,10 @@ public class FtcTeleOp extends FtcOpMode
                             operatorAltFunc,
                             operatorGamepad.getLeftStickY(true),
                             operatorGamepad.getRightStickX(true));
-                        robot.shooterSubsystem.traceTurret("TeleOp");
+                        if (RobotParams.Preferences.debugTurret)
+                        {
+                            robot.shooterSubsystem.traceTurret("TeleOp");
+                        }
                     }
                 }
             }
