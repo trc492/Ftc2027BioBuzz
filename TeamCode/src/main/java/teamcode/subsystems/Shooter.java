@@ -288,9 +288,8 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
 
     public static final TrcLookupTable shootParamsTable = new TrcLookupTable()
         //        name,                 distance,   region,         ShooterVel(RPM), TiltAngle, ToF
-        .addEntry(null,                 17.0,       region,         2100.0, 5.0, 1.0)
-        .addEntry(null,                 26.5,       region,         2200.0, 7.0, 1.0)
-        .addEntry(null,                 36.5,       region,         2300.0, 10.0, 1.0)
+        .addEntry(null,                 25.2,       region,         2150.0, 5.0, 1.0)
+        .addEntry(null,                 35.5,       region,         2300.0, 8.0, 1.0)
         .addEntry(null,                 48.5,       region,         2425.0, 12.0, 1.0)
         .addEntry(null,                 51.5,       region,         2450.0, 13.0, 1.0)
         .addEntry(null,                 58.2,       region,         2475.0, 14.0, 1.0)
