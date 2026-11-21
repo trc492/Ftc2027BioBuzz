@@ -186,7 +186,9 @@ public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
         switch (state)
         {
             case START:
-                targetTrackingWasEnabled = robot.shooter.isTargetTrackingEnabled();
+                // Tracking without the flywheel on doesn't count as enabled, so the flywheel gets turned on below.
+                targetTrackingWasEnabled =
+                    robot.shooter.isTargetTrackingEnabled() && robot.shooterSubsystem.isFlywheelOn();
                 // If TargetTracking is not enabled, enable it.
                 if (!targetTrackingWasEnabled)
                 {

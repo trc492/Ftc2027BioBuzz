@@ -1217,7 +1217,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                 }
                 else
                 {
-                    enableTargetTracking(true, true, true);
+                    enableTargetTracking(false, true, true);
                 }
                 shooter.tracer.traceInfo(instanceName, ">>>>> TargetTracking=" + isTargetTrackingEnabled());
                 break;
