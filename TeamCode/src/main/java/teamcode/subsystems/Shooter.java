@@ -239,7 +239,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final boolean MOTOR_INVERTED              = true;
         public static final double TRANSFER_POWER               = 1.0;
         public static final double BACKOFF_POWER                = 1.0;
-        public static final double BACKOFF_TIME                 = 0.2;  // in seconds
+        public static final double BACKOFF_TIME                 = 0.13;  // in seconds
     }   //class TransferParams
 
     public static class ShootAction
