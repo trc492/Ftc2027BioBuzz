@@ -168,7 +168,8 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
                 case SCORE_PRELOAD:
                     if (robot.intake != null)
                     {
-                        robot.setIntakeOn(true);
+                        // Intake only, auto shoot runs the transfer once the shooter is ready.
+                        robot.intake.setPower(Intake.Params.INTAKE_POWER);
                     }
                     if (robot.autoShootTask != null)
                     {

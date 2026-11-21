@@ -179,7 +179,8 @@ public class CmdTuringRightAuto implements TrcRobot.RobotCommand
                 case SCORE_PRELOAD:
                     if (robot.intake != null)
                     {
-                        robot.setIntakeOn(true);
+                        // Intake only, auto shoot runs the transfer once the shooter is ready.
+                        robot.intake.setPower(Intake.Params.INTAKE_POWER);
                     }
                     if (robot.autoShootTask != null)
                     {
@@ -215,6 +216,11 @@ public class CmdTuringRightAuto implements TrcRobot.RobotCommand
                     break;
 
                 case DRIVE_BACK_TO_SHOOT_POS:
+                    // Stop the transfer (intake stays on), auto shoot runs it once the shooter is ready.
+                    if (robot.shooterSubsystem != null)
+                    {
+                        robot.shooterSubsystem.stopTransfer(null);
+                    }
                     robot.robotBase.purePursuitDrive.setMoveOutputLimit(1.0);
                     robot.robotBase.purePursuitDrive.start(
                         event, 0.0, false, null,
