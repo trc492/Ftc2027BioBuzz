@@ -47,6 +47,7 @@ public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
         START,
         CHECK_TIMED_OUT,
         WAIT_FOR_HIVE,
+        SETTLE,
         SHOOT,
         DONE
     }   //enum State
@@ -75,6 +76,7 @@ public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
 
     private final Robot robot;
     private final TrcEvent event;
+    private final TrcTimer settleTimer;
 
     private TaskParams taskParams = null;
     private TrcShooter.TargetTrackingParams prevTrackingParams = null;
@@ -90,6 +92,7 @@ public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
         super(moduleName);
         this.robot = robot;
         this.event = new TrcEvent(moduleName + ".event");
+        this.settleTimer = new TrcTimer(moduleName + ".settleTimer");
     }   //TaskAutoShoot
 
     /**
@@ -167,6 +170,7 @@ public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
     protected void stopSubsystems(String owner)
     {
         tracer.traceInfo(moduleName, "Stopping subsystems.");
+        settleTimer.cancel();
         robot.shooter.cancelShooterMonitor();
         robot.shooterSubsystem.cancelShootAction();
         // Restore the tracking mode from before AutoShoot.
@@ -245,14 +249,14 @@ public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
                     {
                         tracer.traceInfo(moduleName, "Not using HiveTippedTrigger, shoot now.");
                     }
-                    sm.setState(State.SHOOT);
+                    sm.setState(State.SETTLE);
                 }
                 break;
 
             case WAIT_FOR_HIVE:
                 if (robot.vision.isTargetHiveUp())
                 {
-                    sm.setState(State.SHOOT);
+                    sm.setState(State.SETTLE);
                 }
                 else if (expiredTime > 0.0 && TrcTimer.getCurrentTime() >= expiredTime)
                 {
@@ -260,6 +264,21 @@ public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
                     sm.setState(State.DONE);
                 }
                 // Otherwise stay in this state and check again next loop.
+                break;
+
+            case SETTLE:
+                // The first ball is fed right after the shooter reports ready, while the flywheel, hood and turret may
+                // still be settling. Give them a moment so the first ball is shot from the same steady state as the
+                // rest.
+                if (Dashboard.SubsystemShooter.autoShootSettleTime > 0.0)
+                {
+                    settleTimer.set(Dashboard.SubsystemShooter.autoShootSettleTime, event);
+                    sm.waitForEvents(State.SHOOT, event);
+                }
+                else
+                {
+                    sm.setState(State.SHOOT);
+                }
                 break;
 
             case SHOOT:

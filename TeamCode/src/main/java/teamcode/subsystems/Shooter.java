@@ -24,8 +24,6 @@ package teamcode.subsystems;
 
 import androidx.annotation.NonNull;
 
-import java.util.concurrent.atomic.AtomicBoolean;
-
 import ftclib.driverio.FtcDashboard;
 import ftclib.motor.FtcMotorActuator;
 import ftclib.motor.FtcMotorActuator.MotorType;
@@ -113,7 +111,8 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final double MAX_VEL_INC                  = 1000.0;   // in RPM
         public static final double DEF_VEL                      = 2200.0;   // in RPM
         public static final double DEF_VEL_INC                  = 100.0;    // in RPM
-        public static final double VEL_TRIGGER_THRESHOLD        = 400.0;    // in RPM
+        public static final double VEL_TRIGGER_THRESHOLD        = 250.0;    // in RPM, must exceed steady-state noise (~+/-90 RPM)
+        public static final double VEL_RECOVER_TOLERANCE        = 100.0;    // in RPM, flywheel is "back up to speed"
         public static final double VEL_TRIGGER_SETTLING         = 0.01;     // in seconds
         public static final double EXIT_DELAY                   = 0.0;      // in seconds
     }   //class ShootMotorParams
@@ -798,12 +797,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             shootAction.completionEvent = completionEvent;
             shooter.tracer.traceInfo(instanceName, "shootAction" + shootAction);
 
-            double flywheelRPM = shooter.getShootMotor1RPM();
-            shootVelTrigger.setTrigger(
-                flywheelRPM - ShootMotorParams.VEL_TRIGGER_THRESHOLD,
-                flywheelRPM + ShootMotorParams.VEL_TRIGGER_THRESHOLD,
-                ShootMotorParams.VEL_TRIGGER_SETTLING);
-            shootVelTrigger.enableTrigger(TrcTrigger.TriggerMode.OnBoth, this::velTriggerCallback);
+            armDipTrigger();
             if (shootAction.timeout > 0.0)
             {
                 shootTimer.set(shootAction.timeout, this::shootTimedout);
@@ -819,22 +813,63 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     }   //shoot
 
     /**
-     * This method is called when the flywheel velocity moves into or out of the threshold range. When a ball is
-     * shot, the flywheel velocity will drop below threshold range. When the flywheel velocity comes back in range,
-     * this method will get called again.
+     * This method returns the flywheel target RPM, or the measured RPM if there is no target. The trigger bands are
+     * centered on the target because the measured RPM is quantized and can read high or low.
      *
-     * @param context specifies the trigger state (AtomicBoolean, true if in range), null if called from
-     *        shootTimedout.
-     * @param canceled specifies true if the trigger is canceled, false it's a trigger event.
+     * @return flywheel RPM to center the trigger bands on.
+     */
+    private double getShootCenterRPM()
+    {
+        double flywheelRPM = shooter.getShootMotor1TargetRPM();
+
+        return flywheelRPM > 0.0? flywheelRPM: shooter.getShootMotor1RPM();
+    }   //getShootCenterRPM
+
+    /**
+     * This method arms the "flywheel is back up to speed" detector. It fires once the flywheel velocity stays within
+     * +/-VEL_RECOVER_TOLERANCE of the target, and resumes the transfer.
+     */
+    private void armRecoverTrigger()
+    {
+        double flywheelRPM = getShootCenterRPM();
+
+        shootVelTrigger.disableTrigger();
+        shootVelTrigger.setTrigger(
+            flywheelRPM - ShootMotorParams.VEL_RECOVER_TOLERANCE,
+            flywheelRPM + ShootMotorParams.VEL_RECOVER_TOLERANCE,
+            ShootMotorParams.VEL_TRIGGER_SETTLING);
+        shootVelTrigger.enableTrigger(TrcTrigger.TriggerMode.OnActive, this::resumeTransfer);
+    }   //armRecoverTrigger
+
+    /**
+     * This method (re)arms the ball-shot detector. It fires when the flywheel velocity exits the band of
+     * +/-VEL_TRIGGER_THRESHOLD around the target (i.e. a ball went through). It is armed fresh for every ball so no
+     * stale trigger state can carry over from the previous ball.
+     */
+    private void armDipTrigger()
+    {
+        double flywheelRPM = getShootCenterRPM();
+
+        shootVelTrigger.disableTrigger();
+        shootVelTrigger.setTrigger(
+            flywheelRPM - ShootMotorParams.VEL_TRIGGER_THRESHOLD,
+            flywheelRPM + ShootMotorParams.VEL_TRIGGER_THRESHOLD,
+            ShootMotorParams.VEL_TRIGGER_SETTLING);
+        shootVelTrigger.enableTrigger(TrcTrigger.TriggerMode.OnInactive, this::velTriggerCallback);
+    }   //armDipTrigger
+
+    /**
+     * This method is called when the flywheel velocity drops below the threshold, i.e. a ball was shot. It is also
+     * called by shootTimedout and cancelShootAction with canceled set to true.
+     *
+     * @param context specifies the trigger state (not used).
+     * @param canceled specifies true if the shoot is canceled, false it's a ball-shot trigger event.
      */
     private void velTriggerCallback(Object context, boolean canceled)
     {
         if (shootAction != null)
         {
-            // context is null when called from shootTimedout.
-            boolean inRange = context != null && ((AtomicBoolean) context).get();
-
-            if (canceled || !inRange && --shootAction.ballsToShoot <= 0)
+            if (canceled || --shootAction.ballsToShoot <= 0)
             {
                 // We are done either because we are canceled or we shot the specified number of balls.
                 shootVelTrigger.disableTrigger();
@@ -864,11 +899,13 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                 }
                 shootAction = null;
             }
-            else if (RobotParams.Preferences.useBangBangMode)
+            else
             {
-                if (!inRange)
+                // A ball was shot and the flywheel dropped out of range. Hold the next ball until it recovers.
+                holdTransferUntilReady();
+                if (RobotParams.Preferences.useBangBangMode)
                 {
-                    // A ball was shot and the flywheel dropped out of range: recover with Bang-Bang.
+                    // Recover with Bang-Bang.
                     shooter.shootMotor1.getVelPidCtrl().enableBangBangMode(
                         ShootMotorParams.BANGBANG_LOW_POWER, ShootMotorParams.BANGBANG_HIGH_POWER,
                         ShootMotorParams.BANGBANG_EXIT_ERROR / 60.0);   // The PID controller works in RPS.
@@ -876,6 +913,39 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             }
         }
     }   //velTriggerCallback
+
+    /**
+     * This method is called after a ball is shot and more balls remain. It stops the transfer, then waits for the
+     * flywheel velocity to be back at target before resuming it. Only the flywheel velocity is waited on (not
+     * pan/tilt) so the hold can never get stuck on turret position.
+     */
+    private void holdTransferUntilReady()
+    {
+        if (transfer != null && shootAction != null)
+        {
+            shooter.tracer.traceInfo(instanceName, "Ball shot, holding transfer until flywheel is back on target.");
+            transfer.cancel();
+            armRecoverTrigger();
+        }
+    }   //holdTransferUntilReady
+
+    /**
+     * This method is called when the flywheel velocity is back at target after shooting a ball. It resumes the
+     * transfer to feed the next ball.
+     *
+     * @param context specifies the trigger state (not used).
+     * @param canceled specifies true if the trigger was canceled.
+     */
+    private void resumeTransfer(Object context, boolean canceled)
+    {
+        if (!canceled && shootAction != null && transfer != null)
+        {
+            shooter.tracer.traceInfo(instanceName, "Shooter back on target, resuming transfer.");
+            transfer.setPower(shootAction.owner, 0.0, TransferParams.TRANSFER_POWER, 0.0, null);
+            // Shooter is on target now, so arm the detector for the next ball.
+            armDipTrigger();
+        }
+    }   //resumeTransfer
 
     /**
      * This method is called when the shoot action timed out.
@@ -1094,7 +1164,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                 }
                 else
                 {
-                    robot.autoShootTask.autoShoot(instanceName, null, 4, 4.0, false);
+                    robot.autoShootTask.autoShoot(instanceName, null, 4, 6.0, false);
                     shooter.tracer.traceInfo(instanceName, ">>>>> Auto Shoot");
                 }
                 break;
