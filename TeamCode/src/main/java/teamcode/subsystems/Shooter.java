@@ -239,6 +239,8 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final String MOTOR_NAME                   = SUBSYSTEM_NAME + ".TransferMotor";
         public static final boolean MOTOR_INVERTED              = true;
         public static final double TRANSFER_POWER               = 1.0;
+        public static final double BACKOFF_POWER                = 1.0;
+        public static final double BACKOFF_TIME                 = 0.1;  // in seconds
     }   //class TransferParams
 
     public static class ShootAction
@@ -841,7 +843,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                     shooter.shootMotor1.getVelPidCtrl().disableBangBangMode();
                 }
                 shootTimer.cancel();
-                transfer.cancel();
+                stopTransfer(shootAction.owner);
                 // Don't cancel shooter if GoalTracking is enabled.
                 if (!shooter.isTargetTrackingEnabled())
                 {
@@ -891,6 +893,38 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     }   //shootTimedout
 
     /**
+     * This method checks if the flywheel is commanded to run.
+     *
+     * @return true if the flywheel has a non-zero target velocity, false otherwise.
+     */
+    public boolean isFlywheelOn()
+    {
+        return shooter.getShootMotor1TargetRPM() > 0.0;
+    }   //isFlywheelOn
+
+    /**
+     * This method stops the transfer. If the flywheel is not running, it backs off the transfer briefly so that no
+     * ball is left pressed against the flywheel, which would otherwise shoot out before the flywheel is up to speed.
+     *
+     * @param owner specifies the owner ID to check if the caller has ownership of the transfer, null if none.
+     */
+    public void stopTransfer(String owner)
+    {
+        if (transfer != null)
+        {
+            if (isFlywheelOn())
+            {
+                transfer.cancel();
+            }
+            else
+            {
+                // Flywheel is off: back off so no ball is left pressed against the flywheel.
+                transfer.setPower(owner, 0.0, -TransferParams.BACKOFF_POWER, TransferParams.BACKOFF_TIME, null);
+            }
+        }
+    }   //stopTransfer
+
+    /**
      * This method cancels the shoot action in progress if any. It does not change Target Tracking.
      */
     public void cancelShootAction()
@@ -914,7 +948,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         shootAction = null;
         if (transfer != null)
         {
-            transfer.cancel();
+            stopTransfer(null);
         }
     }   //cancelManualShoot
 
@@ -970,7 +1004,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         if (transfer != null)
         {
             shootTimer.cancel();
-            transfer.cancel();
+            stopTransfer(null);
         }
     }   //cancel
 
@@ -1117,7 +1151,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                     }
                     else
                     {
-                        transfer.cancel();
+                        stopTransfer(null);
                         shooter.tracer.traceInfo(instanceName, ">>>>> Manual Transfer Off");
                     }
                 }
@@ -1135,7 +1169,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                     }
                     else
                     {
-                        transfer.cancel();
+                        stopTransfer(null);
                         shooter.tracer.traceInfo(instanceName, ">>>>> Manual Transfer Off");
                     }
                 }
@@ -1153,7 +1187,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                     }
                     else
                     {
-                        transfer.cancel();
+                        stopTransfer(null);
                         shooter.tracer.traceInfo(instanceName, ">>>>> Manual Reverse Transfer Off");
                     }
                 }
@@ -1170,7 +1204,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                     }
                     else
                     {
-                        transfer.cancel();
+                        stopTransfer(null);
                         shooter.tracer.traceInfo(instanceName, ">>>>> Manual Reverse Transfer Off");
                     }
                 }
