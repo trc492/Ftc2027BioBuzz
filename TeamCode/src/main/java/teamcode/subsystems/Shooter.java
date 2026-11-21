@@ -132,11 +132,11 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final boolean ENCODER_INVERTED            = MOTOR1_INVERTED;
         public static final boolean ENCODER_WRAPPED             = false;
 
-        public static final double PID_KP                       = 0.011;
-        public static final double PID_KI                       = 0.044;
+        public static final double PID_KP                       = 0.012;
+        public static final double PID_KI                       = 0.045;
         public static final double PID_KD                       = 0.000275;
         public static final double PID_KF                       = 0.0;
-        public static final double PID_IZONE                    = 5.0;
+        public static final double PID_IZONE                    = 6.0;
         public static final double PID_TOLERANCE                = 1.0;
         public static final boolean USE_SOFTWARE_PID            = true;
         public static final TrcMotor.PidParams motorPidParams   =
@@ -240,7 +240,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final boolean MOTOR_INVERTED              = true;
         public static final double TRANSFER_POWER               = 1.0;
         public static final double BACKOFF_POWER                = 1.0;
-        public static final double BACKOFF_TIME                 = 0.1;  // in seconds
+        public static final double BACKOFF_TIME                 = 0.2;  // in seconds
     }   //class TransferParams
 
     public static class ShootAction
@@ -296,10 +296,10 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
 
     public static final TrcLookupTable shootParamsTable = new TrcLookupTable()
         //        name,                 distance,   region,         ShooterVel(RPM), TiltAngle, ToF
-        .addEntry(null,                 25.2,       region,         2150.0, 5.0, 1.0)
+        .addEntry(null,                 25.2,       region,         2125.0, 5.0, 1.0)
         .addEntry(null,                 35.5,       region,         2300.0, 8.0, 1.0)
-        .addEntry(null,                 48.5,       region,         2425.0, 12.0, 1.0)
-        .addEntry(null,                 51.5,       region,         2450.0, 13.0, 1.0)
+        .addEntry(null,                 48.5,       region,         2375.0, 12.0, 1.0)
+        .addEntry(null,                 51.5,       region,         2425.0, 13.0, 1.0)
         .addEntry(null,                 58.2,       region,         2475.0, 14.0, 1.0)
         .addEntry(null,                 67.0,       region,         2575.0, 14.0, 1.0);
 
