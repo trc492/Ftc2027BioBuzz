@@ -86,7 +86,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final boolean MOTOR2_INVERTED             = MOTOR1_INVERTED;  // Same direction as motor1
         public static final double BANGBANG_LOW_POWER           = 0.0;
         public static final double BANGBANG_HIGH_POWER          = 1.0;
-        public static final double BANGBANG_EXIT_ERROR          = 0.0;      // in RPS, PID takes over at this error
+        public static final double BANGBANG_EXIT_ERROR          = 0.0;    // in RPM, PID takes over at this error
 
         public static final double PID_KP                       = 0.2;
         public static final double PID_KI                       = 0.0;
@@ -113,7 +113,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final double MAX_VEL_INC                  = 1000.0;   // in RPM
         public static final double DEF_VEL                      = 2200.0;   // in RPM
         public static final double DEF_VEL_INC                  = 100.0;    // in RPM
-        public static final double VEL_TRIGGER_THRESHOLD        = 350.0;    // in RPM
+        public static final double VEL_TRIGGER_THRESHOLD        = 450.0;    // in RPM
         public static final double VEL_TRIGGER_SETTLING         = 0.01;     // in seconds
         public static final double EXIT_DELAY                   = 0.0;      // in seconds
     }   //class ShootMotorParams
@@ -871,7 +871,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                     // A ball was shot and the flywheel dropped out of range: recover with Bang-Bang.
                     shooter.shootMotor1.getVelPidCtrl().enableBangBangMode(
                         ShootMotorParams.BANGBANG_LOW_POWER, ShootMotorParams.BANGBANG_HIGH_POWER,
-                        ShootMotorParams.BANGBANG_EXIT_ERROR);
+                        ShootMotorParams.BANGBANG_EXIT_ERROR / 60.0);   // The PID controller works in RPS.
                 }
             }
         }
@@ -1368,13 +1368,14 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                 }
             }
 
+            // Only trace the log while shooting, but always update the telemetry.
             if (logRecoveryOn)
             {
                 traceFlywheel("Shooter");
-                dashboard.putNumber(Dashboard.INPUT_RANGE_LOW, 0.0);
-                dashboard.putNumber(Dashboard.TUNE_TARGET, shooter.getShootMotor1TargetRPM());
-                dashboard.putNumber(Dashboard.TUNE_INPUT, shooter.getShootMotor1RPM());
             }
+            dashboard.putNumber(Dashboard.INPUT_RANGE_LOW, 0.0);
+            dashboard.putNumber(Dashboard.TUNE_TARGET, shooter.getShootMotor1TargetRPM());
+            dashboard.putNumber(Dashboard.TUNE_INPUT, shooter.getShootMotor1RPM());
         }
         // The following entries need to be updated at fast rate for plotting graphs.
         if (tuneSubsystemName != null)

@@ -258,10 +258,10 @@ public class Robot
         if (shooterSubsystem != null)
         {
             shooterSubsystem.initAbsoluteEncoders();
-            if (!RobotParams.Preferences.debugTurret)
-            {
-                shooterSubsystem.enableTargetTracking(false, true, true);
-            }
+//            if (!RobotParams.Preferences.debugTurret)
+//            {
+//                shooterSubsystem.enableTargetTracking(false, true, true);
+//            }
         }
     }   //subsystemsInit
 
@@ -282,6 +282,12 @@ public class Robot
                 // But it might give you some insight if somehow autonomous wasn't performing as expected.
                 robotBase.gyro.setElapsedTimerEnabled(true);
             }
+        }
+        // Track the target with tilt and pan (not flywheel) in Autonomous only. AutoShoot task enables the flywheel.
+        if (runMode == TrcRobot.RunMode.AUTO_MODE && shooterSubsystem != null &&
+            !RobotParams.Preferences.debugTurret)
+        {
+            shooterSubsystem.enableTargetTracking(false, true, true);
         }
         // Start performance timers.
         TrcDigitalInput.setElapsedTimerEnabled(true);

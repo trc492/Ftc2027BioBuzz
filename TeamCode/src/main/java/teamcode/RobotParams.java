@@ -79,7 +79,7 @@ public class RobotParams
         public static boolean useSubsystems                     = true;
         // Drive Base Subsystem
         public static boolean useDriveBase                      = true;
-        public static boolean debugDriveBase                    = false;
+        public static boolean debugDriveBase                    = true;
         public static boolean showDriveBaseStatus               = !inCompetition && debugDriveBase;
         public static boolean showPidDrive                      = false;
         public static boolean showDriveBaseGraph                = false;
