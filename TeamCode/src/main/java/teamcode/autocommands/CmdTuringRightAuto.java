@@ -264,6 +264,11 @@ public class CmdTuringRightAuto implements TrcRobot.RobotCommand
                     break;
 
                 case GO_TO_PARK:
+                    // Coming straight from the garden pickup (no look back): the transfer is still on, turn it off.
+                    if (!autoChoices.lookBack && robot.shooterSubsystem != null)
+                    {
+                        robot.shooterSubsystem.stopTransfer(null);
+                    }
                     robot.robotBase.purePursuitDrive.setMoveOutputLimit(1.0);
                     TrcPose2D parkPos =
                         autoChoices.parkPos == FtcAuto.ParkPos.Left?
