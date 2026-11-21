@@ -24,6 +24,8 @@ package teamcode.subsystems;
 
 import androidx.annotation.NonNull;
 
+import java.util.concurrent.atomic.AtomicBoolean;
+
 import ftclib.driverio.FtcDashboard;
 import ftclib.motor.FtcMotorActuator;
 import ftclib.motor.FtcMotorActuator.MotorType;
@@ -35,6 +37,7 @@ import ftclib.vision.FtcVisionAprilTag;
 import teamcode.Dashboard;
 import teamcode.Robot;
 import teamcode.RobotParams;
+import trclib.controller.TrcPidController;
 import trclib.dataprocessor.TrcDiscreteValue;
 import trclib.dataprocessor.TrcLookupTable;
 import trclib.motor.TrcMotor;
@@ -81,6 +84,9 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final boolean MOTOR1_INVERTED             = false;
         public static final String MOTOR2_NAME                  = SUBSYSTEM_NAME + ".ShootMotor2";
         public static final boolean MOTOR2_INVERTED             = MOTOR1_INVERTED;  // Same direction as motor1
+        public static final double BANGBANG_LOW_POWER           = 0.0;
+        public static final double BANGBANG_HIGH_POWER          = 1.0;
+        public static final double BANGBANG_EXIT_ERROR          = 0.0;      // in RPS, PID takes over at this error
 
         public static final double PID_KP                       = 0.2;
         public static final double PID_KI                       = 0.0;
@@ -483,6 +489,23 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     }   //traceTurret
 
     /**
+     * This method traces the flywheel state for plotting the velocity dip and recovery when shooting.
+     *
+     * @param label specifies the label to identify the caller.
+     */
+    public void traceFlywheel(String label)
+    {
+        TrcMotor motor = shooter.getShootMotor1();
+        TrcPidController velPidCtrl = motor.getVelPidCtrl();
+
+        shooter.tracer.traceInfo(
+            instanceName, "FlywheelDiag[%s] t=%.3f, rpm=%.0f, targetRpm=%.0f, power=%.2f, bangBang=%s, balls=%d",
+            label, TrcTimer.getCurrentTime(), shooter.getShootMotor1RPM(), shooter.getShootMotor1TargetRPM(),
+            motor.getPower(), velPidCtrl != null && velPidCtrl.isBangBangModeEnabled(),
+            shootAction != null? shootAction.ballsToShoot: 0);
+    }   //traceFlywheel
+
+    /**
      * This method initializes the pan and tilt from the Axon absolute encoders. The Axon encoders read 0 until the
      * servos are powered, and the servo power injector may not power them until a servo command is sent. So this
      * method wakes the servos, waits for settled encoder readings, then syncs the pan quadrature encoder if used.
@@ -778,7 +801,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                 flywheelRPM - ShootMotorParams.VEL_TRIGGER_THRESHOLD,
                 flywheelRPM + ShootMotorParams.VEL_TRIGGER_THRESHOLD,
                 ShootMotorParams.VEL_TRIGGER_SETTLING);
-            shootVelTrigger.enableTrigger(TrcTrigger.TriggerMode.OnInactive, this::velTriggerCallback);
+            shootVelTrigger.enableTrigger(TrcTrigger.TriggerMode.OnBoth, this::velTriggerCallback);
             if (shootAction.timeout > 0.0)
             {
                 shootTimer.set(shootAction.timeout, this::shootTimedout);
@@ -794,19 +817,29 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     }   //shoot
 
     /**
-     * This method is called when the shooter detected a ball has been shot that caused flywheel velocity to drop.
+     * This method is called when the flywheel velocity moves into or out of the threshold range. When a ball is
+     * shot, the flywheel velocity will drop below threshold range. When the flywheel velocity comes back in range,
+     * this method will get called again.
      *
-     * @param context specifies the trigger state (not used).
+     * @param context specifies the trigger state (AtomicBoolean, true if in range), null if called from
+     *        shootTimedout.
      * @param canceled specifies true if the trigger is canceled, false it's a trigger event.
      */
     private void velTriggerCallback(Object context, boolean canceled)
     {
         if (shootAction != null)
         {
-            if (canceled || --shootAction.ballsToShoot <= 0)
+            // context is null when called from shootTimedout.
+            boolean inRange = context != null && ((AtomicBoolean) context).get();
+
+            if (canceled || !inRange && --shootAction.ballsToShoot <= 0)
             {
                 // We are done either because we are canceled or we shot the specified number of balls.
                 shootVelTrigger.disableTrigger();
+                if (RobotParams.Preferences.useBangBangMode)
+                {
+                    shooter.shootMotor1.getVelPidCtrl().disableBangBangMode();
+                }
                 shootTimer.cancel();
                 transfer.cancel();
                 // Don't cancel shooter if GoalTracking is enabled.
@@ -828,6 +861,16 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                     shootAction.completionEvent = null;
                 }
                 shootAction = null;
+            }
+            else if (RobotParams.Preferences.useBangBangMode)
+            {
+                if (!inRange)
+                {
+                    // A ball was shot and the flywheel dropped out of range: recover with Bang-Bang.
+                    shooter.shootMotor1.getVelPidCtrl().enableBangBangMode(
+                        ShootMotorParams.BANGBANG_LOW_POWER, ShootMotorParams.BANGBANG_HIGH_POWER,
+                        ShootMotorParams.BANGBANG_EXIT_ERROR);
+                }
             }
         }
     }   //velTriggerCallback
@@ -866,6 +909,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     {
         shooter.cancel(instanceName);
         shootVelTrigger.disableTrigger();
+        shooter.shootMotor1.getVelPidCtrl().disableBangBangMode();
         shootTimer.cancel();
         shootAction = null;
         if (transfer != null)
@@ -1219,6 +1263,9 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         // Not applicable for FTC.
     }   //publishToDashboard
 
+    private static final double FLYWHEEL_LOG_TAIL = 1.0;    // in seconds
+    private boolean logRecoveryOn = false;
+    private Double logOffTime = null;
     /**
      * This method update the dashboard with the subsystem status.
      *
@@ -1262,6 +1309,37 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                 dashboard.displayPrintf(
                     lineNum++, "%sTransfer: power=%.3f, current=%.3f",
                     SUBSYSTEM_NAME, transfer.getPower(), transfer.getCurrent());
+            }
+        }
+
+        if (RobotParams.Preferences.debugFlywheel)
+        {
+            if (shootAction != null)
+            {
+                // Shooting in progress: keep logging and cancel any pending tail.
+                logRecoveryOn = true;
+                logOffTime = null;
+            }
+            else if (logRecoveryOn)
+            {
+                // Shooting is done: keep logging for a tail period to capture the last recovery.
+                if (logOffTime == null)
+                {
+                    logOffTime = TrcTimer.getCurrentTime() + FLYWHEEL_LOG_TAIL;
+                }
+                else if (TrcTimer.getCurrentTime() >= logOffTime)
+                {
+                    logOffTime = null;
+                    logRecoveryOn = false;
+                }
+            }
+
+            if (logRecoveryOn)
+            {
+                traceFlywheel("Shooter");
+                dashboard.putNumber(Dashboard.INPUT_RANGE_LOW, 0.0);
+                dashboard.putNumber(Dashboard.TUNE_TARGET, shooter.getShootMotor1TargetRPM());
+                dashboard.putNumber(Dashboard.TUNE_INPUT, shooter.getShootMotor1RPM());
             }
         }
         // The following entries need to be updated at fast rate for plotting graphs.
