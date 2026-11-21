@@ -113,7 +113,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final double MAX_VEL_INC                  = 1000.0;   // in RPM
         public static final double DEF_VEL                      = 2200.0;   // in RPM
         public static final double DEF_VEL_INC                  = 100.0;    // in RPM
-        public static final double VEL_TRIGGER_THRESHOLD        = 450.0;    // in RPM
+        public static final double VEL_TRIGGER_THRESHOLD        = 400.0;    // in RPM
         public static final double VEL_TRIGGER_SETTLING         = 0.01;     // in seconds
         public static final double EXIT_DELAY                   = 0.0;      // in seconds
     }   //class ShootMotorParams
