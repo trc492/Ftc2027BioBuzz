@@ -179,7 +179,7 @@ public class CmdTuringRightAuto implements TrcRobot.RobotCommand
                 case SCORE_PRELOAD:
                     if (robot.intake != null)
                     {
-                        robot.intake.setPower(Intake.Params.INTAKE_POWER);
+                        robot.setIntakeOn(true);
                     }
                     if (robot.autoShootTask != null)
                     {
@@ -204,7 +204,7 @@ public class CmdTuringRightAuto implements TrcRobot.RobotCommand
                 case PICKUP_GARDEN:
                     if (robot.intake != null)
                     {
-                        robot.intake.setPower(Intake.Params.INTAKE_POWER);
+                        robot.setIntakeOn(true);
                     }
                     robot.robotBase.purePursuitDrive.setMoveOutputLimit(0.2);
                     robot.robotBase.purePursuitDrive.start(
@@ -239,7 +239,8 @@ public class CmdTuringRightAuto implements TrcRobot.RobotCommand
 //                    break;
 
                 case SHOOT_MISSED:
-                    // Intake must be on when shooting because it feeds the balls to the shooter.
+                    // Intake must be on when shooting because it feeds the balls to the shooter. Don't start the
+                    // transfer here, auto shoot runs it once the shooter is ready.
                     if (robot.intake != null)
                     {
                         robot.intake.setPower(Intake.Params.INTAKE_POWER);
@@ -274,7 +275,7 @@ public class CmdTuringRightAuto implements TrcRobot.RobotCommand
                             TrcPurePursuitDrive.WaypointContext wpCtxt = (TrcPurePursuitDrive.WaypointContext) ctxt;
                             if (wpCtxt.index == 1 && robot.intake != null)
                             {
-                                robot.intake.cancel();
+                                robot.setIntakeOn(false);
                             }
                         },
                         robot.adjustPathByAlliance(Dashboard.DashboardParams.alliance, false, false, parkPath));

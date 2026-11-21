@@ -174,7 +174,7 @@ public class CmdBioBuzzLeftAuto implements TrcRobot.RobotCommand
                 case PICKUP_LEFT_FLOWER:
                     if (robot.intake != null)
                     {
-                        robot.intake.setPower(Intake.Params.INTAKE_POWER);
+                        robot.setIntakeOn(true);
                     }
                     robot.robotBase.purePursuitDrive.start(
                         event, 0.0, false, null,
@@ -188,7 +188,7 @@ public class CmdBioBuzzLeftAuto implements TrcRobot.RobotCommand
                 case DRIVE_TO_LEFT_FLOWER_SCORE_POS:
                     if (robot.intake != null)
                     {
-                        robot.intake.cancel();
+                        robot.setIntakeOn(false);
                     }
                     TrcPose2D leftFlowerScorePos =
                         autoChoices.scorePos == FtcAuto.ScorePos.Close ? RobotParams.Game.BLUE_LEFT_CLOSE_SCORE_POS :
@@ -217,7 +217,7 @@ public class CmdBioBuzzLeftAuto implements TrcRobot.RobotCommand
                 case PICKUP_MIDDLE_FLOWER:
                     if (robot.intake != null)
                     {
-                        robot.intake.setPower(Intake.Params.INTAKE_POWER);
+                        robot.setIntakeOn(true);
                     }
                     robot.robotBase.purePursuitDrive.start(
                         event, 0.0, false, null,
@@ -231,7 +231,7 @@ public class CmdBioBuzzLeftAuto implements TrcRobot.RobotCommand
                 case CHECK_TIME_PERMITS:
                     if (robot.intake != null)
                     {
-                        robot.intake.cancel();
+                        robot.setIntakeOn(false);
                     }
                     sm.setState(
                         RobotParams.Game.AUTO_PERIOD - elapsedTime > RobotParams.Game.MIN_TIME_TO_PARK?

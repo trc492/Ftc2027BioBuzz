@@ -391,6 +391,32 @@ public class Robot
     }   //cancelAll
 
     /**
+     * This method turns the intake on or off. The transfer has no gate and is the only path for balls into the robot,
+     * so it runs forward together with the intake.
+     *
+     * @param on specifies true to run the intake and transfer, false to stop them.
+     */
+    public void setIntakeOn(boolean on)
+    {
+        if (intake != null)
+        {
+            if (on)
+            {
+                intake.setPower(Intake.Params.INTAKE_POWER);
+            }
+            else
+            {
+                intake.cancel();
+            }
+        }
+
+        if (shooterSubsystem != null)
+        {
+            shooterSubsystem.subsystemAction(Shooter.Action.SetManualTransfer, on);
+        }
+    }   //setIntakeOn
+
+    /**
      * This method zero calibrates all subsystems.
      *
      * @param owner specifies the owner ID to check if the caller has ownership of the motor.

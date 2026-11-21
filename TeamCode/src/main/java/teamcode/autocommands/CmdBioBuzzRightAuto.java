@@ -168,7 +168,7 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
                 case SCORE_PRELOAD:
                     if (robot.intake != null)
                     {
-                        robot.intake.setPower(Intake.Params.INTAKE_POWER);
+                        robot.setIntakeOn(true);
                     }
                     if (robot.autoShootTask != null)
                     {
@@ -189,7 +189,7 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
                 case PICKUP_GARDEN:
                     if (robot.intake != null)
                     {
-                        robot.intake.setPower(Intake.Params.INTAKE_POWER);
+                        robot.setIntakeOn(true);
                     }
                     robot.robotBase.purePursuitDrive.setMoveOutputLimit(0.3);
                     robot.robotBase.purePursuitDrive.start(
@@ -205,7 +205,7 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
                     robot.robotBase.purePursuitDrive.setMoveOutputLimit(1.0);
                     if (robot.intake != null)
                     {
-                        robot.intake.cancel();
+                        robot.setIntakeOn(false);
                     }
                     // HiveTippedTrigger is always enabled by Robot.subsystemsInit when vision is available, so just go.
                     if (autoChoices.useTipVision && robot.vision != null && robot.vision.aprilTagWebcamVision != null)
@@ -294,7 +294,7 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
                 case PICKUP_LEFT_SIDE_FLOWER:
                     if (robot.intake != null)
                     {
-                        robot.intake.setPower(Intake.Params.INTAKE_POWER);
+                        robot.setIntakeOn(true);
                     }
                     robot.robotBase.purePursuitDrive.start(
                         event, 0.0, false, null,
@@ -307,7 +307,7 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
                     shooterIsEmpty = false;
                     if (robot.intake != null)
                     {
-                        robot.intake.cancel();
+                        robot.setIntakeOn(false);
                     }
                     TrcPose2D flowerScorePos =
                         autoChoices.scorePos == FtcAuto.ScorePos.Close ? RobotParams.Game.BLUE_LEFT_CLOSE_SCORE_POS :
@@ -322,7 +322,7 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
                 case PICKUP_MIDDLE_FLOWER:
                     if (robot.intake != null)
                     {
-                        robot.intake.setPower(Intake.Params.INTAKE_POWER);
+                        robot.setIntakeOn(true);
                     }
                     robot.robotBase.purePursuitDrive.start(
                         event, 0.0, false, null,
@@ -337,7 +337,7 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
                     shooterIsEmpty = false;
                     if (robot.intake != null)
                     {
-                        robot.intake.cancel();
+                        robot.setIntakeOn(false);
                     }
                     sm.setState(
                         RobotParams.Game.AUTO_PERIOD - elapsedTime > RobotParams.Game.MIN_TIME_TO_PARK?
