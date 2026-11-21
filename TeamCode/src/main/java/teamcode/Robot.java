@@ -260,7 +260,7 @@ public class Robot
             shooterSubsystem.initAbsoluteEncoders();
             if (!RobotParams.Preferences.debugTurret)
             {
-                shooterSubsystem.enableTargetTracking(true, true, true);
+                shooterSubsystem.enableTargetTracking(false, true, true);
             }
         }
     }   //subsystemsInit

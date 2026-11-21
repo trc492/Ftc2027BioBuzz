@@ -77,7 +77,7 @@ public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
     private final TrcEvent event;
 
     private TaskParams taskParams = null;
-    private boolean targetTrackingWasEnabled = false;
+    private TrcShooter.TargetTrackingParams prevTrackingParams = null;
     private double expiredTime = 0.0;
 
     /**
@@ -108,6 +108,13 @@ public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
         tracer.traceInfo(
             moduleName,
             "autoShoot(owner=" + owner + ", event=" + completionEvent + ", taskParams=(" + taskParams + "))");
+        // Don't overwrite the saved mode if a previous AutoShoot is still running (it holds full tracking).
+        if (!isActive())
+        {
+            prevTrackingParams = robot.shooter.getTargetTrackingParams();
+        }
+        tracer.traceInfo(moduleName, "prevTrackingParams: " + prevTrackingParams);
+
         startAutoTask(owner, State.START, completionEvent);
     }   //autoShoot
 
@@ -162,11 +169,18 @@ public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
         tracer.traceInfo(moduleName, "Stopping subsystems.");
         robot.shooter.cancelShooterMonitor();
         robot.shooterSubsystem.cancelShootAction();
-        if (!targetTrackingWasEnabled)
+        // Restore the tracking mode from before AutoShoot.
+        if (prevTrackingParams == null)
         {
-            // TargetTracking wasn't enabled, so turn it back off.
             robot.shooter.disableTargetTracking();
         }
+        else
+        {
+            robot.shooter.enableTargetTracking(prevTrackingParams, robot.shooterSubsystem::getAimInfo);
+            prevTrackingParams = null;
+        }
+        // The flywheel may have just been turned off: back off any ball left at the top of the transfer.
+        robot.shooterSubsystem.stopTransfer(null);
     }   //stopSubsystems
 
     /**
@@ -186,17 +200,8 @@ public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
         switch (state)
         {
             case START:
-                // Tracking without the flywheel on doesn't count as enabled, so the flywheel gets turned on below.
-                targetTrackingWasEnabled =
-                    robot.shooter.isTargetTrackingEnabled() && robot.shooterSubsystem.isFlywheelOn();
-                // If TargetTracking is not enabled, enable it.
-                if (!targetTrackingWasEnabled)
-                {
-                    tracer.traceInfo(moduleName, "TargetTracking was not enabled, enable now.");
-                    robot.shooter.enableTargetTracking(
-                        new TrcShooter.TargetTrackingParams(true, true, true), robot.shooterSubsystem::getAimInfo);
-                }
-
+                robot.shooter.enableTargetTracking(
+                    new TrcShooter.TargetTrackingParams(true, true, true), robot.shooterSubsystem::getAimInfo);
                 expiredTime = taskParams.timeout > 0.0? TrcTimer.getCurrentTime() + taskParams.timeout: 0.0;
                 // The ready event is signaled after the aim timeout even if pan/tilt never report on-target.
                 robot.shooter.monitorShooterReady(event, Dashboard.SubsystemShooter.autoShootAimTimeout);
