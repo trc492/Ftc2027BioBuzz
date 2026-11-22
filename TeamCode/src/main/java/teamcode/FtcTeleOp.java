@@ -291,17 +291,9 @@ public class FtcTeleOp extends FtcOpMode
                 break;
 
             case Y:
-                if (pressed)
+                if (pressed && robot.shooterSubsystem != null)
                 {
-                    if (driverAltFunc)
-                    {
-                        // Relocalize to the known wall pose. The robot must already be placed there.
-                        robot.relocalizeToPose(RobotParams.Game.WALL_POSE_BLUE);
-                    }
-                    else if (robot.shooterSubsystem != null)
-                    {
-                        robot.shooterSubsystem.subsystemAction(Shooter.Action.ToggleTargetTracking, null);
-                    }
+                    robot.shooterSubsystem.subsystemAction(Shooter.Action.ToggleTargetTracking, null);
                 }
                 break;
 
