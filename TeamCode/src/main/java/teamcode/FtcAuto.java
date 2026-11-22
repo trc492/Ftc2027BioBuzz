@@ -429,7 +429,8 @@ public class FtcAuto extends FtcOpMode
      */
     private void autoInit()
     {
-        robot.subsystemsInit(true, true);
+        // Don't localize by vision in Auto: the robot start position is set from the auto choices below.
+        robot.subsystemsInit(false, true);
         // Set up robot start position according to auto choices (after odometry is enabled, which resets the pose).
         robot.setRobotStartPosition(autoChoices);
    }   //autoInit
