@@ -219,7 +219,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final double GEAR_RATIO                   = (182.0/13.0) * (24.0/30.0);
         public static final double ENCODER_CPR                  = 1.0;  //Axon servo analog encoder (0.0 to 1.0 range)
         public static final double DEG_PER_COUNT                = 360.0 / (ENCODER_CPR * GEAR_RATIO);
-        public static final double ENC_ZERO_OFFSET              = 0.497879;
+        public static final double ENC_ZERO_OFFSET              = 0.362121;
         public static final double POS_OFFSET                   = 5.0;
         public static final double MIN_POS                      = 5.0;
         public static final double MAX_POS                      = 15.1;
@@ -298,12 +298,12 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
 
     public static final TrcLookupTable shootParamsTable = new TrcLookupTable()
         //        name,                 distance,   region,         ShooterVel(RPM), TiltAngle, ToF
-        .addEntry(null,                 25.2,       region,         2125.0, 5.0, 1.0)
-        .addEntry(null,                 35.5,       region,         2300.0, 8.0, 1.0)
-        .addEntry(null,                 48.5,       region,         2375.0, 12.0, 1.0)
-        .addEntry(null,                 51.5,       region,         2425.0, 13.0, 1.0)
-        .addEntry(null,                 58.2,       region,         2475.0, 14.0, 1.0)
-        .addEntry(null,                 67.0,       region,         2575.0, 14.0, 1.0);
+        .addEntry(null,                 17.7,       region,         2200.0, 5.0, 1.0)
+        .addEntry(null,                 28.0,       region,         2325.0, 9.0, 1.0)
+        .addEntry(null,                 41.2,       region,         2375.0, 12.0, 1.0)
+        .addEntry(null,                 44.1,       region,         2425.0, 13.0, 1.0)
+        .addEntry(null,                 50.7,       region,         2475.0, 14.0, 1.0)
+        .addEntry(null,                 59.5,       region,         2575.0, 14.0, 1.0);
 
     private final Robot robot;
     private final FtcDashboard dashboard;

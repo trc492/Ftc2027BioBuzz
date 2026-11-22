@@ -375,6 +375,13 @@ public class RobotParams
             new TrcPose2D(-Field.halfFieldInches + Robot.robotWidth/2.0,
                           Field.halfFieldInches - Robot.robotLength/2.0, CORNER_RELOCALIZE_HEADING);
         //
+        // Wall relocalization pose: robot's back square against the wall, centered on a tile, facing the field.
+        // This is the Blue alliance pose; the Red alliance gets (61.62, -11.77, 270.0): the bottom wall (loading zone
+        // side), third tile from the Red alliance wall, facing the center of the field.
+        //
+        public static final TrcPose2D WALL_POSE_BLUE            =                         // (-61.62, 11.77, 90.0)
+            new TrcPose2D(-Field.halfFieldInches + Robot.robotLength/2.0, 0.5*Field.fullTileInches, 90.0);
+        //
         // Game element locations.
         //
         public static final TrcPose2D BLUE_LEFT_FLOWER_APPROACH =
