@@ -617,7 +617,8 @@ public class FtcTest extends FtcTeleOp
             case TuneShootTable:
                 if (robot.vision != null && slowPeriodicLoop)
                 {
-                    TrcPose2D targetPose = robot.shooterSubsystem.getShooterToTargetPose();
+                    TrcPose2D targetPose =
+                        robot.shooterSubsystem.getShooterToTargetPose(Dashboard.SubsystemShooter.aimByVision);
                     if (targetPose != null)
                     {
                         Dashboard.TuneShootTable.targetDistance = Math.hypot(targetPose.x, targetPose.y);

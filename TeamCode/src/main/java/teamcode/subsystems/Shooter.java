@@ -38,6 +38,7 @@ import teamcode.RobotParams;
 import trclib.controller.TrcPidController;
 import trclib.dataprocessor.TrcDiscreteValue;
 import trclib.dataprocessor.TrcLookupTable;
+import trclib.dataprocessor.TrcUtil;
 import trclib.motor.TrcMotor;
 import trclib.pathdrive.TrcPose2D;
 import trclib.robotcore.TrcEvent;
@@ -111,7 +112,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final double MAX_VEL_INC                  = 1000.0;   // in RPM
         public static final double DEF_VEL                      = 2200.0;   // in RPM
         public static final double DEF_VEL_INC                  = 100.0;    // in RPM
-        public static final double VEL_TRIGGER_THRESHOLD        = 250.0;    // in RPM, must exceed steady-state noise (~+/-90 RPM)
+        public static final double VEL_TRIGGER_THRESHOLD        = 250.0;    // in RPM, must exceed steady-state noise
         public static final double VEL_RECOVER_TOLERANCE        = 100.0;    // in RPM, flywheel is "back up to speed"
         public static final double VEL_TRIGGER_SETTLING         = 0.01;     // in seconds
         public static final double EXIT_DELAY                   = 0.0;      // in seconds
@@ -648,8 +649,9 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     public TrcShooter.AimInfo getAimInfo()
     {
         TrcShooter.AimInfo aimInfo = null;
-        TrcPose2D targetPose = getShooterToTargetPose();
 
+        updatePanVelocity();
+        TrcPose2D targetPose = getShooterToTargetPose(Dashboard.SubsystemShooter.aimByVision);
         if (targetPose != null)
         {
             TrcLookupTable.Entry shootParams =
@@ -723,24 +725,84 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         return aimError;
     }   //getVisionAimError
 
+    private static final double PAN_VEL_MAX_GAP = 0.2;      // in seconds
+    private static final double MAX_VISION_LATENCY = 0.3;   // in seconds
+    private Double prevPanAngle = null;
+    private double prevPanTime = 0.0;
+    private double panVelocity = 0.0;
+
     /**
-     * This method returns the relative target pose from the shooter by odometry.
+     * This method updates the turret angular velocity from the change in pan angle between calls. It works with
+     * either the Axon absolute encoder or the Melonbotics encoder. It must be called once per tracking loop.
+     */
+    private void updatePanVelocity()
+    {
+        Double currAngle = shooter.getPanAngle();
+        double currTime = TrcTimer.getNanoTime()/1_000_000_000.0;
+
+        if (currAngle == null)
+        {
+            prevPanAngle = null;
+            panVelocity = 0.0;
+        }
+        else
+        {
+            double deltaTime = currTime - prevPanTime;
+            // Skip the first sample and samples after a long gap (e.g. tracking was off).
+            panVelocity = prevPanAngle != null && deltaTime > 0.0 && deltaTime < PAN_VEL_MAX_GAP?
+                (currAngle - prevPanAngle)/deltaTime: 0.0;
+            prevPanAngle = currAngle;
+            prevPanTime = currTime;
+        }
+    }   //updatePanVelocity
+
+    /**
+     * This method returns the relative target pose from the shooter by Vision or by Odometry.
      *
+     * @param useVision specifies true to use Vision, false to use Odometry.
      * @return relative target pose from the shooter.
      */
-    public TrcPose2D getShooterToTargetPose()
+    public TrcPose2D getShooterToTargetPose(boolean useVision)
     {
         TrcPose2D targetPose = null;
 
+        if (useVision)
+        {
+            if (robot.vision != null && robot.vision.isAprilTagWebcamVisionEnabled() &&
+                robot.fieldZoneTrigger != null && robot.fieldZoneTrigger.targetHiveCluster != null &&
+                shooter.getPanMotor() != null)
+            {
+                FtcVisionAprilTag.TargetInfo targetInfo = robot.vision.getWebcamDetectedCluster(
+                    null, robot.fieldZoneTrigger.targetHiveCluster.name, null);
+                TrcPose2D camToTargetPose = targetInfo != null? targetInfo.getTargetPose(): null;
+
+                if (camToTargetPose != null)
+                {
+                    // The camera is on the turret, so the detected pose is in the turret's rotated frame. Rotate it by
+                    // the turret angle and shift it to the turret center, so it is in the same robot-oriented frame
+                    // as the odometry path. The frame was captured earlier: estimate the turret angle at capture
+                    // time from its velocity.
+                    double latency = TrcUtil.clipRange(
+                        TrcTimer.getNanoTime()/1_000_000_000.0 - targetInfo.timestampSec, 0.0, MAX_VISION_LATENCY);
+                    double panAtFrame = shooter.getPanAngle() - panVelocity*latency;
+                    TrcPose2D turretHeading = new TrcPose2D(0.0, 0.0, panAtFrame);
+                    targetPose = turretHeading.addRelativePose(PanMotorParams.camPoseOnTurret)
+                        .addRelativePose(camToTargetPose);
+                    shooter.tracer.traceDebug(
+                        instanceName, "Vision: latency=%.3f, camToTarget=%s, panAngle=%.1f, targetPose=%s",
+                        latency, camToTargetPose, turretHeading.angle, targetPose);
+                }
+            }
+        }
         // We only track target when the robot is in Shooting zone. Shooting zone is tracked only if fieldZoneTrigger
         // is enabled. If fieldZoneTrigger is not enabled, we are not tracking target and will return null.
-        if (robot.fieldZoneTrigger != null && robot.fieldZoneTrigger.targetFieldPose != null)
+        if (targetPose == null && robot.fieldZoneTrigger != null && robot.fieldZoneTrigger.targetFieldPose != null)
         {
             TrcPose2D robotFieldPose = robot.robotBase.driveBase.getFieldPosition();
             TrcPose2D shooterFieldPose = robotFieldPose.addRelativePose(PanMotorParams.shooterPoseOnRobot);
             targetPose = robot.fieldZoneTrigger.targetFieldPose.relativeTo(shooterFieldPose);
             shooter.tracer.traceDebug(
-                instanceName, "robotPose=%s, shooterPose=%s, targetFieldPose=%s, targetPose=%s",
+                instanceName, "Odometry: robotPose=%s, shooterPose=%s, targetFieldPose=%s, targetPose=%s",
                 robotFieldPose, shooterFieldPose, robot.fieldZoneTrigger.targetFieldPose, targetPose);
         }
 
@@ -967,7 +1029,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
      *
      * @return true if the flywheel has a non-zero target velocity, false otherwise.
      */
-    public boolean isFlywheelOn()
+    private boolean isFlywheelOn()
     {
         return shooter.getShootMotor1TargetRPM() > 0.0;
     }   //isFlywheelOn
@@ -1287,7 +1349,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                 }
                 else
                 {
-                    enableTargetTracking(false, true, true);
+                    enableTargetTracking(RobotParams.Preferences.defaultTrackFlywheelOn, true, true);
                 }
                 shooter.tracer.traceInfo(instanceName, ">>>>> TargetTracking=" + isTargetTrackingEnabled());
                 break;

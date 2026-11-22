@@ -87,6 +87,7 @@ public class RobotParams
         // Other Subsystems
         public static boolean useShooter                        = true;
         public static boolean useBangBangMode                   = true;
+        public static boolean defaultTrackFlywheelOn            = false;
         public static boolean debugTurret                       = false;
         public static boolean debugFlywheel                     = true;
         public static boolean useIntake                         = true;

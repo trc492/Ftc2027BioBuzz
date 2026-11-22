@@ -284,8 +284,7 @@ public class Robot
             }
         }
         // Track the target with tilt and pan (not flywheel) in Autonomous only. AutoShoot task enables the flywheel.
-        if (runMode == TrcRobot.RunMode.AUTO_MODE && shooterSubsystem != null &&
-            !RobotParams.Preferences.debugTurret)
+        if (runMode == TrcRobot.RunMode.AUTO_MODE && shooterSubsystem != null)
         {
             shooterSubsystem.enableTargetTracking(false, true, true);
         }
