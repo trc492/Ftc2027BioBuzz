@@ -132,11 +132,11 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final boolean ENCODER_INVERTED            = MOTOR1_INVERTED;
         public static final boolean ENCODER_WRAPPED             = false;
 
-        public static final double PID_KP                       = 0.012;
-        public static final double PID_KI                       = 0.045;
-        public static final double PID_KD                       = 0.000275;
+        public static final double PID_KP                       = 0.015;
+        public static final double PID_KI                       = 0.2;
+        public static final double PID_KD                       = 0.0005;
         public static final double PID_KF                       = 0.0;
-        public static final double PID_IZONE                    = 6.0;
+        public static final double PID_IZONE                    = 8.0;
         public static final double PID_TOLERANCE                = 1.0;
         public static final boolean USE_SOFTWARE_PID            = true;
         public static final TrcMotor.PidParams motorPidParams   =
@@ -155,10 +155,12 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                 .setPidCoefficients(MELONBOTICS_KP, MELONBOTICS_KI, MELONBOTICS_KD, MELONBOTICS_KF, MELONBOTICS_IZONE)
                 .setPidControlParams(PID_TOLERANCE, USE_SOFTWARE_PID);
 
-        public static final double DEG_PER_COUNT                = 360.0;
-        public static final double HARD_STOP_OFFSET             = 4.659422672;
+        // Two-point calibration: stops read -84.89 and 267.25 with scale 360 (352.14 deg span) but the true span is
+        // 360 - 2*HARD_STOP_OFFSET, so scale is shrunk by true/measured span.
+        public static final double DEG_PER_COUNT                = 348.48 / (352.14 / 360.0);
+        public static final double HARD_STOP_OFFSET             = 5.760222146;
         public static final double POS_OFFSET                   = -90.0 + HARD_STOP_OFFSET;
-        public static final double ENC_ZERO_OFFSET              = 0.700909;
+        public static final double ENC_ZERO_OFFSET              = 0.703346;   // raw reading at the min hard stop
         // Melonbotics encoder Scale
         public static final double MELONBOTICS_CPR              = 4096.0;
         public static final double MELONBOTICS_GEAR_RATIO       = 2.0;
