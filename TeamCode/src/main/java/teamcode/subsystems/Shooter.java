@@ -296,14 +296,21 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     private static final TrcLookupTable.Region region =
         new TrcLookupTable.Region(0.0, new double[][] {null, null, null});
 
+    // Keys: vision x error 7.33 removed, shooter offset +4.41 -> -4.41. Comments: new dx/dy.
     public static final TrcLookupTable shootParamsTable = new TrcLookupTable()
         //        name,                 distance,   region,         ShooterVel(RPM), TiltAngle, ToF
-        .addEntry(null,                 17.7,       region,         2200.0, 5.0, 1.0)
-        .addEntry(null,                 28.0,       region,         2325.0, 9.0, 1.0)
-        .addEntry(null,                 41.2,       region,         2375.0, 12.0, 1.0)
-        .addEntry(null,                 44.1,       region,         2425.0, 13.0, 1.0)
-        .addEntry(null,                 50.7,       region,         2475.0, 14.0, 1.0)
-        .addEntry(null,                 59.5,       region,         2575.0, 14.0, 1.0);
+        // dx 25.18+1.49, dy 0.98
+        .addEntry(null,                 26.7,       region,         2200.0, 5.0, 1.0)
+        // dx 35.49+1.49, dy 0.98
+        .addEntry(null,                 37.0,       region,         2325.0, 9.0, 1.0)
+        // dx 48.49+1.49, dy 0.98
+        .addEntry(null,                 50.0,       region,         2375.0, 12.0, 1.0)
+        // dx 49.98, dy 17.35
+        .addEntry(null,                 52.9,       region,         2425.0, 13.0, 1.0)
+        // dx 49.98, dy 32.18
+        .addEntry(null,                 59.4,       region,         2475.0, 14.0, 1.0)
+        // dx 49.98, dy 46.24
+        .addEntry(null,                 68.1,       region,         2575.0, 14.0, 1.0);
 
     private final Robot robot;
     private final FtcDashboard dashboard;
