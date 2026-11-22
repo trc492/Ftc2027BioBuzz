@@ -875,6 +875,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             }
             transfer.setPower(
                 owner, 0.0, TransferParams.TRANSFER_POWER, 0.0, null);
+            shooter.tracer.traceInfo(SUBSYSTEM_NAME, "Shooting: ballRemaining=" + shootAction.ballsToShoot);
         }
         else if (completionEvent != null)
         {
@@ -1013,6 +1014,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         {
             shooter.tracer.traceInfo(instanceName, "Shooter back on target, resuming transfer.");
             transfer.setPower(shootAction.owner, 0.0, TransferParams.TRANSFER_POWER, 0.0, null);
+            shooter.tracer.traceInfo(SUBSYSTEM_NAME, "ResumeShooting: ballRemaining=" + shootAction.ballsToShoot);
             // Shooter is on target now, so arm the detector for the next ball.
             armDipTrigger();
         }
