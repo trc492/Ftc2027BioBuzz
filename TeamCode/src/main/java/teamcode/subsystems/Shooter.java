@@ -293,6 +293,35 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         DecShootVelIncrement
     }   //enum Action
 
+    /**
+     * Manual shot from a given spot. It does not use target tracking, pose, shooting zone, or vision. The turret
+     * is locked at a fixed angle with its PID and the flywheel/tilt come from one shoot table row.
+     */
+    public static final class ManualShootParams
+    {
+        public final String shootTableEntryName;
+        public final Double panAngle;
+        public final ShootAction shootAction;
+
+        public ManualShootParams(String entryName, Double panAngle, int ballsToShoot, double timeout)
+        {
+            this.shootTableEntryName = entryName;
+            this.panAngle = panAngle;
+            this.shootAction = new ShootAction(ballsToShoot, timeout);
+        }   //ManualShootParams
+
+        @NonNull
+        @Override
+        public String toString()
+        {
+            return "entry=" + shootTableEntryName +
+                   ", panAngle=" + panAngle +
+                   ", shootAction=(" + shootAction + ")";
+        }   //toString
+    }   //class ManualShootParams
+
+    public static final String WALL_SHOT = "WallShot";
+
     private static final TrcLookupTable.Region region =
         new TrcLookupTable.Region(0.0, new double[][] {null, null, null});
 
@@ -304,13 +333,16 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         // dx 35.49+1.49, dy 0.98
         .addEntry(null,                 37.0,       region,         2325.0, 9.0, 1.0)
         // dx 48.49+1.49, dy 0.98
-        .addEntry(null,                 50.0,       region,         2375.0, 12.0, 1.0)
+        .addEntry(WALL_SHOT,            50.0,       region,         2375.0, 12.0, 1.0)
         // dx 49.98, dy 17.35
         .addEntry(null,                 52.9,       region,         2425.0, 13.0, 1.0)
         // dx 49.98, dy 32.18
         .addEntry(null,                 59.4,       region,         2475.0, 14.0, 1.0)
         // dx 49.98, dy 46.24
         .addEntry(null,                 68.1,       region,         2575.0, 14.0, 1.0);
+
+    public static final ManualShootParams wallShotParams =
+        new ManualShootParams(WALL_SHOT, 0.0, 4, 5.0);
 
     private final Robot robot;
     private final FtcDashboard dashboard;
@@ -550,9 +582,10 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             }
         }
 
-        if (tiltMotor != null && tiltMotor.getEncoder() instanceof FtcAnalogEncoder)
+        TrcEncoder tiltEncoder = tiltMotor != null? tiltMotor.getEncoder(): null;
+        if (tiltEncoder instanceof FtcAnalogEncoder)
         {
-            waitForAbsEncoder("Tilt", (FtcAnalogEncoder) tiltMotor.getEncoder());
+            waitForAbsEncoder("Tilt", (FtcAnalogEncoder) tiltEncoder);
 
             double tiltPos = tiltMotor.getPosition();
             if (tiltPos < TiltMotorParams.MIN_POS - TiltMotorParams.TILT_SANITY_MARGIN ||
@@ -560,8 +593,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             {
                 shooter.tracer.traceWarn(
                     instanceName,
-                    "Tilt reads %.1f deg at init, outside its travel: check hood gear mesh/zero offset.",
-                    tiltPos);
+                    "Tilt reads %.1f deg at init, outside its travel: check hood gear mesh/zero offset.", tiltPos);
             }
         }
     }   //initAbsoluteEncoders
@@ -1079,6 +1111,40 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     }   //cancelShootAction
 
     /**
+     * This method starts the manual shoot. It does not use target tracking. Optionally, the turret is locked at a
+     * fixed angle by its PID and is not waited on, so a misbehaving turret can't block the shot. The flywheel and
+     * tilt use one shoot table row and the shot waits for both to be on target. Then it runs the normal shoot
+     * (velocity recovery between balls etc.). It is toggled off with cancelManualShoot.
+     * Note: this method will turn OFF target tracking if it's ON and will leave it OFF.
+     *
+     * @param manualShootParams specifies the manual shoot parameters.
+     */
+    private void startManualShoot(ManualShootParams manualShootParams)
+    {
+        // Make sure target tracking isn't fighting us for the turret.
+        if (isTargetTrackingEnabled())
+        {
+            disableTargetTracking();
+        }
+
+        TrcLookupTable.Entry shootParams = shootParamsTable.get(manualShootParams.shootTableEntryName);
+        // Flywheel and tilt only (pan is null so it is not waited on). Keep the flywheel on after shooting.
+        shooter.aimShooter(
+            instanceName, shootParams.outputs[0], null, null, shootParams.outputs[1], null, 0.0, this::shoot,
+            manualShootParams.shootAction, null);
+        // Lock the turret at the fixed angle with its PID.
+        if (manualShootParams.panAngle != null)
+        {
+            shooter.setPanAngle(instanceName, manualShootParams.panAngle);
+        }
+        shooter.tracer.traceInfo(
+            instanceName,
+            ">>>>> Manual Shoot (rpm=" + shootParams.outputs[0] +
+            ", tilt=" + shootParams.outputs[1] +
+            ", pan=" + manualShootParams.panAngle + ")");
+    }   //startManualShoot
+
+    /**
      * This method cancels a manual shoot operation. In addition to canceling the shooter, it must also stop the
      * transfer, since TrcShooter knows nothing about it and a manual shoot has no ShootAction to stop it.
      */
@@ -1250,13 +1316,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                 }
                 else
                 {
-                    robot.shooter.aimShooter(
-                        instanceName, Dashboard.TuneShootTable.shootMotor1Velocity, 0.0, null, null, null,
-                        0.0, robot.shooterSubsystem::shoot, null, ShootMotorParams.OFF_DELAY);
-//                    robot.shooter.aimShooter(
-//                        instanceName, robot.shooterSubsystem.shootMotorVelocity.getValue(), 0.0, null, null, null,
-//                        0.0, robot.shooterSubsystem::shoot, null, ShootMotorParams.OFF_DELAY);
-                    shooter.tracer.traceInfo(instanceName, ">>>>> Manual Shoot");
+                    startManualShoot((ManualShootParams) context);
                 }
                 break;
 
