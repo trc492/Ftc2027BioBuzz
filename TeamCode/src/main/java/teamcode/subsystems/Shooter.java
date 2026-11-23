@@ -582,9 +582,10 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             }
         }
 
-        if (tiltMotor != null && tiltMotor.getEncoder() instanceof FtcAnalogEncoder)
+        TrcEncoder tiltEncoder = tiltMotor != null? tiltMotor.getEncoder(): null;
+        if (tiltEncoder instanceof FtcAnalogEncoder)
         {
-            waitForAbsEncoder("Tilt", (FtcAnalogEncoder) tiltMotor.getEncoder());
+            waitForAbsEncoder("Tilt", (FtcAnalogEncoder) tiltEncoder);
 
             double tiltPos = tiltMotor.getPosition();
             if (tiltPos < TiltMotorParams.MIN_POS - TiltMotorParams.TILT_SANITY_MARGIN ||
@@ -592,8 +593,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             {
                 shooter.tracer.traceWarn(
                     instanceName,
-                    "Tilt reads %.1f deg at init, outside its travel: check hood gear mesh/zero offset.",
-                    tiltPos);
+                    "Tilt reads %.1f deg at init, outside its travel: check hood gear mesh/zero offset.", tiltPos);
             }
         }
     }   //initAbsoluteEncoders
