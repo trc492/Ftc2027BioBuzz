@@ -1127,7 +1127,6 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         }
 
         TrcLookupTable.Entry shootParams = shootParamsTable.get(manualShootParams.shootTableEntryName);
-
         // Flywheel and tilt only (pan is null so it is not waited on). Keep the flywheel on after shooting.
         shooter.aimShooter(
             instanceName, shootParams.outputs[0], null, null, shootParams.outputs[1], null, 0.0, this::shoot,
