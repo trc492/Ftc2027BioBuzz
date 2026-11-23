@@ -284,20 +284,9 @@ public class FtcTeleOp extends FtcOpMode
                 break;
 
             case X:
-                // Fail-safe wall shot (toggle): fixed turret angle, no target tracking. Alt+X deploys the intake.
-                if (pressed)
+                if (robot.intakeSubsystem != null && pressed)
                 {
-                    if (driverAltFunc)
-                    {
-                        if (robot.intakeSubsystem != null)
-                        {
-                            robot.intakeSubsystem.subsystemAction(Intake.Action.DeployIntake, null);
-                        }
-                    }
-                    else if (robot.shooterSubsystem != null)
-                    {
-                        robot.shooterSubsystem.subsystemAction(Shooter.Action.ToggleWallShoot, null);
-                    }
+                    robot.intakeSubsystem.subsystemAction(Intake.Action.DeployIntake, null);
                 }
                 break;
 
@@ -486,7 +475,7 @@ public class FtcTeleOp extends FtcOpMode
                 {
                     if (operatorAltFunc || robot.autoShootTask == null)
                     {
-                        robot.shooterSubsystem.subsystemAction(Shooter.Action.ToggleManualShoot, null);
+                        robot.shooterSubsystem.subsystemAction(Shooter.Action.ToggleManualShoot, Shooter.wallShotParams);
                     }
                     else
                     {
