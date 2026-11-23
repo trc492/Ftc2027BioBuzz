@@ -59,7 +59,7 @@ public class Intake extends TrcSubsystem<Intake.Action>
         public static final double DEPLOYER_DEPLOY_POS          = 0.45;
 
         public static final double INTAKE_POWER                 = 1.0;  // Intake forward
-        public static final double EJECT_POWER                  = 1.0;  // Eject forward
+        public static final double EJECT_POWER                  = -1.0; // Eject (reverse of intake)
         public static final double RETAIN_POWER                 = 0.0;
         public static final double INTAKE_FINISH_DELAY          = 0.0;
         public static final double EJECT_FINISH_DELAY           = 0.5;
