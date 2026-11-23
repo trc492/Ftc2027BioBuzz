@@ -1115,6 +1115,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
      * fixed angle by its PID and is not waited on, so a misbehaving turret can't block the shot. The flywheel and
      * tilt use one shoot table row and the shot waits for both to be on target. Then it runs the normal shoot
      * (velocity recovery between balls etc.). It is toggled off with cancelManualShoot.
+     * Note: this method will turn OFF target tracking if it's ON and will leave it OFF.
      *
      * @param manualShootParams specifies the manual shoot parameters.
      */
