@@ -193,6 +193,18 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             new TrcPose2D(TURRET_X_OFFSET, TURRET_Y_OFFSET, 0.0);
     }   //class PanMotorParams
 
+    /**
+     * Fail-safe shot from the wall spot. It does not use target tracking, pose, shooting zone, or vision. The turret
+     * is locked at a fixed angle with its PID and the flywheel/tilt come from one shoot table row.
+     */
+    public static final class WallShotParams
+    {
+        public static final double SHOT_DISTANCE                = 50.0;     // in inches, shoot table row to use
+        public static final double PAN_ANGLE                    = 0.0;      // in degrees, 0 = straight ahead, + = right
+        public static final int BALLS_TO_SHOOT                  = 4;
+        public static final double SHOOT_TIMEOUT                = 5.0;      // in seconds
+    }   //class WallShotParams
+
     public static final class TiltMotorParams
     {
         public static final MotorType MOTOR_TYPE                = MotorType.CRServo;
@@ -287,6 +299,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         SetManualReverseTransfer,
         ToggleManualReverseTransfer,
         ToggleTargetTracking,
+        ToggleWallShoot,
         IncShootVelocity,
         DecShootVelocity,
         IncShootVelIncrement,
@@ -1079,6 +1092,35 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     }   //cancelShootAction
 
     /**
+     * This method starts the fail-safe wall shot. It does not use target tracking. The turret is locked at a fixed
+     * angle by its PID and is not waited on, so a misbehaving turret can't block the shot. The flywheel and tilt use
+     * one shoot table row and the shot waits for both to be on target. Then it runs the normal shoot (velocity
+     * recovery between balls etc.). It is toggled off with cancelManualShoot.
+     */
+    private void startWallShoot()
+    {
+        // Make sure target tracking isn't fighting us for the turret.
+        if (isTargetTrackingEnabled())
+        {
+            disableTargetTracking();
+        }
+
+        TrcLookupTable.Entry wallShot =
+            shootParamsTable.get(WallShotParams.SHOT_DISTANCE, Dashboard.SubsystemShooter.interpolation);
+
+        // Flywheel and tilt only (pan is null so it is not waited on). Keep the flywheel on after shooting.
+        shooter.aimShooter(
+            instanceName, wallShot.outputs[0], null, null, wallShot.outputs[1], null, 0.0, this::shoot,
+            new ShootAction(WallShotParams.BALLS_TO_SHOOT, WallShotParams.SHOOT_TIMEOUT), null);
+        // Lock the turret at the fixed angle with its PID.
+        shooter.setPanAngle(instanceName, WallShotParams.PAN_ANGLE);
+        shooter.tracer.traceInfo(
+            instanceName,
+            ">>>>> Wall Shoot (rpm=" + wallShot.outputs[0] + ", tilt=" + wallShot.outputs[1] +
+            ", pan=" + WallShotParams.PAN_ANGLE + ")");
+    }   //startWallShoot
+
+    /**
      * This method cancels a manual shoot operation. In addition to canceling the shooter, it must also stop the
      * transfer, since TrcShooter knows nothing about it and a manual shoot has no ShootAction to stop it.
      */
@@ -1350,6 +1392,18 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                         stopTransfer(null);
                         shooter.tracer.traceInfo(instanceName, ">>>>> Manual Reverse Transfer Off");
                     }
+                }
+                break;
+
+            case ToggleWallShoot:
+                if (shooter.isActive())
+                {
+                    cancelManualShoot();
+                    shooter.tracer.traceInfo(instanceName, ">>>>> Cancel Wall Shoot");
+                }
+                else
+                {
+                    startWallShoot();
                 }
                 break;
 
