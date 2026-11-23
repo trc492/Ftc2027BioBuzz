@@ -1,0 +1,748 @@
+FtcAuto.startMode_INFO [0.002686833] ***** Starting autonomous: 20261122@153436 *****
+FtcAuto.startMode_MSG [0.004417875] <Info name="MatchInfo" date="Sun Nov 22 15:33:18 PST 2026" type="QUALIFICATION" number=14 />
+FtcAuto.startMode_MSG [0.0053375] <Info name="AutoChoices" alliance="Blue" startPos="Right" strategy="TuringAuto" startDelay=0.0 sec xDistance=4.0 ft yDistance=4.0 ft turnDegrees=90.0 deg drivePower=0.5 turnPower=0.5 timedDrivePower=0.5 timedDriveTime=5.0 sec ppPathFile="/sdcard/FIRST/ftc3543/PurePursuitPath1.csv" lookBack=true useTipVision=true partnerCanScore=true driveLane="Side" scorePosition="Close" parkPosition="Right"  />
+Shooter.enableTargetTracking_INFO [0.007249375] Enable TargetTracking (trackingParams=(trackFlywheelVel=false,trackTiltPos=true,trackPanPos=true)).
+Shooter.ShootMotor1.cancel_INFO [0.008079459] Cancel: stopping motor.
+FieldZoneTrigger.setTargetHive_INFO [0.043171629] Set Target Hive to BLUE_SCORING.
+FieldZoneTrigger.setTargetHive_INFO [0.046367129] xTriggerInfo=(value=-61.868,zone=2->0), yTriggerInfo=(value=0.000,zone=2->2), inShootingZone=true
+CmdTuringRightAuto.cmdPeriodic_MSG [0.048583796] <Event name="StateInfo" time="0.048202296" tag="vvvvv" CmdTuringRightAuto.state="START" />
+Intake.deploy_INFO [0.066745881] >>>>> Deploy Intake.
+CmdTuringRightAuto.cmdPeriodic_MSG [0.068294048] <Event name="StateInfo" time="0.067954548" tag="^^^^^" CmdTuringRightAuto.state="START" />
+CmdTuringRightAuto.cmdPeriodic_MSG [0.079698508] <Event name="StateInfo" time="0.079387591" tag="vvvvv" CmdTuringRightAuto.state="DRIVE_TO_SHOOT_POS" />
+CmdTuringRightAuto.cmdPeriodic_MSG [0.085413717] <Event name="StateInfo" time="0.084972716" tag="^^^^^" CmdTuringRightAuto.state="DRIVE_TO_SHOOT_POS" RobotPose=(x=-61.868022,y=11.770000,angle=0.000040) TargetPose=(x=-44.330000,y=11.770000,angle=0.000000) vel=(x=-0.000017,y=0.000005,angle=-0.000162) Path=TrcPath(degrees=true, [Waypoint(simple=true,index=0,pose=(x=0.000000,y=0.000000,angle=0.000000),vel=0.0), Waypoint(simple=true,index=1,pose=(x=17.538022,y=0.000012,angle=-0.000040),vel=0.0)]) />
+FieldZoneTrigger.setTargetHive_INFO [0.781236245] Set Target Hive to BLUE_SCORING.
+FieldZoneTrigger.setTargetHive_INFO [0.782634787] xTriggerInfo=(value=-45.380,zone=0->1), yTriggerInfo=(value=0.000,zone=2->2), inShootingZone=true
+purePursuitDrive.driveTask_INFO [0.940198677] Done: index=1/2, stalled=false, timeout=false, posOnTarget=true, headingOnTarget=true, robotPose=(x=-42.550433,y=10.973864,angle=0.258023)
+purePursuitDrive.driveTask_INFO [0.953531637] Signal completion event (CmdTuringRightAuto=CLEARED).
+CmdTuringRightAuto.cmdPeriodic_MSG [0.963208846] <Event name="StateInfo" time="0.962701055" tag="vvvvv" CmdTuringRightAuto.state="SCORE_PRELOAD" />
+Intake.Motor.cancel_INFO [0.964027263] Cancel: stopping motor.
+TaskAutoShoot.autoShoot_INFO [0.972844931] autoShoot(owner=null, event=(CmdTuringRightAuto=SIGNALED), taskParams=(ballsToShoot=4, timeout=6.0, useVisionTipping=false))
+TaskAutoShoot.autoShoot_INFO [0.973595389] prevTrackingParams: (trackFlywheelVel=false,trackTiltPos=true,trackPanPos=true)
+CmdTuringRightAuto.cmdPeriodic_MSG [0.976232056] <Event name="StateInfo" time="0.975135098" tag="^^^^^" CmdTuringRightAuto.state="SCORE_PRELOAD" />
+TaskAutoShoot.autoTask_MSG [0.999558683] <Event name="StateInfo" time="0.999227642" tag="vvvvv" TaskAutoShoot.state="START" />
+Shooter.enableTargetTracking_INFO [1.001705934] Enable TargetTracking (trackingParams=(trackFlywheelVel=true,trackTiltPos=true,trackPanPos=true)).
+TaskAutoShoot.autoTask_MSG [1.002496934] <Event name="StateInfo" time="1.0021271" tag="^^^^^" TaskAutoShoot.state="START" />
+Shooter.targetTrackingTask_INFO [1.705811504] Shooter is Ready: rpm1=2228.571429/2200.429404, rpm2=null/0.000000, tilt=4.327929/5.013741, pan=77.907217/77.365333
+TaskAutoShoot.autoTask_MSG [1.708769296] <Event name="StateInfo" time="1.70843038" tag="vvvvv" TaskAutoShoot.state="CHECK_TIMED_OUT" />
+TaskAutoShoot.runTaskState_INFO [1.710705963] Not using HiveTippedTrigger, shoot now.
+TaskAutoShoot.autoTask_MSG [1.713239963] <Event name="StateInfo" time="1.712807422" tag="^^^^^" TaskAutoShoot.state="CHECK_TIMED_OUT" />
+TaskAutoShoot.autoTask_MSG [1.719537047] <Event name="StateInfo" time="1.719109756" tag="vvvvv" TaskAutoShoot.state="SHOOT" />
+TaskAutoShoot.runTaskState_INFO [1.721936006] Shoot 4 balls.
+Shooter.shoot_INFO [1.722671589] shootAction(owner=null,event=(TaskAutoShoot.event=CLEARED),ballsToShoot=4,timeout=5.2804272174835205)
+Shooter.traceFlywheel_INFO [1.732912299] FlywheelDiag[Shooter] t=1795390478.330, rpm=2229, targetRpm=2200, power=0.64, bangBang=false, balls=4
+Shooter.shoot_INFO [1.740217091] Shooting: ballsRemaining=4
+TaskAutoShoot.autoTask_MSG [1.740934883] <Event name="StateInfo" time="1.740560383" tag="^^^^^" TaskAutoShoot.state="SHOOT" />
+Shooter.traceFlywheel_INFO [1.742454758] FlywheelDiag[Shooter] t=1795390478.341, rpm=2229, targetRpm=2200, power=0.64, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [1.757110134] FlywheelDiag[Shooter] t=1795390478.351, rpm=2186, targetRpm=2200, power=0.78, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [1.767912886] FlywheelDiag[Shooter] t=1795390478.362, rpm=2186, targetRpm=2199, power=0.78, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [1.774552678] FlywheelDiag[Shooter] t=1795390478.373, rpm=2186, targetRpm=2199, power=0.78, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [1.788517679] FlywheelDiag[Shooter] t=1795390478.383, rpm=2229, targetRpm=2199, power=0.78, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [1.797387264] FlywheelDiag[Shooter] t=1795390478.396, rpm=2229, targetRpm=2199, power=0.64, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [1.816208807] FlywheelDiag[Shooter] t=1795390478.406, rpm=2186, targetRpm=2199, power=0.78, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [1.821409224] FlywheelDiag[Shooter] t=1795390478.417, rpm=2186, targetRpm=2196, power=0.78, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [1.830140558] FlywheelDiag[Shooter] t=1795390478.428, rpm=2229, targetRpm=2196, power=0.78, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [1.840062476] FlywheelDiag[Shooter] t=1795390478.438, rpm=2229, targetRpm=2198, power=0.63, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [1.885056731] FlywheelDiag[Shooter] t=1795390478.483, rpm=2271, targetRpm=2198, power=0.49, bangBang=false, balls=4
+Shooter.holdTransferUntilReady_INFO [1.964363822] Ball shot, holding transfer until flywheel is back on target.
+Shooter.traceFlywheel_INFO [1.964272822] FlywheelDiag[Shooter] t=1795390478.562, rpm=1800, targetRpm=2198, power=1.00, bangBang=false, balls=4
+Shooter.TransferMotor.cancel_INFO [1.966221739] Cancel: stopping motor.
+Shooter.traceFlywheel_INFO [1.976818573] FlywheelDiag[Shooter] t=1795390478.573, rpm=1843, targetRpm=2198, power=1.00, bangBang=true, balls=3
+Shooter.traceFlywheel_INFO [1.988393949] FlywheelDiag[Shooter] t=1795390478.584, rpm=1886, targetRpm=2200, power=1.00, bangBang=true, balls=3
+Shooter.traceFlywheel_INFO [1.996200408] FlywheelDiag[Shooter] t=1795390478.594, rpm=1886, targetRpm=2198, power=1.00, bangBang=true, balls=3
+Shooter.traceFlywheel_INFO [2.007260701] FlywheelDiag[Shooter] t=1795390478.605, rpm=1929, targetRpm=2200, power=1.00, bangBang=true, balls=3
+Shooter.traceFlywheel_INFO [2.021811369] FlywheelDiag[Shooter] t=1795390478.616, rpm=1971, targetRpm=2200, power=1.00, bangBang=true, balls=3
+Shooter.traceFlywheel_INFO [2.032962662] FlywheelDiag[Shooter] t=1795390478.627, rpm=2014, targetRpm=2200, power=1.00, bangBang=true, balls=3
+Shooter.traceFlywheel_INFO [2.04028233] FlywheelDiag[Shooter] t=1795390478.638, rpm=2014, targetRpm=2198, power=1.00, bangBang=true, balls=3
+Shooter.traceFlywheel_INFO [2.052029206] FlywheelDiag[Shooter] t=1795390478.648, rpm=2057, targetRpm=2198, power=1.00, bangBang=true, balls=3
+Shooter.resumeTransfer_INFO [2.083344584] Shooter back on target, resuming transfer.
+Shooter.traceFlywheel_INFO [2.085982418] FlywheelDiag[Shooter] t=1795390478.684, rpm=2186, targetRpm=2198, power=1.00, bangBang=true, balls=3
+Shooter.traceFlywheel_INFO [2.09251721] FlywheelDiag[Shooter] t=1795390478.691, rpm=2186, targetRpm=2198, power=1.00, bangBang=true, balls=3
+Shooter.resumeTransfer_INFO [2.099759877] ResumeShooting: ballsRemaining=3
+Shooter.traceFlywheel_INFO [2.104462419] FlywheelDiag[Shooter] t=1795390478.702, rpm=2186, targetRpm=2198, power=1.00, bangBang=true, balls=3
+Shooter.traceFlywheel_INFO [2.123128796] FlywheelDiag[Shooter] t=1795390478.714, rpm=2314, targetRpm=2198, power=0.35, bangBang=false, balls=3
+Shooter.traceFlywheel_INFO [2.134676756] FlywheelDiag[Shooter] t=1795390478.725, rpm=2271, targetRpm=2198, power=0.35, bangBang=false, balls=3
+Shooter.traceFlywheel_INFO [2.137494256] FlywheelDiag[Shooter] t=1795390478.736, rpm=2271, targetRpm=2201, power=0.49, bangBang=false, balls=3
+Shooter.traceFlywheel_INFO [2.150226091] FlywheelDiag[Shooter] t=1795390478.746, rpm=2314, targetRpm=2201, power=0.49, bangBang=false, balls=3
+Shooter.traceFlywheel_INFO [2.158808675] FlywheelDiag[Shooter] t=1795390478.757, rpm=2314, targetRpm=2197, power=0.49, bangBang=false, balls=3
+Shooter.traceFlywheel_INFO [2.169388593] FlywheelDiag[Shooter] t=1795390478.768, rpm=2314, targetRpm=2197, power=0.34, bangBang=false, balls=3
+Shooter.traceFlywheel_INFO [2.19014622] FlywheelDiag[Shooter] t=1795390478.778, rpm=2014, targetRpm=2197, power=1.00, bangBang=false, balls=3
+Shooter.traceFlywheel_INFO [2.192086387] FlywheelDiag[Shooter] t=1795390478.790, rpm=2014, targetRpm=2197, power=1.00, bangBang=false, balls=3
+Shooter.traceFlywheel_INFO [2.205258929] FlywheelDiag[Shooter] t=1795390478.801, rpm=1800, targetRpm=2199, power=1.00, bangBang=false, balls=3
+Shooter.holdTransferUntilReady_INFO [2.216487806] Ball shot, holding transfer until flywheel is back on target.
+Shooter.TransferMotor.cancel_INFO [2.217226014] Cancel: stopping motor.
+Shooter.traceFlywheel_INFO [2.218911264] FlywheelDiag[Shooter] t=1795390478.812, rpm=1757, targetRpm=2199, power=1.00, bangBang=false, balls=2
+Shooter.traceFlywheel_INFO [2.224530515] FlywheelDiag[Shooter] t=1795390478.823, rpm=1757, targetRpm=2199, power=1.00, bangBang=false, balls=2
+Shooter.traceFlywheel_INFO [2.238643391] FlywheelDiag[Shooter] t=1795390478.834, rpm=1800, targetRpm=2196, power=1.00, bangBang=true, balls=2
+Shooter.traceFlywheel_INFO [2.250265142] FlywheelDiag[Shooter] t=1795390478.845, rpm=1800, targetRpm=2199, power=1.00, bangBang=true, balls=2
+Shooter.traceFlywheel_INFO [2.257810268] FlywheelDiag[Shooter] t=1795390478.856, rpm=1800, targetRpm=2190, power=1.00, bangBang=true, balls=2
+Shooter.traceFlywheel_INFO [2.289048355] FlywheelDiag[Shooter] t=1795390478.887, rpm=1971, targetRpm=2200, power=1.00, bangBang=true, balls=2
+Shooter.traceFlywheel_INFO [2.388145615] FlywheelDiag[Shooter] t=1795390478.980, rpm=2229, targetRpm=2200, power=0.64, bangBang=false, balls=2
+Shooter.resumeTransfer_INFO [2.39194749] Shooter back on target, resuming transfer.
+Shooter.traceFlywheel_INFO [2.398825574] FlywheelDiag[Shooter] t=1795390478.997, rpm=2229, targetRpm=2200, power=0.64, bangBang=false, balls=2
+Shooter.traceFlywheel_INFO [2.426617618] FlywheelDiag[Shooter] t=1795390479.010, rpm=2314, targetRpm=2200, power=0.64, bangBang=false, balls=2
+Shooter.traceFlywheel_INFO [2.428373744] FlywheelDiag[Shooter] t=1795390479.026, rpm=2314, targetRpm=2200, power=0.64, bangBang=false, balls=2
+Shooter.resumeTransfer_INFO [2.428568869] ResumeShooting: ballsRemaining=2
+Shooter.traceFlywheel_INFO [2.438704578] FlywheelDiag[Shooter] t=1795390479.037, rpm=2314, targetRpm=2201, power=0.64, bangBang=false, balls=2
+Shooter.traceFlywheel_INFO [2.450001412] FlywheelDiag[Shooter] t=1795390479.048, rpm=2314, targetRpm=2201, power=0.36, bangBang=false, balls=2
+Shooter.traceFlywheel_INFO [2.460795122] FlywheelDiag[Shooter] t=1795390479.059, rpm=2314, targetRpm=2201, power=0.36, bangBang=false, balls=2
+Shooter.traceFlywheel_INFO [2.50538396] FlywheelDiag[Shooter] t=1795390479.102, rpm=2314, targetRpm=2202, power=0.36, bangBang=false, balls=2
+Shooter.traceFlywheel_INFO [2.526177462] FlywheelDiag[Shooter] t=1795390479.114, rpm=2229, targetRpm=2200, power=0.36, bangBang=false, balls=2
+Shooter.traceFlywheel_INFO [2.52771717] FlywheelDiag[Shooter] t=1795390479.126, rpm=2229, targetRpm=2200, power=0.36, bangBang=false, balls=2
+Shooter.traceFlywheel_INFO [2.542402588] FlywheelDiag[Shooter] t=1795390479.137, rpm=2186, targetRpm=2198, power=0.64, bangBang=false, balls=2
+Shooter.traceFlywheel_INFO [2.548874381] FlywheelDiag[Shooter] t=1795390479.147, rpm=2186, targetRpm=2197, power=0.77, bangBang=false, balls=2
+Shooter.traceFlywheel_INFO [2.569205591] FlywheelDiag[Shooter] t=1795390479.158, rpm=2143, targetRpm=2197, power=0.91, bangBang=false, balls=2
+Shooter.traceFlywheel_INFO [2.570641758] FlywheelDiag[Shooter] t=1795390479.169, rpm=2143, targetRpm=2201, power=0.91, bangBang=false, balls=2
+Shooter.traceFlywheel_INFO [2.586528551] FlywheelDiag[Shooter] t=1795390479.179, rpm=1971, targetRpm=2201, power=0.91, bangBang=false, balls=2
+Shooter.traceFlywheel_INFO [2.593310385] FlywheelDiag[Shooter] t=1795390479.190, rpm=1971, targetRpm=2197, power=1.00, bangBang=false, balls=2
+Shooter.traceFlywheel_INFO [2.609368095] FlywheelDiag[Shooter] t=1795390479.201, rpm=1714, targetRpm=2197, power=1.00, bangBang=false, balls=2
+Shooter.traceFlywheel_INFO [2.613521721] FlywheelDiag[Shooter] t=1795390479.211, rpm=1714, targetRpm=2197, power=1.00, bangBang=false, balls=2
+Shooter.holdTransferUntilReady_INFO [2.616278262] Ball shot, holding transfer until flywheel is back on target.
+Shooter.TransferMotor.cancel_INFO [2.617646763] Cancel: stopping motor.
+Shooter.traceFlywheel_INFO [2.627402139] FlywheelDiag[Shooter] t=1795390479.222, rpm=1714, targetRpm=2197, power=1.00, bangBang=true, balls=1
+Shooter.traceFlywheel_INFO [2.642448348] FlywheelDiag[Shooter] t=1795390479.232, rpm=1757, targetRpm=2202, power=1.00, bangBang=true, balls=1
+Shooter.traceFlywheel_INFO [2.645495974] FlywheelDiag[Shooter] t=1795390479.244, rpm=1757, targetRpm=2202, power=1.00, bangBang=true, balls=1
+Shooter.traceFlywheel_INFO [2.660529059] FlywheelDiag[Shooter] t=1795390479.254, rpm=1800, targetRpm=2198, power=1.00, bangBang=true, balls=1
+Shooter.traceFlywheel_INFO [2.669618559] FlywheelDiag[Shooter] t=1795390479.265, rpm=1843, targetRpm=2200, power=1.00, bangBang=true, balls=1
+Shooter.traceFlywheel_INFO [2.698115271] FlywheelDiag[Shooter] t=1795390479.296, rpm=1929, targetRpm=2198, power=1.00, bangBang=true, balls=1
+Shooter.resumeTransfer_INFO [2.748653234] Shooter back on target, resuming transfer.
+Shooter.traceFlywheel_INFO [2.749177067] FlywheelDiag[Shooter] t=1795390479.342, rpm=2100, targetRpm=2198, power=1.00, bangBang=true, balls=1
+Shooter.traceFlywheel_INFO [2.75535311] FlywheelDiag[Shooter] t=1795390479.353, rpm=2100, targetRpm=2198, power=1.00, bangBang=true, balls=1
+Shooter.resumeTransfer_INFO [2.756449777] ResumeShooting: ballsRemaining=1
+Shooter.traceFlywheel_INFO [2.765886652] FlywheelDiag[Shooter] t=1795390479.364, rpm=2143, targetRpm=2198, power=1.00, bangBang=true, balls=1
+Shooter.traceFlywheel_INFO [2.780566821] FlywheelDiag[Shooter] t=1795390479.376, rpm=2186, targetRpm=2198, power=1.00, bangBang=true, balls=1
+Shooter.traceFlywheel_INFO [2.788231238] FlywheelDiag[Shooter] t=1795390479.387, rpm=2186, targetRpm=2198, power=1.00, bangBang=true, balls=1
+Shooter.traceFlywheel_INFO [2.799422781] FlywheelDiag[Shooter] t=1795390479.398, rpm=2229, targetRpm=2199, power=0.63, bangBang=false, balls=1
+Shooter.traceFlywheel_INFO [2.821596158] FlywheelDiag[Shooter] t=1795390479.408, rpm=2314, targetRpm=2199, power=0.35, bangBang=false, balls=1
+Shooter.traceFlywheel_INFO [2.823746033] FlywheelDiag[Shooter] t=1795390479.422, rpm=2314, targetRpm=2199, power=0.35, bangBang=false, balls=1
+Shooter.traceFlywheel_INFO [2.848135786] FlywheelDiag[Shooter] t=1795390479.433, rpm=2271, targetRpm=2198, power=0.49, bangBang=false, balls=1
+Shooter.traceFlywheel_INFO [2.849791869] FlywheelDiag[Shooter] t=1795390479.448, rpm=2271, targetRpm=2198, power=0.49, bangBang=false, balls=1
+Shooter.traceFlywheel_INFO [2.868026288] FlywheelDiag[Shooter] t=1795390479.460, rpm=2229, targetRpm=2198, power=0.63, bangBang=false, balls=1
+Shooter.traceFlywheel_INFO [2.87107858] FlywheelDiag[Shooter] t=1795390479.469, rpm=2229, targetRpm=2198, power=0.63, bangBang=false, balls=1
+Shooter.traceFlywheel_INFO [2.906042708] FlywheelDiag[Shooter] t=1795390479.503, rpm=2186, targetRpm=2201, power=0.78, bangBang=false, balls=1
+Shooter.traceFlywheel_INFO [2.927419835] FlywheelDiag[Shooter] t=1795390479.518, rpm=2057, targetRpm=2198, power=1.00, bangBang=false, balls=1
+Shooter.traceFlywheel_INFO [2.933183169] FlywheelDiag[Shooter] t=1795390479.529, rpm=2057, targetRpm=2200, power=1.00, bangBang=false, balls=1
+Shooter.TransferMotor.cancel_INFO [2.941561878] Cancel: stopping motor.
+Shooter.traceFlywheel_INFO [2.942918129] FlywheelDiag[Shooter] t=1795390479.540, rpm=1800, targetRpm=2200, power=1.00, bangBang=false, balls=0
+TaskAutoShoot.autoTask_MSG [2.966408089] <Event name="StateInfo" time="2.965925673" tag="vvvvv" TaskAutoShoot.state="DONE" />
+TaskAutoShoot.stopSubsystems_INFO [2.96853084] Stopping subsystems.
+Shooter.traceFlywheel_INFO [2.972609215] FlywheelDiag[Shooter] t=1795390479.551, rpm=1800, targetRpm=2200, power=1.00, bangBang=false, balls=0
+Shooter.enableTargetTracking_INFO [2.97268884] Enable TargetTracking (trackingParams=(trackFlywheelVel=false,trackTiltPos=true,trackPanPos=true)).
+Shooter.traceFlywheel_INFO [2.974273757] FlywheelDiag[Shooter] t=1795390479.572, rpm=1800, targetRpm=2199, power=1.00, bangBang=false, balls=0
+Shooter.ShootMotor1.cancel_INFO [2.975168299] Cancel: stopping motor.
+Shooter.traceFlywheel_INFO [2.990641217] FlywheelDiag[Shooter] t=1795390479.583, rpm=1886, targetRpm=0, power=0.00, bangBang=false, balls=0
+TaskAutoShoot.autoTask_MSG [2.9931898] <Event name="StateInfo" time="2.992875675" tag="^^^^^" TaskAutoShoot.state="DONE" />
+Shooter.traceFlywheel_INFO [2.995324217] FlywheelDiag[Shooter] t=1795390479.594, rpm=1886, targetRpm=0, power=0.00, bangBang=false, balls=0
+CmdTuringRightAuto.cmdPeriodic_MSG [2.996128634] <Event name="StateInfo" time="2.995815967" tag="vvvvv" CmdTuringRightAuto.state="RETURN_TO_START" />
+CmdTuringRightAuto.cmdPeriodic_MSG [3.000943176] <Event name="StateInfo" time="3.000436843" tag="^^^^^" CmdTuringRightAuto.state="RETURN_TO_START" RobotPose=(x=-42.106439,y=11.112693,angle=-2.099890) TargetPose=(x=-61.870000,y=11.770000,angle=0.000000) vel=(x=-0.045909,y=0.012304,angle=-0.423791) Path=TrcPath(degrees=true, [Waypoint(simple=true,index=0,pose=(x=0.000000,y=0.000000,angle=0.000000),vel=0.0), Waypoint(simple=true,index=1,pose=(x=-19.726205,y=1.381038,angle=2.099890),vel=0.0)]) />
+Shooter.traceFlywheel_INFO [3.005705802] FlywheelDiag[Shooter] t=1795390479.604, rpm=1886, targetRpm=0, power=0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [3.016176636] FlywheelDiag[Shooter] t=1795390479.615, rpm=1886, targetRpm=0, power=0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [3.027816179] FlywheelDiag[Shooter] t=1795390479.625, rpm=1886, targetRpm=0, power=0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [3.038730055] FlywheelDiag[Shooter] t=1795390479.636, rpm=1886, targetRpm=0, power=0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [3.048272806] FlywheelDiag[Shooter] t=1795390479.647, rpm=1886, targetRpm=0, power=0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [3.059389974] FlywheelDiag[Shooter] t=1795390479.657, rpm=1886, targetRpm=0, power=0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [3.069717891] FlywheelDiag[Shooter] t=1795390479.668, rpm=1886, targetRpm=0, power=0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [3.080904184] FlywheelDiag[Shooter] t=1795390479.679, rpm=1886, targetRpm=0, power=0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [3.126174064] FlywheelDiag[Shooter] t=1795390479.724, rpm=1800, targetRpm=0, power=0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [3.231773158] FlywheelDiag[Shooter] t=1795390479.822, rpm=1543, targetRpm=0, power=0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [3.249419284] FlywheelDiag[Shooter] t=1795390479.841, rpm=1500, targetRpm=0, power=0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [3.261230911] FlywheelDiag[Shooter] t=1795390479.857, rpm=1500, targetRpm=0, power=0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [3.270520787] FlywheelDiag[Shooter] t=1795390479.867, rpm=1500, targetRpm=0, power=0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [3.280006371] FlywheelDiag[Shooter] t=1795390479.878, rpm=1457, targetRpm=0, power=0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [3.313488249] FlywheelDiag[Shooter] t=1795390479.911, rpm=1457, targetRpm=0, power=0.00, bangBang=false, balls=0
+FieldZoneTrigger.setTargetHive_INFO [3.331881918] Set Target Hive to BLUE_SCORING.
+Shooter.traceFlywheel_INFO [3.332081126] FlywheelDiag[Shooter] t=1795390479.930, rpm=1371, targetRpm=0, power=0.00, bangBang=false, balls=0
+FieldZoneTrigger.setTargetHive_INFO [3.333926501] xTriggerInfo=(value=-47.298,zone=1->0), yTriggerInfo=(value=0.000,zone=2->2), inShootingZone=true
+Shooter.traceFlywheel_INFO [3.342561877] FlywheelDiag[Shooter] t=1795390479.941, rpm=1371, targetRpm=0, power=0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [3.353439587] FlywheelDiag[Shooter] t=1795390479.952, rpm=1371, targetRpm=0, power=0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [3.366588213] FlywheelDiag[Shooter] t=1795390479.963, rpm=1286, targetRpm=0, power=0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [3.375334422] FlywheelDiag[Shooter] t=1795390479.973, rpm=1286, targetRpm=0, power=0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [3.387334173] FlywheelDiag[Shooter] t=1795390479.984, rpm=1286, targetRpm=0, power=0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [3.397548924] FlywheelDiag[Shooter] t=1795390479.995, rpm=1286, targetRpm=0, power=0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [3.409045842] FlywheelDiag[Shooter] t=1795390480.007, rpm=1200, targetRpm=0, power=0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [3.419475551] FlywheelDiag[Shooter] t=1795390480.018, rpm=1200, targetRpm=0, power=0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [3.430011719] FlywheelDiag[Shooter] t=1795390480.028, rpm=1200, targetRpm=0, power=0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [3.440617595] FlywheelDiag[Shooter] t=1795390480.039, rpm=1157, targetRpm=0, power=0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [3.451086096] FlywheelDiag[Shooter] t=1795390480.049, rpm=1157, targetRpm=0, power=0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [3.462054514] FlywheelDiag[Shooter] t=1795390480.060, rpm=1157, targetRpm=0, power=0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [3.472858724] FlywheelDiag[Shooter] t=1795390480.071, rpm=1157, targetRpm=0, power=0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [3.48543685] FlywheelDiag[Shooter] t=1795390480.081, rpm=1114, targetRpm=0, power=-0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [3.52189402] FlywheelDiag[Shooter] t=1795390480.118, rpm=1114, targetRpm=0, power=-0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [3.668714077] FlywheelDiag[Shooter] t=1795390480.265, rpm=814, targetRpm=0, power=-0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [3.677763911] FlywheelDiag[Shooter] t=1795390480.276, rpm=814, targetRpm=0, power=-0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [3.688164162] FlywheelDiag[Shooter] t=1795390480.286, rpm=814, targetRpm=0, power=-0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [3.726680207] FlywheelDiag[Shooter] t=1795390480.325, rpm=729, targetRpm=0, power=-0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [3.746918668] FlywheelDiag[Shooter] t=1795390480.341, rpm=729, targetRpm=0, power=-0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [3.753422835] FlywheelDiag[Shooter] t=1795390480.352, rpm=729, targetRpm=0, power=-0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [3.767434211] FlywheelDiag[Shooter] t=1795390480.363, rpm=643, targetRpm=0, power=-0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [3.774532212] FlywheelDiag[Shooter] t=1795390480.373, rpm=643, targetRpm=0, power=-0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [3.785917422] FlywheelDiag[Shooter] t=1795390480.384, rpm=643, targetRpm=0, power=-0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [3.798415631] FlywheelDiag[Shooter] t=1795390480.396, rpm=643, targetRpm=0, power=-0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [3.810538466] FlywheelDiag[Shooter] t=1795390480.407, rpm=600, targetRpm=0, power=-0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [3.81996455] FlywheelDiag[Shooter] t=1795390480.418, rpm=600, targetRpm=0, power=-0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [3.83091226] FlywheelDiag[Shooter] t=1795390480.429, rpm=600, targetRpm=0, power=-0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [3.844216928] FlywheelDiag[Shooter] t=1795390480.440, rpm=557, targetRpm=0, power=-0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [3.85161972] FlywheelDiag[Shooter] t=1795390480.450, rpm=557, targetRpm=0, power=-0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [3.864264346] FlywheelDiag[Shooter] t=1795390480.462, rpm=557, targetRpm=0, power=-0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [3.878248889] FlywheelDiag[Shooter] t=1795390480.473, rpm=471, targetRpm=0, power=-0.00, bangBang=false, balls=0
+purePursuitDrive.driveTask_INFO [3.881458681] Done: index=1/2, stalled=false, timeout=false, posOnTarget=true, headingOnTarget=true, robotPose=(x=-62.595181,y=11.120945,angle=-0.969502)
+Shooter.traceFlywheel_INFO [3.887031557] FlywheelDiag[Shooter] t=1795390480.484, rpm=471, targetRpm=0, power=-0.00, bangBang=false, balls=0
+purePursuitDrive.driveTask_INFO [3.890737766] Signal completion event (CmdTuringRightAuto=CLEARED).
+CmdTuringRightAuto.cmdPeriodic_MSG [3.892968141] <Event name="StateInfo" time="3.892538516" tag="vvvvv" CmdTuringRightAuto.state="PICKUP_GARDEN" />
+Intake.Motor.cancel_INFO [3.895264724] Cancel: stopping motor.
+Shooter.traceFlywheel_INFO [3.901125767] FlywheelDiag[Shooter] t=1795390480.495, rpm=471, targetRpm=0, power=-0.00, bangBang=false, balls=0
+Shooter.subsystemAction_INFO [3.945164521] >>>>> Manual Transfer On
+Shooter.traceFlywheel_INFO [3.950685188] FlywheelDiag[Shooter] t=1795390480.546, rpm=386, targetRpm=0, power=-0.00, bangBang=false, balls=0
+CmdTuringRightAuto.cmdPeriodic_MSG [3.956499272] <Event name="StateInfo" time="3.95609648" tag="^^^^^" CmdTuringRightAuto.state="PICKUP_GARDEN" RobotPose=(x=-62.121375,y=11.299644,angle=-0.441170) TargetPose=(x=-61.620000,y=61.620000,angle=0.000000) vel=(x=7.087121,y=1.047293,angle=10.272690) Path=TrcPath(degrees=true, [Waypoint(simple=true,index=0,pose=(x=0.000000,y=0.000000,angle=0.000000),vel=0.0), Waypoint(simple=true,index=1,pose=(x=0.888817,y=50.315004,angle=0.441170),vel=0.0)]) />
+FieldZoneTrigger.setTargetHive_INFO [5.320162409] Set Target Hive to BLUE_SCORING.
+FieldZoneTrigger.setTargetHive_INFO [5.324671868] xTriggerInfo=(value=-47.298,zone=1->0), yTriggerInfo=(value=23.954,zone=2->3), inShootingZone=true
+FieldZoneTrigger.setTargetHive_INFO [7.38548345] Set Target Hive to BLUE_SCORING.
+FieldZoneTrigger.setTargetHive_INFO [7.388289575] xTriggerInfo=(value=-47.298,zone=1->0), yTriggerInfo=(value=47.454,zone=3->4), inShootingZone=true
+purePursuitDrive.xPosPid.isStalled_INFO [8.621092949] PID stalled (stallTime=0.23006582260131836/0.2, error=-0.6825228025098937, errorRate=0.06934251634666196/0.1).
+purePursuitDrive.xPosPid.isStalled_INFO [8.671662121] PID stalled (stallTime=0.2806813716888428/0.2, error=-0.6820317607599975, errorRate=0.009678105972316551/0.1).
+purePursuitDrive.xPosPid.isStalled_INFO [8.700558999] PID stalled (stallTime=0.30948877334594727/0.2, error=-0.6810438561474541, errorRate=0.03428747077327871/0.1).
+purePursuitDrive.xPosPid.isStalled_INFO [9.291150808] PID stalled (stallTime=0.23794960975646973/0.2, error=-0.6810148418854283, errorRate=2.494791972975067E-4/0.1).
+purePursuitDrive.yPosPid.isStalled_INFO [9.2916656] PID stalled (stallTime=0.5905284881591797/0.2, error=2.8255230725429854, errorRate=1.050499886285432E-5/0.1).
+purePursuitDrive.turnPid.isStalled_INFO [9.292126142] PID stalled (stallTime=4.838881254196167/0.2, error=-0.35787413818473857, errorRate=7.727354258698797E-4/0.1).
+purePursuitDrive.driveTask_INFO [9.292690225] Done: index=1/2, stalled=true, timeout=false, posOnTarget=false, headingOnTarget=true, robotPose=(x=-60.956647,y=58.790278,angle=0.357874)
+purePursuitDrive.driveTask_INFO [9.318297686] Signal completion event (CmdTuringRightAuto=CLEARED).
+CmdTuringRightAuto.cmdPeriodic_MSG [9.358656773] <Event name="StateInfo" time="9.358278482" tag="vvvvv" CmdTuringRightAuto.state="DRIVE_BACK_TO_SHOOT_POS" />
+CmdTuringRightAuto.cmdPeriodic_MSG [9.414788904] <Event name="StateInfo" time="9.414304446" tag="^^^^^" CmdTuringRightAuto.state="DRIVE_BACK_TO_SHOOT_POS" RobotPose=(x=-60.954744,y=58.771828,angle=0.376666) TargetPose=(x=-44.330000,y=11.770000,angle=0.000000) vel=(x=0.015537,y=-0.780168,angle=0.192781) Path=TrcPath(degrees=true, [Waypoint(simple=true,index=0,pose=(x=0.000000,y=0.000000,angle=0.000000),vel=0.0), Waypoint(simple=true,index=1,pose=(x=16.932053,y=-46.904001,angle=-0.374797),vel=0.0)]) />
+FieldZoneTrigger.setTargetHive_INFO [9.997757421] Set Target Hive to BLUE_SCORING.
+FieldZoneTrigger.setTargetHive_INFO [9.999922754] xTriggerInfo=(value=-47.298,zone=1->0), yTriggerInfo=(value=46.172,zone=4->3), inShootingZone=true
+FieldZoneTrigger.setTargetHive_INFO [10.348606206] Set Target Hive to BLUE_SCORING.
+FieldZoneTrigger.setTargetHive_INFO [10.352084623] xTriggerInfo=(value=-46.472,zone=0->1), yTriggerInfo=(value=46.172,zone=4->3), inShootingZone=true
+FieldZoneTrigger.setTargetHive_INFO [10.593598064] Set Target Hive to BLUE_SCORING.
+FieldZoneTrigger.setTargetHive_INFO [10.595619314] xTriggerInfo=(value=-46.472,zone=0->1), yTriggerInfo=(value=22.525,zone=3->2), inShootingZone=true
+purePursuitDrive.driveTask_INFO [11.071428612] Done: index=1/2, stalled=false, timeout=false, posOnTarget=true, headingOnTarget=true, robotPose=(x=-44.246754,y=11.007392,angle=0.470539)
+purePursuitDrive.driveTask_INFO [11.081832071] Signal completion event (CmdTuringRightAuto=CLEARED).
+CmdTuringRightAuto.cmdPeriodic_MSG [11.085439405] <Event name="StateInfo" time="11.08414178" tag="vvvvv" CmdTuringRightAuto.state="SHOOT_MISSED" />
+Intake.Motor.cancel_INFO [11.087532697] Cancel: stopping motor.
+TaskAutoShoot.autoShoot_INFO [11.128503409] autoShoot(owner=null, event=(CmdTuringRightAuto=SIGNALED), taskParams=(ballsToShoot=4, timeout=6.0, useVisionTipping=false))
+TaskAutoShoot.autoShoot_INFO [11.129848576] prevTrackingParams: (trackFlywheelVel=false,trackTiltPos=true,trackPanPos=true)
+CmdTuringRightAuto.cmdPeriodic_MSG [11.131016993] <Event name="StateInfo" time="11.130551493" tag="^^^^^" CmdTuringRightAuto.state="SHOOT_MISSED" />
+TaskAutoShoot.autoTask_MSG [11.145251494] <Event name="StateInfo" time="11.144879619" tag="vvvvv" TaskAutoShoot.state="START" />
+Shooter.enableTargetTracking_INFO [11.146757953] Enable TargetTracking (trackingParams=(trackFlywheelVel=true,trackTiltPos=true,trackPanPos=true)).
+TaskAutoShoot.autoTask_MSG [11.147745536] <Event name="StateInfo" time="11.147299578" tag="^^^^^" TaskAutoShoot.state="START" />
+Shooter.targetTrackingTask_INFO [11.725021303] Shooter is Ready: rpm1=2185.714286/2228.206702, rpm2=null/0.000000, tilt=6.246760/5.902614, pan=77.583346/77.050605
+TaskAutoShoot.autoTask_MSG [11.726750011] <Event name="StateInfo" time="11.725606678" tag="vvvvv" TaskAutoShoot.state="CHECK_TIMED_OUT" />
+TaskAutoShoot.runTaskState_INFO [11.730471678] Not using HiveTippedTrigger, shoot now.
+TaskAutoShoot.autoTask_MSG [11.731436512] <Event name="StateInfo" time="11.730874762" tag="^^^^^" TaskAutoShoot.state="CHECK_TIMED_OUT" />
+TaskAutoShoot.autoTask_MSG [11.753596181] <Event name="StateInfo" time="11.753291972" tag="vvvvv" TaskAutoShoot.state="SHOOT" />
+TaskAutoShoot.runTaskState_INFO [11.760585973] Shoot 4 balls.
+Shooter.shoot_INFO [11.76142189] shootAction(owner=null,event=(TaskAutoShoot.event=CLEARED),ballsToShoot=4,timeout=5.388317108154297)
+Shooter.shoot_INFO [11.782423642] Shooting: ballsRemaining=4
+TaskAutoShoot.autoTask_MSG [11.78323885] <Event name="StateInfo" time="11.782718225" tag="^^^^^" TaskAutoShoot.state="SHOOT" />
+Shooter.traceFlywheel_INFO [11.791725476] FlywheelDiag[Shooter] t=1795390488.390, rpm=2314, targetRpm=2228, power=0.46, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [11.802259894] FlywheelDiag[Shooter] t=1795390488.401, rpm=2271, targetRpm=2227, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [11.819156729] FlywheelDiag[Shooter] t=1795390488.416, rpm=2271, targetRpm=2227, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [11.828843271] FlywheelDiag[Shooter] t=1795390488.427, rpm=2271, targetRpm=2229, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [11.844824273] FlywheelDiag[Shooter] t=1795390488.438, rpm=2314, targetRpm=2229, power=0.46, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [11.850266482] FlywheelDiag[Shooter] t=1795390488.448, rpm=2314, targetRpm=2227, power=0.46, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [11.860452358] FlywheelDiag[Shooter] t=1795390488.459, rpm=2271, targetRpm=2227, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [11.871782442] FlywheelDiag[Shooter] t=1795390488.469, rpm=2271, targetRpm=2227, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [11.883344985] FlywheelDiag[Shooter] t=1795390488.480, rpm=2271, targetRpm=2226, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [11.891870111] FlywheelDiag[Shooter] t=1795390488.490, rpm=2229, targetRpm=2229, power=0.73, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [11.906934988] FlywheelDiag[Shooter] t=1795390488.501, rpm=2271, targetRpm=2229, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [11.955503618] FlywheelDiag[Shooter] t=1795390488.546, rpm=2229, targetRpm=2227, power=0.72, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [11.963422952] FlywheelDiag[Shooter] t=1795390488.562, rpm=2229, targetRpm=2227, power=0.72, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [11.975372828] FlywheelDiag[Shooter] t=1795390488.572, rpm=2271, targetRpm=2226, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [11.987291204] FlywheelDiag[Shooter] t=1795390488.583, rpm=2229, targetRpm=2226, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [11.996247122] FlywheelDiag[Shooter] t=1795390488.594, rpm=2229, targetRpm=2226, power=0.73, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.011055915] FlywheelDiag[Shooter] t=1795390488.604, rpm=2229, targetRpm=2227, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.01626304] FlywheelDiag[Shooter] t=1795390488.615, rpm=2229, targetRpm=2227, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.027773375] FlywheelDiag[Shooter] t=1795390488.626, rpm=2229, targetRpm=2227, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.044365418] FlywheelDiag[Shooter] t=1795390488.636, rpm=2271, targetRpm=2230, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.048524294] FlywheelDiag[Shooter] t=1795390488.647, rpm=2271, targetRpm=2230, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.058746628] FlywheelDiag[Shooter] t=1795390488.657, rpm=2271, targetRpm=2230, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.071855879] FlywheelDiag[Shooter] t=1795390488.667, rpm=2271, targetRpm=2225, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.081687089] FlywheelDiag[Shooter] t=1795390488.678, rpm=2271, targetRpm=2228, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.092333506] FlywheelDiag[Shooter] t=1795390488.688, rpm=2271, targetRpm=2228, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.100777549] FlywheelDiag[Shooter] t=1795390488.699, rpm=2271, targetRpm=2227, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.111346091] FlywheelDiag[Shooter] t=1795390488.710, rpm=2271, targetRpm=2227, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.150710304] FlywheelDiag[Shooter] t=1795390488.748, rpm=2229, targetRpm=2226, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.223011269] FlywheelDiag[Shooter] t=1795390488.821, rpm=2229, targetRpm=2226, power=0.73, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.241671521] FlywheelDiag[Shooter] t=1795390488.832, rpm=2271, targetRpm=2226, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.246449897] FlywheelDiag[Shooter] t=1795390488.842, rpm=2271, targetRpm=2228, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.263426648] FlywheelDiag[Shooter] t=1795390488.856, rpm=2271, targetRpm=2228, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.268960149] FlywheelDiag[Shooter] t=1795390488.867, rpm=2271, targetRpm=2228, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.27947065] FlywheelDiag[Shooter] t=1795390488.878, rpm=2271, targetRpm=2227, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.295124985] FlywheelDiag[Shooter] t=1795390488.888, rpm=2271, targetRpm=2227, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.29996636] FlywheelDiag[Shooter] t=1795390488.898, rpm=2271, targetRpm=2229, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.310482112] FlywheelDiag[Shooter] t=1795390488.909, rpm=2229, targetRpm=2227, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.324352613] FlywheelDiag[Shooter] t=1795390488.919, rpm=2229, targetRpm=2227, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.364280909] FlywheelDiag[Shooter] t=1795390488.958, rpm=2271, targetRpm=2226, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.380290494] FlywheelDiag[Shooter] t=1795390488.979, rpm=2271, targetRpm=2228, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.398019454] FlywheelDiag[Shooter] t=1795390488.990, rpm=2271, targetRpm=2228, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.407419288] FlywheelDiag[Shooter] t=1795390489.001, rpm=2271, targetRpm=2223, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.414793497] FlywheelDiag[Shooter] t=1795390489.011, rpm=2271, targetRpm=2223, power=0.58, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.42676554] FlywheelDiag[Shooter] t=1795390489.022, rpm=2271, targetRpm=2229, power=0.58, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.434748457] FlywheelDiag[Shooter] t=1795390489.033, rpm=2271, targetRpm=2228, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.452075501] FlywheelDiag[Shooter] t=1795390489.049, rpm=2271, targetRpm=2228, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.467388586] FlywheelDiag[Shooter] t=1795390489.059, rpm=2229, targetRpm=2228, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.472113003] FlywheelDiag[Shooter] t=1795390489.069, rpm=2229, targetRpm=2228, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.481281837] FlywheelDiag[Shooter] t=1795390489.079, rpm=2229, targetRpm=2228, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.491595171] FlywheelDiag[Shooter] t=1795390489.090, rpm=2229, targetRpm=2229, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.506932465] FlywheelDiag[Shooter] t=1795390489.103, rpm=2229, targetRpm=2224, power=0.75, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.514856465] FlywheelDiag[Shooter] t=1795390489.113, rpm=2229, targetRpm=2227, power=0.73, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.5269513] FlywheelDiag[Shooter] t=1795390489.124, rpm=2271, targetRpm=2227, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.565844179] FlywheelDiag[Shooter] t=1795390489.161, rpm=2229, targetRpm=2229, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.63006656] FlywheelDiag[Shooter] t=1795390489.225, rpm=2271, targetRpm=2226, power=0.73, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.638107519] FlywheelDiag[Shooter] t=1795390489.236, rpm=2271, targetRpm=2227, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.651709104] FlywheelDiag[Shooter] t=1795390489.247, rpm=2271, targetRpm=2227, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.660395813] FlywheelDiag[Shooter] t=1795390489.258, rpm=2271, targetRpm=2227, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.676787482] FlywheelDiag[Shooter] t=1795390489.269, rpm=2314, targetRpm=2227, power=0.45, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.681556524] FlywheelDiag[Shooter] t=1795390489.280, rpm=2314, targetRpm=2226, power=0.45, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.696478192] FlywheelDiag[Shooter] t=1795390489.290, rpm=2271, targetRpm=2226, power=0.45, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.702362859] FlywheelDiag[Shooter] t=1795390489.301, rpm=2271, targetRpm=2225, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.716028319] FlywheelDiag[Shooter] t=1795390489.311, rpm=2229, targetRpm=2225, power=0.73, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.726587528] FlywheelDiag[Shooter] t=1795390489.322, rpm=2229, targetRpm=2225, power=0.73, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.734535154] FlywheelDiag[Shooter] t=1795390489.333, rpm=2229, targetRpm=2227, power=0.73, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.769393991] FlywheelDiag[Shooter] t=1795390489.367, rpm=2229, targetRpm=2226, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.777930492] FlywheelDiag[Shooter] t=1795390489.376, rpm=2229, targetRpm=2226, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.789228493] FlywheelDiag[Shooter] t=1795390489.387, rpm=2271, targetRpm=2227, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.802059203] FlywheelDiag[Shooter] t=1795390489.398, rpm=2271, targetRpm=2227, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.814077329] FlywheelDiag[Shooter] t=1795390489.409, rpm=2271, targetRpm=2225, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.821427621] FlywheelDiag[Shooter] t=1795390489.420, rpm=2271, targetRpm=2229, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.831745331] FlywheelDiag[Shooter] t=1795390489.430, rpm=2271, targetRpm=2229, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.842184957] FlywheelDiag[Shooter] t=1795390489.440, rpm=2271, targetRpm=2229, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.8561905] FlywheelDiag[Shooter] t=1795390489.451, rpm=2271, targetRpm=2229, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.867342667] FlywheelDiag[Shooter] t=1795390489.462, rpm=2271, targetRpm=2227, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.876921293] FlywheelDiag[Shooter] t=1795390489.475, rpm=2271, targetRpm=2227, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.887408753] FlywheelDiag[Shooter] t=1795390489.486, rpm=2229, targetRpm=2227, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.901191754] FlywheelDiag[Shooter] t=1795390489.496, rpm=2229, targetRpm=2227, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.909976755] FlywheelDiag[Shooter] t=1795390489.508, rpm=2229, targetRpm=2228, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.92757534] FlywheelDiag[Shooter] t=1795390489.518, rpm=2229, targetRpm=2228, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.929657257] FlywheelDiag[Shooter] t=1795390489.528, rpm=2229, targetRpm=2225, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.941972883] FlywheelDiag[Shooter] t=1795390489.540, rpm=2271, targetRpm=2229, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [12.976358637] FlywheelDiag[Shooter] t=1795390489.575, rpm=2229, targetRpm=2227, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.031741767] FlywheelDiag[Shooter] t=1795390489.629, rpm=2271, targetRpm=2227, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.045169519] FlywheelDiag[Shooter] t=1795390489.644, rpm=2229, targetRpm=2228, power=0.73, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.060351062] FlywheelDiag[Shooter] t=1795390489.654, rpm=2271, targetRpm=2228, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.065726771] FlywheelDiag[Shooter] t=1795390489.664, rpm=2271, targetRpm=2226, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.076288897] FlywheelDiag[Shooter] t=1795390489.674, rpm=2271, targetRpm=2226, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.091139982] FlywheelDiag[Shooter] t=1795390489.685, rpm=2314, targetRpm=2229, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.097598357] FlywheelDiag[Shooter] t=1795390489.696, rpm=2314, targetRpm=2227, power=0.46, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.111027275] FlywheelDiag[Shooter] t=1795390489.707, rpm=2229, targetRpm=2237, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.120002735] FlywheelDiag[Shooter] t=1795390489.717, rpm=2229, targetRpm=2237, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.131434902] FlywheelDiag[Shooter] t=1795390489.728, rpm=2271, targetRpm=2237, power=0.63, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.147634654] FlywheelDiag[Shooter] t=1795390489.739, rpm=2229, targetRpm=2225, power=0.63, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.151094988] FlywheelDiag[Shooter] t=1795390489.749, rpm=2229, targetRpm=2225, power=0.73, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.199848243] FlywheelDiag[Shooter] t=1795390489.791, rpm=2271, targetRpm=2227, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.206232243] FlywheelDiag[Shooter] t=1795390489.804, rpm=2271, targetRpm=2227, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.218309286] FlywheelDiag[Shooter] t=1795390489.816, rpm=2271, targetRpm=2227, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.228422245] FlywheelDiag[Shooter] t=1795390489.826, rpm=2271, targetRpm=2227, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.241888788] FlywheelDiag[Shooter] t=1795390489.837, rpm=2229, targetRpm=2225, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.249155081] FlywheelDiag[Shooter] t=1795390489.847, rpm=2229, targetRpm=2228, power=0.73, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.26129279] FlywheelDiag[Shooter] t=1795390489.858, rpm=2229, targetRpm=2228, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.270921875] FlywheelDiag[Shooter] t=1795390489.869, rpm=2229, targetRpm=2225, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.281483417] FlywheelDiag[Shooter] t=1795390489.880, rpm=2229, targetRpm=2226, power=0.73, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.295260002] FlywheelDiag[Shooter] t=1795390489.890, rpm=2229, targetRpm=2226, power=0.73, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.305095878] FlywheelDiag[Shooter] t=1795390489.901, rpm=2271, targetRpm=2229, power=0.73, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.313349754] FlywheelDiag[Shooter] t=1795390489.912, rpm=2271, targetRpm=2226, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.323840713] FlywheelDiag[Shooter] t=1795390489.922, rpm=2271, targetRpm=2226, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.337869881] FlywheelDiag[Shooter] t=1795390489.933, rpm=2271, targetRpm=2226, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.345313799] FlywheelDiag[Shooter] t=1795390489.944, rpm=2271, targetRpm=2228, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.358156467] FlywheelDiag[Shooter] t=1795390489.954, rpm=2271, targetRpm=2228, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.392460262] FlywheelDiag[Shooter] t=1795390489.991, rpm=2271, targetRpm=2226, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.436870891] FlywheelDiag[Shooter] t=1795390490.032, rpm=2229, targetRpm=2226, power=0.73, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.448833309] FlywheelDiag[Shooter] t=1795390490.043, rpm=2229, targetRpm=2229, power=0.73, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.458461227] FlywheelDiag[Shooter] t=1795390490.054, rpm=2229, targetRpm=2229, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.467826936] FlywheelDiag[Shooter] t=1795390490.065, rpm=2271, targetRpm=2227, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.47734227] FlywheelDiag[Shooter] t=1795390490.076, rpm=2271, targetRpm=2229, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.487678355] FlywheelDiag[Shooter] t=1795390490.086, rpm=2229, targetRpm=2229, power=0.75, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.498483148] FlywheelDiag[Shooter] t=1795390490.096, rpm=2229, targetRpm=2229, power=0.75, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.515447066] FlywheelDiag[Shooter] t=1795390490.109, rpm=2271, targetRpm=2226, power=0.75, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.523201025] FlywheelDiag[Shooter] t=1795390490.121, rpm=2271, targetRpm=2226, power=0.75, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.53729086] FlywheelDiag[Shooter] t=1795390490.132, rpm=2271, targetRpm=2226, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.544746444] FlywheelDiag[Shooter] t=1795390490.143, rpm=2271, targetRpm=2229, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.561520487] FlywheelDiag[Shooter] t=1795390490.153, rpm=2271, targetRpm=2229, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.565893154] FlywheelDiag[Shooter] t=1795390490.164, rpm=2271, targetRpm=2226, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.6068347] FlywheelDiag[Shooter] t=1795390490.205, rpm=2271, targetRpm=2227, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.624972869] FlywheelDiag[Shooter] t=1795390490.223, rpm=2271, targetRpm=2227, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.636540953] FlywheelDiag[Shooter] t=1795390490.234, rpm=2271, targetRpm=2227, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.646458496] FlywheelDiag[Shooter] t=1795390490.245, rpm=2271, targetRpm=2228, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.664395123] FlywheelDiag[Shooter] t=1795390490.255, rpm=2271, targetRpm=2228, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.667763581] FlywheelDiag[Shooter] t=1795390490.266, rpm=2271, targetRpm=2225, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.681314708] FlywheelDiag[Shooter] t=1795390490.276, rpm=2271, targetRpm=2225, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.689877167] FlywheelDiag[Shooter] t=1795390490.288, rpm=2271, targetRpm=2229, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.706433918] FlywheelDiag[Shooter] t=1795390490.300, rpm=2229, targetRpm=2227, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.712749086] FlywheelDiag[Shooter] t=1795390490.311, rpm=2229, targetRpm=2227, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.723877629] FlywheelDiag[Shooter] t=1795390490.321, rpm=2229, targetRpm=2227, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.735527963] FlywheelDiag[Shooter] t=1795390490.332, rpm=2229, targetRpm=2230, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.744458506] FlywheelDiag[Shooter] t=1795390490.343, rpm=2229, targetRpm=2230, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.758550965] FlywheelDiag[Shooter] t=1795390490.353, rpm=2229, targetRpm=2228, power=0.75, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.766372299] FlywheelDiag[Shooter] t=1795390490.364, rpm=2229, targetRpm=2226, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.810057262] FlywheelDiag[Shooter] t=1795390490.404, rpm=2271, targetRpm=2227, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.880859353] FlywheelDiag[Shooter] t=1795390490.476, rpm=2229, targetRpm=2228, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.88877927] FlywheelDiag[Shooter] t=1795390490.487, rpm=2229, targetRpm=2231, power=0.75, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.899709188] FlywheelDiag[Shooter] t=1795390490.498, rpm=2229, targetRpm=2231, power=0.75, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.910691022] FlywheelDiag[Shooter] t=1795390490.508, rpm=2271, targetRpm=2230, power=0.75, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.92104344] FlywheelDiag[Shooter] t=1795390490.519, rpm=2271, targetRpm=2226, power=0.61, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.935273275] FlywheelDiag[Shooter] t=1795390490.531, rpm=2271, targetRpm=2226, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.947753984] FlywheelDiag[Shooter] t=1795390490.541, rpm=2271, targetRpm=2226, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.95333736] FlywheelDiag[Shooter] t=1795390490.552, rpm=2271, targetRpm=2227, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.967623486] FlywheelDiag[Shooter] t=1795390490.562, rpm=2229, targetRpm=2227, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [13.975788987] FlywheelDiag[Shooter] t=1795390490.574, rpm=2229, targetRpm=2228, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.014384366] FlywheelDiag[Shooter] t=1795390490.611, rpm=2229, targetRpm=2225, power=0.73, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.0187267] FlywheelDiag[Shooter] t=1795390490.617, rpm=2229, targetRpm=2225, power=0.73, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.039436785] FlywheelDiag[Shooter] t=1795390490.628, rpm=2229, targetRpm=2226, power=0.73, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.041760494] FlywheelDiag[Shooter] t=1795390490.640, rpm=2229, targetRpm=2230, power=0.73, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.055424495] FlywheelDiag[Shooter] t=1795390490.651, rpm=2271, targetRpm=2230, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.068930413] FlywheelDiag[Shooter] t=1795390490.661, rpm=2271, targetRpm=2226, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.074144539] FlywheelDiag[Shooter] t=1795390490.672, rpm=2271, targetRpm=2226, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.08737454] FlywheelDiag[Shooter] t=1795390490.682, rpm=2271, targetRpm=2226, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.095955374] FlywheelDiag[Shooter] t=1795390490.692, rpm=2271, targetRpm=2226, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.104961458] FlywheelDiag[Shooter] t=1795390490.703, rpm=2271, targetRpm=2229, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.118451918] FlywheelDiag[Shooter] t=1795390490.714, rpm=2271, targetRpm=2229, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.127938086] FlywheelDiag[Shooter] t=1795390490.723, rpm=2229, targetRpm=2228, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.135376462] FlywheelDiag[Shooter] t=1795390490.734, rpm=2229, targetRpm=2227, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.146738921] FlywheelDiag[Shooter] t=1795390490.744, rpm=2229, targetRpm=2227, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.158700172] FlywheelDiag[Shooter] t=1795390490.755, rpm=2271, targetRpm=2227, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.169393257] FlywheelDiag[Shooter] t=1795390490.766, rpm=2271, targetRpm=2226, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.181295299] FlywheelDiag[Shooter] t=1795390490.778, rpm=2229, targetRpm=2229, power=0.73, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.224260137] FlywheelDiag[Shooter] t=1795390490.820, rpm=2229, targetRpm=2225, power=0.73, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.314617896] FlywheelDiag[Shooter] t=1795390490.913, rpm=2271, targetRpm=2229, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.326104022] FlywheelDiag[Shooter] t=1795390490.924, rpm=2271, targetRpm=2229, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.338638107] FlywheelDiag[Shooter] t=1795390490.936, rpm=2314, targetRpm=2229, power=0.46, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.352317567] FlywheelDiag[Shooter] t=1795390490.948, rpm=2229, targetRpm=2228, power=0.46, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.360663609] FlywheelDiag[Shooter] t=1795390490.958, rpm=2229, targetRpm=2227, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.370857069] FlywheelDiag[Shooter] t=1795390490.968, rpm=2271, targetRpm=2227, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.380796195] FlywheelDiag[Shooter] t=1795390490.979, rpm=2271, targetRpm=2223, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.443624993] FlywheelDiag[Shooter] t=1795390491.036, rpm=2271, targetRpm=2224, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.460039702] FlywheelDiag[Shooter] t=1795390491.049, rpm=2229, targetRpm=2224, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.461250411] FlywheelDiag[Shooter] t=1795390491.060, rpm=2229, targetRpm=2224, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.472643787] FlywheelDiag[Shooter] t=1795390491.071, rpm=2229, targetRpm=2227, power=0.73, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.483593247] FlywheelDiag[Shooter] t=1795390491.082, rpm=2229, targetRpm=2227, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.495808248] FlywheelDiag[Shooter] t=1795390491.094, rpm=2229, targetRpm=2229, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.508885416] FlywheelDiag[Shooter] t=1795390491.104, rpm=2229, targetRpm=2229, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.524028459] FlywheelDiag[Shooter] t=1795390491.115, rpm=2271, targetRpm=2226, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.528316834] FlywheelDiag[Shooter] t=1795390491.126, rpm=2271, targetRpm=2229, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.541917836] FlywheelDiag[Shooter] t=1795390491.140, rpm=2271, targetRpm=2226, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.552451087] FlywheelDiag[Shooter] t=1795390491.151, rpm=2229, targetRpm=2226, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.565732421] FlywheelDiag[Shooter] t=1795390491.161, rpm=2271, targetRpm=2228, power=0.73, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.572919089] FlywheelDiag[Shooter] t=1795390491.171, rpm=2271, targetRpm=2226, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.586619257] FlywheelDiag[Shooter] t=1795390491.183, rpm=2229, targetRpm=2227, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.625824219] FlywheelDiag[Shooter] t=1795390491.224, rpm=2229, targetRpm=2225, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.684951183] FlywheelDiag[Shooter] t=1795390491.277, rpm=2271, targetRpm=2228, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.700124852] FlywheelDiag[Shooter] t=1795390491.288, rpm=2271, targetRpm=2228, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.702469269] FlywheelDiag[Shooter] t=1795390491.300, rpm=2271, targetRpm=2227, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.71465452] FlywheelDiag[Shooter] t=1795390491.311, rpm=2271, targetRpm=2227, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.727803438] FlywheelDiag[Shooter] t=1795390491.321, rpm=2271, targetRpm=2228, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.737469564] FlywheelDiag[Shooter] t=1795390491.333, rpm=2271, targetRpm=2228, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.745387439] FlywheelDiag[Shooter] t=1795390491.343, rpm=2271, targetRpm=2225, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.758727399] FlywheelDiag[Shooter] t=1795390491.354, rpm=2229, targetRpm=2225, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.766183567] FlywheelDiag[Shooter] t=1795390491.365, rpm=2229, targetRpm=2217, power=0.73, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.777368401] FlywheelDiag[Shooter] t=1795390491.376, rpm=2271, targetRpm=2217, power=0.56, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.793174694] FlywheelDiag[Shooter] t=1795390491.386, rpm=2271, targetRpm=2228, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.830858031] FlywheelDiag[Shooter] t=1795390491.429, rpm=2186, targetRpm=2228, power=0.87, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.849570783] FlywheelDiag[Shooter] t=1795390491.445, rpm=2229, targetRpm=2228, power=0.87, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.858044867] FlywheelDiag[Shooter] t=1795390491.456, rpm=2229, targetRpm=2230, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.868338952] FlywheelDiag[Shooter] t=1795390491.467, rpm=2314, targetRpm=2226, power=0.46, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.884631453] FlywheelDiag[Shooter] t=1795390491.479, rpm=2271, targetRpm=2226, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.895180455] FlywheelDiag[Shooter] t=1795390491.489, rpm=2229, targetRpm=2227, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.901701539] FlywheelDiag[Shooter] t=1795390491.500, rpm=2229, targetRpm=2227, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.911974331] FlywheelDiag[Shooter] t=1795390491.510, rpm=2271, targetRpm=2225, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.929039166] FlywheelDiag[Shooter] t=1795390491.522, rpm=2271, targetRpm=2225, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.940751334] FlywheelDiag[Shooter] t=1795390491.536, rpm=2314, targetRpm=2229, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.946231168] FlywheelDiag[Shooter] t=1795390491.544, rpm=2314, targetRpm=2224, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.957156419] FlywheelDiag[Shooter] t=1795390491.555, rpm=2314, targetRpm=2224, power=0.44, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.971320629] FlywheelDiag[Shooter] t=1795390491.567, rpm=2271, targetRpm=2224, power=0.58, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.98531888] FlywheelDiag[Shooter] t=1795390491.577, rpm=2229, targetRpm=2227, power=0.58, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [14.991279381] FlywheelDiag[Shooter] t=1795390491.590, rpm=2229, targetRpm=2228, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.036523302] FlywheelDiag[Shooter] t=1795390491.635, rpm=2229, targetRpm=2230, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.119521435] FlywheelDiag[Shooter] t=1795390491.715, rpm=2229, targetRpm=2226, power=0.75, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.127384186] FlywheelDiag[Shooter] t=1795390491.726, rpm=2229, targetRpm=2229, power=0.73, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.140709271] FlywheelDiag[Shooter] t=1795390491.737, rpm=2271, targetRpm=2229, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.153057272] FlywheelDiag[Shooter] t=1795390491.748, rpm=2229, targetRpm=2228, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.16091944] FlywheelDiag[Shooter] t=1795390491.759, rpm=2229, targetRpm=2227, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.171776149] FlywheelDiag[Shooter] t=1795390491.770, rpm=2271, targetRpm=2227, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.187558234] FlywheelDiag[Shooter] t=1795390491.780, rpm=2271, targetRpm=2236, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.196649776] FlywheelDiag[Shooter] t=1795390491.792, rpm=2271, targetRpm=2231, power=0.63, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.239249156] FlywheelDiag[Shooter] t=1795390491.835, rpm=2271, targetRpm=2228, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.244868698] FlywheelDiag[Shooter] t=1795390491.843, rpm=2271, targetRpm=2228, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.255391741] FlywheelDiag[Shooter] t=1795390491.854, rpm=2271, targetRpm=2216, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.268109867] FlywheelDiag[Shooter] t=1795390491.864, rpm=2271, targetRpm=2216, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.27642091] FlywheelDiag[Shooter] t=1795390491.875, rpm=2271, targetRpm=2238, power=0.55, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.288265494] FlywheelDiag[Shooter] t=1795390491.886, rpm=2271, targetRpm=2226, power=0.63, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.302499995] FlywheelDiag[Shooter] t=1795390491.897, rpm=2229, targetRpm=2226, power=0.73, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.313285538] FlywheelDiag[Shooter] t=1795390491.908, rpm=2271, targetRpm=2229, power=0.73, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.323687539] FlywheelDiag[Shooter] t=1795390491.919, rpm=2271, targetRpm=2226, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.337719332] FlywheelDiag[Shooter] t=1795390491.931, rpm=2229, targetRpm=2226, power=0.73, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.343222791] FlywheelDiag[Shooter] t=1795390491.941, rpm=2229, targetRpm=2226, power=0.73, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.359205543] FlywheelDiag[Shooter] t=1795390491.952, rpm=2229, targetRpm=2226, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.364978502] FlywheelDiag[Shooter] t=1795390491.963, rpm=2229, targetRpm=2229, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.37619542] FlywheelDiag[Shooter] t=1795390491.974, rpm=2229, targetRpm=2229, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.390812879] FlywheelDiag[Shooter] t=1795390491.985, rpm=2229, targetRpm=2228, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.400552797] FlywheelDiag[Shooter] t=1795390491.995, rpm=2271, targetRpm=2227, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.431223883] FlywheelDiag[Shooter] t=1795390492.029, rpm=2271, targetRpm=2227, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.508218349] FlywheelDiag[Shooter] t=1795390492.106, rpm=2229, targetRpm=2226, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.524693143] FlywheelDiag[Shooter] t=1795390492.117, rpm=2271, targetRpm=2227, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.53178006] FlywheelDiag[Shooter] t=1795390492.130, rpm=2229, targetRpm=2227, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.541986645] FlywheelDiag[Shooter] t=1795390492.140, rpm=2229, targetRpm=2225, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.552452812] FlywheelDiag[Shooter] t=1795390492.151, rpm=2271, targetRpm=2230, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.568382772] FlywheelDiag[Shooter] t=1795390492.161, rpm=2229, targetRpm=2230, power=0.75, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.573917731] FlywheelDiag[Shooter] t=1795390492.172, rpm=2229, targetRpm=2226, power=0.75, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.584485107] FlywheelDiag[Shooter] t=1795390492.183, rpm=2271, targetRpm=2226, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.604478567] FlywheelDiag[Shooter] t=1795390492.194, rpm=2271, targetRpm=2227, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.607329026] FlywheelDiag[Shooter] t=1795390492.205, rpm=2271, targetRpm=2227, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.653140531] FlywheelDiag[Shooter] t=1795390492.248, rpm=2271, targetRpm=2227, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.658521781] FlywheelDiag[Shooter] t=1795390492.257, rpm=2271, targetRpm=2228, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.673949491] FlywheelDiag[Shooter] t=1795390492.269, rpm=2229, targetRpm=2225, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.682189367] FlywheelDiag[Shooter] t=1795390492.281, rpm=2229, targetRpm=2225, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.696456827] FlywheelDiag[Shooter] t=1795390492.291, rpm=2229, targetRpm=2225, power=0.73, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.704126494] FlywheelDiag[Shooter] t=1795390492.302, rpm=2229, targetRpm=2228, power=0.73, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.719446579] FlywheelDiag[Shooter] t=1795390492.313, rpm=2229, targetRpm=2228, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.725102288] FlywheelDiag[Shooter] t=1795390492.323, rpm=2229, targetRpm=2227, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.737183706] FlywheelDiag[Shooter] t=1795390492.334, rpm=2229, targetRpm=2227, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.752314791] FlywheelDiag[Shooter] t=1795390492.345, rpm=2271, targetRpm=2226, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.757959416] FlywheelDiag[Shooter] t=1795390492.356, rpm=2271, targetRpm=2227, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.769173709] FlywheelDiag[Shooter] t=1795390492.367, rpm=2271, targetRpm=2224, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.783036044] FlywheelDiag[Shooter] t=1795390492.378, rpm=2271, targetRpm=2224, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.790518461] FlywheelDiag[Shooter] t=1795390492.389, rpm=2271, targetRpm=2228, power=0.58, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.804065796] FlywheelDiag[Shooter] t=1795390492.399, rpm=2271, targetRpm=2228, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.815766297] FlywheelDiag[Shooter] t=1795390492.409, rpm=2271, targetRpm=2227, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.842486466] FlywheelDiag[Shooter] t=1795390492.441, rpm=2271, targetRpm=2225, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.910287015] FlywheelDiag[Shooter] t=1795390492.505, rpm=2271, targetRpm=2225, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.917740266] FlywheelDiag[Shooter] t=1795390492.516, rpm=2271, targetRpm=2226, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.934056392] FlywheelDiag[Shooter] t=1795390492.526, rpm=2271, targetRpm=2226, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.938929559] FlywheelDiag[Shooter] t=1795390492.537, rpm=2271, targetRpm=2228, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.949785977] FlywheelDiag[Shooter] t=1795390492.548, rpm=2271, targetRpm=2228, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.960729312] FlywheelDiag[Shooter] t=1795390492.559, rpm=2229, targetRpm=2228, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.976369063] FlywheelDiag[Shooter] t=1795390492.570, rpm=2229, targetRpm=2228, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.981829355] FlywheelDiag[Shooter] t=1795390492.580, rpm=2229, targetRpm=2228, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [15.992887898] FlywheelDiag[Shooter] t=1795390492.591, rpm=2229, targetRpm=2216, power=0.70, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.007470358] FlywheelDiag[Shooter] t=1795390492.602, rpm=2229, targetRpm=2216, power=0.70, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.014535692] FlywheelDiag[Shooter] t=1795390492.612, rpm=2229, targetRpm=2227, power=0.70, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.056136405] FlywheelDiag[Shooter] t=1795390492.653, rpm=2229, targetRpm=2228, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.071642573] FlywheelDiag[Shooter] t=1795390492.670, rpm=2271, targetRpm=2228, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.083176241] FlywheelDiag[Shooter] t=1795390492.680, rpm=2271, targetRpm=2232, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.098015075] FlywheelDiag[Shooter] t=1795390492.690, rpm=2271, targetRpm=2232, power=0.61, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.105642159] FlywheelDiag[Shooter] t=1795390492.702, rpm=2271, targetRpm=2227, power=0.61, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.113089869] FlywheelDiag[Shooter] t=1795390492.711, rpm=2271, targetRpm=2226, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.126912828] FlywheelDiag[Shooter] t=1795390492.722, rpm=2314, targetRpm=2226, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.134420621] FlywheelDiag[Shooter] t=1795390492.733, rpm=2314, targetRpm=2228, power=0.45, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.146018164] FlywheelDiag[Shooter] t=1795390492.743, rpm=2229, targetRpm=2228, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.16339654] FlywheelDiag[Shooter] t=1795390492.755, rpm=2271, targetRpm=2226, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.168099082] FlywheelDiag[Shooter] t=1795390492.766, rpm=2271, targetRpm=2227, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.178637584] FlywheelDiag[Shooter] t=1795390492.777, rpm=2229, targetRpm=2229, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.195241585] FlywheelDiag[Shooter] t=1795390492.787, rpm=2229, targetRpm=2229, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.199541336] FlywheelDiag[Shooter] t=1795390492.798, rpm=2229, targetRpm=2225, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.210032295] FlywheelDiag[Shooter] t=1795390492.808, rpm=2271, targetRpm=2225, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.220883754] FlywheelDiag[Shooter] t=1795390492.819, rpm=2271, targetRpm=2229, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.257692966] FlywheelDiag[Shooter] t=1795390492.854, rpm=2271, targetRpm=2228, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.308256888] FlywheelDiag[Shooter] t=1795390492.902, rpm=2271, targetRpm=2227, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.314634472] FlywheelDiag[Shooter] t=1795390492.913, rpm=2271, targetRpm=2225, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.325392598] FlywheelDiag[Shooter] t=1795390492.924, rpm=2229, targetRpm=2230, power=0.73, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.34291185] FlywheelDiag[Shooter] t=1795390492.934, rpm=2229, targetRpm=2228, power=0.75, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.346350309] FlywheelDiag[Shooter] t=1795390492.945, rpm=2229, targetRpm=2228, power=0.75, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.358121393] FlywheelDiag[Shooter] t=1795390492.956, rpm=2271, targetRpm=2227, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.368138686] FlywheelDiag[Shooter] t=1795390492.966, rpm=2271, targetRpm=2227, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.385836729] FlywheelDiag[Shooter] t=1795390492.977, rpm=2229, targetRpm=2226, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.390695313] FlywheelDiag[Shooter] t=1795390492.987, rpm=2229, targetRpm=2228, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.399599897] FlywheelDiag[Shooter] t=1795390492.998, rpm=2229, targetRpm=2228, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.411471315] FlywheelDiag[Shooter] t=1795390493.008, rpm=2271, targetRpm=2228, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.426584025] FlywheelDiag[Shooter] t=1795390493.019, rpm=2271, targetRpm=2227, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.457033736] FlywheelDiag[Shooter] t=1795390493.055, rpm=2271, targetRpm=2227, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.465720446] FlywheelDiag[Shooter] t=1795390493.063, rpm=2271, targetRpm=2227, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.475575863] FlywheelDiag[Shooter] t=1795390493.074, rpm=2271, targetRpm=2227, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.492723532] FlywheelDiag[Shooter] t=1795390493.084, rpm=2271, targetRpm=2226, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.497727366] FlywheelDiag[Shooter] t=1795390493.096, rpm=2271, targetRpm=2230, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.511649784] FlywheelDiag[Shooter] t=1795390493.108, rpm=2229, targetRpm=2230, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.52563666] FlywheelDiag[Shooter] t=1795390493.121, rpm=2229, targetRpm=2216, power=0.70, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.539164161] FlywheelDiag[Shooter] t=1795390493.137, rpm=2229, targetRpm=2227, power=0.70, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.551239163] FlywheelDiag[Shooter] t=1795390493.149, rpm=2229, targetRpm=2227, power=0.70, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.563891664] FlywheelDiag[Shooter] t=1795390493.159, rpm=2229, targetRpm=2227, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.571286581] FlywheelDiag[Shooter] t=1795390493.169, rpm=2229, targetRpm=2225, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.585464791] FlywheelDiag[Shooter] t=1795390493.180, rpm=2271, targetRpm=2225, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.591964] FlywheelDiag[Shooter] t=1795390493.190, rpm=2271, targetRpm=2229, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.602719501] FlywheelDiag[Shooter] t=1795390493.201, rpm=2271, targetRpm=2226, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.615123502] FlywheelDiag[Shooter] t=1795390493.211, rpm=2271, targetRpm=2226, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.630457879] FlywheelDiag[Shooter] t=1795390493.222, rpm=2229, targetRpm=2227, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.656758632] FlywheelDiag[Shooter] t=1795390493.252, rpm=2229, targetRpm=2228, power=0.73, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.726805889] FlywheelDiag[Shooter] t=1795390493.320, rpm=2271, targetRpm=2228, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.73752814] FlywheelDiag[Shooter] t=1795390493.331, rpm=2314, targetRpm=2228, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.744887474] FlywheelDiag[Shooter] t=1795390493.343, rpm=2314, targetRpm=2227, power=0.46, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.762673601] FlywheelDiag[Shooter] t=1795390493.353, rpm=2271, targetRpm=2228, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.770073476] FlywheelDiag[Shooter] t=1795390493.365, rpm=2271, targetRpm=2228, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.780019019] FlywheelDiag[Shooter] t=1795390493.376, rpm=2271, targetRpm=2226, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.793172895] FlywheelDiag[Shooter] t=1795390493.387, rpm=2229, targetRpm=2226, power=0.73, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.798915812] FlywheelDiag[Shooter] t=1795390493.397, rpm=2229, targetRpm=2230, power=0.73, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.813141856] FlywheelDiag[Shooter] t=1795390493.408, rpm=2229, targetRpm=2230, power=0.73, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.819567565] FlywheelDiag[Shooter] t=1795390493.418, rpm=2229, targetRpm=2227, power=0.75, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.833208524] FlywheelDiag[Shooter] t=1795390493.428, rpm=2229, targetRpm=2227, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.868363403] FlywheelDiag[Shooter] t=1795390493.467, rpm=2271, targetRpm=2230, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.874623445] FlywheelDiag[Shooter] t=1795390493.472, rpm=2271, targetRpm=2230, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.884373571] FlywheelDiag[Shooter] t=1795390493.482, rpm=2271, targetRpm=2228, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.894918197] FlywheelDiag[Shooter] t=1795390493.493, rpm=2271, targetRpm=2228, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.908915865] FlywheelDiag[Shooter] t=1795390493.504, rpm=2271, targetRpm=2227, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.916379324] FlywheelDiag[Shooter] t=1795390493.515, rpm=2271, targetRpm=2226, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.928222159] FlywheelDiag[Shooter] t=1795390493.526, rpm=2314, targetRpm=2226, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.945517119] FlywheelDiag[Shooter] t=1795390493.537, rpm=2271, targetRpm=2228, power=0.45, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.949246661] FlywheelDiag[Shooter] t=1795390493.547, rpm=2271, targetRpm=2228, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.972117413] FlywheelDiag[Shooter] t=1795390493.558, rpm=2271, targetRpm=2228, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.974226163] FlywheelDiag[Shooter] t=1795390493.572, rpm=2271, targetRpm=2227, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [16.984810165] FlywheelDiag[Shooter] t=1795390493.583, rpm=2229, targetRpm=2227, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [17.001932166] FlywheelDiag[Shooter] t=1795390493.594, rpm=2271, targetRpm=2227, power=0.74, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [17.008260167] FlywheelDiag[Shooter] t=1795390493.604, rpm=2271, targetRpm=2227, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [17.016925876] FlywheelDiag[Shooter] t=1795390493.615, rpm=2271, targetRpm=2227, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [17.033066419] FlywheelDiag[Shooter] t=1795390493.626, rpm=2229, targetRpm=2227, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [17.039216503] FlywheelDiag[Shooter] t=1795390493.637, rpm=2229, targetRpm=2225, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [17.0861238] FlywheelDiag[Shooter] t=1795390493.681, rpm=2271, targetRpm=2230, power=0.59, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [17.180914309] FlywheelDiag[Shooter] t=1795390493.769, rpm=2271, targetRpm=2230, power=0.60, bangBang=false, balls=4
+Shooter.TransferMotor.cancel_INFO [17.182151559] Cancel: stopping motor.
+Shooter.traceFlywheel_INFO [17.185977935] FlywheelDiag[Shooter] t=1795390493.782, rpm=2271, targetRpm=2230, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [17.194325144] FlywheelDiag[Shooter] t=1795390493.793, rpm=2229, targetRpm=2230, power=0.60, bangBang=false, balls=4
+Shooter.traceFlywheel_INFO [17.205130812] FlywheelDiag[Shooter] t=1795390493.803, rpm=2229, targetRpm=2228, power=0.75, bangBang=false, balls=0
+TaskAutoShoot.autoTask_MSG [17.208035812] <Event name="StateInfo" time="17.207723145" tag="vvvvv" TaskAutoShoot.state="DONE" />
+TaskAutoShoot.stopSubsystems_INFO [17.208622937] Stopping subsystems.
+Shooter.enableTargetTracking_INFO [17.209246812] Enable TargetTracking (trackingParams=(trackFlywheelVel=false,trackTiltPos=true,trackPanPos=true)).
+Shooter.ShootMotor1.cancel_INFO [17.209798354] Cancel: stopping motor.
+Shooter.traceFlywheel_INFO [17.223803022] FlywheelDiag[Shooter] t=1795390493.815, rpm=2271, targetRpm=0, power=0.00, bangBang=false, balls=0
+TaskAutoShoot.autoTask_MSG [17.226628105] <Event name="StateInfo" time="17.22617923" tag="^^^^^" TaskAutoShoot.state="DONE" />
+Shooter.traceFlywheel_INFO [17.227554439] FlywheelDiag[Shooter] t=1795390493.826, rpm=2271, targetRpm=0, power=0.00, bangBang=false, balls=0
+CmdTuringRightAuto.cmdPeriodic_MSG [17.230493273] <Event name="StateInfo" time="17.230091647" tag="vvvvv" CmdTuringRightAuto.state="GO_TO_PARK" />
+Shooter.traceFlywheel_INFO [17.243443274] FlywheelDiag[Shooter] t=1795390493.836, rpm=2271, targetRpm=0, power=0.00, bangBang=false, balls=0
+CmdTuringRightAuto.cmdPeriodic_MSG [17.248039649] <Event name="StateInfo" time="17.247271108" tag="^^^^^" CmdTuringRightAuto.state="GO_TO_PARK" RobotPose=(x=-44.231889,y=10.563299,angle=0.085751) TargetPose=(x=23.620000,y=53.620000,angle=0.000000) vel=(x=-0.196687,y=0.060853,angle=-1.835753) Path=TrcPath(degrees=true, [Waypoint(simple=true,index=0,pose=(x=0.000000,y=0.000000,angle=0.000000),vel=0.0), Waypoint(simple=true,index=1,pose=(x=-0.136180,y=25.436525,angle=-0.085751),vel=0.0), Waypoint(simple=true,index=2,pose=(x=67.787373,y=43.158202,angle=-0.085751),vel=0.0)]) />
+Shooter.traceFlywheel_INFO [17.250438025] FlywheelDiag[Shooter] t=1795390493.846, rpm=2229, targetRpm=0, power=0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [17.296124987] FlywheelDiag[Shooter] t=1795390493.894, rpm=2229, targetRpm=0, power=0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [17.315835239] FlywheelDiag[Shooter] t=1795390493.911, rpm=2229, targetRpm=0, power=0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [17.323853449] FlywheelDiag[Shooter] t=1795390493.922, rpm=2229, targetRpm=0, power=0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [17.345737492] FlywheelDiag[Shooter] t=1795390493.932, rpm=2100, targetRpm=0, power=0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [17.350920701] FlywheelDiag[Shooter] t=1795390493.949, rpm=2100, targetRpm=0, power=0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [17.361796661] FlywheelDiag[Shooter] t=1795390493.960, rpm=2100, targetRpm=0, power=0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [17.377574371] FlywheelDiag[Shooter] t=1795390493.971, rpm=2014, targetRpm=0, power=0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [17.385950163] FlywheelDiag[Shooter] t=1795390493.981, rpm=2014, targetRpm=0, power=0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [17.394533039] FlywheelDiag[Shooter] t=1795390493.992, rpm=2014, targetRpm=0, power=0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [17.410221207] FlywheelDiag[Shooter] t=1795390494.003, rpm=1971, targetRpm=0, power=0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [17.415904916] FlywheelDiag[Shooter] t=1795390494.014, rpm=1971, targetRpm=0, power=0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [17.426890542] FlywheelDiag[Shooter] t=1795390494.025, rpm=1971, targetRpm=0, power=0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [17.437218168] FlywheelDiag[Shooter] t=1795390494.035, rpm=1971, targetRpm=0, power=0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [17.448373544] FlywheelDiag[Shooter] t=1795390494.046, rpm=1929, targetRpm=0, power=0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [17.459620796] FlywheelDiag[Shooter] t=1795390494.057, rpm=1929, targetRpm=0, power=0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [17.503252675] FlywheelDiag[Shooter] t=1795390494.097, rpm=1800, targetRpm=0, power=0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [17.572934765] FlywheelDiag[Shooter] t=1795390494.167, rpm=1671, targetRpm=0, power=0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [17.578906933] FlywheelDiag[Shooter] t=1795390494.177, rpm=1671, targetRpm=0, power=0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [17.591594142] FlywheelDiag[Shooter] t=1795390494.188, rpm=1671, targetRpm=0, power=0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [17.599793768] FlywheelDiag[Shooter] t=1795390494.198, rpm=1629, targetRpm=0, power=0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [17.611014769] FlywheelDiag[Shooter] t=1795390494.209, rpm=1629, targetRpm=0, power=0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [17.620356853] FlywheelDiag[Shooter] t=1795390494.219, rpm=1629, targetRpm=0, power=0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [17.630784229] FlywheelDiag[Shooter] t=1795390494.229, rpm=1629, targetRpm=0, power=0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [17.645285606] FlywheelDiag[Shooter] t=1795390494.240, rpm=1500, targetRpm=0, power=0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [17.652133648] FlywheelDiag[Shooter] t=1795390494.250, rpm=1500, targetRpm=0, power=0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [17.662460983] FlywheelDiag[Shooter] t=1795390494.261, rpm=1500, targetRpm=0, power=0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [17.697892069] FlywheelDiag[Shooter] t=1795390494.296, rpm=1457, targetRpm=0, power=0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [17.712444488] FlywheelDiag[Shooter] t=1795390494.305, rpm=1457, targetRpm=0, power=0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [17.723369739] FlywheelDiag[Shooter] t=1795390494.317, rpm=1457, targetRpm=0, power=-0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [17.735418198] FlywheelDiag[Shooter] t=1795390494.328, rpm=1371, targetRpm=0, power=-0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [17.741963491] FlywheelDiag[Shooter] t=1795390494.340, rpm=1371, targetRpm=0, power=-0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [17.7554382] FlywheelDiag[Shooter] t=1795390494.351, rpm=1371, targetRpm=0, power=-0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [17.764162243] FlywheelDiag[Shooter] t=1795390494.362, rpm=1329, targetRpm=0, power=-0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [17.775233036] FlywheelDiag[Shooter] t=1795390494.373, rpm=1329, targetRpm=0, power=-0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [17.785824912] FlywheelDiag[Shooter] t=1795390494.384, rpm=1329, targetRpm=0, power=-0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [17.799322371] FlywheelDiag[Shooter] t=1795390494.395, rpm=1329, targetRpm=0, power=-0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [17.807584414] FlywheelDiag[Shooter] t=1795390494.405, rpm=1200, targetRpm=0, power=-0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [17.816906956] FlywheelDiag[Shooter] t=1795390494.415, rpm=1200, targetRpm=0, power=-0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [17.827324124] FlywheelDiag[Shooter] t=1795390494.426, rpm=1200, targetRpm=0, power=-0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [17.838417667] FlywheelDiag[Shooter] t=1795390494.437, rpm=1200, targetRpm=0, power=-0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [17.849006335] FlywheelDiag[Shooter] t=1795390494.447, rpm=1200, targetRpm=0, power=-0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [17.859346794] FlywheelDiag[Shooter] t=1795390494.458, rpm=1157, targetRpm=0, power=-0.00, bangBang=false, balls=0
+FieldZoneTrigger.setTargetHive_INFO [17.862041794] Set Target Hive to BLUE_SCORING.
+FieldZoneTrigger.setTargetHive_INFO [17.863364503] xTriggerInfo=(value=-46.472,zone=0->1), yTriggerInfo=(value=23.792,zone=2->3), inShootingZone=true
+Shooter.traceFlywheel_INFO [17.869591003] FlywheelDiag[Shooter] t=1795390494.468, rpm=1157, targetRpm=0, power=-0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [17.90317059] FlywheelDiag[Shooter] t=1795390494.501, rpm=1114, targetRpm=0, power=-0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [18.012822684] FlywheelDiag[Shooter] t=1795390494.607, rpm=900, targetRpm=0, power=-0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [18.023428561] FlywheelDiag[Shooter] t=1795390494.619, rpm=900, targetRpm=0, power=-0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [18.030981853] FlywheelDiag[Shooter] t=1795390494.629, rpm=900, targetRpm=0, power=-0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [18.044921188] FlywheelDiag[Shooter] t=1795390494.643, rpm=900, targetRpm=0, power=-0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [18.05603748] FlywheelDiag[Shooter] t=1795390494.654, rpm=900, targetRpm=0, power=-0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [18.068330065] FlywheelDiag[Shooter] t=1795390494.666, rpm=814, targetRpm=0, power=-0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [18.079318024] FlywheelDiag[Shooter] t=1795390494.677, rpm=814, targetRpm=0, power=-0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [18.109820819] FlywheelDiag[Shooter] t=1795390494.708, rpm=814, targetRpm=0, power=-0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [18.117218653] FlywheelDiag[Shooter] t=1795390494.715, rpm=814, targetRpm=0, power=-0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [18.12956578] FlywheelDiag[Shooter] t=1795390494.726, rpm=729, targetRpm=0, power=-0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [18.143007531] FlywheelDiag[Shooter] t=1795390494.736, rpm=729, targetRpm=0, power=-0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [18.14992849] FlywheelDiag[Shooter] t=1795390494.748, rpm=729, targetRpm=0, power=-0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [18.160601741] FlywheelDiag[Shooter] t=1795390494.759, rpm=729, targetRpm=0, power=-0.00, bangBang=false, balls=0
+Intake.Motor.cancel_INFO [18.17162645] Cancel: stopping motor.
+Shooter.traceFlywheel_INFO [18.172476367] FlywheelDiag[Shooter] t=1795390494.769, rpm=729, targetRpm=0, power=-0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [18.182123243] FlywheelDiag[Shooter] t=1795390494.780, rpm=729, targetRpm=0, power=-0.00, bangBang=false, balls=0
+Shooter.subsystemAction_INFO [18.185564327] >>>>> Manual Transfer Off
+Shooter.traceFlywheel_INFO [18.193579911] FlywheelDiag[Shooter] t=1795390494.792, rpm=643, targetRpm=0, power=-0.00, bangBang=false, balls=0
+Shooter.traceFlywheel_INFO [18.205619329] FlywheelDiag[Shooter] t=1795390494.802, rpm=643, targetRpm=0, power=-0.00, bangBang=false, balls=0
+FieldZoneTrigger.setTargetHive_INFO [19.404783033] Not in shooting zone: Don't know Target Hive.
+FieldZoneTrigger.setTargetHive_INFO [19.408951241] xTriggerInfo=(value=-22.730,zone=1->2), yTriggerInfo=(value=23.792,zone=2->3), inShootingZone=false
+FieldZoneTrigger.setTargetHive_INFO [19.680819894] Not in shooting zone: Don't know Target Hive.
+FieldZoneTrigger.setTargetHive_INFO [19.683083227] xTriggerInfo=(value=-22.730,zone=1->2), yTriggerInfo=(value=47.456,zone=3->4), inShootingZone=false
+FieldZoneTrigger.setTargetHive_INFO [20.347744961] Not in shooting zone: Don't know Target Hive.
+FieldZoneTrigger.setTargetHive_INFO [20.349233919] xTriggerInfo=(value=23.886,zone=2->3), yTriggerInfo=(value=47.456,zone=3->4), inShootingZone=false
+purePursuitDrive.driveTask_INFO [21.427959111] Done: index=2/3, stalled=false, timeout=false, posOnTarget=true, headingOnTarget=true, robotPose=(x=25.580947,y=54.242957,angle=0.148781)
+purePursuitDrive.driveTask_INFO [21.451892113] Signal completion event (CmdTuringRightAuto=CLEARED).
+CmdTuringRightAuto.cmdPeriodic_MSG [21.45300628] <Event name="StateInfo" time="21.452268947" tag="vvvvv" CmdTuringRightAuto.state="DONE" />
+Robot.cancelAll_INFO [21.453607989] Cancel all operations.
+TaskAutoShoot.cancel_INFO [21.454628822] Canceling auto task operation.
+Shooter.cancel_INFO [21.456560822] owner=null
+Shooter.disableTargetTracking_INFO [21.463613906] Disable Target Tracking.
+Shooter.stopTargetTracking_INFO [21.464393823] Stop TargetTracking.
+Shooter.PanMotor1.cancel_INFO [21.46740849] Cancel: stopping motor.
+Shooter.TiltMotor.cancel_INFO [21.479356616] Cancel: stopping motor.
+Shooter.ShootMotor1.cancel_INFO [21.483133991] Cancel: stopping motor.
+Shooter.ShootMotor1.cancel_INFO [21.490110367] Cancel: stopping motor.
+Shooter.TiltMotor.cancel_INFO [21.491307951] Cancel: stopping motor.
+Shooter.PanMotor1.cancel_INFO [21.491953409] Cancel: stopping motor.
+Intake.Motor.cancel_INFO [21.508962536] Cancel: stopping motor.
+CmdTuringRightAuto.cmdPeriodic_MSG [21.518073328] <Event name="StateInfo" time="21.517688912" tag="^^^^^" CmdTuringRightAuto.state="DONE" />
+Robot.cancelAll_INFO [30.09320194] Cancel all operations.
+TaskAutoShoot.cancel_INFO [30.093939565] Canceling auto task operation.
+Shooter.cancel_INFO [30.101699941] owner=null
+Shooter.ShootMotor1.cancel_INFO [30.104474566] Cancel: stopping motor.
+Shooter.TiltMotor.cancel_INFO [30.109436983] Cancel: stopping motor.
+Shooter.PanMotor1.cancel_INFO [30.110448775] Cancel: stopping motor.
+Intake.Motor.cancel_INFO [30.114462984] Cancel: stopping motor.
+Robot.stopMode_INFO [30.124310235] Saved robot pose=(x=25.600677,y=54.212719,angle=0.230652)
+Robot.stopMode_INFO [30.12617486] Disabling Webcam AprilTagVision.
+Vision.setCameraStreamEnabled_INFO [30.12710936] Disabling CameraStream Processor.
+Vision.setAprilTagWebcamVisionEnabled_INFO [30.127991068] Disabling AprilTagWebcamVision
+Robot.stopMode_INFO [30.130504069] Turning all LED indicators OFF.
+TrcDigitalInput.getInput.printElapsedTime_INFO [30.135130194] TrcDigitalInput.getInput: avgElapsed=0.0, minElapsed=0.0, maxElapsed=0.0
+TrcMotor.getPos.printElapsedTime_INFO [30.136440944] TrcMotor.getPos: avgElapsed=2.7869356367694236E-4, minElapsed=2.334E-6, maxElapsed=0.012703834
+TrcMotor.setPower.printElapsedTime_INFO [30.137772986] TrcMotor.setPower: avgElapsed=0.002403329373044525, minElapsed=6.125E-6, maxElapsed=0.020745377
+TrcMotor.setVel.printElapsedTime_INFO [30.139802986] TrcMotor.setVel: avgElapsed=0.0, minElapsed=0.0, maxElapsed=0.0
+TrcMotor.setPos.printElapsedTime_INFO [30.141249945] TrcMotor.setPos: avgElapsed=0.0, minElapsed=0.0, maxElapsed=0.0
+TrcMotor.setCurrent.printElapsedTime_INFO [30.141976778] TrcMotor.setCurrent: avgElapsed=0.0, minElapsed=0.0, maxElapsed=0.0
+TrcServo.setPos.printElapsedTime_INFO [30.142631862] TrcServo.setPos: avgElapsed=0.010119959, minElapsed=0.010119959, maxElapsed=0.010119959
+FtcAuto.stopMode_INFO [30.144922612] ***** Stopping autonomous: 20261122@153506 *****
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.145872862] FtcDashboard.task: STANDALONE_TASK=0.009720610555308916/0.016643945546429895
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.146633237] TrcWatchdogMgr: STANDALONE_TASK=3.0534581111111116E-4/0.9895198401666666
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.147421904] flDriveMotor.pidCtrlTask: OUTPUT_TASK=1.0098193269934164E-5/0.013161728108705195
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.14813532] frDriveMotor.pidCtrlTask: OUTPUT_TASK=4.161125237746891E-6/0.013161711508997805
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.148727696] blDriveMotor.pidCtrlTask: OUTPUT_TASK=3.3844905632772493E-6/0.013161707625896123
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.149316279] brDriveMotor.pidCtrlTask: OUTPUT_TASK=3.634930651060717E-6/0.013161703955961961
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.149797237] TrcMecanumDrive.odometryTask: INPUT_TASK=0.007214249201229328/0.013164959229181912
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.150500737] purePursuitDrive.driveTask: OUTPUT_TASK=0.024838589087774296/0.06685033129780564
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.151180612] TrcMecanumDrive.absOdoHeadingWrap.converterTask: STANDALONE_TASK=1.613967211071332E-5/1.49356660160367E-4
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.151735946] FieldZoneTrigger.gridX.triggerTask: PRE_PERIODIC_TASK=7.824273069178305E-4/0.003253047641117246
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.152290404] FieldZoneTrigger.gridY.triggerTask: PRE_PERIODIC_TASK=5.135004146367868E-5/0.0032539806145934825
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.152849821] StatusLED: OUTPUT_TASK=1.1425577395757133E-4/0.013161694781419165
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.153384154] IntakeLED: OUTPUT_TASK=2.216913903438186E-4/0.013161686417556693
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.153978279] ShooterLED: OUTPUT_TASK=2.0885847988295537E-4/0.013159947554791513
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.154575029] Vision.hiveTippedTrigger.triggerTask: PRE_PERIODIC_TASK=5.439115089314713E-4/0.0032539765728050235
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.155262488] Shooter.ShootMotor1.pidCtrlTask: OUTPUT_TASK=1.909478213867759E-4/0.013158188431977766
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.155793613] Shooter.TiltMotor.pidCtrlTask: OUTPUT_TASK=2.9858379710356935E-4/0.013158181264043299
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.156327071] Shooter.PanMotor1.pidCtrlTask: OUTPUT_TASK=5.060712868636629E-4/0.013158177936073727
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.159796155] Shooter.PanMotor2.pidCtrlTask: OUTPUT_TASK=3.858657548273845E-6/0.013158174650819192
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.160488863] Shooter.targetTracking: POST_PERIODIC_TASK=0.00256972123997996/0.005356330938627254
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.16103953] Shooter.shootVelTrigger.triggerTask: PRE_PERIODIC_TASK=0.0019576123908045975/0.04431256827011494
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.161731363] Shooter.TransferMotor.pidCtrlTask: OUTPUT_TASK=5.628107665301346E-6/0.013158165136190756
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.162328989] Intake.Motor.pidCtrlTask: OUTPUT_TASK=4.641705822118198E-6/0.013158161381509654
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.163035989] TaskAutoShoot: POST_PERIODIC_TASK=3.374569741784037E-4/0.038048119042253525
+FtcOpMode.printPerformanceMetrics_INFO [30.164285489] [FtcAutonomous] Main robot thread average elapsed times:
+       robotInit=20.095809s
+    initPeriodic=0.000002s
+       startMode=0.000046s
+    loopInterval=0.003253s (307.398Hz)
+             sdk=0.000151s
+ prePeriodicTask=0.001544s
+        periodic=0.000129s
+postPeriodicTask=0.001203s
+         loopSum=0.003104s
+        stopMode=0.000000s
