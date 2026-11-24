@@ -294,8 +294,9 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     }   //enum Action
 
     /**
-     * Manual shot from a given spot. It does not use target tracking, pose, shooting zone, or vision. The turret
-     * is locked at a fixed angle with its PID and the flywheel/tilt come from one shoot table row.
+     * This class contains the parameters for a manual shot from a given spot. It does not use target tracking, pose,
+     * shooting zone, or vision. The turret is optionally locked at a fixed angle with its PID and the flywheel/tilt
+     * come from one shoot table row.
      */
     public static final class ManualShootParams
     {
@@ -303,6 +304,14 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public final Double panAngle;
         public final ShootAction shootAction;
 
+        /**
+         * Constructor: Creates an instance of the object.
+         *
+         * @param entryName specifies the entry name of the shoot table to be used in manual shoot.
+         * @param panAngle specifies the optional pan angle, null to leave the turret where it is.
+         * @param ballsToShoot specifies the number of balls to shoot.
+         * @param timeout specifies shooting timeout in seconds.
+         */
         public ManualShootParams(String entryName, Double panAngle, int ballsToShoot, double timeout)
         {
             this.shootTableEntryName = entryName;
@@ -891,11 +900,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
 
         if (transfer != null)
         {
-            shootAction = (ShootAction) context;
-            if (shootAction == null)
-            {
-                shootAction = defShootAction.clone();
-            }
+            shootAction = context != null? ((ShootAction) context).clone(): defShootAction.clone();
             shootAction.owner = owner;
             shootAction.completionEvent = completionEvent;
             shooter.tracer.traceInfo(instanceName, "shootAction" + shootAction);
@@ -1115,12 +1120,14 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
      * fixed angle by its PID and is not waited on, so a misbehaving turret can't block the shot. The flywheel and
      * tilt use one shoot table row and the shot waits for both to be on target. Then it runs the normal shoot
      * (velocity recovery between balls etc.). It is toggled off with cancelManualShoot.
-     * Note: this method will turn OFF target tracking if it's ON and will leave it OFF.
+     * Note: target tracking is turned off during the shot and the previous tracking mode is restored when the shot is
+     * done or canceled.
      *
      * @param manualShootParams specifies the manual shoot parameters.
      */
     private void startManualShoot(ManualShootParams manualShootParams)
     {
+        final TrcShooter.TargetTrackingParams savedTrackingParams = shooter.getTargetTrackingParams();
         // Make sure target tracking isn't fighting us for the turret.
         if (isTargetTrackingEnabled())
         {
@@ -1128,10 +1135,23 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         }
 
         TrcLookupTable.Entry shootParams = shootParamsTable.get(manualShootParams.shootTableEntryName);
-        // Flywheel and tilt only (pan is null so it is not waited on). Keep the flywheel on after shooting.
+        TrcEvent shootDoneEvent = new TrcEvent(instanceName + ".shootDone");
+        Double shootOffDelay =
+            savedTrackingParams != null && savedTrackingParams.trackFlywheelVel? null: ShootMotorParams.OFF_DELAY;
+        shootDoneEvent.setCallback(
+            (ctxt, canceled) ->
+            {
+                if (savedTrackingParams != null)
+                {
+                    shooter.enableTargetTracking(savedTrackingParams, this::getAimInfo);
+                }
+            },
+            null);
+        // Flywheel and tilt only (pan is null so it is not waited on). Turn the flywheel off OFF_DELAY after shooting,
+        // unless the restored tracking mode tracks the flywheel.
         shooter.aimShooter(
-            instanceName, shootParams.outputs[0], null, null, shootParams.outputs[1], null, 0.0, this::shoot,
-            manualShootParams.shootAction, null);
+            instanceName, shootParams.outputs[0], null, null, shootParams.outputs[1], shootDoneEvent, 0.0,
+            this::shoot, manualShootParams.shootAction, shootOffDelay);
         // Lock the turret at the fixed angle with its PID.
         if (manualShootParams.panAngle != null)
         {
@@ -1330,7 +1350,14 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                     if (enabled)
                     {
                         triggerManual = action == Action.SetManualShoot;
-                        subsystemAction(triggerManual? Action.ToggleManualShoot: Action.ToggleAutoShoot, null);
+                        if (triggerManual)
+                        {
+                            subsystemAction(Action.ToggleManualShoot, wallShotParams);
+                        }
+                        else
+                        {
+                            subsystemAction(Action.ToggleAutoShoot, null);
+                        }
                     }
                     else if (triggerManual)
                     {

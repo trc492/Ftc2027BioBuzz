@@ -295,7 +295,8 @@ public class FtcTeleOp extends FtcOpMode
                     }
                     else if (robot.shooterSubsystem != null)
                     {
-                        robot.shooterSubsystem.subsystemAction(Shooter.Action.ToggleManualShoot, Shooter.wallShotParams);
+                        robot.shooterSubsystem.subsystemAction(
+                            Shooter.Action.ToggleManualShoot, Shooter.wallShotParams);
                     }
                 }
                 break;
@@ -485,7 +486,8 @@ public class FtcTeleOp extends FtcOpMode
                 {
                     if (operatorAltFunc || robot.autoShootTask == null)
                     {
-                        robot.shooterSubsystem.subsystemAction(Shooter.Action.ToggleManualShoot, Shooter.wallShotParams);
+                        robot.shooterSubsystem.subsystemAction(
+                            Shooter.Action.ToggleManualShoot, Shooter.wallShotParams);
                     }
                     else
                     {
