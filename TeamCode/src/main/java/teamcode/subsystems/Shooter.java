@@ -141,10 +141,12 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final double PID_IZONE                    = 8.0;
         public static final double PID_TOLERANCE                = 1.0;
         public static final boolean USE_SOFTWARE_PID            = true;
+        public static final boolean ENABLE_INTEGRAL_RESET       = true;
         public static final TrcMotor.PidParams motorPidParams   =
             new TrcMotor.PidParams()
                 .setPidCoefficients(PID_KP, PID_KI, PID_KD, PID_KF, PID_IZONE)
-                .setPidControlParams(PID_TOLERANCE, USE_SOFTWARE_PID);
+                .setPidControlParams(PID_TOLERANCE, USE_SOFTWARE_PID)
+                .setIntegralResetEnabled(ENABLE_INTEGRAL_RESET);
         public static final String MOTOR_ENCODER_NAME           = SUBSYSTEM_NAME + ".MotorEncoder";
         public static final boolean MOTOR_ENCODER_INVERTED      = true;
         public static final double MELONBOTICS_KP               = 0.011;
@@ -155,7 +157,8 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final TrcMotor.PidParams melonboticsPidParams =
             new TrcMotor.PidParams()
                 .setPidCoefficients(MELONBOTICS_KP, MELONBOTICS_KI, MELONBOTICS_KD, MELONBOTICS_KF, MELONBOTICS_IZONE)
-                .setPidControlParams(PID_TOLERANCE, USE_SOFTWARE_PID);
+                .setPidControlParams(PID_TOLERANCE, USE_SOFTWARE_PID)
+                .setIntegralResetEnabled(ENABLE_INTEGRAL_RESET);
 
         // Two-point calibration: stops read -84.89 and 267.25 with scale 360 (352.14 deg span) but the true span is
         // 360 - 2*HARD_STOP_OFFSET, so scale is shrunk by true/measured span.
