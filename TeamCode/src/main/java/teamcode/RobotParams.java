@@ -182,10 +182,14 @@ public class RobotParams
         public static final String BLUE_ALLIANCE_CLUSTER_PREFIX = "BLUE";
         public static final String AUDIENCE_CLUSTER_SUFFIX      = " AUDIENCE";
         public static final String SCORING_CLUSTER_SUFFIX       = " SCORING";
-        public static final String RED_AUDIENCE_CLUSTER         = RED_ALLIANCE_CLUSTER_PREFIX + AUDIENCE_CLUSTER_SUFFIX;
-        public static final String RED_SCORING_CLUSTER          = RED_ALLIANCE_CLUSTER_PREFIX + SCORING_CLUSTER_SUFFIX;
-        public static final String BLUE_AUDIENCE_CLUSTER        = BLUE_ALLIANCE_CLUSTER_PREFIX + AUDIENCE_CLUSTER_SUFFIX;
-        public static final String BLUE_SCORING_CLUSTER         = BLUE_ALLIANCE_CLUSTER_PREFIX + SCORING_CLUSTER_SUFFIX;
+        public static final String RED_AUDIENCE_CLUSTER         =
+            RED_ALLIANCE_CLUSTER_PREFIX + AUDIENCE_CLUSTER_SUFFIX;
+        public static final String RED_SCORING_CLUSTER          =
+            RED_ALLIANCE_CLUSTER_PREFIX + SCORING_CLUSTER_SUFFIX;
+        public static final String BLUE_AUDIENCE_CLUSTER        =
+            BLUE_ALLIANCE_CLUSTER_PREFIX + AUDIENCE_CLUSTER_SUFFIX;
+        public static final String BLUE_SCORING_CLUSTER         =
+            BLUE_ALLIANCE_CLUSTER_PREFIX + SCORING_CLUSTER_SUFFIX;
         private static final double APRILTAG_CLUSTER_X          = 16.050;
         private static final double APRILTAG_CLUSTER_Y          = 12.75;
         public static final double APRILTAG_CLUSTER_Z           = 59.064;
@@ -379,12 +383,12 @@ public class RobotParams
         //
         public static final TrcPose2D BLUE_LEFT_FLOWER_APPROACH =
             new TrcPose2D(46.5, Field.fullTileInches, 90.0);                // (46.5, 23.54, 90.0)
-        public static final TrcPose2D BLUE_LEFT_FLOWER_PICKUP   =
-            new TrcPose2D(Field.halfFieldInches - 0.5*Field.fullTileInches, Field.fullTileInches, 90.0); // (58.85, 23.54, 90.0)
+        public static final TrcPose2D BLUE_LEFT_FLOWER_PICKUP   =   // (58.85, 23.54, 90.0)
+            new TrcPose2D(Field.halfFieldInches - 0.5*Field.fullTileInches, Field.fullTileInches, 90.0);
         public static final TrcPose2D BLUE_MIDDLE_FLOWER_APPROACH=
             new TrcPose2D(30.0, 42.0, 90.0);                                  // (30.0, 42.0, 90.0)
-        public static final TrcPose2D BLUE_MIDDLE_FLOWER_PICKUP =
-            new TrcPose2D(-Field.fullTileInches, Field.halfFieldInches - 0.5*Field.fullTileInches, 0.0); // (-23.54, 58.85, 0.0)
+        public static final TrcPose2D BLUE_MIDDLE_FLOWER_PICKUP =   // (-23.54, 58.85, 0.0)
+            new TrcPose2D(-Field.fullTileInches, Field.halfFieldInches - 0.5*Field.fullTileInches, 0.0);
 
         public static final TrcPose2D BLUE_GARDEN_PICKUP        =
             new TrcPose2D(-Field.halfFieldInches + 0.5*Robot.robotLength,

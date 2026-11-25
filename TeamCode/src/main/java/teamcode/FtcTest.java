@@ -995,7 +995,8 @@ public class FtcTest extends FtcTeleOp
                             {
                                 if (robot.visionLocalizer != null)
                                 {
-                                    robot.visionLocalizer.setLocalizationMode(VisionLocalizer.LocalizationMode.OneShot, true);
+                                    robot.visionLocalizer.setLocalizationMode(
+                                        VisionLocalizer.LocalizationMode.OneShot, true);
                                     robot.globalTracer.traceInfo(
                                         moduleName, "LocalizeRobot: robotPose= %s",
                                         robot.robotBase.driveBase.getFieldPosition());
@@ -1003,10 +1004,12 @@ public class FtcTest extends FtcTeleOp
                             }
                             else
                             {
-                                Dashboard.DashboardParams.alliance = Dashboard.DashboardParams.alliance == Robot.Alliance.Blue?
-                                    Robot.Alliance.Red: Robot.Alliance.Blue;
+                                Dashboard.DashboardParams.alliance =
+                                    Dashboard.DashboardParams.alliance == Robot.Alliance.Blue?
+                                        Robot.Alliance.Red: Robot.Alliance.Blue;
                                 robot.globalTracer.traceInfo(
-                                    moduleName, ">>>>> Toggle alliance: alliance=" + Dashboard.DashboardParams.alliance);
+                                    moduleName,
+                                    ">>>>> Toggle alliance: alliance=" + Dashboard.DashboardParams.alliance);
 //                                fpsMeterEnabled = !fpsMeterEnabled;
 //                                robot.vision.setFpsMeterEnabled(fpsMeterEnabled);
 //                                robot.globalTracer.traceInfo(moduleName, "fpsMeterEnabled = %s", fpsMeterEnabled);

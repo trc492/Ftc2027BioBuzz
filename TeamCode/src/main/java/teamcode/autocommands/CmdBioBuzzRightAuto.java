@@ -213,7 +213,8 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
                     {
                         robot.robotBase.purePursuitDrive.start(
                             event, 0.0, false, null,
-                            robot.adjustPoseByAlliance(Dashboard.DashboardParams.alliance, RobotParams.Game.BLUE_LOOK_BACK));
+                            robot.adjustPoseByAlliance(
+                                Dashboard.DashboardParams.alliance, RobotParams.Game.BLUE_LOOK_BACK));
                         sm.waitForEvents(State.CHECK_IF_PRELOAD_TIPPED, event);
                     }
                     else
@@ -299,8 +300,10 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
                     }
                     robot.robotBase.purePursuitDrive.start(
                         event, 0.0, false, null,
-                        robot.adjustPoseByAlliance(Dashboard.DashboardParams.alliance, RobotParams.Game.BLUE_LEFT_FLOWER_APPROACH),
-                        robot.adjustPoseByAlliance(Dashboard.DashboardParams.alliance, RobotParams.Game.BLUE_LEFT_FLOWER_PICKUP));
+                        robot.adjustPoseByAlliance(
+                            Dashboard.DashboardParams.alliance, RobotParams.Game.BLUE_LEFT_FLOWER_APPROACH),
+                        robot.adjustPoseByAlliance(
+                            Dashboard.DashboardParams.alliance, RobotParams.Game.BLUE_LEFT_FLOWER_PICKUP));
                     sm.waitForEvents(State.DRIVE_TO_FLOWER_SCORE_POS, event);
                     break;
 
