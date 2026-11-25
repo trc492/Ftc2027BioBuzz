@@ -162,8 +162,8 @@ public class CmdTuringLeftAuto implements TrcRobot.RobotCommand
                     if (robot.autoShootTask != null)
                     {
                         robot.autoShootTask.autoShoot(
-                            null, event, RobotParams.Game.AUTO_BALLS_TO_SHOOT, 12.0, true);
-                        sm.waitForEvents(State.GO_TO_PARK, 12.0, event);
+                            null, event, RobotParams.Game.AUTO_BALLS_TO_SHOOT, 20.0, true);
+                        sm.waitForEvents(State.GO_TO_PARK, 20.0, event);
                     }
                     else
                     {
