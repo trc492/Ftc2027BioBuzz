@@ -122,8 +122,8 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     {
         public static final boolean USE_MELONBOTIC_ENC          = true;
         public static final boolean USE_SERVO_MOTOR             = false;
-        public static final MotorType MOTOR_TYPE                =
-            USE_SERVO_MOTOR? MotorType.ServoMotor: MotorType.CRServo;
+        public static final MotorType MOTOR_TYPE                = MotorType.CRServo;
+//            USE_SERVO_MOTOR? MotorType.ServoMotor: MotorType.CRServo;
         public static final boolean MOTOR_VOLTCOMP_ENABLED      = false;    // Servo power is regulated
         public static final boolean MOTOR_BRAKE_ENABLED         = false;    // not applicable for Servo
         public static final String MOTOR1_NAME                  = SUBSYSTEM_NAME + ".PanMotor1";
@@ -208,8 +208,8 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     public static final class TiltMotorParams
     {
         public static final boolean USE_SERVO_MOTOR             = false;
-        public static final MotorType MOTOR_TYPE                =
-            USE_SERVO_MOTOR? MotorType.ServoMotor: MotorType.CRServo;
+        public static final MotorType MOTOR_TYPE                = MotorType.CRServo;
+//            USE_SERVO_MOTOR? MotorType.ServoMotor: MotorType.CRServo;
         public static final boolean MOTOR_VOLTCOMP_ENABLED      = false;    // Servo power is regulated
         public static final boolean MOTOR_BRAKE_ENABLED         = false;    // not applicable for Servo
         public static final String MOTOR_NAME                   = SUBSYSTEM_NAME + ".TiltMotor";
