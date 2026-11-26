@@ -64,7 +64,7 @@ public class RobotParams
         public static boolean useVision                         = true;
         public static boolean debugVision                       = true;
         public static boolean showVisionStatus                  = !inCompetition && debugVision;
-        public static boolean visionLocalizationEnabled         = !inCompetition && debugVision;
+        public static boolean visionLocalizationEnabled         = true;
         public static boolean useLimelightVision                = false;
         public static boolean useCameraStreamProcessor          = !inCompetition && debugVision;
         public static boolean useWebCam                         = true;
@@ -88,8 +88,8 @@ public class RobotParams
         public static boolean useShooter                        = true;
         public static boolean useBangBangMode                   = true;
         public static boolean defaultTrackFlywheelOn            = false;
-        public static boolean debugTurret                       = false;
-        public static boolean debugFlywheel                     = true;
+        public static boolean debugTurret                       = true;
+        public static boolean debugFlywheel                     = false;
         public static boolean useIntake                         = true;
         // Auto Tasks
         public static boolean useAutoShoot                      = true;

@@ -61,7 +61,7 @@ import trclib.timer.TrcTimer;
 public class Shooter extends TrcSubsystem<Shooter.Action>
 {
     public static final String SUBSYSTEM_NAME = "Shooter";
-    private static final boolean NEED_ZERO_CAL = false;
+    private static final boolean NEED_ZERO_CAL = true;
     private static final double TURRET_DIAG_INTERVAL = 0.1;   // in seconds
 
     // An unpowered Axon servo encoder reads 0 V, and its output ramps up for ~50-100 msec after power is applied.
@@ -120,7 +120,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
 
     public static final class PanMotorParams
     {
-        public static final boolean USE_MELONBOTIC_ENC          = false;
+        public static final boolean USE_MELONBOTIC_ENC          = true;
         public static final boolean USE_SERVO_MOTOR             = false;
         public static final MotorType MOTOR_TYPE                =
             USE_SERVO_MOTOR? MotorType.ServoMotor: MotorType.CRServo;
@@ -142,28 +142,33 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final double PID_TOLERANCE                = 1.0;
         public static final boolean USE_SOFTWARE_PID            = true;
         public static final boolean ENABLE_INTEGRAL_RESET       = true;
+        public static final double HOLD_DEADBAND                = 3.0;  // in degrees
+        public static final double STATIC_FRICTION_POWER        = 0.04;
+        public static final double STATIC_FRICTION_RAMP         = 3.0;  // in degrees
         public static final TrcMotor.PidParams motorPidParams   =
             new TrcMotor.PidParams()
                 .setPidCoefficients(PID_KP, PID_KI, PID_KD, PID_KF, PID_IZONE)
                 .setPidControlParams(PID_TOLERANCE, USE_SOFTWARE_PID)
-                .setIntegralResetEnabled(ENABLE_INTEGRAL_RESET);
+                .setIntegralResetEnabled(ENABLE_INTEGRAL_RESET)
+                .setHoldDeadband(HOLD_DEADBAND);
         public static final String MOTOR_ENCODER_NAME           = SUBSYSTEM_NAME + ".MotorEncoder";
         public static final boolean MOTOR_ENCODER_INVERTED      = true;
         public static final double MELONBOTICS_KP               = 0.011;
         public static final double MELONBOTICS_KI               = 0.044;
         public static final double MELONBOTICS_KD               = 0.000275;
         public static final double MELONBOTICS_KF               = 0.0;
-        public static final double MELONBOTICS_IZONE            = 5.0;
+        public static final double MELONBOTICS_IZONE            = 10.0;
         public static final TrcMotor.PidParams melonboticsPidParams =
             new TrcMotor.PidParams()
                 .setPidCoefficients(MELONBOTICS_KP, MELONBOTICS_KI, MELONBOTICS_KD, MELONBOTICS_KF, MELONBOTICS_IZONE)
                 .setPidControlParams(PID_TOLERANCE, USE_SOFTWARE_PID)
-                .setIntegralResetEnabled(ENABLE_INTEGRAL_RESET);
+                .setIntegralResetEnabled(ENABLE_INTEGRAL_RESET)
+                .setHoldDeadband(HOLD_DEADBAND);
 
-        // Two-point calibration: stops read -84.89 and 267.25 with scale 360 (352.14 deg span) but the true span is
-        // 360 - 2*HARD_STOP_OFFSET, so scale is shrunk by true/measured span.
-        public static final double DEG_PER_COUNT                = 348.48 / (352.14 / 360.0);
-        public static final double HARD_STOP_OFFSET             = 5.760222146;
+        // CAD: pin Ø0.234 @ R1.6655 tangent to bump Ø0.157 (4.8789 deg); Melonbotics stop-to-stop span 350.2 deg
+        // agrees.
+        public static final double ABS_ENC_DEG_PER_COUNT        = 360.0;
+        public static final double HARD_STOP_OFFSET             = 4.8788925;
         public static final double POS_OFFSET                   = -90.0 + HARD_STOP_OFFSET;
         public static final double ENC_ZERO_OFFSET              = 0.703346;   // raw reading at the min hard stop
         // Melonbotics encoder Scale
@@ -184,10 +189,12 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
 
         public static final double POWER_LIMIT                  = 0.5;
         public static final double ZERO_CAL_POWER               = -0.2;
-//        public static final double STALL_MIN_POWER              = Math.abs(ZERO_CAL_POWER);
-//        public static final double STALL_TOLERANCE              = 0.1;
-//        public static final double STALL_TIMEOUT                = 0.1;
-//        public static final double STALL_RESET_TIMEOUT          = 0.0;
+        public static final double ZERO_CAL_ABS_TOLERANCE       = 6.0;  // in degrees
+        public static final double ZERO_CAL_TIMEOUT             = 6.5;  // in sec, tune to ~1.5x worst-case travel time
+        public static final double STALL_MIN_POWER              = Math.abs(ZERO_CAL_POWER);
+        public static final double STALL_TOLERANCE              = 0.5;      // in degrees
+        public static final double STALL_TIMEOUT                = 0.25;     // in seconds
+        public static final double STALL_RESET_TIMEOUT          = 0.0;      // not used
         // Offsets are distances from robot center in inches
         public static double TURRET_X_OFFSET                    = 0.0;
         public static double TURRET_Y_OFFSET                    = -4.40667;
@@ -359,6 +366,8 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
 
     public static final ManualShootParams wallShotParams =
         new ManualShootParams(WALL_SHOT, 0.0, 4, 5.0);
+    // Melonbotics raw count at the min hard stop from the last pan zero calibration, survives Auto -> TeleOp.
+    private static Double panZeroCalRawCount = null;
 
     private final Robot robot;
     private final FtcDashboard dashboard;
@@ -403,7 +412,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                 turretAbsEnc = new FtcAnalogEncoder(PanMotorParams.ENCODER_NAME, false);
                 turretAbsEnc.setInverted(PanMotorParams.ENCODER_INVERTED);
                 turretAbsEnc.setScaleAndOffset(
-                    PanMotorParams.DEG_PER_COUNT, PanMotorParams.POS_OFFSET, PanMotorParams.ENC_ZERO_OFFSET);
+                    PanMotorParams.ABS_ENC_DEG_PER_COUNT, PanMotorParams.POS_OFFSET, PanMotorParams.ENC_ZERO_OFFSET);
                 turretAbsEnc.setUnwrapWindow(PanMotorParams.ABS_SYNC_MIN);
                 motorEncoder = new FtcMotorEncoder(PanMotorParams.MOTOR_ENCODER_NAME);
                 motorEncoder.setInverted(PanMotorParams.MOTOR_ENCODER_INVERTED);
@@ -475,13 +484,25 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             else
             {
                 motor.setPositionSensorScaleAndOffset(
-                    PanMotorParams.DEG_PER_COUNT, PanMotorParams.POS_OFFSET, PanMotorParams.ENC_ZERO_OFFSET);
+                    PanMotorParams.ABS_ENC_DEG_PER_COUNT, PanMotorParams.POS_OFFSET, PanMotorParams.ENC_ZERO_OFFSET);
                 if (motor.getEncoder() instanceof FtcAnalogEncoder)
                 {
                     ((FtcAnalogEncoder) motor.getEncoder()).setUnwrapWindow(PanMotorParams.ABS_SYNC_MIN);
                 }
                 motor.setPositionPidParameters(PanMotorParams.motorPidParams, null);
             }
+
+            motor.setPositionPidPowerComp(
+                (m, currPower) ->
+                {
+                    double error = m.getPidTarget() - m.getPosition();
+                    double absErr = Math.abs(error);
+                    // Static friction compensation, ramped in over STATIC_FRICTION_RAMP degrees past the hold
+                    // deadband so it doesn't push while holding.
+                    return absErr <= PanMotorParams.HOLD_DEADBAND? 0.0:
+                        Math.signum(error)*PanMotorParams.STATIC_FRICTION_POWER*
+                        Math.min(1.0, (absErr - PanMotorParams.HOLD_DEADBAND)/PanMotorParams.STATIC_FRICTION_RAMP);
+                });
             motor.setSoftPositionLimits(PanMotorParams.MIN_POS, PanMotorParams.MAX_POS, false);
         }
 
@@ -587,10 +608,21 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                 // Melonbotics: sync the quadrature encoder to the absolute encoder.
                 waitForAbsEncoder("Pan", turretAbsEnc);
                 double absAngle = turretAbsEnc.getScaledPosition();
-                panMotor.resetScaledPosition(absAngle);
+
+                if (panZeroCalRawCount != null)
+                {
+                    // TeleOp after Auto: hardware counts persist, restore the zero from the saved hard stop count.
+                    TrcEncoder panEncoder = panMotor.getEncoder();
+                    panEncoder.reset(panEncoder.getRawPosition() - panZeroCalRawCount);
+                }
+                else
+                {
+                    panMotor.resetScaledPosition(absAngle);
+                }
                 shooter.tracer.traceInfo(
-                    instanceName, "Turret sync: absRaw=%f, absAngle=%f, quadAngle=%f",
-                    turretAbsEnc.getRawPosition(), absAngle, panMotor.getPosition());
+                    instanceName, "Turret %s: absRaw=%f, absAngle=%f, quadAngle=%f",
+                    panZeroCalRawCount != null? "restore": "sync", turretAbsEnc.getRawPosition(), absAngle,
+                    panMotor.getPosition());
             }
             else if (panMotor.getEncoder() instanceof FtcAnalogEncoder)
             {
@@ -1256,7 +1288,53 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     {
         // Shooter does not need zero calibration.
         // Tilter has absolute encoder and therefore no need for zero calibration.
-        // Pan has absolute encoder and therefore no need for zero calibration.
+        // Only do Pan Motor zero calibration if we are using Melonbotics encoder.
+        if (shooter.panMotor != null && turretAbsEnc != null)
+        {
+            TrcEvent panZeroCalEvent = new TrcEvent(instanceName + ".panZeroCal");
+
+            panZeroCalEvent.setCallback(
+                (ctxt, canceled) ->
+                {
+                    // ZeroCal is done, turn off stall detection.
+                    shooter.panMotor.setStallProtection(0.0, 0.0, 0.0, 0.0);
+                    if (!canceled)
+                    {
+                        panZeroCalRawCount = shooter.panMotor.getEncoder().getRawPosition();
+                        // Sanity check: Axon should also read the min hard stop. A large error means the zero cal
+                        // stalled somewhere else (e.g. pigtail snag).
+                        double absAngle = turretAbsEnc.getScaledPosition();
+                        if (Math.abs(absAngle - PanMotorParams.POS_OFFSET) > PanMotorParams.ZERO_CAL_ABS_TOLERANCE)
+                        {
+                            shooter.tracer.traceWarn(
+                                instanceName, "Pan zero cal suspect: Axon reads %.1f, expected %.1f at the hard stop.",
+                                absAngle, PanMotorParams.POS_OFFSET);
+                        }
+                    }
+
+                    if (completionEvent != null)
+                    {
+                        if (canceled)
+                        {
+                            completionEvent.cancel();
+                        }
+                        else
+                        {
+                            completionEvent.signal();
+                        }
+                    }
+                },
+                null);
+            shooter.panMotor.setStallProtection(
+                PanMotorParams.STALL_MIN_POWER, PanMotorParams.STALL_TOLERANCE, PanMotorParams.STALL_TIMEOUT,
+                PanMotorParams.STALL_RESET_TIMEOUT);
+            shooter.panMotor.zeroCalibrate(
+                owner, PanMotorParams.ZERO_CAL_POWER, panZeroCalEvent, PanMotorParams.ZERO_CAL_TIMEOUT);
+        }
+        else if (completionEvent != null)
+        {
+            completionEvent.signal();
+        }
     }   //zeroCalibrate
 
     /**

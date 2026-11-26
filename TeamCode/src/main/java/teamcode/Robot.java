@@ -165,12 +165,6 @@ public class Robot
                 {
                     autoPickupTask = new TaskAutoPickup(this);
                 }
-                // Zero calibrate all subsystems only in Auto or if TeleOp is run standalone without prior Auto.
-                // There is no reason to zero calibrate again if Auto was run right before TeleOp.
-                if (runMode == TrcRobot.RunMode.AUTO_MODE || FtcAuto.autoChoices.strategy == null)
-                {
-                    zeroCalibrate(null, null);
-                }
             }
         }
 
@@ -180,7 +174,7 @@ public class Robot
             {
                 // Auto already localized the robot location at start and odometry has been updating robot
                 // location. Don't need to do it again, just restore the saved RobotPose at the end of Auto.
-                subsystemsInit(false, false);
+                subsystemsInit(runMode, false, false);
                 // We had a previous autonomous run that saved the robot position at the end, restore it.
                 if (robotBase != null)
                 {
@@ -192,7 +186,7 @@ public class Robot
             {
                 // We are runing a standalone TeleOp (without prior autonomous), so we don't know the robot's
                 // location. Let's do robot localization.
-                subsystemsInit(true, false);
+                subsystemsInit(runMode, true, false);
             }
         }
         // Consume it so it's no longer valid for next run.
@@ -221,10 +215,11 @@ public class Robot
     /**
      * This method called by all OpModes to initialize all subsystems way before match starts.
      *
+     * @param runMode specifies robot running mode (Auto, TeleOp, Test).
      * @param doLocalization specifies true to perform robot localization by vision, false to skip it.
      * @param localizePositionOnly specifies true to localize robot for position only (not heading), false otherwise.
      */
-    public void subsystemsInit(boolean doLocalization, boolean localizePositionOnly)
+    public void subsystemsInit(TrcRobot.RunMode runMode, boolean doLocalization, boolean localizePositionOnly)
     {
         // Enable odometry for all OpModes. We may need odometry in TeleOp for auto-assist drive.
         // This resets the pose, so it must be done before the robot start position is set.
@@ -232,7 +227,7 @@ public class Robot
         {
             robotBase.driveBase.setOdometryEnabled(true);
         }
-       // Initialize vision for AprilTag clusters which is required by Vision Localization.
+        // Initialize vision for AprilTag clusters which is required by Vision Localization.
         if (vision != null)
         {
             vision.setAprilTagWebcamVisionEnabled(true);
@@ -262,6 +257,12 @@ public class Robot
 //            {
 //                shooterSubsystem.enableTargetTracking(false, true, true);
 //            }
+        }
+        // Zero calibrate all subsystems only in Auto or if TeleOp is run standalone without prior Auto.
+        // There is no reason to zero calibrate again if Auto was run right before TeleOp.
+        if (runMode == TrcRobot.RunMode.AUTO_MODE || FtcAuto.autoChoices.strategy == null)
+        {
+            zeroCalibrate(null, null);
         }
     }   //subsystemsInit
 
