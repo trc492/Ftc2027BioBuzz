@@ -184,9 +184,9 @@ public class Robot
             }
             else
             {
-                // We are runing a standalone TeleOp (without prior autonomous), so we don't know the robot's
+                // We are running a standalone TeleOp (without prior autonomous), so we don't know the robot's
                 // location. Let's do robot localization.
-                subsystemsInit(runMode, true, false);
+                subsystemsInit(runMode, true, true);
             }
         }
         // Consume it so it's no longer valid for next run.
