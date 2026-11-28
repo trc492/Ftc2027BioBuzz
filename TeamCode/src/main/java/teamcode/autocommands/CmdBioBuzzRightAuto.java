@@ -147,10 +147,6 @@ public class CmdBioBuzzRightAuto implements TrcRobot.RobotCommand
             switch (state)
             {
                 case START:
-                    if (robot.intakeSubsystem != null)
-                    {
-                        robot.intakeSubsystem.subsystemAction(Intake.Action.DeployIntake, null);
-                    }
                     // TODO (CodeReview): Is there a reason to have start delay?
                     // Do delay if necessary.
                     if (autoChoices.startDelay > 0.0)

@@ -286,14 +286,7 @@ public class FtcTeleOp extends FtcOpMode
             case X:
                 if (pressed)
                 {
-                    if (driverAltFunc)
-                    {
-                        if (robot.intakeSubsystem != null)
-                        {
-                            robot.intakeSubsystem.subsystemAction(Intake.Action.DeployIntake, null);
-                        }
-                    }
-                    else if (robot.shooterSubsystem != null)
+                    if (robot.shooterSubsystem != null)
                     {
                         robot.shooterSubsystem.subsystemAction(
                             Shooter.Action.ToggleManualShoot, Shooter.wallShotParams);
@@ -500,13 +493,6 @@ public class FtcTeleOp extends FtcOpMode
                 if (pressed && robot.shooterSubsystem != null)
                 {
                     robot.shooterSubsystem.subsystemAction(Shooter.Action.ToggleTargetTracking, null);
-                }
-                break;
-
-            case Y:
-                if (pressed && robot.intakeSubsystem != null)
-                {
-                    robot.intakeSubsystem.subsystemAction(Intake.Action.DeployIntake, null);
                 }
                 break;
 

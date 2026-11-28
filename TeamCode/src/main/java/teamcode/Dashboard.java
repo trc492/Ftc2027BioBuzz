@@ -25,7 +25,6 @@ package teamcode;
 import com.acmerobotics.dashboard.config.Config;
 
 import teamcode.subsystems.DriveBase;
-import teamcode.subsystems.Intake;
 import teamcode.subsystems.Shooter;
 import trclib.controller.TrcPidController;
 import trclib.dataprocessor.TrcLookupTable;
@@ -71,13 +70,6 @@ public class Dashboard
         public static boolean aimByVision = false;
         public static double autoShootAimTimeout = 1.5;     // in seconds
     }   //class SubsystemShooter
-
-    @Config
-    public static class SubsystemIntake
-    {
-        public static double stowPos = Intake.Params.DEPLOYER_STOW_POS;
-        public static double deployPos = Intake.Params.DEPLOYER_DEPLOY_POS;
-    }   //class SubsystemIntake
 
     public static String TUNE_TARGET = "TuneTarget";
     public static String TUNE_INPUT = "TuneInput";

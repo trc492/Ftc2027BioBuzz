@@ -36,7 +36,6 @@ SOFTWARE.
             <ContinuousRotationServo name="Shooter.PanMotor1" port="0" />
             <ContinuousRotationServo name="Shooter.PanMotor2" port="2" />
             <ContinuousRotationServo name="Shooter.TiltMotor" port="4" />
-            <Servo name="Intake.Deployer" port="5" />
             <!-- Analog -->
             <AnalogInput name="Shooter.TiltEncoder" port="0" />
             <AnalogInput name="Shooter.PanEncoder" port="1" />

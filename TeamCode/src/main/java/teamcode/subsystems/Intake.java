@@ -24,18 +24,15 @@ package teamcode.subsystems;
 
 import ftclib.driverio.FtcDashboard;
 import ftclib.motor.FtcMotorActuator.MotorType;
-import ftclib.motor.FtcServoActuator;
 import ftclib.subsystem.FtcRollerIntake;
 import teamcode.Dashboard;
 import teamcode.Robot;
-import trclib.motor.TrcServo;
 import trclib.robotcore.TrcEvent;
 import trclib.subsystem.TrcRollerIntake;
 import trclib.subsystem.TrcSubsystem;
 
 /**
- * This class implements an Intake Subsystem. This implementation consists of a single roller motor (no sensors) and
- * a servo that deploys the intake once at the start of the match.
+ * This class implements an Intake Subsystem. This implementation consists of a single roller motor (no sensors).
  */
 public class Intake extends TrcSubsystem<Intake.Action>
 {
@@ -44,19 +41,12 @@ public class Intake extends TrcSubsystem<Intake.Action>
 
     public static final class Params
     {
-        private static final boolean HAS_DEPLOYER               = true;
-
         public static final MotorType MOTOR_TYPE                = MotorType.DcMotor;
 
         public static final String MOTOR_NAME                   = SUBSYSTEM_NAME + ".Motor";
         public static final boolean MOTOR_INVERTED              = true;
         public static final boolean MOTOR_VOLTCOMP_ENABLED      = true;
         public static final boolean MOTOR_BRAKE_ENABLED         = true;
-
-        public static final String DEPLOYER_SERVO_NAME          = SUBSYSTEM_NAME + ".Deployer";
-        public static final boolean DEPLOYER_SERVO_INVERTED     = true;
-        public static final double DEPLOYER_STOW_POS            = 0.37;
-        public static final double DEPLOYER_DEPLOY_POS          = 0.45;
 
         public static final double INTAKE_POWER                 = 1.0;  // Intake forward
         public static final double EJECT_POWER                  = -1.0; // Eject (reverse of intake)
@@ -71,14 +61,12 @@ public class Intake extends TrcSubsystem<Intake.Action>
         ToggleManualIntake,
         ToggleManualEject,
         SetManualIntake,
-        SetManualEject,
-        DeployIntake
+        SetManualEject
     }   //enum Action
 
     private final Robot robot;
     private final FtcDashboard dashboard;
     private final TrcRollerIntake intake;
-    private final TrcServo deployer;
     private boolean manualIntakeOn = false;
     private boolean manualEjectOn = false;
 
@@ -100,17 +88,6 @@ public class Intake extends TrcSubsystem<Intake.Action>
             .setPowerLevels(Params.INTAKE_POWER, Params.EJECT_POWER, Params.RETAIN_POWER)
             .setFinishDelays(Params.INTAKE_FINISH_DELAY, Params.EJECT_FINISH_DELAY);
         intake = new FtcRollerIntake(SUBSYSTEM_NAME, intakeParams).getIntake();
-
-        if (Params.HAS_DEPLOYER)
-        {
-            FtcServoActuator.Params deployerParams = new FtcServoActuator.Params()
-                .setPrimaryServo(Params.DEPLOYER_SERVO_NAME, Params.DEPLOYER_SERVO_INVERTED);
-            deployer = new FtcServoActuator(deployerParams).getServo();
-        }
-        else
-        {
-            deployer = null;
-        }
     }   //Intake
 
     /**
@@ -122,41 +99,6 @@ public class Intake extends TrcSubsystem<Intake.Action>
     {
         return intake;
     }   //getIntake
-
-    /**
-     * This method deploys the intake to the Dashboard deployPos. Deployment is a one-time operation, so subsequent
-     * calls are ignored.
-     */
-    public void deploy()
-    {
-        if (deployer != null && !isDeployed())
-        {
-            deployer.setPosition(Dashboard.SubsystemIntake.deployPos);
-            intake.tracer.traceInfo(instanceName, ">>>>> Deploy Intake.");
-        }
-    }   //deploy
-
-    /**
-     * This method stows the intake to the stow position.
-     */
-    public void stow()
-    {
-        if (deployer != null)
-        {
-            deployer.setPosition(Dashboard.SubsystemIntake.stowPos);
-            intake.tracer.traceInfo(instanceName, ">>>>> Stow Intake.");
-        }
-    }   //stow
-
-    /**
-     * This method returns whether the intake has been deployed.
-     *
-     * @return true if deployed, false otherwise.
-     */
-    public boolean isDeployed()
-    {
-        return deployer != null && deployer.getPosition() == Dashboard.SubsystemIntake.deployPos;
-    }   //isDeployed
 
     //
     // Implements TrcSubsystem abstract methods.
@@ -170,10 +112,6 @@ public class Intake extends TrcSubsystem<Intake.Action>
     {
         manualIntakeOn = false;
         intake.cancel();
-        if (deployer != null)
-        {
-            deployer.cancel();
-        }
     }   //cancel
 
     /**
@@ -300,13 +238,6 @@ public class Intake extends TrcSubsystem<Intake.Action>
                 }
                 break;
 
-            case DeployIntake:
-                if (deployer != null)
-                {
-                    deploy();
-                }
-                break;
-
             default:
                 break;
         }
@@ -346,8 +277,8 @@ public class Intake extends TrcSubsystem<Intake.Action>
         if (slowLoop)
         {
             dashboard.displayPrintf(
-                lineNum++, "%s: power=%.3f, current=%.3f, deployed=%s",
-                SUBSYSTEM_NAME, intake.getPower(), intake.getCurrent(), isDeployed());
+                lineNum++, "%s: power=%.3f, current=%.3f",
+                SUBSYSTEM_NAME, intake.getPower(), intake.getCurrent());
         }
 
         return lineNum;

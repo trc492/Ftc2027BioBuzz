@@ -27,7 +27,6 @@ import teamcode.FtcAuto;
 import teamcode.FtcAuto.AutoChoices;
 import teamcode.Robot;
 import teamcode.RobotParams;
-import teamcode.subsystems.Intake;
 import trclib.pathdrive.TrcPose2D;
 import trclib.robotcore.TrcEvent;
 import trclib.robotcore.TrcRobot;
@@ -134,10 +133,6 @@ public class CmdTuringLeftAuto implements TrcRobot.RobotCommand
             switch (state)
             {
                 case START:
-                    if (robot.intakeSubsystem != null)
-                    {
-                        robot.intakeSubsystem.subsystemAction(Intake.Action.DeployIntake, null);
-                    }
                     if (autoChoices.startDelay > 0.0)
                     {
                         robot.globalTracer.traceInfo(moduleName, "***** Do delay " + autoChoices.startDelay + "s.");
