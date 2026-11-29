@@ -37,7 +37,8 @@ import ftclib.robotcore.FtcOpMode;
 import teamcode.autocommands.CmdBioBuzzLeftAuto;
 import teamcode.autocommands.CmdBioBuzzRightAuto;
 import teamcode.autocommands.CmdPasteurLeftAuto;
-import teamcode.autocommands.CmdPasteurRightAuto;
+import teamcode.autocommands.CmdPasteurRightSoloAuto;
+import teamcode.autocommands.CmdPasteurRightWithAllianceAuto;
 import teamcode.autocommands.CmdTuringLeftAuto;
 import teamcode.autocommands.CmdTuringRightAuto;
 import teamcode.vision.Vision;
@@ -75,6 +76,12 @@ public class FtcAuto extends FtcOpMode
         TimedDrive,
         DoNothing
     }   //enum AutoStrategy
+
+    public enum PasteurAutoType
+    {
+        RightSolo,
+        RightWithAlliance
+    }   //enum PasteurAutoType
 
     public enum PurePursuitDrivePath
     {
@@ -120,6 +127,7 @@ public class FtcAuto extends FtcOpMode
         private FtcValueMenu timedDrivePowerMenu;
         private FtcValueMenu timedDriveTimeMenu;
         // Game specific choice menus.
+        private FtcChoiceMenu<PasteurAutoType> pasteurAutoMenu;
         private FtcChoiceMenu<Boolean> lookBackMenu;
         private FtcChoiceMenu<Boolean> useTipVisionMenu;
         private FtcChoiceMenu<Boolean> partnerCanScoreMenu;
@@ -139,6 +147,7 @@ public class FtcAuto extends FtcOpMode
         public double timedDriveTime = 0.0;
         public String purePursuitPathFile = null;
         // Game specific choices.
+        public PasteurAutoType pasteurAutoType = PasteurAutoType.RightSolo;
         public boolean lookBack = false;
         public boolean useTipVision = false;
         public boolean partnerCanScore = false;
@@ -160,7 +169,25 @@ public class FtcAuto extends FtcOpMode
             allianceMenu = new FtcChoiceMenu<>("Alliance:", null);
             startPosMenu = new FtcChoiceMenu<>("Start Position:", allianceMenu);
             startDelayMenu = new FtcValueMenu("Start delay:", startPosMenu, 0.0, 30.0, 1.0, 0.0, " %.0f sec");
-            strategyMenu = new FtcChoiceMenu<>("Auto Strategies:", startDelayMenu);
+            strategyMenu = new FtcChoiceMenu<AutoStrategy>("Auto Strategies:", startDelayMenu)
+            {
+                /**
+                 * This method returns the next menu to go to according to the current strategy choice.
+                 *
+                 * @return Pasteur auto type menu for Pasteur Auto with the Right start position, otherwise the
+                 *         child menu of the current choice.
+                 */
+                @Override
+                public FtcMenu getChildMenu()
+                {
+                    if (getCurrentChoiceObject() == AutoStrategy.PasteurAuto &&
+                        startPosMenu.getCurrentChoiceObject() == AutoStartPos.Right)
+                    {
+                        return pasteurAutoMenu;
+                    }
+                    return super.getChildMenu();
+                }   //getChildMenu
+            };
             ppDrivePathMenu = new FtcChoiceMenu<>("PurePursuit Drive Path:", strategyMenu);
             xTargetMenu = new FtcValueMenu("xTarget:", strategyMenu, -12.0, 12.0, 0.5, 4.0, " %.1f ft");
             yTargetMenu = new FtcValueMenu("yTarget:", xTargetMenu, -12.0, 12.0, 0.5, 4.0, " %.1f ft");
@@ -170,6 +197,7 @@ public class FtcAuto extends FtcOpMode
             timedDrivePowerMenu = new FtcValueMenu("Drive power:", strategyMenu, -1.0, 1.0, 0.1, 0.5, " %.1f");
             timedDriveTimeMenu = new FtcValueMenu("Drive time:", timedDrivePowerMenu, 0.0, 30.0, 1.0, 5.0, " %.0f sec");
             // Game specific choice menus.
+            pasteurAutoMenu = new FtcChoiceMenu<>("Pasteur Auto Type:", strategyMenu);
             lookBackMenu = new FtcChoiceMenu<>("Look Back:", strategyMenu);
             useTipVisionMenu = new FtcChoiceMenu<>("Use Tip Vision:", strategyMenu);
             partnerCanScoreMenu = new FtcChoiceMenu<>("Partner Can Score:", useTipVisionMenu);
@@ -197,6 +225,10 @@ public class FtcAuto extends FtcOpMode
             ppDrivePathMenu.addChoice("Path 2", PurePursuitDrivePath.Path2, false);
 
             // Game specific choices.
+            pasteurAutoMenu.addChoice("Right Solo Auto", PasteurAutoType.RightSolo, true, driveLaneMenu);
+            pasteurAutoMenu.addChoice(
+                "Right With Alliance Auto", PasteurAutoType.RightWithAlliance, false, driveLaneMenu);
+
             lookBackMenu.addChoice("Yes", Boolean.TRUE, false, parkPosMenu);
             lookBackMenu.addChoice("No", Boolean.FALSE, true, parkPosMenu);
 
@@ -268,6 +300,7 @@ public class FtcAuto extends FtcOpMode
                     break;
             }
             // Game specific choices.
+            pasteurAutoType = pasteurAutoMenu.getCurrentChoiceObject();
             lookBack = lookBackMenu.getCurrentChoiceObject();
             useTipVision = useTipVisionMenu.getCurrentChoiceObject();
             partnerCanScore = partnerCanScoreMenu.getCurrentChoiceObject();
@@ -283,6 +316,11 @@ public class FtcAuto extends FtcOpMode
             }
         }   //fetchChoices
 
+        /**
+         * This method returns the string representation of the auto choices.
+         *
+         * @return auto choices string.
+         */
         @NonNull
         @Override
         public String toString()
@@ -300,6 +338,7 @@ public class FtcAuto extends FtcOpMode
                    "timedDriveTime=" + timedDriveTime + " sec " +
                    "ppPathFile=\"" + purePursuitPathFile + "\" " +
                    // Game specific choices.
+                   "pasteurAutoType=\"" + pasteurAutoType + "\" " +
                    "lookBack=" + lookBack + " " +
                    "useTipVision=" + useTipVision + " " +
                    "partnerCanScore=" + partnerCanScore + " " +
@@ -359,8 +398,16 @@ public class FtcAuto extends FtcOpMode
             case PasteurAuto:
                 if (robot.robotBase != null)
                 {
-                    autoCommand = autoChoices.startPos == AutoStartPos.Left?
-                        new CmdPasteurLeftAuto(robot, autoChoices): new CmdPasteurRightAuto(robot, autoChoices);
+                    if (autoChoices.startPos == AutoStartPos.Left)
+                    {
+                        autoCommand = new CmdPasteurLeftAuto(robot, autoChoices);
+                    }
+                    else
+                    {
+                        autoCommand = autoChoices.pasteurAutoType == PasteurAutoType.RightSolo?
+                            new CmdPasteurRightSoloAuto(robot, autoChoices):
+                            new CmdPasteurRightWithAllianceAuto(robot, autoChoices);
+                    }
                     autoInit();
                 }
                 break;
@@ -446,7 +493,7 @@ public class FtcAuto extends FtcOpMode
         robot.subsystemsInit(TrcRobot.RunMode.AUTO_MODE, false, true);
         // Set up robot start position according to auto choices (after odometry is enabled, which resets the pose).
         robot.setRobotStartPosition(autoChoices);
-   }   //autoInit
+    }   //autoInit
 
     //
     // Overrides TrcRobot.RobotMode methods.
@@ -579,5 +626,4 @@ public class FtcAuto extends FtcOpMode
             autoCommand.cmdPeriodic(elapsedTime);
         }
     }   //periodic
-
 }   //class FtcAuto

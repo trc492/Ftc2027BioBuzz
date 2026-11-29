@@ -425,9 +425,9 @@ public class RobotParams
         };
         public static final TrcPose2D[] BLUE_HIVE_DRIVE_TO_LEFT_SIDE_PATH =
         {
-            new TrcPose2D(-42.0, 2.0, 90.0),                                 // (-35.0, 13.0, 90.0)
-            new TrcPose2D(0.0, 2.0, 90.0),                                   // (0.0, 13.0, 90.0)
-            new TrcPose2D(37.0, 2.0, 90.0)                                   // (30.0, 13.0, 90.0)
+            new TrcPose2D(-42.0, 2.0, 90.0),                                 // (-42.0, 2.0, 90.0)
+            new TrcPose2D(0.0, 2.0, 90.0),                                   // (0.0, 2.0, 90.0)
+            new TrcPose2D(37.0, 2.0, 90.0)                                   // (37.0, 2.0, 90.0)
         };
 
     }   //class Game
