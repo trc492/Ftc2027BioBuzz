@@ -45,7 +45,7 @@ public class Intake extends TrcSubsystem<Intake.Action>
 
     public static final class Params
     {
-        private static final boolean HAS_MOTOR2                 = false;
+        private static final boolean HAS_TWO_MOTORS             = true;
         private static final boolean HAS_FLOWER_INTAKE          = true;
 
         public static final MotorType MOTOR_TYPE                = MotorType.DcMotor;
@@ -56,7 +56,7 @@ public class Intake extends TrcSubsystem<Intake.Action>
         public static final boolean MOTOR_BRAKE_ENABLED         = true;
 
         public static final String MOTOR2_NAME                  = SUBSYSTEM_NAME + ".Motor2";
-        public static final boolean MOTOR2_INVERTED             = true;
+        public static final boolean MOTOR2_INVERTED             = MOTOR1_INVERTED;  // same as motor1.
 
         public static final String FLOWER_SERVO_NAME            = SUBSYSTEM_NAME + ".FlowerIntake";
         public static final boolean FLOWER_SERVO_INVERTED       = false;
@@ -107,12 +107,14 @@ public class Intake extends TrcSubsystem<Intake.Action>
                 Params.MOTOR_VOLTCOMP_ENABLED, Params.MOTOR_BRAKE_ENABLED)
             .setPowerLevels(Params.INTAKE_POWER, Params.EJECT_POWER, Params.RETAIN_POWER)
             .setFinishDelays(Params.INTAKE_FINISH_DELAY, Params.EJECT_FINISH_DELAY);
-        if (Params.HAS_MOTOR2)
+
+        if (Params.HAS_TWO_MOTORS)
         {
             intakeParams.addFollowerMotor(
                 Params.MOTOR2_NAME, Params.MOTOR_TYPE, Params.MOTOR2_INVERTED,
                 Params.MOTOR_VOLTCOMP_ENABLED, Params.MOTOR_BRAKE_ENABLED);
         }
+
         intake = new FtcRollerIntake(SUBSYSTEM_NAME, intakeParams).getIntake();
 
         if (Params.HAS_FLOWER_INTAKE)
