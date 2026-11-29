@@ -34,9 +34,8 @@ import trclib.subsystem.TrcRollerIntake;
 import trclib.subsystem.TrcSubsystem;
 
 /**
- * This class implements an Intake Subsystem. This implementation consists of the intake motor and a first stage
- * transfer motor belted to it, which follows the intake motor (no sensors), and a servo that extends the flower
- * intake.
+ * This class implements an Intake Subsystem. This implementation consists of one or two intake motors which drives
+ * the intake as well as the first stage transfer belted to it, and a servo that extends the flower intake.
  */
 public class Intake extends TrcSubsystem<Intake.Action>
 {

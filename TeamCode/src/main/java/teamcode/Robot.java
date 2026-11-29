@@ -144,16 +144,18 @@ public class Robot
             if (RobotParams.Preferences.useSubsystems)
             {
                 // Create subsystems.
-                if (RobotParams.Preferences.useShooter)
-                {
-                    shooterSubsystem = new Shooter(this);
-                    shooter = shooterSubsystem.getShooter();
-                }
-
+                // If the shooter's pan motor is using Melonbotics encoder, it borrows the Intake motor 2's encoder
+                // port. Therefore, we must create Intake ahead of Shooter.
                 if (RobotParams.Preferences.useIntake)
                 {
                     intakeSubsystem = new Intake(this);
                     intake = intakeSubsystem.getIntake();
+                }
+
+                if (RobotParams.Preferences.useShooter)
+                {
+                    shooterSubsystem = new Shooter(this);
+                    shooter = shooterSubsystem.getShooter();
                 }
                 // Create autotasks.
                 if (RobotParams.Preferences.useAutoShoot && shooter != null)

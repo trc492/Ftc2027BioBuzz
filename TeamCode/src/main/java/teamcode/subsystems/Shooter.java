@@ -153,7 +153,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                 .setIntegralResetEnabled(ENABLE_INTEGRAL_RESET)
                 .setHoldDeadband(HOLD_DEADBAND);
         public static final String QUAD_ENCODER_NAME            = SUBSYSTEM_NAME + ".PanQuadEncoder";
-        public static final boolean QUAD_ENCODER_INVERTED       = true;
+        public static final boolean QUAD_ENCODER_INVERTED       = Intake.Params.MOTOR2_INVERTED;
         public static final double MELONBOTICS_KP               = 0.011;
         public static final double MELONBOTICS_KI               = 0.044;
         public static final double MELONBOTICS_KD               = 0.000275;
@@ -178,7 +178,6 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final double MELONBOTICS_DEG_PER_COUNT    = 360.0/(MELONBOTICS_CPR*MELONBOTICS_GEAR_RATIO);
         public static final double SOFT_LIMIT_MARGIN            = 2.0;
         public static final double MIN_POS                      = POS_OFFSET + SOFT_LIMIT_MARGIN;
-        // TODO: CodeReview - should that be POS_OFFSET + 360.0 - 2.0*(HARD_STOP_OFFSET + SOFT_LIMIT_MARGIN)?
         public static final double MAX_POS                      =
             POS_OFFSET + 360.0 - 2.0*HARD_STOP_OFFSET - SOFT_LIMIT_MARGIN;
         public static final double FRONT_POS                    = 0.0;
