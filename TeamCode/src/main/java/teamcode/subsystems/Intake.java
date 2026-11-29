@@ -32,7 +32,8 @@ import trclib.subsystem.TrcRollerIntake;
 import trclib.subsystem.TrcSubsystem;
 
 /**
- * This class implements an Intake Subsystem. This implementation consists of a single roller motor (no sensors).
+ * This class implements an Intake Subsystem. This implementation consists of the intake motor and a first stage
+ * transfer motor belted to it, which follows the intake motor (no sensors).
  */
 public class Intake extends TrcSubsystem<Intake.Action>
 {
@@ -41,12 +42,17 @@ public class Intake extends TrcSubsystem<Intake.Action>
 
     public static final class Params
     {
+        private static final boolean HAS_MOTOR2                 = false;
+
         public static final MotorType MOTOR_TYPE                = MotorType.DcMotor;
 
-        public static final String MOTOR_NAME                   = SUBSYSTEM_NAME + ".Motor";
-        public static final boolean MOTOR_INVERTED              = true;
+        public static final String MOTOR1_NAME                  = SUBSYSTEM_NAME + ".Motor1";
+        public static final boolean MOTOR1_INVERTED             = true;
         public static final boolean MOTOR_VOLTCOMP_ENABLED      = true;
         public static final boolean MOTOR_BRAKE_ENABLED         = true;
+
+        public static final String MOTOR2_NAME                  = SUBSYSTEM_NAME + ".Motor2";
+        public static final boolean MOTOR2_INVERTED             = true;
 
         public static final double INTAKE_POWER                 = 1.0;  // Intake forward
         public static final double EJECT_POWER                  = -1.0; // Eject (reverse of intake)
@@ -83,10 +89,16 @@ public class Intake extends TrcSubsystem<Intake.Action>
         dashboard = FtcDashboard.getInstance();
         FtcRollerIntake.Params intakeParams = new FtcRollerIntake.Params()
             .setPrimaryMotor(
-                Params.MOTOR_NAME, Params.MOTOR_TYPE, Params.MOTOR_INVERTED,
+                Params.MOTOR1_NAME, Params.MOTOR_TYPE, Params.MOTOR1_INVERTED,
                 Params.MOTOR_VOLTCOMP_ENABLED, Params.MOTOR_BRAKE_ENABLED)
             .setPowerLevels(Params.INTAKE_POWER, Params.EJECT_POWER, Params.RETAIN_POWER)
             .setFinishDelays(Params.INTAKE_FINISH_DELAY, Params.EJECT_FINISH_DELAY);
+        if (Params.HAS_MOTOR2)
+        {
+            intakeParams.addFollowerMotor(
+                Params.MOTOR2_NAME, Params.MOTOR_TYPE, Params.MOTOR2_INVERTED,
+                Params.MOTOR_VOLTCOMP_ENABLED, Params.MOTOR_BRAKE_ENABLED);
+        }
         intake = new FtcRollerIntake(SUBSYSTEM_NAME, intakeParams).getIntake();
     }   //Intake
 

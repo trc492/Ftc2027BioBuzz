@@ -330,11 +330,11 @@ public class FtcTeleOp extends FtcOpMode
                 {
                     if (pressed)
                     {
-                        // Run the transfer along with the intake, reversed when ejecting (AltFunc).
-                        robot.shooterSubsystem.subsystemAction(
-                            driverAltFunc? Shooter.Action.SetManualReverseTransfer: Shooter.Action.SetManualTransfer,
-                            true);
-                        intakeTransferOn = true;
+                        if (driverAltFunc)
+                        {
+                            robot.shooterSubsystem.subsystemAction(Shooter.Action.SetManualReverseTransfer, true);
+                            intakeTransferOn = true;
+                        }
                     }
                     else if (intakeTransferOn)
                     {

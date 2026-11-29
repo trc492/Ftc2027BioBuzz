@@ -130,7 +130,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final boolean MOTOR1_INVERTED             = false;
         public static final String MOTOR2_NAME                  = SUBSYSTEM_NAME + ".PanMotor2";
         public static final boolean MOTOR2_INVERTED             = MOTOR1_INVERTED;  // same direction as motor 1
-        public static final String ENCODER_NAME                 = SUBSYSTEM_NAME + ".PanEncoder";
+        public static final String ABS_ENCODER_NAME             = SUBSYSTEM_NAME + ".PanAbsEncoder";
         public static final boolean ENCODER_INVERTED            = MOTOR1_INVERTED;
         public static final boolean ENCODER_WRAPPED             = false;
 
@@ -151,8 +151,8 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                 .setPidControlParams(PID_TOLERANCE, USE_SOFTWARE_PID)
                 .setIntegralResetEnabled(ENABLE_INTEGRAL_RESET)
                 .setHoldDeadband(HOLD_DEADBAND);
-        public static final String MOTOR_ENCODER_NAME           = SUBSYSTEM_NAME + ".MotorEncoder";
-        public static final boolean MOTOR_ENCODER_INVERTED      = true;
+        public static final String QUAD_ENCODER_NAME            = SUBSYSTEM_NAME + ".PanQuadEncoder";
+        public static final boolean QUAD_ENCODER_INVERTED       = true;
         public static final double MELONBOTICS_KP               = 0.011;
         public static final double MELONBOTICS_KI               = 0.044;
         public static final double MELONBOTICS_KD               = 0.000275;
@@ -386,6 +386,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     private double prevPanPower = 0.0;
     private boolean triggerShoot = false;
     private boolean triggerManual = false;
+    private boolean shootStartedIntake = false;
     private double nextTurretDiagTime = 0.0;
 
     /**
@@ -409,18 +410,18 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         {
             if (PanMotorParams.USE_MELONBOTIC_ENC)
             {
-                turretAbsEnc = new FtcAnalogEncoder(PanMotorParams.ENCODER_NAME, false);
+                turretAbsEnc = new FtcAnalogEncoder(PanMotorParams.ABS_ENCODER_NAME, false);
                 turretAbsEnc.setInverted(PanMotorParams.ENCODER_INVERTED);
                 turretAbsEnc.setScaleAndOffset(
                     PanMotorParams.ABS_ENC_DEG_PER_COUNT, PanMotorParams.POS_OFFSET, PanMotorParams.ENC_ZERO_OFFSET);
                 turretAbsEnc.setUnwrapWindow(PanMotorParams.ABS_SYNC_MIN);
-                motorEncoder = new FtcMotorEncoder(PanMotorParams.MOTOR_ENCODER_NAME);
-                motorEncoder.setInverted(PanMotorParams.MOTOR_ENCODER_INVERTED);
+                motorEncoder = new FtcMotorEncoder(PanMotorParams.QUAD_ENCODER_NAME);
+                motorEncoder.setInverted(PanMotorParams.QUAD_ENCODER_INVERTED);
 
                 shooterParams.setPanMotor(
                     PanMotorParams.MOTOR1_NAME, PanMotorParams.MOTOR_TYPE, PanMotorParams.MOTOR1_INVERTED,
                     PanMotorParams.MOTOR_VOLTCOMP_ENABLED, PanMotorParams.MOTOR_BRAKE_ENABLED, motorEncoder,
-                    PanMotorParams.MOTOR_ENCODER_INVERTED,
+                    PanMotorParams.QUAD_ENCODER_INVERTED,
                     new TrcShooter.PanTiltParams(
                         PanMotorParams.POWER_LIMIT, PanMotorParams.MIN_POS, PanMotorParams.MAX_POS));
             }
@@ -430,7 +431,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                 shooterParams.setPanMotor(
                     PanMotorParams.MOTOR1_NAME, PanMotorParams.MOTOR_TYPE, PanMotorParams.MOTOR1_INVERTED,
                     PanMotorParams.MOTOR_VOLTCOMP_ENABLED, PanMotorParams.MOTOR_BRAKE_ENABLED,
-                    PanMotorParams.ENCODER_NAME, PanMotorParams.ENCODER_INVERTED, PanMotorParams.ENCODER_WRAPPED,
+                    PanMotorParams.ABS_ENCODER_NAME, PanMotorParams.ENCODER_INVERTED, PanMotorParams.ENCODER_WRAPPED,
                     new TrcShooter.PanTiltParams(
                         PanMotorParams.POWER_LIMIT, PanMotorParams.MIN_POS, PanMotorParams.MAX_POS));
             }
@@ -949,6 +950,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             {
                 shootTimer.set(shootAction.timeout, this::shootTimedout);
             }
+            startIntakeForShoot();
             transfer.setPower(
                 owner, 0.0, TransferParams.TRANSFER_POWER, 0.0, null);
             shooter.tracer.traceInfo(SUBSYSTEM_NAME, "Shooting: ballsRemaining=" + shootAction.ballsToShoot);
@@ -959,6 +961,35 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             completionEvent.signal();
         }
     }   //shoot
+
+    /**
+     * This method turns on the intake if it is off, so balls keep feeding up while shooting.
+     */
+    private void startIntakeForShoot()
+    {
+        if (robot.intake != null && robot.intake.getPower() == 0.0)
+        {
+            robot.intake.setPower(Intake.Params.INTAKE_POWER);
+            shootStartedIntake = true;
+            shooter.tracer.traceInfo(instanceName, "Shooting: intake and first stage on.");
+        }
+    }   //startIntakeForShoot
+
+    /**
+     * This method turns off the intake if shooting turned it on.
+     */
+    private void stopIntakeForShoot()
+    {
+        if (shootStartedIntake)
+        {
+            shootStartedIntake = false;
+            if (robot.intake != null)
+            {
+                robot.intake.cancel();
+                shooter.tracer.traceInfo(instanceName, "Shooting done: intake and first stage off.");
+            }
+        }
+    }   //stopIntakeForShoot
 
     /**
      * This method returns the flywheel target RPM, or the measured RPM if there is no target. The trigger bands are
@@ -1027,6 +1058,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                 }
                 shootTimer.cancel();
                 stopTransfer(shootAction.owner);
+                stopIntakeForShoot();
                 // Don't cancel shooter if GoalTracking is enabled.
                 if (!shooter.isTargetTrackingEnabled())
                 {
@@ -1218,6 +1250,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         {
             stopTransfer(null);
         }
+        stopIntakeForShoot();
     }   //cancelManualShoot
 
     /**
@@ -1274,6 +1307,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             shootTimer.cancel();
             stopTransfer(null);
         }
+        stopIntakeForShoot();
     }   //cancel
 
     /**

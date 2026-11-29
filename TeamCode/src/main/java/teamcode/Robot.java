@@ -397,10 +397,9 @@ public class Robot
     }   //cancelAll
 
     /**
-     * This method turns the intake on or off. The transfer has no gate and is the only path for balls into the robot,
-     * so it runs forward together with the intake.
+     * This method turns the intake and first stage on or off. The last stage is run by the Shooter.
      *
-     * @param on specifies true to run the intake and transfer, false to stop them.
+     * @param on specifies true to run the intake and first stage, false to stop them.
      */
     public void setIntakeOn(boolean on)
     {
@@ -414,11 +413,6 @@ public class Robot
             {
                 intake.cancel();
             }
-        }
-
-        if (shooterSubsystem != null)
-        {
-            shooterSubsystem.subsystemAction(Shooter.Action.SetManualTransfer, on);
         }
     }   //setIntakeOn
 
