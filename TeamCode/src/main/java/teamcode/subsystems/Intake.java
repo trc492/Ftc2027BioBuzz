@@ -24,16 +24,19 @@ package teamcode.subsystems;
 
 import ftclib.driverio.FtcDashboard;
 import ftclib.motor.FtcMotorActuator.MotorType;
+import ftclib.motor.FtcServoActuator;
 import ftclib.subsystem.FtcRollerIntake;
 import teamcode.Dashboard;
 import teamcode.Robot;
+import trclib.motor.TrcServo;
 import trclib.robotcore.TrcEvent;
 import trclib.subsystem.TrcRollerIntake;
 import trclib.subsystem.TrcSubsystem;
 
 /**
  * This class implements an Intake Subsystem. This implementation consists of the intake motor and a first stage
- * transfer motor belted to it, which follows the intake motor (no sensors).
+ * transfer motor belted to it, which follows the intake motor (no sensors), and a servo that extends the flower
+ * intake.
  */
 public class Intake extends TrcSubsystem<Intake.Action>
 {
@@ -43,6 +46,7 @@ public class Intake extends TrcSubsystem<Intake.Action>
     public static final class Params
     {
         private static final boolean HAS_MOTOR2                 = false;
+        private static final boolean HAS_FLOWER_INTAKE          = true;
 
         public static final MotorType MOTOR_TYPE                = MotorType.DcMotor;
 
@@ -53,6 +57,12 @@ public class Intake extends TrcSubsystem<Intake.Action>
 
         public static final String MOTOR2_NAME                  = SUBSYSTEM_NAME + ".Motor2";
         public static final boolean MOTOR2_INVERTED             = true;
+
+        public static final String FLOWER_SERVO_NAME            = SUBSYSTEM_NAME + ".FlowerIntake";
+        public static final boolean FLOWER_SERVO_INVERTED       = false;
+        // TODO: Tune FLOWER_RETRACT_POS and FLOWER_EXTEND_POS on the robot (live-tunable in Dashboard).
+        public static final double FLOWER_RETRACT_POS           = 0.0;
+        public static final double FLOWER_EXTEND_POS            = 0.5;
 
         public static final double INTAKE_POWER                 = 1.0;  // Intake forward
         public static final double EJECT_POWER                  = -1.0; // Eject (reverse of intake)
@@ -67,12 +77,16 @@ public class Intake extends TrcSubsystem<Intake.Action>
         ToggleManualIntake,
         ToggleManualEject,
         SetManualIntake,
-        SetManualEject
+        SetManualEject,
+        ToggleFlowerIntake,
+        SetFlowerIntake
     }   //enum Action
 
     private final Robot robot;
     private final FtcDashboard dashboard;
     private final TrcRollerIntake intake;
+    private final TrcServo flowerIntake;
+    private boolean flowerIntakeExtended = false;
     private boolean manualIntakeOn = false;
     private boolean manualEjectOn = false;
 
@@ -100,6 +114,18 @@ public class Intake extends TrcSubsystem<Intake.Action>
                 Params.MOTOR_VOLTCOMP_ENABLED, Params.MOTOR_BRAKE_ENABLED);
         }
         intake = new FtcRollerIntake(SUBSYSTEM_NAME, intakeParams).getIntake();
+
+        if (Params.HAS_FLOWER_INTAKE)
+        {
+            FtcServoActuator.Params flowerParams = new FtcServoActuator.Params()
+                .setPrimaryServo(Params.FLOWER_SERVO_NAME, Params.FLOWER_SERVO_INVERTED);
+            flowerIntake = new FtcServoActuator(flowerParams).getServo();
+            retractFlowerIntake();
+        }
+        else
+        {
+            flowerIntake = null;
+        }
     }   //Intake
 
     /**
@@ -111,6 +137,42 @@ public class Intake extends TrcSubsystem<Intake.Action>
     {
         return intake;
     }   //getIntake
+
+    /**
+     * This method extends the flower intake.
+     */
+    public void extendFlowerIntake()
+    {
+        if (flowerIntake != null)
+        {
+            flowerIntake.setPosition(Dashboard.SubsystemIntake.flowerExtendPos);
+            flowerIntakeExtended = true;
+            intake.tracer.traceInfo(instanceName, ">>>>> Extend Flower Intake.");
+        }
+    }   //extendFlowerIntake
+
+    /**
+     * This method retracts the flower intake.
+     */
+    public void retractFlowerIntake()
+    {
+        if (flowerIntake != null)
+        {
+            flowerIntake.setPosition(Dashboard.SubsystemIntake.flowerRetractPos);
+            flowerIntakeExtended = false;
+            intake.tracer.traceInfo(instanceName, ">>>>> Retract Flower Intake.");
+        }
+    }   //retractFlowerIntake
+
+    /**
+     * This method returns whether the flower intake is extended.
+     *
+     * @return true if extended, false if retracted or there is no flower intake.
+     */
+    public boolean isFlowerIntakeExtended()
+    {
+        return flowerIntake != null && flowerIntakeExtended;
+    }   //isFlowerIntakeExtended
 
     //
     // Implements TrcSubsystem abstract methods.
@@ -124,6 +186,7 @@ public class Intake extends TrcSubsystem<Intake.Action>
     {
         manualIntakeOn = false;
         intake.cancel();
+        retractFlowerIntake();
     }   //cancel
 
     /**
@@ -145,7 +208,7 @@ public class Intake extends TrcSubsystem<Intake.Action>
     @Override
     public void resetState()
     {
-        // Intake does not support resetState.
+        retractFlowerIntake();
     }   //resetState
 
     /**
@@ -250,6 +313,28 @@ public class Intake extends TrcSubsystem<Intake.Action>
                 }
                 break;
 
+            case ToggleFlowerIntake:
+                if (isFlowerIntakeExtended())
+                {
+                    retractFlowerIntake();
+                }
+                else
+                {
+                    extendFlowerIntake();
+                }
+                break;
+
+            case SetFlowerIntake:
+                if (context != null && (Boolean) context)
+                {
+                    extendFlowerIntake();
+                }
+                else
+                {
+                    retractFlowerIntake();
+                }
+                break;
+
             default:
                 break;
         }
@@ -289,8 +374,8 @@ public class Intake extends TrcSubsystem<Intake.Action>
         if (slowLoop)
         {
             dashboard.displayPrintf(
-                lineNum++, "%s: power=%.3f, current=%.3f",
-                SUBSYSTEM_NAME, intake.getPower(), intake.getCurrent());
+                lineNum++, "%s: power=%.3f, current=%.3f, flowerExtended=%s",
+                SUBSYSTEM_NAME, intake.getPower(), intake.getCurrent(), isFlowerIntakeExtended());
         }
 
         return lineNum;

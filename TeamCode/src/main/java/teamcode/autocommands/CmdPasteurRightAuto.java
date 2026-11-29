@@ -299,6 +299,7 @@ public class CmdPasteurRightAuto implements TrcRobot.RobotCommand
                                 if (wpCtxt.index >= 2 && robot.intake != null)
                                 {
                                     robot.setIntakeOn(true);
+                                    robot.intakeSubsystem.extendFlowerIntake();
                                 }
                             },
                             robot.adjustPathByAlliance(Dashboard.DashboardParams.alliance, false, false, path));
@@ -329,6 +330,7 @@ public class CmdPasteurRightAuto implements TrcRobot.RobotCommand
                     if (robot.intake != null)
                     {
                         robot.setIntakeOn(true);
+                        robot.intakeSubsystem.extendFlowerIntake();
                     }
                     robot.robotBase.purePursuitDrive.start(
                         event, 0.0, false, null,
@@ -350,6 +352,7 @@ public class CmdPasteurRightAuto implements TrcRobot.RobotCommand
                     if (robot.intake != null)
                     {
                         robot.setIntakeOn(false);
+                        robot.intakeSubsystem.retractFlowerIntake();
                     }
                     robot.robotBase.purePursuitDrive.start(
                         event, 0.0, false, null,
@@ -380,6 +383,7 @@ public class CmdPasteurRightAuto implements TrcRobot.RobotCommand
                     if (robot.intake != null)
                     {
                         robot.setIntakeOn(true);
+                        robot.intakeSubsystem.extendFlowerIntake();
                     }
                     robot.robotBase.purePursuitDrive.start(
                         event, 0.0, false, null,
@@ -401,6 +405,7 @@ public class CmdPasteurRightAuto implements TrcRobot.RobotCommand
                     if (robot.intake != null)
                     {
                         robot.setIntakeOn(false);
+                        robot.intakeSubsystem.retractFlowerIntake();
                     }
                     sm.setState(
                         RobotParams.Game.AUTO_PERIOD - elapsedTime > RobotParams.Game.MIN_TIME_TO_PARK?

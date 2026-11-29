@@ -746,6 +746,22 @@ public class FtcTest extends FtcTeleOp
                 break;
 
             case X:
+                if (testChoices.test == Test.SubsystemsTest && robot.intakeSubsystem != null)
+                {
+                    // Hold to extend the flower intake to Dashboard flowerExtendPos, release to retract it to
+                    // flowerRetractPos. Each press reads the current Dashboard values, so tune them live.
+                    if (pressed)
+                    {
+                        robot.intakeSubsystem.extendFlowerIntake();
+                    }
+                    else
+                    {
+                        robot.intakeSubsystem.retractFlowerIntake();
+                    }
+                    passToTeleOp = false;
+                }
+                break;
+
             case B:
             case Y:
             case LeftBumper:

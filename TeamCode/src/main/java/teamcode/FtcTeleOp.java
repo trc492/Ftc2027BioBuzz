@@ -502,6 +502,12 @@ public class FtcTeleOp extends FtcOpMode
                 break;
 
             case RightBumper:
+                if (robot.intakeSubsystem != null)
+                {
+                    robot.intakeSubsystem.subsystemAction(Intake.Action.SetFlowerIntake, pressed);
+                }
+                break;
+
             case DpadUp:
             case DpadDown:
             case DpadLeft:
