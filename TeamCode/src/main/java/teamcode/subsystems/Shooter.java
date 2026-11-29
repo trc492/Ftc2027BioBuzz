@@ -121,10 +121,8 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     public static final class PanMotorParams
     {
         public static final boolean USE_MELONBOTIC_ENC          = true;
-//        public static final boolean USE_POS_SERVO_MODE          = false;
         public static final boolean HAS_TWO_SERVOS              = false;
         public static final MotorType MOTOR_TYPE                = MotorType.CRServo;
-//            USE_POS_SERVO_MODE? MotorType.ServoMotor: MotorType.CRServo;
         public static final boolean MOTOR_VOLTCOMP_ENABLED      = false;    // Servo power is regulated
         public static final boolean MOTOR_BRAKE_ENABLED         = false;    // not applicable for Servo
         public static final String MOTOR1_NAME                  = SUBSYSTEM_NAME + ".PanMotor1";
@@ -166,10 +164,10 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                 .setIntegralResetEnabled(ENABLE_INTEGRAL_RESET)
                 .setHoldDeadband(HOLD_DEADBAND);
 
-        // CAD: pin Ø0.234 @ R1.6655 tangent to bump Ø0.157 (4.8789 deg); Melonbotics stop-to-stop span 350.2 deg
-        // agrees.
+        // HARD_STOP_OFFSET is the angle taken up by each hard stop (turret range is 360 - 2*HARD_STOP_OFFSET).
+        // The CAD value was 4.8789 deg (pin Ø0.234 @ R1.6655 tangent to bump Ø0.157); it was retuned to 5.5920206.
         public static final double ABS_ENC_DEG_PER_COUNT        = 360.0;
-        public static final double HARD_STOP_OFFSET             = 5.5920206;    //4.8788925;
+        public static final double HARD_STOP_OFFSET             = 5.5920206;
         public static final double POS_OFFSET                   = -90.0 + HARD_STOP_OFFSET;
         public static final double ABS_ENC_ZERO_OFFSET          = 0.703346;   // raw reading at the min hard stop
         // Melonbotics encoder Scale
@@ -178,6 +176,8 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final double MELONBOTICS_DEG_PER_COUNT    = 360.0/(MELONBOTICS_CPR*MELONBOTICS_GEAR_RATIO);
         public static final double SOFT_LIMIT_MARGIN            = 2.0;
         public static final double MIN_POS                      = POS_OFFSET + SOFT_LIMIT_MARGIN;
+        // POS_OFFSET is the min hard stop position. The max hard stop is 360.0 - 2.0*HARD_STOP_OFFSET degrees from it.
+        // Each soft limit is SOFT_LIMIT_MARGIN inside its hard stop.
         public static final double MAX_POS                      =
             POS_OFFSET + 360.0 - 2.0*HARD_STOP_OFFSET - SOFT_LIMIT_MARGIN;
         public static final double FRONT_POS                    = 0.0;
@@ -208,9 +208,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
 
     public static final class TiltMotorParams
     {
-        public static final boolean USE_POS_SERVO_MODE          = false;
         public static final MotorType MOTOR_TYPE                = MotorType.CRServo;
-//            USE_POS_SERVO_MODE? MotorType.ServoMotor: MotorType.CRServo;
         public static final boolean MOTOR_VOLTCOMP_ENABLED      = false;    // Servo power is regulated
         public static final boolean MOTOR_BRAKE_ENABLED         = false;    // not applicable for Servo
         public static final String MOTOR_NAME                   = SUBSYSTEM_NAME + ".TiltMotor";
@@ -417,7 +415,9 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                     PanMotorParams.ABS_ENC_DEG_PER_COUNT, PanMotorParams.POS_OFFSET,
                     PanMotorParams.ABS_ENC_ZERO_OFFSET);
                 turretAbsEnc.setUnwrapWindow(PanMotorParams.ABS_SYNC_MIN);
-                // Melonbotics encoder is connected to Intake motor 2 encoder port.
+                // Melonbotics encoder is connected to Intake motor 2 encoder port. Robot must create Intake before
+                // Shooter so that we can share the Intake's motor 2 object instead of creating a second one on the
+                // same port.
                 TrcMotor intakeFollower = robot.intake != null? robot.intake.motor.getFollower(0): null;
                 if (intakeFollower != null)
                 {

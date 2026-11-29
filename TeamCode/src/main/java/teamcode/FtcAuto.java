@@ -37,6 +37,7 @@ import ftclib.robotcore.FtcOpMode;
 import teamcode.autocommands.CmdBioBuzzLeftAuto;
 import teamcode.autocommands.CmdBioBuzzRightAuto;
 import teamcode.autocommands.CmdPasteurLeftAuto;
+import teamcode.autocommands.CmdPasteurRightAuto;
 import teamcode.autocommands.CmdPasteurRightSoloAuto;
 import teamcode.autocommands.CmdPasteurRightWithAllianceAuto;
 import teamcode.autocommands.CmdTuringLeftAuto;
@@ -79,6 +80,7 @@ public class FtcAuto extends FtcOpMode
 
     public enum PasteurAutoType
     {
+        Main,
         RightSolo,
         RightWithAlliance
     }   //enum PasteurAutoType
@@ -147,7 +149,7 @@ public class FtcAuto extends FtcOpMode
         public double timedDriveTime = 0.0;
         public String purePursuitPathFile = null;
         // Game specific choices.
-        public PasteurAutoType pasteurAutoType = PasteurAutoType.RightSolo;
+        public PasteurAutoType pasteurAutoType = PasteurAutoType.Main;
         public boolean lookBack = false;
         public boolean useTipVision = false;
         public boolean partnerCanScore = false;
@@ -174,16 +176,17 @@ public class FtcAuto extends FtcOpMode
                 /**
                  * This method returns the next menu to go to according to the current strategy choice.
                  *
-                 * @return Pasteur auto type menu for Pasteur Auto with the Right start position, otherwise the
-                 *         child menu of the current choice.
+                 * @return Pasteur auto type menu for Pasteur Auto with the Right start position, park position menu
+                 *         for Pasteur Auto with the Left start position (it does not use the score position),
+                 *         otherwise the child menu of the current choice.
                  */
                 @Override
                 public FtcMenu getChildMenu()
                 {
-                    if (getCurrentChoiceObject() == AutoStrategy.PasteurAuto &&
-                        startPosMenu.getCurrentChoiceObject() == AutoStartPos.Right)
+                    if (getCurrentChoiceObject() == AutoStrategy.PasteurAuto)
                     {
-                        return pasteurAutoMenu;
+                        return startPosMenu.getCurrentChoiceObject() == AutoStartPos.Right?
+                            pasteurAutoMenu: parkPosMenu;
                     }
                     return super.getChildMenu();
                 }   //getChildMenu
@@ -225,7 +228,8 @@ public class FtcAuto extends FtcOpMode
             ppDrivePathMenu.addChoice("Path 2", PurePursuitDrivePath.Path2, false);
 
             // Game specific choices.
-            pasteurAutoMenu.addChoice("Right Solo Auto", PasteurAutoType.RightSolo, true, driveLaneMenu);
+            pasteurAutoMenu.addChoice("Main Auto", PasteurAutoType.Main, true, scorePosMenu);
+            pasteurAutoMenu.addChoice("Right Solo Auto", PasteurAutoType.RightSolo, false, driveLaneMenu);
             pasteurAutoMenu.addChoice(
                 "Right With Alliance Auto", PasteurAutoType.RightWithAlliance, false, driveLaneMenu);
 
@@ -404,9 +408,21 @@ public class FtcAuto extends FtcOpMode
                     }
                     else
                     {
-                        autoCommand = autoChoices.pasteurAutoType == PasteurAutoType.RightSolo?
-                            new CmdPasteurRightSoloAuto(robot, autoChoices):
-                            new CmdPasteurRightWithAllianceAuto(robot, autoChoices);
+                        switch (autoChoices.pasteurAutoType)
+                        {
+                            case RightSolo:
+                                autoCommand = new CmdPasteurRightSoloAuto(robot, autoChoices);
+                                break;
+
+                            case RightWithAlliance:
+                                autoCommand = new CmdPasteurRightWithAllianceAuto(robot, autoChoices);
+                                break;
+
+                            case Main:
+                            default:
+                                autoCommand = new CmdPasteurRightAuto(robot, autoChoices);
+                                break;
+                        }
                     }
                     autoInit();
                 }
