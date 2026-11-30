@@ -218,13 +218,13 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final double ZERO_CAL_ABS_TOLERANCE       = 6.0;  // in degrees
         public static final double ZERO_CAL_TIMEOUT             = 10.0; // in sec, tune to ~1.5x worst-case travel time
         public static final double STALL_MIN_POWER              = Math.abs(ZERO_CAL_POWER);
-        public static final double STALL_TOLERANCE              = 0.5;      // in degrees
-        public static final double STALL_TIMEOUT                = 0.25;     // in seconds
-        public static final double STALL_RESET_TIMEOUT          = 0.0;      // not used
+        public static final double STALL_TOLERANCE              = 0.5;          // in degrees
+        public static final double STALL_TIMEOUT                = 0.25;         // in seconds
+        public static final double STALL_RESET_TIMEOUT          = 0.0;          // not used
         // Offsets are distances from robot center in inches
-        public static double TURRET_X_OFFSET                    = 0.0;
-        public static double TURRET_Y_OFFSET                    = -4.40667;
-        public static double CAM_DISTANCE_FROM_TURRET           = -2.77016985;   // inches from turret center
+        public static double TURRET_X_OFFSET                    = 0.0;          // inches
+        public static double TURRET_Y_OFFSET                    = -3.2;         // inches
+        public static double CAM_DISTANCE_FROM_TURRET           = -2.769732478; // inches from turret center
         public static TrcPose2D camPoseOnTurret                 =
             new TrcPose2D(0.0, CAM_DISTANCE_FROM_TURRET, 0.0);
         public static TrcPose2D shooterPoseOnRobot              =
