@@ -33,13 +33,14 @@ SOFTWARE.
             <goBILDA5202SeriesMotor name="Intake.Motor1" port="2" />
             <goBILDA5202SeriesMotor name="frDriveMotor" port="3"/>
             <!-- Servos -->
-            <ContinuousRotationServo name="Shooter.PanMotor1" port="0" />
-            <ContinuousRotationServo name="Shooter.PanMotor2" port="2" />
+            <ContinuousRotationServo name="Shooter.PanCRServo" port="0" />
+            <ContinuousRotationServo name="Shooter.PanPosServo" port="2" />
             <ContinuousRotationServo name="Shooter.TiltMotor" port="4" />
             <Servo name="Intake.FlowerIntake" port="5" />
             <!-- Analog -->
             <AnalogInput name="Shooter.TiltEncoder" port="0" />
-            <AnalogInput name="Shooter.PanAbsEncoder" port="1" />
+            <AnalogInput name="Shooter.PanCRAbsEncoder" port="1" />
+            <AnalogInput name="Shooter.PanPosAbsEncoder" port="2" />
             <!-- Digital -->
             <!-- I2C -->
             <goBILDAPrism name="StatusLED" port="0" bus="2"/>
