@@ -1099,7 +1099,15 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             else
             {
                 // A ball was shot and the flywheel dropped out of range. Hold the next ball until it recovers.
-                holdTransferUntilReady();
+                if (RobotParams.Preferences.useShootRecovery)
+                {
+                    holdTransferUntilReady();
+                }
+                else
+                {
+                    // No recovery wait: keep the transfer running and re-arm the detector for the next ball.
+                    armDipTrigger();
+                }
                 if (RobotParams.Preferences.useBangBangMode)
                 {
                     // Recover with Bang-Bang.
@@ -1180,15 +1188,16 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     {
         if (transfer != null)
         {
-            if (isFlywheelOn())
-            {
-                transfer.cancel();
-            }
-            else
-            {
-                // Flywheel is off: back off so no ball is left pressed against the flywheel.
-                transfer.setPower(owner, 0.0, -TransferParams.BACKOFF_POWER, TransferParams.BACKOFF_TIME, null);
-            }
+            transfer.cancel();
+//            if (isFlywheelOn())
+//            {
+//                transfer.cancel();
+//            }
+//            else
+//            {
+//                // Flywheel is off: back off so no ball is left pressed against the flywheel.
+//                transfer.setPower(owner, 0.0, -TransferParams.BACKOFF_POWER, TransferParams.BACKOFF_TIME, null);
+//            }
         }
     }   //stopTransfer
 
