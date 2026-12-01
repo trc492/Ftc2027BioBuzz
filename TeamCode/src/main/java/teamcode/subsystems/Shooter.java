@@ -175,11 +175,11 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             new TrcMotor.PidParams().setPidControlParams(PID_TOLERANCE, false);
         public static final String QUAD_ENCODER_NAME            = SUBSYSTEM_NAME + ".PanQuadEncoder";
         public static final boolean QUAD_ENCODER_INVERTED       = !Intake.Params.MOTOR2_INVERTED;
-        public static final double MELONBOTICS_KP               = 0.011;
-        public static final double MELONBOTICS_KI               = 0.044;
-        public static final double MELONBOTICS_KD               = 0.000275;
+        public static final double MELONBOTICS_KP               = 0.011; //0.0115
+        public static final double MELONBOTICS_KI               = 0.032; //0.05
+        public static final double MELONBOTICS_KD               = 0.000375; //0.000250
         public static final double MELONBOTICS_KF               = 0.0;
-        public static final double MELONBOTICS_IZONE            = 10.0;
+        public static final double MELONBOTICS_IZONE            = 9.0; // 9.0
         public static final TrcMotor.PidParams melonboticsPidParams =
             new TrcMotor.PidParams()
                 .setPidCoefficients(MELONBOTICS_KP, MELONBOTICS_KI, MELONBOTICS_KD, MELONBOTICS_KF, MELONBOTICS_IZONE)
@@ -262,7 +262,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final double GEAR_RATIO                   = (182.0/13.0) * (24.0/30.0);
         public static final double ENCODER_CPR                  = 1.0;  //Axon servo analog encoder (0.0 to 1.0 range)
         public static final double DEG_PER_COUNT                = 360.0 / (ENCODER_CPR * GEAR_RATIO);
-        public static final double ENC_ZERO_OFFSET              = 0.228788;
+        public static final double ENC_ZERO_OFFSET              = 0.221818;
         public static final double POS_OFFSET                   = 5.0;
         public static final double MIN_POS                      = 5.0;
         public static final double MAX_POS                      = 15.1;
@@ -1522,9 +1522,11 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         {
             if (TrcRobot.getRunMode() != TrcRobot.RunMode.AUTO_MODE)
             {
-                // Standalone TeleOp, face directly forward.
+                // Standalone TeleOp, face directly forward. Don't hold position in Test mode so it doesn't fight
+                // the tuning.
                 shooter.panMotor.setPosition(
-                    owner, 0.0, PanMotorParams.FRONT_POS, true, PanMotorParams.POWER_LIMIT, null, 0.0);
+                    owner, 0.0, PanMotorParams.FRONT_POS, TrcRobot.getRunMode() != TrcRobot.RunMode.TEST_MODE,
+                    PanMotorParams.POWER_LIMIT, null, 0.0);
             }
             else if (FtcAuto.autoChoices.startPos == FtcAuto.AutoStartPos.Left)
             {
