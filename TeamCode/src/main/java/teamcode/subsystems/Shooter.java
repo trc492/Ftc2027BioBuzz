@@ -122,7 +122,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
 
     public static final class PanMotorParams
     {
-        public static final boolean USE_MELONBOTIC_ENC          = false;
+        public static final boolean USE_MELONBOTIC_ENC          = true;
         public static final boolean USE_POS_SERVO_MODE          = false;
         public static final MotorType MOTOR_TYPE                =
             USE_POS_SERVO_MODE? MotorType.ServoMotor: MotorType.CRServo;
@@ -172,7 +172,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final TrcMotor.PidParams servoPidParams   =
             new TrcMotor.PidParams().setPidControlParams(PID_TOLERANCE, false);
         public static final String QUAD_ENCODER_NAME            = SUBSYSTEM_NAME + ".PanQuadEncoder";
-        public static final boolean QUAD_ENCODER_INVERTED       = Intake.Params.MOTOR2_INVERTED;
+        public static final boolean QUAD_ENCODER_INVERTED       = !Intake.Params.MOTOR2_INVERTED;
         public static final double MELONBOTICS_KP               = 0.011;
         public static final double MELONBOTICS_KI               = 0.044;
         public static final double MELONBOTICS_KD               = 0.000275;
@@ -188,11 +188,11 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         // HARD_STOP_OFFSET is the angle taken up by each hard stop (turret range is 360 - 2*HARD_STOP_OFFSET).
         // The CAD value was 4.8789 deg (pin Ø0.234 @ R1.6655 tangent to bump Ø0.157); it was retuned to 5.5920206.
         public static final double ABS_ENC_DEG_PER_COUNT        = 360.0;
-        public static final double HARD_STOP_OFFSET             = 5.5920206;
+        public static final double HARD_STOP_OFFSET             = 4.2625;   //measured: (360-(maxPos-minPos))/2
         public static final double POS_OFFSET                   = -90.0 + HARD_STOP_OFFSET;
         // Raw reading at the min hard stop. Each servo has its own because its spline engages the gear differently.
-        public static final double CR_ABS_ENC_ZERO_OFFSET       = 0.703346;
-        public static final double POS_ABS_ENC_ZERO_OFFSET      = 0.703346;   // TODO: measure for the position servo
+        public static final double CR_ABS_ENC_ZERO_OFFSET       = 0.705152;
+        public static final double POS_ABS_ENC_ZERO_OFFSET      = 0.703346; // TODO: measure for the position servo
         public static final double ABS_ENC_ZERO_OFFSET          =
             USE_POS_SERVO_MODE? POS_ABS_ENC_ZERO_OFFSET: CR_ABS_ENC_ZERO_OFFSET;
         // Melonbotics encoder Scale
@@ -214,7 +214,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             {MIN_POS, -45.0, 0.0, 45.0, 90.0, 135.0, 180.0, 225.0, MAX_POS};
 
         public static final double POWER_LIMIT                  = 0.5;
-        public static final double ZERO_CAL_POWER               = -0.2;
+        public static final double ZERO_CAL_POWER               = -0.3;
         public static final double ZERO_CAL_ABS_TOLERANCE       = 6.0;  // in degrees
         public static final double ZERO_CAL_TIMEOUT             = 10.0; // in sec, tune to ~1.5x worst-case travel time
         public static final double STALL_MIN_POWER              = Math.abs(ZERO_CAL_POWER);
@@ -257,7 +257,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final double GEAR_RATIO                   = (182.0/13.0) * (24.0/30.0);
         public static final double ENCODER_CPR                  = 1.0;  //Axon servo analog encoder (0.0 to 1.0 range)
         public static final double DEG_PER_COUNT                = 360.0 / (ENCODER_CPR * GEAR_RATIO);
-        public static final double ENC_ZERO_OFFSET              = 0.362121;
+        public static final double ENC_ZERO_OFFSET              = 0.228788;
         public static final double POS_OFFSET                   = 5.0;
         public static final double MIN_POS                      = 5.0;
         public static final double MAX_POS                      = 15.1;
