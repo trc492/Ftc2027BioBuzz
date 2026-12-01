@@ -6,15 +6,16 @@ trclib, ftclib and frclib are our Robotics Framework Libraries, so reviews and a
 
 ## Repos and source of truth
 
-- **Ftc2027BioBuzz** (private): our current FTC competition code. Branch `dev` is the most
-  up-to-date; `main` lags behind. On `dev`, the trclib and ftclib submodules always point to
-  the HEAD of their repos, so they are the current framework versions.
+- **The robot repo you are working in** is our current competition code. Its trclib and
+  ftclib/frclib submodules may be pinned to an older commit than the libraries' HEAD: check
+  `git submodule status`, and say so when a review depends on a library version.
 - **trclib**: platform-independent common library shared by FTC and FRC.
 - **ftclib**: FTC platform layer over the FTC SDK.
 - **frclib**: FRC platform layer over WPILib.
 - **FtcTemplate / FrcTemplate** (public): example starting points. Submodules are pinned and
-  may be slightly behind HEAD. Where they conflict with Ftc2027BioBuzz `dev`, `dev` wins.
-- Layout: `src/main/java/teamcode` is season competition code (usually what I ask you to review);
+  may be slightly behind HEAD. Where they conflict with the current competition repo, the competition repo wins.
+- Layout: `teamcode` (under `TeamCode/src/main/java` in FTC repos, `src/main/java` in FRC repos) is season
+  competition code (usually what I ask you to review);
   `trclib` and `ftclib`/`frclib` are git submodules next to it.
 - **TrcCommonLib and the old FrcJavaDoc are deprecated/outdated.** Flag any use of them as legacy.
 - Library source is authoritative. **Never invent class or method names.** If an API isn't in the
@@ -45,7 +46,7 @@ trclib, ftclib and frclib are our Robotics Framework Libraries, so reviews and a
 - Handle edge cases: empty input, angle wraparound, divide-by-zero, sensor noise, overflow.
 - Prefer clarity over cleverness; explain tradeoffs between approaches briefly.
 
-## Style and conventions (inferred from a scan of Ftc2027BioBuzz: trclib, ftclib, teamcode, plus frclib)
+## Style and conventions (inferred from a scan of our competition code and libraries: trclib, ftclib, teamcode, plus frclib)
 
 **Layering (strictly clean today; keep it that way)**
 - trclib imports nothing from the FTC SDK, Android, WPILib, ftclib, or teamcode. Platform code belongs in ftclib/frclib.
