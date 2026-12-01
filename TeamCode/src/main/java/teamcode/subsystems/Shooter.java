@@ -34,6 +34,7 @@ import ftclib.sensor.FtcMotorEncoder;
 import ftclib.subsystem.FtcShooter;
 import ftclib.vision.FtcVisionAprilTag;
 import teamcode.Dashboard;
+import teamcode.FtcAuto;
 import teamcode.Robot;
 import teamcode.RobotParams;
 import trclib.controller.TrcPidController;
@@ -44,6 +45,7 @@ import trclib.motor.TrcMotor;
 import trclib.motor.TrcServoMotor;
 import trclib.pathdrive.TrcPose2D;
 import trclib.robotcore.TrcEvent;
+import trclib.robotcore.TrcRobot;
 import trclib.sensor.TrcEncoder;
 import trclib.sensor.TrcTrigger;
 import trclib.sensor.TrcTriggerThresholdRange;
@@ -206,6 +208,9 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final double MAX_POS                      =
             POS_OFFSET + 360.0 - 2.0*HARD_STOP_OFFSET - SOFT_LIMIT_MARGIN;
         public static final double FRONT_POS                    = 0.0;
+        // Turret angles facing the hive at the Auto start positions (same for both alliances).
+        public static final double START_POS_LEFT               = 0.0;
+        public static final double START_POS_RIGHT              = 90.0;
         // The turret can't be inside the hard stop, so put the encoder wrap point at its center. Every absolute
         // reading then maps to a unique angle in [ABS_SYNC_MIN, ABS_SYNC_MIN + 360).
         public static final double ABS_SYNC_MIN                 = POS_OFFSET - HARD_STOP_OFFSET;   // = -90.0
@@ -1476,6 +1481,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                                 instanceName, "Pan zero cal suspect: Axon reads %.1f, expected %.1f at the hard stop.",
                                 absAngle, PanMotorParams.POS_OFFSET);
                         }
+                        moveTurretToStartPosition(owner);
                     }
 
                     if (completionEvent != null)
@@ -1502,6 +1508,38 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             completionEvent.signal();
         }
     }   //zeroCalibrate
+
+    /**
+     * This method moves the turret to its starting position after zero calibration. In Auto, it turns the turret to
+     * face the hive from the selected start position. In standalone TeleOp (TeleOp after Auto does not zero
+     * calibrate, so it never gets here), it turns the turret to face directly forward.
+     *
+     * @param owner specifies the owner ID to claim subsystem ownership, can be null if ownership not required.
+     */
+    private void moveTurretToStartPosition(String owner)
+    {
+        if (shooter.panMotor != null && panZeroValid)
+        {
+            if (TrcRobot.getRunMode() != TrcRobot.RunMode.AUTO_MODE)
+            {
+                // Standalone TeleOp, face directly forward.
+                shooter.panMotor.setPosition(
+                    owner, 0.0, PanMotorParams.FRONT_POS, true, PanMotorParams.POWER_LIMIT, null, 0.0);
+            }
+            else if (FtcAuto.autoChoices.startPos == FtcAuto.AutoStartPos.Left)
+            {
+                // In autonomous mode starting at Left, initialize the Turret to turn to the hive.
+                shooter.panMotor.setPosition(
+                    owner, 0.0, PanMotorParams.START_POS_LEFT, true, PanMotorParams.POWER_LIMIT, null, 0.0);
+            }
+            else
+            {
+                // In autonomous mode starting at Right, initialize the Turret to turn to the hive.
+                shooter.panMotor.setPosition(
+                    owner, 0.0, PanMotorParams.START_POS_RIGHT, true, PanMotorParams.POWER_LIMIT, null, 0.0);
+            }
+        }
+    }   //moveTurretToStartPosition
 
     /**
      * This method resets the subsystem state. Typically, this is used to retract the subsystem for turtle mode.
