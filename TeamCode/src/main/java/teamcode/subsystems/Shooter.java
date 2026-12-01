@@ -122,7 +122,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
 
     public static final class PanMotorParams
     {
-        public static final boolean USE_MELONBOTIC_ENC          = true;
+        public static final boolean USE_MELONBOTIC_ENC          = false;
         public static final boolean USE_POS_SERVO_MODE          = false;
         public static final MotorType MOTOR_TYPE                =
             USE_POS_SERVO_MODE? MotorType.ServoMotor: MotorType.CRServo;
