@@ -188,9 +188,9 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                 .setHoldDeadband(HOLD_DEADBAND);
 
         // HARD_STOP_OFFSET is the angle taken up by each hard stop (turret range is 360 - 2*HARD_STOP_OFFSET).
-        // The CAD value was 4.8789 deg (pin Ø0.234 @ R1.6655 tangent to bump Ø0.157); it was retuned to 5.5920206.
+        // It is measured by(360 - (posAtMaxHardStop - posAtMinHardStop))/2
         public static final double ABS_ENC_DEG_PER_COUNT        = 360.0;
-        public static final double HARD_STOP_OFFSET             = 4.2625;   //measured: (360-(maxPos-minPos))/2
+        public static final double HARD_STOP_OFFSET             = 4.2625;
         public static final double POS_OFFSET                   = -90.0 + HARD_STOP_OFFSET;
         // Raw reading at the min hard stop. Each servo has its own because its spline engages the gear differently.
         public static final double CR_ABS_ENC_ZERO_OFFSET       = 0.705152;
