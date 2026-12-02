@@ -39,6 +39,9 @@ import trclib.vision.TrcVisionLocalizer;
 public class VisionLocalizer
 {
     private final String moduleName = getClass().getSimpleName();
+    // Max turret change between two localization loops for the turret to count as still. The camera is on the
+    // turret and the turret angle is read now, not at frame time, so a moving turret adds heading error.
+    private static final double TURRET_STILL_TOLERANCE = 0.1;  // in degrees per loop
 
     public enum LocalizationMode
     {
@@ -53,6 +56,7 @@ public class VisionLocalizer
     private final TrcTaskMgr.TaskObject localizationTaskObj;
     private LocalizationMode localizationMode = LocalizationMode.Disabled;
     private boolean localizePositionOnly = false;
+    private Double prevPanAngle = null;
 
     /**
      * Constructor: Create an instance of the object.
@@ -90,6 +94,8 @@ public class VisionLocalizer
         tracer.traceInfo(moduleName, "Set Localization Mode to " + localizationMode);
         this.localizationMode = localizationMode;
         this.localizePositionOnly = positionOnly;
+        // Don't compare against a turret angle from an earlier localization.
+        prevPanAngle = null;
         if (localizationMode == LocalizationMode.Disabled)
         {
             localizationTaskObj.unregisterTask();
@@ -110,6 +116,8 @@ public class VisionLocalizer
         TrcPose2D robotPose = robot.robotBase.driveBase.getFieldPosition();
         double currTimestampSec = System.nanoTime()/1_000_000_000.0;
         trcVisionLocalizer.addTimedPose(currTimestampSec, robotPose);
+        // Check every loop so the previous turret angle is always from the previous loop.
+        boolean turretReady = isTurretReady();
 
         String visionId = null;
         TrcPose2D visionPose = null;
@@ -141,21 +149,31 @@ public class VisionLocalizer
             }
         }
 
+        if (visionPose != null && !turretReady)
+        {
+            // Turret is not zeroed, still zero calibrating or moving. Skip this frame, OneShot stays armed.
+            tracer.traceDebug(moduleName, "Turret not ready, skip localization (panAngle=%s).", prevPanAngle);
+            visionPose = null;
+        }
+
         if (visionPose != null)
         {
+            // Vision returns the CAMERA field pose at frame time. Convert it to the robot field pose with the turret
+            // angle first, then advance it by the odometry travel since the frame. The travel is in the robot frame,
+            // so applying it to the camera pose (rotated by the turret) would move it in the wrong direction.
+            TrcPose2D visionRobotPose = robot.shooterSubsystem.adjustRobotFieldPosition(visionPose);
             TrcPose2D robotVel = robot.robotBase.driveBase.getRobotVelocity();
             TrcPose2D localizedPose =
                 Math.hypot(robotVel.x, robotVel.y) > 0.01 || Math.abs(robotVel.angle) > 1.0?
-                    trcVisionLocalizer.getLocalizedPose(visionTimestampSec, visionPose, robotPose):
-                    visionPose;
-            TrcPose2D adjustedLocalizedPose = robot.shooterSubsystem.adjustRobotFieldPosition(localizedPose);
-            robot.robotBase.driveBase.setFieldPosition(adjustedLocalizedPose, localizePositionOnly);
+                    trcVisionLocalizer.getLocalizedPose(visionTimestampSec, visionRobotPose, robotPose):
+                    visionRobotPose;
+            robot.robotBase.driveBase.setFieldPosition(localizedPose, localizePositionOnly);
             if (localizationMode == LocalizationMode.OneShot)
             {
                 robot.globalTracer.traceInfo(
                     moduleName,
                     "VisionLocalize: currTime=%.3f, localize %s->%s->%s, VisionPose[%s](time=%.3f, pose=%s)",
-                    currTimestampSec, robotPose, localizedPose, adjustedLocalizedPose, visionId, visionTimestampSec,
+                    currTimestampSec, robotPose, visionRobotPose, localizedPose, visionId, visionTimestampSec,
                     visionPose);
             }
             return true;
@@ -163,6 +181,33 @@ public class VisionLocalizer
 
         return false;
     }   //localizeRobot
+
+    /**
+     * This method checks if the turret angle can be used for localization: the pan has a valid zero, is not zero
+     * calibrating and has not moved more than TURRET_STILL_TOLERANCE since the previous call. It must be called
+     * once per localization loop.
+     *
+     * @return true if the turret is ready for localization, false otherwise.
+     */
+    private boolean isTurretReady()
+    {
+        Double panAngle = robot.shooter != null? robot.shooter.getPanAngle(): null;
+        boolean ready;
+
+        if (panAngle == null)
+        {
+            // No pan motor, the camera is fixed.
+            ready = true;
+        }
+        else
+        {
+            ready = robot.shooterSubsystem.isPanAngleValid() && prevPanAngle != null &&
+                    Math.abs(panAngle - prevPanAngle) <= TURRET_STILL_TOLERANCE;
+        }
+        prevPanAngle = panAngle;
+
+        return ready;
+    }   //isTurretReady
 
     /**
      * This method is called periodically to run the auto task.

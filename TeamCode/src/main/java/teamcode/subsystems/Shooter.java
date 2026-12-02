@@ -848,6 +848,18 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     }   //isPanZeroValid
 
     /**
+     * This method checks if the pan angle can be trusted, e.g. for vision localization: the pan has a valid zero and
+     * is not zero calibrating. Without a pan motor, there is no turret angle to distrust.
+     *
+     * @return true if the pan angle is valid, false otherwise.
+     */
+    public boolean isPanAngleValid()
+    {
+        TrcMotor panMotor = shooter.getPanMotor();
+        return panMotor == null || panZeroValid && !panMotor.isCalibrating();
+    }   //isPanAngleValid
+
+    /**
      * This method is called by TargetTracking task periodically to get AimInfo for tracking the target.
      * We are doing target tracking by odometry.
      *
@@ -1413,7 +1425,9 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
 
         if (camFieldPose != null)
         {
-            double turretAngleDeg = shooter.getPanAngle();
+            Double panAngle = shooter.getPanAngle();
+            // No pan motor means the camera faces forward.
+            double turretAngleDeg = panAngle != null? panAngle: 0.0;
 
             TrcPose2D camPoseOnRobot = getRobotToCamPose(turretAngleDeg);
             robotFieldPose = camFieldPose.addRelativePose(camPoseOnRobot.inverse());
@@ -1520,13 +1534,16 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     {
         if (shooter.panMotor != null && panZeroValid)
         {
-            if (TrcRobot.getRunMode() != TrcRobot.RunMode.AUTO_MODE)
+            TrcRobot.RunMode runMode = TrcRobot.getRunMode();
+            if (runMode != TrcRobot.RunMode.AUTO_MODE)
             {
-                // Standalone TeleOp, face directly forward. Don't hold position in Test mode so it doesn't fight
-                // the tuning.
-                shooter.panMotor.setPosition(
-                    owner, 0.0, PanMotorParams.FRONT_POS, TrcRobot.getRunMode() != TrcRobot.RunMode.TEST_MODE,
-                    PanMotorParams.POWER_LIMIT, null, 0.0);
+                //  Don't set and hold turret position in Test mode so it doesn't fight the tuning.
+                if (runMode != TrcRobot.RunMode.TEST_MODE)
+                {
+                    // Standalone TeleOp, face directly forward.
+                    shooter.panMotor.setPosition(
+                        owner, 0.0, PanMotorParams.FRONT_POS, true, PanMotorParams.POWER_LIMIT, null, 0.0);
+                }
             }
             else if (FtcAuto.autoChoices.startPos == FtcAuto.AutoStartPos.Left)
             {
