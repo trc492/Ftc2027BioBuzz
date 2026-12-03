@@ -36,7 +36,7 @@ SOFTWARE.
             <ContinuousRotationServo name="Shooter.PanCRServo" port="0" />
             <ContinuousRotationServo name="Shooter.PanPosServo" port="2" />
             <ContinuousRotationServo name="Shooter.TiltMotor" port="4" />
-            <Servo name="Intake.FlowerIntake" port="5" />
+            <Servo name="Intake.FlowerIntake1" port="5" />
             <!-- Analog -->
             <AnalogInput name="Shooter.TiltEncoder" port="0" />
             <AnalogInput name="Shooter.PanCRAbsEncoder" port="1" />
@@ -56,6 +56,7 @@ SOFTWARE.
             <!-- Servos -->
             <Servo name="IntakeLED" port="0" />
             <Servo name="ShooterLED" port="1" />
+            <Servo name="Intake.FlowerIntake2" port="5" />
             <!-- Analog -->
             <!-- Digital -->
             <!-- I2C -->

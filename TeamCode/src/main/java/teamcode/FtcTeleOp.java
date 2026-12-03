@@ -307,7 +307,11 @@ public class FtcTeleOp extends FtcOpMode
                 break;
 
             case RightBumper:
-                setDriveSpeedMode(pressed, driverAltFunc);
+                // Toggle the flower intake.
+                if (pressed && robot.intakeSubsystem != null)
+                {
+                    robot.intakeSubsystem.subsystemAction(Intake.Action.ToggleFlowerIntake, null);
+                }
                 break;
 
             case LeftTriggerButton:
@@ -502,12 +506,6 @@ public class FtcTeleOp extends FtcOpMode
                 break;
 
             case RightBumper:
-                if (robot.intakeSubsystem != null)
-                {
-                    robot.intakeSubsystem.subsystemAction(Intake.Action.SetFlowerIntake, pressed);
-                }
-                break;
-
             case DpadUp:
             case DpadDown:
             case DpadLeft:

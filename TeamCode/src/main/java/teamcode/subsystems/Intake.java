@@ -35,7 +35,8 @@ import trclib.subsystem.TrcSubsystem;
 
 /**
  * This class implements an Intake Subsystem. This implementation consists of one or two intake motors which drives
- * the intake as well as the first stage transfer belted to it, and a servo that extends the flower intake.
+ * the intake as well as the first stage transfer belted to it, and two mirrored servos (a primary and a follower) that
+ * extend the flower intake.
  */
 public class Intake extends TrcSubsystem<Intake.Action>
 {
@@ -57,11 +58,12 @@ public class Intake extends TrcSubsystem<Intake.Action>
         public static final String MOTOR2_NAME                  = SUBSYSTEM_NAME + ".Motor2";
         public static final boolean MOTOR2_INVERTED             = MOTOR1_INVERTED;  // same as motor1.
 
-        public static final String FLOWER_SERVO_NAME            = SUBSYSTEM_NAME + ".FlowerIntake";
+        public static final String FLOWER_SERVO_NAME            = SUBSYSTEM_NAME + ".FlowerIntake1";
         public static final boolean FLOWER_SERVO_INVERTED       = false;
-        // TODO: Tune FLOWER_RETRACT_POS and FLOWER_EXTEND_POS on the robot (live-tunable in Dashboard).
-        public static final double FLOWER_RETRACT_POS           = 0.0;
-        public static final double FLOWER_EXTEND_POS            = 0.5;
+        public static final String FLOWER_SERVO2_NAME           = SUBSYSTEM_NAME + ".FlowerIntake2";
+        public static final boolean FLOWER_SERVO2_INVERTED      = !FLOWER_SERVO_INVERTED;   // mounted mirrored.
+        public static final double FLOWER_RETRACT_POS           = 0.77;
+        public static final double FLOWER_EXTEND_POS            = 0.28;
 
         public static final double INTAKE_POWER                 = 1.0;  // Intake forward
         public static final double EJECT_POWER                  = -1.0; // Eject (reverse of intake)
@@ -119,7 +121,8 @@ public class Intake extends TrcSubsystem<Intake.Action>
         if (Params.HAS_FLOWER_INTAKE)
         {
             FtcServoActuator.Params flowerParams = new FtcServoActuator.Params()
-                .setPrimaryServo(Params.FLOWER_SERVO_NAME, Params.FLOWER_SERVO_INVERTED);
+                .setPrimaryServo(Params.FLOWER_SERVO_NAME, Params.FLOWER_SERVO_INVERTED)
+                .setFollowerServo(Params.FLOWER_SERVO2_NAME, Params.FLOWER_SERVO2_INVERTED);
             flowerIntake = new FtcServoActuator(flowerParams).getServo();
             retractFlowerIntake();
         }

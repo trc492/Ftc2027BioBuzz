@@ -410,7 +410,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     private final TrcMotor transfer;
     private final TrcTimer shootTimer;
 
-    private final ShootAction defShootAction = new ShootAction(1, 3.0);
+    private final ShootAction defShootAction = new ShootAction(4, 3.0);
     private ShootAction shootAction = null;
 
     private String tuneSubsystemName = null;

@@ -33,6 +33,7 @@ import ftclib.driverio.FtcGamepad;
 import ftclib.driverio.FtcMenu;
 import ftclib.driverio.FtcValueMenu;
 import ftclib.vision.FtcLimelightVision;
+import teamcode.subsystems.Intake;
 import teamcode.vision.Vision;
 import teamcode.vision.VisionLocalizer;
 import trclib.command.CmdDriveMotorsTest;
@@ -748,15 +749,11 @@ public class FtcTest extends FtcTeleOp
             case X:
                 if (testChoices.test == Test.SubsystemsTest && robot.intakeSubsystem != null)
                 {
-                    // Hold to extend the flower intake to Dashboard flowerExtendPos, release to retract it to
-                    // flowerRetractPos. Each press reads the current Dashboard values, so tune them live.
+                    // Press to toggle the flower intake between Dashboard flowerExtendPos and flowerRetractPos.
+                    // Each press reads the current Dashboard values, so tune them live.
                     if (pressed)
                     {
-                        robot.intakeSubsystem.extendFlowerIntake();
-                    }
-                    else
-                    {
-                        robot.intakeSubsystem.retractFlowerIntake();
+                        robot.intakeSubsystem.subsystemAction(Intake.Action.ToggleFlowerIntake, null);
                     }
                     passToTeleOp = false;
                 }
