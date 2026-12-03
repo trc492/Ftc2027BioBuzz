@@ -307,7 +307,8 @@ public class FtcTeleOp extends FtcOpMode
                 break;
 
             case RightBumper:
-                // Toggle the flower intake.
+                // Slow drive is disabled, RightBumper toggles the flower intake instead.
+//                setDriveSpeedMode(pressed, driverAltFunc);
                 if (pressed && robot.intakeSubsystem != null)
                 {
                     robot.intakeSubsystem.subsystemAction(Intake.Action.ToggleFlowerIntake, null);
