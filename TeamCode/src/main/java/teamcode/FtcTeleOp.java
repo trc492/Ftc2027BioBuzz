@@ -417,7 +417,7 @@ public class FtcTeleOp extends FtcOpMode
                     {
                         if (robot.visionLocalizer != null)
                         {
-                            robot.visionLocalizer.setLocalizationMode(VisionLocalizer.LocalizationMode.OneShot, true);
+                            robot.visionLocalizer.setLocalizationMode(VisionLocalizer.LocalizationMode.OneShot, false);
                         }
                     }
                     else

@@ -428,17 +428,17 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     public static final TrcLookupTable shootParamsTable = new TrcLookupTable()
         //        name,                 distance,   region,         ShooterVel(RPM), TiltAngle, ToF
         // dx 25.18+1.49, dy 0.98
-        .addEntry(null,                 26.7,       region,         2200.0, 5.0, 1.0)
+        .addEntry(null,                 23.5,       region,         2000.0, 5.0, 1.0)
         // dx 35.49+1.49, dy 0.98
-        .addEntry(null,                 37.0,       region,         2325.0, 9.0, 1.0)
+        .addEntry(null,                 35.5,       region,         2125.0, 8.0, 1.0)
         // dx 48.49+1.49, dy 0.98
-        .addEntry(WALL_SHOT,            50.0,       region,         2375.0, 12.0, 1.0)
+        .addEntry(WALL_SHOT,            47.5,       region,         2225.0, 13.0, 1.0)
         // dx 49.98, dy 17.35
-        .addEntry(null,                 52.9,       region,         2425.0, 13.0, 1.0)
+        .addEntry(null,                 51.8,       region,         2250.0, 13.0, 1.0)
         // dx 49.98, dy 32.18
-        .addEntry(null,                 59.4,       region,         2475.0, 14.0, 1.0)
+        .addEntry(null,                 59.4,       region,         2300.0, 14.0, 1.0)
         // dx 49.98, dy 46.24
-        .addEntry(null,                 68.1,       region,         2575.0, 14.0, 1.0);
+        .addEntry(null,                 67.5,       region,         2350.0, 14.0, 1.0);
 
     public static final ManualShootParams wallShotParams =
         new ManualShootParams(WALL_SHOT, 0.0, 4, 5.0);
