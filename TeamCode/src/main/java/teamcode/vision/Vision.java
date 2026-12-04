@@ -284,10 +284,7 @@ public class Vision
                     aprilTagWebcam, null, aprilTagWebcamInfo.camImageWidth,
                     aprilTagWebcamInfo.camImageHeight, RobotParams.Preferences.showVisionView,
                     RobotParams.Preferences.showVisionStat, visionProcessors);
-                if (RobotParams.Preferences.lockWebcamFocus)
-                {
-                    lockWebcamFocus(APRILTAG_WEBCAM_FOCUS_LENGTH);
-                }
+                setWebcamFocus(RobotParams.Preferences.lockWebcamFocus, APRILTAG_WEBCAM_FOCUS_LENGTH);
             }
 
             // Disable all vision until they are needed.
@@ -371,38 +368,67 @@ public class Vision
 //    }   //setActiveWebcam
 
     /**
-     * This method locks the webcam focus at a fixed focus length, disabling autofocus. The camera must be streaming,
-     * which the FtcVision constructor waits for.
+     * This method sets the webcam focus to match the lockWebcamFocus preference. The camera may keep its focus mode
+     * from a previous OpMode until it is power cycled, so the mode is checked and changed only if it differs. With
+     * lock on, focus is set to Fixed at the given focus length. With lock off, focus is set to ContinuousAuto, or Auto
+     * if the camera doesn't support ContinuousAuto. The camera must be streaming, which the FtcVision constructor
+     * waits for.
      *
-     * @param focusLength specifies the focus length to lock at, in camera specific units.
+     * @param lockFocus specifies true to lock the focus, false to use autofocus.
+     * @param focusLength specifies the focus length to lock at, in camera specific units, ignored if lockFocus is
+     *        false.
      */
-    private void lockWebcamFocus(double focusLength)
+    private void setWebcamFocus(boolean lockFocus, double focusLength)
     {
         if (ftcVision.getCameraState() != VisionPortal.CameraState.STREAMING)
         {
-            tracer.traceWarn(moduleName, "Webcam is not streaming, focus not locked.");
+            tracer.traceWarn(moduleName, "Webcam is not streaming, focus not set.");
         }
         else
         {
             FocusControl focusControl = ftcVision.getVisionPortal().getCameraControl(FocusControl.class);
 
-            if (focusControl == null || !focusControl.isModeSupported(FocusControl.Mode.Fixed))
+            if (focusControl == null)
             {
-                tracer.traceWarn(moduleName, "Webcam does not support fixed focus, focus not locked.");
+                tracer.traceWarn(moduleName, "Webcam has no focus control, focus not set.");
             }
             else
             {
-                boolean modeSet = focusControl.setMode(FocusControl.Mode.Fixed);
-                boolean focusSet = focusControl.setFocusLength(focusLength);
+                FocusControl.Mode prevMode = focusControl.getMode();
+                FocusControl.Mode targetMode =
+                    lockFocus? FocusControl.Mode.Fixed:
+                    focusControl.isModeSupported(FocusControl.Mode.ContinuousAuto)?
+                        FocusControl.Mode.ContinuousAuto: FocusControl.Mode.Auto;
+                boolean modeSet = true;
+                boolean focusSet = true;
 
-                tracer.traceInfo(
-                    moduleName,
-                    "Lock webcam focus: modeSet=%s, focusSet=%s, mode=%s, focusLength=%.1f (range %.1f to %.1f)",
-                    modeSet, focusSet, focusControl.getMode(), focusControl.getFocusLength(),
-                    focusControl.getMinFocusLength(), focusControl.getMaxFocusLength());
+                if (!focusControl.isModeSupported(targetMode))
+                {
+                    tracer.traceWarn(moduleName, "Webcam does not support focus mode %s, focus not set.", targetMode);
+                }
+                else
+                {
+                    if (prevMode != targetMode)
+                    {
+                        modeSet = focusControl.setMode(targetMode);
+                    }
+
+                    if (lockFocus && focusControl.getFocusLength() != focusLength)
+                    {
+                        focusSet = focusControl.setFocusLength(focusLength);
+                    }
+
+                    tracer.traceInfo(
+                        moduleName,
+                        "Webcam focus: lock=%s, mode=%s->%s, modeSet=%s, focusSet=%s, focusLength=%.1f " +
+                        "(range %.1f to %.1f)",
+                        lockFocus, prevMode, focusControl.getMode(), modeSet, focusSet,
+                        focusControl.getFocusLength(), focusControl.getMinFocusLength(),
+                        focusControl.getMaxFocusLength());
+                }
             }
         }
-    }   //lockWebcamFocus
+    }   //setWebcamFocus
 
     /**
      * This method displays the exposure settings on the dashboard. This will help tuning camera exposure.
