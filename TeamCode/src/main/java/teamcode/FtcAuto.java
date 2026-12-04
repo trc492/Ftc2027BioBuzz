@@ -358,6 +358,7 @@ public class FtcAuto extends FtcOpMode
     public static final AutoChoices autoChoices = new AutoChoices();
     private Robot robot;
     private TrcRobot.RobotCommand autoCommand;
+    private boolean autoInitPending = false;
 
     //
     // Implements FtcOpMode abstract method.
@@ -395,7 +396,7 @@ public class FtcAuto extends FtcOpMode
                 {
                     autoCommand = autoChoices.startPos == AutoStartPos.Left?
                         new CmdBioBuzzLeftAuto(robot, autoChoices): new CmdBioBuzzRightAuto(robot, autoChoices);
-                    autoInit();
+                    autoInitPending = true;
                 }
                 break;
 
@@ -424,7 +425,7 @@ public class FtcAuto extends FtcOpMode
                                 break;
                         }
                     }
-                    autoInit();
+                    autoInitPending = true;
                 }
                 break;
 
@@ -433,7 +434,7 @@ public class FtcAuto extends FtcOpMode
                 {
                     autoCommand = autoChoices.startPos == AutoStartPos.Left?
                         new CmdTuringLeftAuto(robot, autoChoices): new CmdTuringRightAuto(robot, autoChoices);
-                    autoInit();
+                    autoInitPending = true;
                 }
                 break;
 
@@ -500,17 +501,31 @@ public class FtcAuto extends FtcOpMode
     }   //robotInit
 
     /**
-     * This method is called after we fetched auto choices but before the match starts. This contains code to set
-     * things up for autonomous. This saves time because we are doing all these before the match starts.
+     * This method is called once by doPendingAutoInit, after we fetched auto choices but before the match starts.
+     * This contains code to set things up for autonomous. This saves time because we are doing all these before the
+     * match starts.
      */
     private void autoInit()
     {
-        // Localize by vision (position and heading). It runs from the first loop after Start, when it sees an AprilTag
-        // cluster. Until then, the robot uses the start position set from the auto choices below.
+        // Arm vision localization (position and heading). initPeriodic localizes when it sees an AprilTag cluster with
+        // the turret settled. Until then, the robot uses the start position set from the auto choices below.
         robot.subsystemsInit(TrcRobot.RunMode.AUTO_MODE, true, false);
         // Set up robot start position according to auto choices (after odometry is enabled, which resets the pose).
         robot.setRobotStartPosition(autoChoices);
     }   //autoInit
+
+    /**
+     * This method calls autoInit once if robotInit selected an auto that needs it. It is called from initPeriodic,
+     * and from startMode in case Start was pressed before initPeriodic ever ran.
+     */
+    private void doPendingAutoInit()
+    {
+        if (autoInitPending)
+        {
+            autoInitPending = false;
+            autoInit();
+        }
+    }   //doPendingAutoInit
 
     //
     // Overrides TrcRobot.RobotMode methods.
@@ -524,6 +539,13 @@ public class FtcAuto extends FtcOpMode
     @Override
     public void initPeriodic()
     {
+        // Do it here instead of robotInit, so it runs after robotInit has finished and periodic threads are running.
+        doPendingAutoInit();
+        // Localize before the match starts. Periodic tasks (including VisionLocalizer's) only run after Start.
+        if (robot.visionLocalizer != null)
+        {
+            robot.visionLocalizer.initPeriodicLocalize();
+        }
     }   //initPeriodic
 
     /**
@@ -549,6 +571,8 @@ public class FtcAuto extends FtcOpMode
         }
         robot.globalTracer.logInfo(moduleName, "AutoChoices", autoChoices.toString());
         robot.dashboard.clearDisplay();
+        // In case Start was pressed during the auto choice menus and initPeriodic never ran.
+        doPendingAutoInit();
         //
         // Tell robot object opmode is about to start so it can do the necessary start initialization for the mode.
         //

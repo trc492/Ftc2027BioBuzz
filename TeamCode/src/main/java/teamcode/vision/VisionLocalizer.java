@@ -32,6 +32,7 @@ import trclib.pathdrive.TrcPose3D;
 import trclib.robotcore.TrcDbgTrace;
 import trclib.robotcore.TrcRobot;
 import trclib.robotcore.TrcTaskMgr;
+import trclib.timer.TrcTimer;
 import trclib.vision.TrcVisionLocalizer;
 
 /**
@@ -40,12 +41,17 @@ import trclib.vision.TrcVisionLocalizer;
 public class VisionLocalizer
 {
     private final String moduleName = getClass().getSimpleName();
-    // Max turret change between two localization loops for the turret to count as still. The camera is on the
-    // turret and the turret angle is read now, not at frame time, so a moving turret adds heading error.
-    private static final double TURRET_STILL_TOLERANCE = 0.1;  // in degrees per loop
+    // The turret counts as still when its angle stays within TURRET_STILL_TOLERANCE for TURRET_STILL_TIME. The
+    // camera is on the turret and the turret angle is read now, not at frame time, so a moving turret adds heading
+    // error. A time window works at any loop rate (the init loop is faster than the run loop), and it doesn't pass
+    // a moving turret when two loops read the same cached encoder value.
+    private static final double TURRET_STILL_TOLERANCE = 0.2;  // in degrees
+    private static final double TURRET_STILL_TIME = 0.25;      // in seconds
     // A detected cluster whose measured pitch or roll is further than this from its field pose is a wrong (mirror
     // image) pose solution, which can put the robot ~80 in off. Good solutions are within ~2 deg.
     private static final double CLUSTER_ANGLE_TOLERANCE = 10.0; // in degrees
+    // While OneShot is armed but not localized, trace why at this interval.
+    private static final double PENDING_TRACE_INTERVAL = 1.0;   // in seconds
 
     public enum LocalizationMode
     {
@@ -60,7 +66,9 @@ public class VisionLocalizer
     private final TrcTaskMgr.TaskObject localizationTaskObj;
     private LocalizationMode localizationMode = LocalizationMode.Disabled;
     private boolean localizePositionOnly = false;
-    private Double prevPanAngle = null;
+    private Double stillPanAngle = null;
+    private double stillStartTime = 0.0;
+    private double nextPendingTraceTime = 0.0;
 
     /**
      * Constructor: Create an instance of the object.
@@ -99,7 +107,7 @@ public class VisionLocalizer
         this.localizationMode = localizationMode;
         this.localizePositionOnly = positionOnly;
         // Don't compare against a turret angle from an earlier localization.
-        prevPanAngle = null;
+        stillPanAngle = null;
         if (localizationMode == LocalizationMode.Disabled)
         {
             localizationTaskObj.unregisterTask();
@@ -120,18 +128,21 @@ public class VisionLocalizer
         TrcPose2D robotPose = robot.robotBase.driveBase.getFieldPosition();
         double currTimestampSec = System.nanoTime()/1_000_000_000.0;
         trcVisionLocalizer.addTimedPose(currTimestampSec, robotPose);
-        // Check every loop so the previous turret angle is always from the previous loop.
+        // Check every loop so the turret still window is tracked even when vision has no detection.
         boolean turretReady = isTurretReady();
 
         String visionId = null;
         TrcPose2D visionPose = null;
         double visionTimestampSec = 0.0;
+        // For the pending trace: what vision returned this loop.
+        String clusterStatus = "none";
         if (robot.vision.isAprilTagWebcamVisionEnabled())
         {
             FtcVisionAprilTag.TargetInfo aprilTagInfo = robot.vision.getWebcamDetectedCluster(null, null, null);
             if (aprilTagInfo != null && !isClusterPoseValid(aprilTagInfo))
             {
                 // Skip this frame, OneShot stays armed.
+                clusterStatus = "rejected " + aprilTagInfo.label;
                 aprilTagInfo = null;
             }
 
@@ -140,6 +151,7 @@ public class VisionLocalizer
                 visionId = aprilTagInfo.label;
                 visionPose = aprilTagInfo.getRobotPose();
                 visionTimestampSec = aprilTagInfo.timestampSec;
+                clusterStatus = visionId;
                 tracer.traceDebug(moduleName, "ClusterInfo: " + aprilTagInfo);
             }
         }
@@ -162,7 +174,7 @@ public class VisionLocalizer
         if (visionPose != null && !turretReady)
         {
             // Turret is not zeroed, still zero calibrating or moving. Skip this frame, OneShot stays armed.
-            tracer.traceDebug(moduleName, "Turret not ready, skip localization (panAngle=%s).", prevPanAngle);
+            tracer.traceDebug(moduleName, "Turret not ready, skip localization (panAngle=%s).", stillPanAngle);
             visionPose = null;
         }
 
@@ -189,13 +201,27 @@ public class VisionLocalizer
             return true;
         }
 
+        if (localizationMode == LocalizationMode.OneShot)
+        {
+            double currTime = TrcTimer.getCurrentTime();
+
+            if (currTime >= nextPendingTraceTime)
+            {
+                nextPendingTraceTime = currTime + PENDING_TRACE_INTERVAL;
+                robot.globalTracer.traceInfo(
+                    moduleName, "OneShot pending: cluster=%s, turretReady=%s, panAngle=%s, panValid=%s",
+                    clusterStatus, turretReady, robot.shooter != null? robot.shooter.getPanAngle(): null,
+                    robot.shooterSubsystem == null || robot.shooterSubsystem.isPanAngleValid());
+            }
+        }
+
         return false;
     }   //localizeRobot
 
     /**
      * This method checks if the turret angle can be used for localization: the pan has a valid zero, is not zero
-     * calibrating and has not moved more than TURRET_STILL_TOLERANCE since the previous call. It must be called
-     * once per localization loop.
+     * calibrating and has stayed within TURRET_STILL_TOLERANCE for TURRET_STILL_TIME. It must be called every
+     * localization loop.
      *
      * @return true if the turret is ready for localization, false otherwise.
      */
@@ -209,12 +235,23 @@ public class VisionLocalizer
             // No pan motor, the camera is fixed.
             ready = true;
         }
+        else if (!robot.shooterSubsystem.isPanAngleValid())
+        {
+            stillPanAngle = null;
+            ready = false;
+        }
         else
         {
-            ready = robot.shooterSubsystem.isPanAngleValid() && prevPanAngle != null &&
-                    Math.abs(panAngle - prevPanAngle) <= TURRET_STILL_TOLERANCE;
+            double currTime = TrcTimer.getCurrentTime();
+
+            if (stillPanAngle == null || Math.abs(panAngle - stillPanAngle) > TURRET_STILL_TOLERANCE)
+            {
+                // Turret moved (or first check), restart the still window here.
+                stillPanAngle = panAngle;
+                stillStartTime = currTime;
+            }
+            ready = currTime - stillStartTime >= TURRET_STILL_TIME;
         }
-        prevPanAngle = panAngle;
 
         return ready;
     }   //isTurretReady
@@ -245,6 +282,31 @@ public class VisionLocalizer
     }   //isClusterPoseValid
 
     /**
+     * This method runs one localization step from the OpMode's initPeriodic. Periodic tasks only run after Start, so
+     * without this, OneShot localization armed during init waits for the first loop after Start. It does nothing if
+     * localization is disabled. If init doesn't localize, OneShot stays armed and runs after Start.
+     */
+    public void initPeriodicLocalize()
+    {
+        if (localizationMode != LocalizationMode.Disabled)
+        {
+            runLocalization();
+        }
+    }   //initPeriodicLocalize
+
+    /**
+     * This method localizes the robot and turns off OneShot localization once it succeeds.
+     */
+    private void runLocalization()
+    {
+        if (localizeRobot() && localizationMode == LocalizationMode.OneShot)
+        {
+            // We are doing one-shot localization. It's done, turn it off.
+            setLocalizationMode(LocalizationMode.Disabled, false);
+        }
+    }   //runLocalization
+
+    /**
      * This method is called periodically to run the auto task.
      *
      * @param taskType specifies the type of task being run.
@@ -255,11 +317,7 @@ public class VisionLocalizer
     private void localizationTask(TrcTaskMgr.TaskType taskType, TrcRobot.RunMode runMode, boolean slowPeriodicLoop)
     {
         // If localizationTask is called, it is enabled.
-        if (localizeRobot() && localizationMode == LocalizationMode.OneShot)
-        {
-            // We are doing one-shot localization. It's done, turn it off.
-            setLocalizationMode(LocalizationMode.Disabled, false);
-        }
+        runLocalization();
     }   //localizationTask
 
 }   //class VisionLocalizer
