@@ -28,6 +28,7 @@ import teamcode.Robot;
 import teamcode.RobotParams;
 import trclib.dataprocessor.TrcUtil;
 import trclib.pathdrive.TrcPose2D;
+import trclib.pathdrive.TrcPose3D;
 import trclib.robotcore.TrcDbgTrace;
 import trclib.robotcore.TrcRobot;
 import trclib.robotcore.TrcTaskMgr;
@@ -42,6 +43,9 @@ public class VisionLocalizer
     // Max turret change between two localization loops for the turret to count as still. The camera is on the
     // turret and the turret angle is read now, not at frame time, so a moving turret adds heading error.
     private static final double TURRET_STILL_TOLERANCE = 0.1;  // in degrees per loop
+    // A detected cluster whose measured pitch or roll is further than this from its field pose is a wrong (mirror
+    // image) pose solution, which can put the robot ~80 in off. Good solutions are within ~2 deg.
+    private static final double CLUSTER_ANGLE_TOLERANCE = 10.0; // in degrees
 
     public enum LocalizationMode
     {
@@ -125,6 +129,12 @@ public class VisionLocalizer
         if (robot.vision.isAprilTagWebcamVisionEnabled())
         {
             FtcVisionAprilTag.TargetInfo aprilTagInfo = robot.vision.getWebcamDetectedCluster(null, null, null);
+            if (aprilTagInfo != null && !isClusterPoseValid(aprilTagInfo))
+            {
+                // Skip this frame, OneShot stays armed.
+                aprilTagInfo = null;
+            }
+
             if (aprilTagInfo != null)
             {
                 visionId = aprilTagInfo.label;
@@ -208,6 +218,31 @@ public class VisionLocalizer
 
         return ready;
     }   //isTurretReady
+
+    /**
+     * This method checks if the pose solution of a detected AprilTag cluster is plausible: its measured pitch and
+     * roll must be within CLUSTER_ANGLE_TOLERANCE of the cluster's field pose (all clusters are tilted up by
+     * APRILTAG_PITCH_UP with no roll). It rejects the mirror image solutions of the AprilTag pose ambiguity.
+     *
+     * @param clusterInfo specifies the detected cluster.
+     * @return true if the pose solution is plausible, false otherwise.
+     */
+    private boolean isClusterPoseValid(FtcVisionAprilTag.TargetInfo clusterInfo)
+    {
+        TrcPose3D targetPose3d = clusterInfo.getTargetPose3d();
+        boolean valid =
+            targetPose3d != null &&
+            Math.abs(targetPose3d.pitch - RobotParams.Game.APRILTAG_PITCH_UP) <= CLUSTER_ANGLE_TOLERANCE &&
+            Math.abs(targetPose3d.roll) <= CLUSTER_ANGLE_TOLERANCE;
+
+        if (!valid)
+        {
+            robot.globalTracer.traceWarn(
+                moduleName, "Rejected %s pose solution: targetPose3d=%s", clusterInfo.label, targetPose3d);
+        }
+
+        return valid;
+    }   //isClusterPoseValid
 
     /**
      * This method is called periodically to run the auto task.

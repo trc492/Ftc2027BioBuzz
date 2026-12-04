@@ -69,6 +69,7 @@ public class RobotParams
         public static boolean useCameraStreamProcessor          = !inCompetition && debugVision;
         public static boolean useWebCam                         = true;
         public static boolean useWebcamAprilTagVision           = true;
+        public static boolean lockWebcamFocus                   = false;
         public static boolean useWebcamColorBlobVision          = false;
         public static boolean useSolvePnp                       = false;
         public static boolean showVisionView                    = !inCompetition && debugVision;    // For both HDMI

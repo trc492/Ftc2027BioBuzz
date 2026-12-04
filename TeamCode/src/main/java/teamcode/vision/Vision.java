@@ -23,8 +23,10 @@
 package teamcode.vision;
 
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
+import org.firstinspires.ftc.robotcore.external.hardware.camera.controls.FocusControl;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.vision.VisionPortal;
 import org.firstinspires.ftc.vision.VisionProcessor;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 
@@ -71,6 +73,9 @@ public class Vision
     public static final TrcVision.CameraInfo aprilTagWebcamInfo = new TrcVision.CameraInfo()
         .setCameraInfo("Webcam 1", 640, 480)
         .setCameraPose(0.0, 0.0, 13.793, 40.0, 0.0, 0.0);
+    // Fixed focus length for the AprilTag webcam (camera specific units, see the lock trace for the range). The lens
+    // calibration assumes a fixed focus; autofocus changes the effective focal length and scales AprilTag distances.
+    public static final double APRILTAG_WEBCAM_FOCUS_LENGTH = 0.0;
     // ColorBlob webcam properties
     public static final TrcVision.CameraInfo colorBlobWebcamInfo = new TrcVision.CameraInfo()
         .setCameraInfo("Webcam 2", 640, 480)
@@ -279,6 +284,10 @@ public class Vision
                     aprilTagWebcam, null, aprilTagWebcamInfo.camImageWidth,
                     aprilTagWebcamInfo.camImageHeight, RobotParams.Preferences.showVisionView,
                     RobotParams.Preferences.showVisionStat, visionProcessors);
+                if (RobotParams.Preferences.lockWebcamFocus)
+                {
+                    lockWebcamFocus(APRILTAG_WEBCAM_FOCUS_LENGTH);
+                }
             }
 
             // Disable all vision until they are needed.
@@ -360,6 +369,40 @@ public class Vision
 //    {
 //        ftcVision.setActiveWebcam(webcam);
 //    }   //setActiveWebcam
+
+    /**
+     * This method locks the webcam focus at a fixed focus length, disabling autofocus. The camera must be streaming,
+     * which the FtcVision constructor waits for.
+     *
+     * @param focusLength specifies the focus length to lock at, in camera specific units.
+     */
+    private void lockWebcamFocus(double focusLength)
+    {
+        if (ftcVision.getCameraState() != VisionPortal.CameraState.STREAMING)
+        {
+            tracer.traceWarn(moduleName, "Webcam is not streaming, focus not locked.");
+        }
+        else
+        {
+            FocusControl focusControl = ftcVision.getVisionPortal().getCameraControl(FocusControl.class);
+
+            if (focusControl == null || !focusControl.isModeSupported(FocusControl.Mode.Fixed))
+            {
+                tracer.traceWarn(moduleName, "Webcam does not support fixed focus, focus not locked.");
+            }
+            else
+            {
+                boolean modeSet = focusControl.setMode(FocusControl.Mode.Fixed);
+                boolean focusSet = focusControl.setFocusLength(focusLength);
+
+                tracer.traceInfo(
+                    moduleName,
+                    "Lock webcam focus: modeSet=%s, focusSet=%s, mode=%s, focusLength=%.1f (range %.1f to %.1f)",
+                    modeSet, focusSet, focusControl.getMode(), focusControl.getFocusLength(),
+                    focusControl.getMinFocusLength(), focusControl.getMaxFocusLength());
+            }
+        }
+    }   //lockWebcamFocus
 
     /**
      * This method displays the exposure settings on the dashboard. This will help tuning camera exposure.
