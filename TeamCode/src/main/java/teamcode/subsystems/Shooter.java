@@ -1497,6 +1497,10 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                         // Sanity check: Axon should also read the min hard stop. A large error means the zero cal
                         // stalled somewhere else (e.g. pigtail snag).
                         double absAngle = turretAbsEnc.getScaledPosition();
+                        shooter.tracer.traceInfo(
+                            instanceName, "Pan zero cal: quadAngle=%.2f, rawCount=%.0f, absAngle=%.2f, absRaw=%f",
+                            shooter.panMotor.getPosition(), panZeroCalRawCount, absAngle,
+                            turretAbsEnc.getRawPosition());
                         if (Math.abs(absAngle - PanMotorParams.POS_OFFSET) > PanMotorParams.ZERO_CAL_ABS_TOLERANCE)
                         {
                             shooter.tracer.traceWarn(
