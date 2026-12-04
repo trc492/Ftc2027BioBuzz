@@ -34,6 +34,7 @@ import ftclib.driverio.FtcMenu;
 import ftclib.driverio.FtcValueMenu;
 import ftclib.vision.FtcLimelightVision;
 import teamcode.subsystems.Intake;
+import teamcode.subsystems.Shooter;
 import teamcode.vision.Vision;
 import teamcode.vision.VisionLocalizer;
 import trclib.command.CmdDriveMotorsTest;
@@ -718,7 +719,9 @@ public class FtcTest extends FtcTeleOp
                             if (robot.shooter.shootMotor1.isVelocityOnTarget())
                             {
                                 // Shooter is ready, go shoot.
-                                robot.shooterSubsystem.shoot(moduleName, null, null);
+                                Shooter.ShootAction tuneShootAction = new Shooter.ShootAction(4, 3.0);
+                                tuneShootAction.useStaggerFeed = Dashboard.TuneShootTable.useStaggerFeed;
+                                robot.shooterSubsystem.shoot(moduleName, null, tuneShootAction);
                             }
                             else
                             {

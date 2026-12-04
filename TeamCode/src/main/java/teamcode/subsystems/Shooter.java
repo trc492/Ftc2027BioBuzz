@@ -125,7 +125,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final double DEF_VEL                      = 2200.0;   // in RPM
         public static final double DEF_VEL_INC                  = 100.0;    // in RPM
         public static final double VEL_TRIGGER_THRESHOLD        = 150.0;    // in RPM, must exceed steady-state noise
-        public static final double VEL_RECOVER_TOLERANCE        = 50.0;     // in RPM, "back up to speed" (RPM reads in ~43 steps)
+        public static final double VEL_RECOVER_TOLERANCE        = 50.0;     // in RPM, "back up to speed"
         public static final double VEL_TRIGGER_SETTLING         = 0.01;     // in seconds
         // Stagger feed: intake time after a ball is shot to move the next ball up to the gate. Tune it to about the
         // flywheel recovery time so neither waits long on the other.
@@ -150,6 +150,16 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         // Last resort: stop shooting if no ball is detected this long after a feed starts (no balls left).
         public static final double STAGGER_FEED_TIMEOUT         = 3.0;      // in seconds
         public static final double STAGGER_FIRST_FEED_TIMEOUT   = 3.0;      // in seconds
+        // If still no ball is detected this long after a feed starts, the ball is probably wedged: briefly reverse
+        // the transfer and intake, then feed again at full power. Tried once per feed. 0 to disable.
+        public static final double STAGGER_FEED_UNJAM_DELAY     = 1.0;      // in seconds
+        public static final double STAGGER_UNJAM_TIME           = 0.15;     // in seconds
+        // Two balls can leave together (two dips ~0.15 s apart). If the RPM rises at least DOUBLE_DIP_RISE after a
+        // dip and then falls DOUBLE_DIP_DROP from the peak before it recovers, count an extra ball. RPM reads in
+        // 43 RPM steps, so keep both well above that. DOUBLE_DIP_DROP of 0 disables the detector.
+        public static final double DOUBLE_DIP_RISE              = 80.0;     // in RPM
+        public static final double DOUBLE_DIP_DROP              = 130.0;    // in RPM
+        public static final double DOUBLE_DIP_POLL              = 0.02;     // in seconds
         public static final double EXIT_DELAY                   = 0.0;      // in seconds
     }   //class ShootMotorParams
 
@@ -325,6 +335,8 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         TrcEvent completionEvent = null;
         int ballsToShoot;
         double timeout;
+        // Set to false to feed the old way (no stagger) for this shoot, e.g. when tuning the shoot table.
+        public boolean useStaggerFeed = true;
 
         public ShootAction(int ballsToShoot, double timeout)
         {
@@ -339,14 +351,18 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             return "(owner=" + owner +
                    ",event=" + completionEvent +
                    ",ballsToShoot=" + ballsToShoot +
-                   ",timeout=" + timeout + ")";
+                   ",timeout=" + timeout +
+                   ",useStaggerFeed=" + useStaggerFeed + ")";
         }   //toString
 
         @NonNull
         @Override
         public ShootAction clone()
         {
-            return new ShootAction(this.ballsToShoot, this.timeout);
+            ShootAction copy = new ShootAction(this.ballsToShoot, this.timeout);
+
+            copy.useStaggerFeed = this.useStaggerFeed;
+            return copy;
         }   //clone
     }   //class ShootAction
 
@@ -443,6 +459,13 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     private final TrcTimer staggerTimer;
     private final TrcTimer feedTimeoutTimer;
     private final TrcTimer feedAssistTimer;
+    private final TrcTimer feedUnjamTimer;
+    // Double-shot detector: watches the flywheel RPM after a feed starts for a second dip while it is recovering.
+    private final TrcTimer doubleDipTimer;
+    private int doubleDipState = 0;     // 0: wait for dip, 1: falling, 2: rising, 3: done
+    private double doubleDipCenter = 0.0;
+    private double doubleDipMin = 0.0;
+    private double doubleDipPeak = 0.0;
     private double feedStartTime = 0.0;
     private double preFeedRPM = 0.0;
     private final Object staggerLock = new Object();
@@ -646,6 +669,8 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         staggerTimer = new TrcTimer(SUBSYSTEM_NAME + ".staggerTimer");
         feedTimeoutTimer = new TrcTimer(SUBSYSTEM_NAME + ".feedTimeoutTimer");
         feedAssistTimer = new TrcTimer(SUBSYSTEM_NAME + ".feedAssistTimer");
+        feedUnjamTimer = new TrcTimer(SUBSYSTEM_NAME + ".feedUnjamTimer");
+        doubleDipTimer = new TrcTimer(SUBSYSTEM_NAME + ".doubleDipTimer");
     }   //Shooter
 
     /**
@@ -1121,7 +1146,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             shootAction.completionEvent = completionEvent;
             shooter.tracer.traceInfo(instanceName, "shootAction" + shootAction);
 
-            staggerFeedActive = RobotParams.Preferences.useStaggerFeed;
+            staggerFeedActive = RobotParams.Preferences.useStaggerFeed && shootAction.useStaggerFeed;
             armDipTrigger();
             if (shootAction.timeout > 0.0)
             {
@@ -1237,6 +1262,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             // A ball was detected (or we are ending), so the no-ball watchdog is not needed.
             feedTimeoutTimer.cancel();
             feedAssistTimer.cancel();
+            feedUnjamTimer.cancel();
             shooter.tracer.traceInfo(
                 instanceName, "Shot trigger (canceled=%s): rpm=%.0f, rpmAtFeedStart=%.0f, target=%.0f, " +
                 "feedToTrigger=%.3fs, ballsRemainingBefore=%d.",
@@ -1245,36 +1271,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             if (canceled || --shootAction.ballsToShoot <= 0)
             {
                 // We are done either because we are canceled or we shot the specified number of balls.
-                shootVelTrigger.disableTrigger();
-                if (RobotParams.Preferences.useBangBangMode)
-                {
-                    shooter.shootMotor1.getVelPidCtrl().disableBangBangMode();
-                }
-                shootTimer.cancel();
-                resetStaggerState();
-                feedTimeoutTimer.cancel();
-                feedAssistTimer.cancel();
-                stopTransfer(shootAction.owner);
-                stopIntakeForShoot();
-                // Don't cancel shooter if GoalTracking is enabled.
-                if (!shooter.isTargetTrackingEnabled())
-                {
-                    shooter.cancel();
-                }
-
-                if (shootAction.completionEvent != null)
-                {
-                    if (canceled)
-                    {
-                        shootAction.completionEvent.cancel();
-                    }
-                    else
-                    {
-                        shootAction.completionEvent.signal();
-                    }
-                    shootAction.completionEvent = null;
-                }
-                shootAction = null;
+                endShoot(canceled);
             }
             else
             {
@@ -1302,6 +1299,52 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             }
         }
     }   //velTriggerCallback
+
+    /**
+     * This method ends the shoot: it stops the detectors, timers, transfer and intake, and signals the completion
+     * event.
+     *
+     * @param canceled specifies true if the shoot was canceled, false if all the balls were shot.
+     */
+    private void endShoot(boolean canceled)
+    {
+        ShootAction action = shootAction;
+
+        if (action != null)
+        {
+            shootVelTrigger.disableTrigger();
+            if (RobotParams.Preferences.useBangBangMode)
+            {
+                shooter.shootMotor1.getVelPidCtrl().disableBangBangMode();
+            }
+            shootTimer.cancel();
+            resetStaggerState();
+            feedTimeoutTimer.cancel();
+            feedAssistTimer.cancel();
+            feedUnjamTimer.cancel();
+            stopTransfer(action.owner);
+            stopIntakeForShoot();
+            // Don't cancel shooter if GoalTracking is enabled.
+            if (!shooter.isTargetTrackingEnabled())
+            {
+                shooter.cancel();
+            }
+
+            if (action.completionEvent != null)
+            {
+                if (canceled)
+                {
+                    action.completionEvent.cancel();
+                }
+                else
+                {
+                    action.completionEvent.signal();
+                }
+                action.completionEvent = null;
+            }
+            shootAction = null;
+        }
+    }   //endShoot
 
     /**
      * This method is called after a ball is shot and more balls remain. It stops the transfer, then waits for the
@@ -1360,6 +1403,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     private void resetStaggerState()
     {
         staggerTimer.cancel();
+        doubleDipTimer.cancel();
         synchronized (staggerLock)
         {
             staggerBallLoaded = false;
@@ -1481,10 +1525,15 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                 shootAction.owner, 0.0,
                 firstFeed? ShootMotorParams.STAGGER_FIRST_FEED_POWER: ShootMotorParams.STAGGER_FEED_POWER, 0.0, null);
             armDipTrigger();
+            startDoubleDipWatch();
             feedTimeoutTimer.set(
                 firstFeed? ShootMotorParams.STAGGER_FIRST_FEED_TIMEOUT: ShootMotorParams.STAGGER_FEED_TIMEOUT,
                 this::feedTimedOut);
             feedAssistTimer.set(ShootMotorParams.STAGGER_FEED_ASSIST_DELAY, this::feedAssist);
+            if (ShootMotorParams.STAGGER_FEED_UNJAM_DELAY > 0.0)
+            {
+                feedUnjamTimer.set(ShootMotorParams.STAGGER_FEED_UNJAM_DELAY, this::feedUnjam);
+            }
             if (firstFeed)
             {
                 // No overlap on the first ball: the intake would push the second ball up with it.
@@ -1507,6 +1556,104 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             }
         }
     }   //resumeStaggerIfReady
+
+    /**
+     * This method starts watching the flywheel RPM for a double shot (two balls leaving together). It is called
+     * when a feed starts.
+     */
+    private void startDoubleDipWatch()
+    {
+        if (ShootMotorParams.DOUBLE_DIP_DROP > 0.0)
+        {
+            doubleDipTimer.cancel();
+            synchronized (staggerLock)
+            {
+                doubleDipState = 0;
+                doubleDipCenter = getShootCenterRPM();
+            }
+            doubleDipTimer.set(ShootMotorParams.DOUBLE_DIP_POLL, this::doubleDipPoll);
+        }
+    }   //startDoubleDipWatch
+
+    /**
+     * This method samples the flywheel RPM. It follows the dip (falling), the recovery (rising) and looks for a
+     * second dip before the flywheel is back on target. If it sees one, a second ball left, so it counts it.
+     *
+     * @param context specifies the timer context (not used).
+     * @param canceled specifies true if the timer was canceled.
+     */
+    private void doubleDipPoll(Object context, boolean canceled)
+    {
+        if (!canceled && shootAction != null)
+        {
+            double rpm = shooter.getShootMotor1RPM();
+            boolean detected = false;
+            boolean done = false;
+
+            synchronized (staggerLock)
+            {
+                switch (doubleDipState)
+                {
+                    case 0:
+                        if (rpm <= doubleDipCenter - ShootMotorParams.VEL_TRIGGER_THRESHOLD)
+                        {
+                            doubleDipState = 1;
+                            doubleDipMin = rpm;
+                        }
+                        break;
+
+                    case 1:
+                        doubleDipMin = Math.min(doubleDipMin, rpm);
+                        if (rpm >= doubleDipMin + ShootMotorParams.DOUBLE_DIP_RISE)
+                        {
+                            doubleDipState = 2;
+                            doubleDipPeak = rpm;
+                        }
+                        break;
+
+                    case 2:
+                        doubleDipPeak = Math.max(doubleDipPeak, rpm);
+                        if (rpm >= doubleDipCenter - ShootMotorParams.VEL_RECOVER_TOLERANCE)
+                        {
+                            // Back on target, a ripple from here on is not a ball.
+                            doubleDipState = 3;
+                        }
+                        else if (doubleDipPeak - rpm >= ShootMotorParams.DOUBLE_DIP_DROP)
+                        {
+                            doubleDipState = 3;
+                            detected = true;
+                        }
+                        break;
+
+                    default:
+                        break;
+                }
+                done = doubleDipState == 3;
+            }
+
+            if (detected)
+            {
+                ShootAction action = shootAction;
+
+                if (action != null)
+                {
+                    action.ballsToShoot--;
+                    shooter.tracer.traceInfo(
+                        instanceName, "Double shot: second dip while recovering (rpm=%.0f, min=%.0f, peak=%.0f), " +
+                        "counting an extra ball, ballsRemaining=%d.",
+                        rpm, doubleDipMin, doubleDipPeak, action.ballsToShoot);
+                    if (action.ballsToShoot <= 0)
+                    {
+                        endShoot(false);
+                    }
+                }
+            }
+            else if (!done)
+            {
+                doubleDipTimer.set(ShootMotorParams.DOUBLE_DIP_POLL, this::doubleDipPoll);
+            }
+        }
+    }   //doubleDipPoll
 
     /**
      * This method is called when no ball was detected a while after a feed started. The ball is probably sitting
@@ -1532,6 +1679,52 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             }
         }
     }   //feedAssist
+
+    /**
+     * This method is called when no ball was detected a long time after a feed started even after the assist, i.e.
+     * the ball is probably wedged. It briefly reverses the transfer and intake to free it. feedUnjamDone then
+     * feeds again at full power.
+     *
+     * @param context specifies the timer context (not used).
+     * @param canceled specifies true if the timer was canceled.
+     */
+    private void feedUnjam(Object context, boolean canceled)
+    {
+        if (!canceled && shootAction != null && transfer != null)
+        {
+            shooter.tracer.traceInfo(
+                instanceName, "No ball detected %.3fs after feeding, reversing to free a wedged ball (rpm=%.0f).",
+                TrcTimer.getCurrentTime() - feedStartTime, shooter.getShootMotor1RPM());
+            transfer.setPower(shootAction.owner, 0.0, -TransferParams.TRANSFER_POWER, 0.0, null);
+            if (robot.intake != null)
+            {
+                robot.intake.setPower(Intake.Params.EJECT_POWER);
+                shootStartedIntake = true;
+            }
+            feedUnjamTimer.set(ShootMotorParams.STAGGER_UNJAM_TIME, this::feedUnjamDone);
+        }
+    }   //feedUnjam
+
+    /**
+     * This method is called when the unjam reverse time has expired. It feeds the ball again at full power with
+     * the intake pushing.
+     *
+     * @param context specifies the timer context (not used).
+     * @param canceled specifies true if the timer was canceled.
+     */
+    private void feedUnjamDone(Object context, boolean canceled)
+    {
+        if (!canceled && shootAction != null && transfer != null)
+        {
+            shooter.tracer.traceInfo(instanceName, "Unjam done, feeding again at full power.");
+            transfer.setPower(shootAction.owner, 0.0, TransferParams.TRANSFER_POWER, 0.0, null);
+            if (robot.intake != null)
+            {
+                robot.intake.setPower(Intake.Params.INTAKE_POWER);
+                shootStartedIntake = true;
+            }
+        }
+    }   //feedUnjamDone
 
     /**
      * This method is called when no ball was detected after a feed started, i.e. there are no balls left or the ball
@@ -1696,6 +1889,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         resetStaggerState();
         feedTimeoutTimer.cancel();
         feedAssistTimer.cancel();
+        feedUnjamTimer.cancel();
         shootAction = null;
         if (transfer != null)
         {
@@ -1761,6 +1955,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             resetStaggerState();
             feedTimeoutTimer.cancel();
             feedAssistTimer.cancel();
+            feedUnjamTimer.cancel();
             stopTransfer(null);
         }
         stopIntakeForShoot();
