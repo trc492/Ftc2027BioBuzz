@@ -365,7 +365,7 @@ public class RobotParams
         public static final double STARTPOS_BLUE_RIGHT_X        = -Field.halfFieldInches + Robot.robotWidth/2.0;//-61.87
         public static final double STARTPOS_BLUE_Y              = 0.5*Field.fullTileInches;     //11.77
         public static final TrcPose2D STARTPOSE_BLUE_LEFT       =
-            new TrcPose2D(STARTPOS_BLUE_LEFT_X, STARTPOS_BLUE_Y, -90.0);    //(61.62, 11.77, 90.0)
+            new TrcPose2D(STARTPOS_BLUE_LEFT_X, STARTPOS_BLUE_Y, -90.0);    //(61.62, 11.77, -90.0)
         public static final TrcPose2D STARTPOSE_BLUE_RIGHT      =
             new TrcPose2D(STARTPOS_BLUE_RIGHT_X, STARTPOS_BLUE_Y, 0.0);     //(-61.87, 11.77, 0.0)
         //

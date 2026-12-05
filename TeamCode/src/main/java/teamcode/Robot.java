@@ -76,6 +76,8 @@ public class Robot
     public FtcRobotBase robotBase;
     public FieldZoneTrigger fieldZoneTrigger;
     private static TrcPose2D endOfAutoRobotPose = null;
+    // Set by startMode. An OpMode stopped during init never starts, so stopMode must not save its pose.
+    private boolean modeStarted = false;
     // Sensors and indicators.
     public FtcRobotBattery battery;
     public LEDIndicator ledIndicator;
@@ -261,8 +263,10 @@ public class Robot
 //            }
         }
         // Zero calibrate all subsystems only in Auto or if TeleOp is run standalone without prior Auto.
-        // There is no reason to zero calibrate again if Auto was run right before TeleOp.
-        if (runMode == TrcRobot.RunMode.AUTO_MODE || FtcAuto.autoChoices.strategy == null)
+        // There is no reason to zero calibrate again if Auto was run right before TeleOp. endOfAutoRobotPose is only
+        // saved by an Auto that started, so TeleOp after an Auto stopped during init (possibly mid zero cal) still
+        // zero calibrates. It is consumed at the end of the Robot constructor, after this.
+        if (runMode == TrcRobot.RunMode.AUTO_MODE || endOfAutoRobotPose == null)
         {
             zeroCalibrate(null, null);
         }
@@ -276,6 +280,7 @@ public class Robot
      */
     public void startMode(TrcRobot.RunMode runMode)
     {
+        modeStarted = true;
         if (robotBase != null)
         {
             if (robotBase.gyro != null)
@@ -311,9 +316,16 @@ public class Robot
         {
             if (runMode == TrcRobot.RunMode.AUTO_MODE)
             {
-                // Save current robot location at the end of autonomous so subsequent teleop run can restore it.
-                endOfAutoRobotPose = robotBase.driveBase.getFieldPosition();
-                globalTracer.traceInfo(moduleName, "Saved robot pose=" + endOfAutoRobotPose);
+                if (modeStarted)
+                {
+                    // Save current robot location at the end of autonomous so subsequent teleop run can restore it.
+                    endOfAutoRobotPose = robotBase.driveBase.getFieldPosition();
+                    globalTracer.traceInfo(moduleName, "Saved robot pose=" + endOfAutoRobotPose);
+                }
+                else
+                {
+                    globalTracer.traceInfo(moduleName, "Auto stopped during init, robot pose not saved.");
+                }
             }
             // Disable odometry.
             robotBase.driveBase.setOdometryEnabled(false);
