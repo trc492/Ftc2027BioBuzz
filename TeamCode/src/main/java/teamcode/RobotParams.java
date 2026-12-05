@@ -394,6 +394,18 @@ public class RobotParams
         public static final TrcPose2D BLUE_GARDEN_PICKUP        =
             new TrcPose2D(-Field.halfFieldInches + 0.5*Robot.robotLength,
                           Field.halfFieldInches - 0.5*Robot.robotLength, 0.0); // (-61.62, 61.62, 0.0)
+        // Garden balls laid out horizontally along the wall: robot turned to face -X (the far wall) straight on.
+        // Same corner position as BLUE_GARDEN_PICKUP, only the heading is different. NEEDS TUNING ON THE FIELD.
+        public static final TrcPose2D BLUE_GARDEN_HORIZONTAL_PICKUP =
+            new TrcPose2D(BLUE_GARDEN_PICKUP.x, BLUE_GARDEN_PICKUP.y, -90.0);   // (-61.62, 61.62, -90.0)
+        // Setup waypoint for the horizontal garden pickup: 20 inches out from the wall so the robot can turn and line
+        // up with the balls before driving in. NEEDS TUNING ON THE FIELD.
+        public static final TrcPose2D BLUE_GARDEN_HORIZONTAL_SETUP =
+            new TrcPose2D(BLUE_GARDEN_PICKUP.x + 20.0, BLUE_GARDEN_PICKUP.y, -90.0);    // (-41.62, 61.62, -90.0)
+        // Vertical garden pickup: waypoint about halfway along the wall where the robot slows down for the pickup.
+        // NEEDS TUNING ON THE FIELD.
+        public static final TrcPose2D BLUE_GARDEN_VERTICAL_SLOWDOWN =
+            new TrcPose2D(BLUE_GARDEN_PICKUP.x, 36.0, 0.0);                     // (-61.62, 36.0, 0.0)
         public static final TrcPose2D BLUE_LOOK_BACK            =
             new TrcPose2D(
                 -Field.halfFieldInches + 0.5*Robot.robotWidth + 24,

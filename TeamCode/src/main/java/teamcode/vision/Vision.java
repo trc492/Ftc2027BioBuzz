@@ -907,6 +907,32 @@ public class Vision
                isHiveUp(robot.fieldZoneTrigger.targetHiveCluster);
     }   //isTargetHiveUp
 
+    /**
+     * This method does the same check as isTargetHiveUp but also traces all the values that went into the decision
+     * so that tip detection can be debugged from the trace log. Use this for one-shot checks (such as an auto command
+     * checking if the hive tipped), not for periodic polling.
+     *
+     * @param caller specifies the caller's name for the log message.
+     * @return true if hive is ready to be shot at, false otherwise.
+     */
+    public boolean isTargetHiveUp(String caller)
+    {
+        boolean hiveUp = isTargetHiveUp();
+        RobotParams.Game.HiveCluster targetCluster = robot.fieldZoneTrigger != null?
+            robot.fieldZoneTrigger.targetHiveCluster: null;
+
+        boolean triggerEnabled = hiveTippedTrigger != null && hiveTippedTrigger.isEnabled();
+
+        tracer.traceInfo(
+            moduleName,
+            "[%s] TipCheck: fieldZoneTrigger=%s, targetCluster=%s, hiveTippedTriggerEnabled=%s, redHive=%s, " +
+            "blueHive=%s, hiveUp=%s",
+            caller, robot.fieldZoneTrigger != null, targetCluster != null? targetCluster.name: null,
+            triggerEnabled, triggerEnabled? getHiveState(Robot.Alliance.Red): null,
+            triggerEnabled? getHiveState(Robot.Alliance.Blue): null, hiveUp);
+        return hiveUp;
+    }   //isTargetHiveUp
+
 //    /**
 //     * This method enables/disables ColorBlob Webcam Vision for the specified ColorBlob type.
 //     *

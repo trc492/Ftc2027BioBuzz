@@ -43,7 +43,8 @@ import trclib.timer.TrcTimer;
  * as possible. The sequence is:
  * <ul>
  *   <li>Shoot the preload at the start position.</li>
- *   <li>Pick up from the garden and drive back to the tip check position, facing the hive straight on.</li>
+ *   <li>Pick up from the garden (4 vertical balls, or 4 horizontal balls after turning, per the garden pickup choice)
+ *       and drive back to the tip check position, facing the hive straight on.</li>
  *   <li>Check if the preload tipped the hive. If it did not, shoot the garden balls right there.</li>
  *   <li>Go under the hive to the left side and shoot at the score position (close to the hive or near the flower).</li>
  *   <li>Pick up the left flower, return to the score position and shoot.</li>
@@ -75,12 +76,17 @@ public class CmdPasteurRightAuto implements TrcRobot.RobotCommand
     private static final TrcPose2D MIDDLE_RETURN_VIA_POS = new TrcPose2D(30.0, 42.0, 90.0);
     // Time for the intake to pick up the pollen after reaching a flower (in seconds).
     private static final double FLOWER_INTAKE_DELAY = 1.0;
+    // Time for the intake to pick up the garden balls after reaching the garden (in seconds). Tune on the field.
+    private static final double GARDEN_INTAKE_DELAY = 1.0;
+    // Drive power limit while driving in to pick up the garden balls (0.0 to 1.0). Tune on the field.
+    private static final double GARDEN_PICKUP_POWER = 0.3;
 
     private enum State
     {
         START,
         SCORE_PRELOAD,
         PICKUP_GARDEN,
+        WAIT_GARDEN_INTAKE,
         RETURN_TO_TIP_CHECK_POS,
         CHECK_IF_PRELOAD_TIPPED,
         SHOOT_MISSED_PRELOAD,
@@ -214,15 +220,48 @@ public class CmdPasteurRightAuto implements TrcRobot.RobotCommand
                     break;
 
                 case PICKUP_GARDEN:
+                    // Horizontal garden balls: turn to face them straight on (extra turn vs the vertical pickup).
+                    TrcPose2D gardenPickupPose =
+                        autoChoices.gardenPickupType == FtcAuto.GardenPickupType.Horizontal?
+                            RobotParams.Game.BLUE_GARDEN_HORIZONTAL_PICKUP: RobotParams.Game.BLUE_GARDEN_PICKUP;
+                    robot.globalTracer.traceInfo(
+                        moduleName, "***** Pickup garden (%s balls) at %s.", autoChoices.gardenPickupType,
+                        gardenPickupPose);
                     if (robot.intake != null)
                     {
                         robot.setIntakeOn(true);
                     }
-                    robot.robotBase.purePursuitDrive.setMoveOutputLimit(0.3);
+                    // One continuous drive: full speed out to the slow down waypoint (for horizontal balls this is
+                    // where we turn and line up with the balls), then slow down for the straight drive in.
+                    TrcPose2D slowDownPose =
+                        autoChoices.gardenPickupType == FtcAuto.GardenPickupType.Horizontal?
+                            RobotParams.Game.BLUE_GARDEN_HORIZONTAL_SETUP:
+                            RobotParams.Game.BLUE_GARDEN_VERTICAL_SLOWDOWN;
+                    robot.robotBase.purePursuitDrive.setMoveOutputLimit(1.0);
                     robot.robotBase.purePursuitDrive.start(
-                        event, 0.0, false, null,
-                        robot.adjustPoseByAlliance(
-                            Dashboard.DashboardParams.alliance, RobotParams.Game.BLUE_GARDEN_PICKUP));
+                        event, 0.0, false,
+                        (ctxt, canceled) ->
+                        {
+                            TrcPurePursuitDrive.WaypointContext wpCtxt =
+                                (TrcPurePursuitDrive.WaypointContext) ctxt;
+                            // Index 0 is the robot's own pose and index 1 is the slow down waypoint. The callback for
+                            // index 1 comes when we start the segment from that waypoint to the pickup.
+                            if (wpCtxt.index == 1)
+                            {
+                                robot.globalTracer.traceInfo(
+                                    moduleName, "***** Past garden slow down waypoint, slowing to %.1f for pickup.",
+                                    GARDEN_PICKUP_POWER);
+                                robot.robotBase.purePursuitDrive.setMoveOutputLimit(GARDEN_PICKUP_POWER);
+                            }
+                        },
+                        robot.adjustPoseByAlliance(Dashboard.DashboardParams.alliance, slowDownPose),
+                        robot.adjustPoseByAlliance(Dashboard.DashboardParams.alliance, gardenPickupPose));
+                    sm.waitForEvents(State.WAIT_GARDEN_INTAKE, event);
+                    break;
+
+                case WAIT_GARDEN_INTAKE:
+                    // Give the intake time to pick up the garden balls before leaving the garden.
+                    timer.set(GARDEN_INTAKE_DELAY, event);
                     sm.waitForEvents(State.RETURN_TO_TIP_CHECK_POS, event);
                     break;
 
@@ -235,6 +274,9 @@ public class CmdPasteurRightAuto implements TrcRobot.RobotCommand
                         robot.setIntakeOn(false);
                     }
                     // Straight back along the wall side to the tip check position, ending up facing the hive.
+                    robot.globalTracer.traceInfo(
+                        moduleName, "***** Returning to tip check pos %s (tipVisionAvailable=%b).", TIP_CHECK_POS,
+                        robot.vision != null && robot.vision.aprilTagWebcamVision != null);
                     robot.robotBase.purePursuitDrive.start(
                         event, 0.0, false, null,
                         robot.adjustPoseByAlliance(Dashboard.DashboardParams.alliance, TIP_CHECK_POS));
@@ -246,11 +288,23 @@ public class CmdPasteurRightAuto implements TrcRobot.RobotCommand
 
                 case CHECK_IF_PRELOAD_TIPPED:
                     // Hive up means it is ready to be shot at, so our preload did not score.
-                    sm.setState(robot.vision.isTargetHiveUp()? State.SHOOT_MISSED_PRELOAD: State.DRIVE_TO_LEFT_SIDE);
+                    robot.globalTracer.traceInfo(
+                        moduleName, "***** Arrived for tip check at %s, elapsedTime=%.2f, shooterIsEmpty=%b.",
+                        robot.robotBase.driveBase.getFieldPosition(), elapsedTime, shooterIsEmpty);
+                    boolean hiveUp = robot.vision.isTargetHiveUp(moduleName);
+                    robot.globalTracer.traceInfo(
+                        moduleName,
+                        "***** Tip check at %s: hiveUp=%b -> %s", robot.robotBase.driveBase.getFieldPosition(),
+                        hiveUp, hiveUp? "preload did NOT tip the hive, shoot the garden balls at it":
+                                        "preload tipped the hive, move on to the left side");
+                    sm.setState(hiveUp? State.SHOOT_MISSED_PRELOAD: State.DRIVE_TO_LEFT_SIDE);
                     break;
 
                 case SHOOT_MISSED_PRELOAD:
                     // Shoot the garden balls at the hive we failed to tip, still facing it straight on.
+                    robot.globalTracer.traceInfo(
+                        moduleName, "***** Shooting garden balls at the untipped hive from %s.",
+                        robot.robotBase.driveBase.getFieldPosition());
                     if (robot.intake != null)
                     {
                         robot.intake.setPower(Intake.Params.INTAKE_POWER);

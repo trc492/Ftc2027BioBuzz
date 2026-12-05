@@ -85,6 +85,18 @@ public class FtcAuto extends FtcOpMode
         RightWithAlliance
     }   //enum PasteurAutoType
 
+    public enum PasteurLeftAutoType
+    {
+        PreloadPark,
+        PreloadFlowerPark
+    }   //enum PasteurLeftAutoType
+
+    public enum GardenPickupType
+    {
+        Vertical,
+        Horizontal
+    }   //enum GardenPickupType
+
     public enum PurePursuitDrivePath
     {
         Path1,
@@ -130,6 +142,8 @@ public class FtcAuto extends FtcOpMode
         private FtcValueMenu timedDriveTimeMenu;
         // Game specific choice menus.
         private FtcChoiceMenu<PasteurAutoType> pasteurAutoMenu;
+        private FtcChoiceMenu<PasteurLeftAutoType> pasteurLeftAutoMenu;
+        private FtcChoiceMenu<GardenPickupType> gardenPickupMenu;
         private FtcChoiceMenu<Boolean> lookBackMenu;
         private FtcChoiceMenu<Boolean> useTipVisionMenu;
         private FtcChoiceMenu<Boolean> partnerCanScoreMenu;
@@ -150,11 +164,13 @@ public class FtcAuto extends FtcOpMode
         public String purePursuitPathFile = null;
         // Game specific choices.
         public PasteurAutoType pasteurAutoType = PasteurAutoType.Main;
+        public PasteurLeftAutoType pasteurLeftAutoType = PasteurLeftAutoType.PreloadPark;
+        public GardenPickupType gardenPickupType = GardenPickupType.Vertical;
         public boolean lookBack = false;
         public boolean useTipVision = false;
         public boolean partnerCanScore = false;
         public DriveLane driveLane = DriveLane.Side;
-        public ScorePos scorePos = ScorePos.Close;
+        public ScorePos scorePos = ScorePos.Far;
         public ParkPos parkPos = ParkPos.Left;
 
         /**
@@ -176,9 +192,9 @@ public class FtcAuto extends FtcOpMode
                 /**
                  * This method returns the next menu to go to according to the current strategy choice.
                  *
-                 * @return Pasteur auto type menu for Pasteur Auto with the Right start position, park position menu
-                 *         for Pasteur Auto with the Left start position (it does not use the score position),
-                 *         otherwise the child menu of the current choice.
+                 * @return Pasteur auto type menu for Pasteur Auto with the Right start position, Pasteur left auto
+                 *         type menu for Pasteur Auto with the Left start position (it does not use the score
+                 *         position), otherwise the child menu of the current choice.
                  */
                 @Override
                 public FtcMenu getChildMenu()
@@ -186,7 +202,7 @@ public class FtcAuto extends FtcOpMode
                     if (getCurrentChoiceObject() == AutoStrategy.PasteurAuto)
                     {
                         return startPosMenu.getCurrentChoiceObject() == AutoStartPos.Right?
-                            pasteurAutoMenu: parkPosMenu;
+                            pasteurAutoMenu: pasteurLeftAutoMenu;
                     }
                     return super.getChildMenu();
                 }   //getChildMenu
@@ -201,6 +217,8 @@ public class FtcAuto extends FtcOpMode
             timedDriveTimeMenu = new FtcValueMenu("Drive time:", timedDrivePowerMenu, 0.0, 30.0, 1.0, 5.0, " %.0f sec");
             // Game specific choice menus.
             pasteurAutoMenu = new FtcChoiceMenu<>("Pasteur Auto Type:", strategyMenu);
+            pasteurLeftAutoMenu = new FtcChoiceMenu<>("Pasteur Left Auto Type:", strategyMenu);
+            gardenPickupMenu = new FtcChoiceMenu<>("Garden Pickup:", pasteurAutoMenu);
             lookBackMenu = new FtcChoiceMenu<>("Look Back:", strategyMenu);
             useTipVisionMenu = new FtcChoiceMenu<>("Use Tip Vision:", strategyMenu);
             partnerCanScoreMenu = new FtcChoiceMenu<>("Partner Can Score:", useTipVisionMenu);
@@ -228,10 +246,17 @@ public class FtcAuto extends FtcOpMode
             ppDrivePathMenu.addChoice("Path 2", PurePursuitDrivePath.Path2, false);
 
             // Game specific choices.
-            pasteurAutoMenu.addChoice("Main Auto", PasteurAutoType.Main, true, scorePosMenu);
+            pasteurAutoMenu.addChoice("Main Auto", PasteurAutoType.Main, true, gardenPickupMenu);
             pasteurAutoMenu.addChoice("Right Solo Auto", PasteurAutoType.RightSolo, false, driveLaneMenu);
             pasteurAutoMenu.addChoice(
                 "Right With Alliance Auto", PasteurAutoType.RightWithAlliance, false, driveLaneMenu);
+
+            pasteurLeftAutoMenu.addChoice("Preload + Park", PasteurLeftAutoType.PreloadPark, true, parkPosMenu);
+            pasteurLeftAutoMenu.addChoice(
+                "Preload + Flower + Park", PasteurLeftAutoType.PreloadFlowerPark, false, parkPosMenu);
+
+            gardenPickupMenu.addChoice("Vertical Balls", GardenPickupType.Vertical, true, scorePosMenu);
+            gardenPickupMenu.addChoice("Horizontal Balls", GardenPickupType.Horizontal, false, scorePosMenu);
 
             lookBackMenu.addChoice("Yes", Boolean.TRUE, false, parkPosMenu);
             lookBackMenu.addChoice("No", Boolean.FALSE, true, parkPosMenu);
@@ -245,9 +270,9 @@ public class FtcAuto extends FtcOpMode
             driveLaneMenu.addChoice("Side Lane", DriveLane.Side, true, scorePosMenu);
             driveLaneMenu.addChoice("Under Hive", DriveLane.Hive, false, scorePosMenu);
 
-            scorePosMenu.addChoice("Close", ScorePos.Close, true, parkPosMenu);
+            scorePosMenu.addChoice("Close", ScorePos.Close, false, parkPosMenu);
             // scorePosMenu.addChoice("Middle", ScorePos.Middle, false, parkPosMenu);
-            scorePosMenu.addChoice("Far", ScorePos.Far, false, parkPosMenu);
+            scorePosMenu.addChoice("Far", ScorePos.Far, true, parkPosMenu);
 
             parkPosMenu.addChoice("Left", ParkPos.Left, true);
             parkPosMenu.addChoice("Right", ParkPos.Right, false);
@@ -305,6 +330,8 @@ public class FtcAuto extends FtcOpMode
             }
             // Game specific choices.
             pasteurAutoType = pasteurAutoMenu.getCurrentChoiceObject();
+            pasteurLeftAutoType = pasteurLeftAutoMenu.getCurrentChoiceObject();
+            gardenPickupType = gardenPickupMenu.getCurrentChoiceObject();
             lookBack = lookBackMenu.getCurrentChoiceObject();
             useTipVision = useTipVisionMenu.getCurrentChoiceObject();
             partnerCanScore = partnerCanScoreMenu.getCurrentChoiceObject();
@@ -343,6 +370,8 @@ public class FtcAuto extends FtcOpMode
                    "ppPathFile=\"" + purePursuitPathFile + "\" " +
                    // Game specific choices.
                    "pasteurAutoType=\"" + pasteurAutoType + "\" " +
+                   "pasteurLeftAutoType=\"" + pasteurLeftAutoType + "\" " +
+                   "gardenPickupType=\"" + gardenPickupType + "\" " +
                    "lookBack=" + lookBack + " " +
                    "useTipVision=" + useTipVision + " " +
                    "partnerCanScore=" + partnerCanScore + " " +
