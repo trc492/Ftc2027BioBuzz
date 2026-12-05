@@ -234,9 +234,9 @@ public class FtcAuto extends FtcOpMode
             startPosMenu.addChoice("Start Position Left", AutoStartPos.Left, true, startDelayMenu);
             startPosMenu.addChoice("Start Position Right", AutoStartPos.Right, false, startDelayMenu);
 
-            strategyMenu.addChoice("BioBuzz Auto", AutoStrategy.BioBuzzAuto, true, useTipVisionMenu);
+            strategyMenu.addChoice("Pasteur Auto", AutoStrategy.PasteurAuto, true, scorePosMenu);
+            strategyMenu.addChoice("BioBuzz Auto", AutoStrategy.BioBuzzAuto, false, useTipVisionMenu);
             strategyMenu.addChoice("Turing Auto", AutoStrategy.TuringAuto, false, lookBackMenu);
-            strategyMenu.addChoice("Pasteur Auto", AutoStrategy.PasteurAuto, false, scorePosMenu);
             strategyMenu.addChoice("PurePursuit Drive", AutoStrategy.PurePursuitDrive, false, ppDrivePathMenu);
             strategyMenu.addChoice("PID Drive", AutoStrategy.PidDrive, false, xTargetMenu);
             strategyMenu.addChoice("Timed Drive", AutoStrategy.TimedDrive, false, timedDrivePowerMenu);

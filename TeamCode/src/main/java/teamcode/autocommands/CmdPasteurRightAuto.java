@@ -76,19 +76,38 @@ public class CmdPasteurRightAuto implements TrcRobot.RobotCommand
     private static final TrcPose2D MIDDLE_RETURN_VIA_POS = new TrcPose2D(30.0, 42.0, 90.0);
     // Time for the intake to pick up the pollen after reaching a flower (in seconds).
     private static final double FLOWER_INTAKE_DELAY = 1.0;
+    // Left flower approach waypoint: this far (in inches) straight back from the pickup pose. The flower intake is
+    // deployed when we reach it, then we drive in slowly. Tune on the field.
+    private static final double LEFT_FLOWER_APPROACH_DISTANCE = 16.0;
+    private static final TrcPose2D LEFT_FLOWER_APPROACH_POS = new TrcPose2D(
+        RobotParams.Game.BLUE_LEFT_FLOWER_PICKUP.x - LEFT_FLOWER_APPROACH_DISTANCE,
+        RobotParams.Game.BLUE_LEFT_FLOWER_PICKUP.y, RobotParams.Game.BLUE_LEFT_FLOWER_PICKUP.angle);
+    // Flower pickup goes this far (in inches) forward of the shared pickup pose to get further into the flower. The
+    // wall limits the robot center to about 2.7 inches if the robot is 18 inches long. Tune on the field.
+    private static final double FLOWER_PICKUP_EXTRA_DISTANCE = 3.5;
+    private static final TrcPose2D LEFT_FLOWER_PICKUP_POS = new TrcPose2D(
+        RobotParams.Game.BLUE_LEFT_FLOWER_PICKUP.x + FLOWER_PICKUP_EXTRA_DISTANCE,
+        RobotParams.Game.BLUE_LEFT_FLOWER_PICKUP.y, RobotParams.Game.BLUE_LEFT_FLOWER_PICKUP.angle);
+    private static final TrcPose2D MIDDLE_FLOWER_PICKUP_POS = new TrcPose2D(
+        RobotParams.Game.BLUE_MIDDLE_FLOWER_PICKUP.x,
+        RobotParams.Game.BLUE_MIDDLE_FLOWER_PICKUP.y + FLOWER_PICKUP_EXTRA_DISTANCE,
+        RobotParams.Game.BLUE_MIDDLE_FLOWER_PICKUP.angle);
     // Intake jitter after reaching a pickup pose: back off a bit and drive in again so the intake gets another pass at
-    // the balls. All tunable on the field. Enabled by RobotParams.Preferences.useIntakeJitter, or set JITTER_COUNT to
-    // 0.
+    // the balls. All tunable on the field. Enabled by RobotParams.Preferences.useRightIntakeJitter, or set
+    // JITTER_COUNT to 0.
     private static final int JITTER_COUNT = 1;                  // number of extra attempts after the first (if enabled)
     private static final double JITTER_BACKOFF_DISTANCE = 6.5;  // inches to back off from the pickup pose
     private static final double GARDEN_JITTER_POWER = 0.3;      // drive power limit while jittering at the garden
-    private static final double FLOWER_JITTER_POWER = 0.5;      // drive power limit while jittering at a flower
+    private static final double FLOWER_JITTER_POWER = 0.8;      // drive power limit while jittering at a flower
     // Drive power limit for the final drive in to a flower pickup (0.0 to 1.0, 1.0 = no slowdown). Tune on the field.
-    private static final double FLOWER_PICKUP_POWER = 0.5;
+    private static final double FLOWER_PICKUP_POWER = 0.8;
     // Time for the intake to pick up the garden balls after reaching the garden (in seconds). Tune on the field.
     private static final double GARDEN_INTAKE_DELAY = 1.0;
     // Drive power limit while driving in to pick up the garden balls (0.0 to 1.0). Tune on the field.
     private static final double GARDEN_PICKUP_POWER = 0.3;
+    // Horizontal garden balls: just drive straight into them at this power (and jitter at the same power).
+    private static final double GARDEN_HORIZONTAL_PICKUP_POWER = 1.0;
+    private static final double GARDEN_HORIZONTAL_JITTER_POWER = 1.0;
 
     private enum State
     {
@@ -102,6 +121,7 @@ public class CmdPasteurRightAuto implements TrcRobot.RobotCommand
         DRIVE_TO_LEFT_SIDE,
         SCORE_GARDEN_POLLEN,
         PICKUP_LEFT_FLOWER,
+        DRIVE_IN_TO_LEFT_FLOWER,
         WAIT_LEFT_FLOWER_INTAKE,
         DRIVE_TO_LEFT_SCORE_POS,
         SCORE_LEFT_FLOWER,
@@ -252,6 +272,9 @@ public class CmdPasteurRightAuto implements TrcRobot.RobotCommand
                         autoChoices.gardenPickupType == FtcAuto.GardenPickupType.Horizontal?
                             RobotParams.Game.BLUE_GARDEN_HORIZONTAL_SETUP:
                             RobotParams.Game.BLUE_GARDEN_VERTICAL_SLOWDOWN;
+                    boolean horizontalGarden = autoChoices.gardenPickupType == FtcAuto.GardenPickupType.Horizontal;
+                    double gardenDrivePower = horizontalGarden? GARDEN_HORIZONTAL_PICKUP_POWER: GARDEN_PICKUP_POWER;
+                    double gardenJitterPower = horizontalGarden? GARDEN_HORIZONTAL_JITTER_POWER: GARDEN_JITTER_POWER;
                     robot.robotBase.purePursuitDrive.setMoveOutputLimit(1.0);
                     robot.robotBase.purePursuitDrive.start(
                         event, 0.0, false,
@@ -264,14 +287,14 @@ public class CmdPasteurRightAuto implements TrcRobot.RobotCommand
                             if (wpCtxt.index == 1)
                             {
                                 robot.globalTracer.traceInfo(
-                                    moduleName, "***** Past garden slow down waypoint, slowing to %.1f for pickup.",
-                                    GARDEN_PICKUP_POWER);
-                                robot.robotBase.purePursuitDrive.setMoveOutputLimit(GARDEN_PICKUP_POWER);
+                                    moduleName, "***** Past garden slow down waypoint, power set to %.1f for pickup.",
+                                    gardenDrivePower);
+                                robot.robotBase.purePursuitDrive.setMoveOutputLimit(gardenDrivePower);
                             }
                         },
                         robot.adjustPoseByAlliance(Dashboard.DashboardParams.alliance, slowDownPose),
                         robot.adjustPoseByAlliance(Dashboard.DashboardParams.alliance, gardenPickupPose));
-                    setupJitter(gardenPickupPose, State.WAIT_GARDEN_INTAKE, GARDEN_JITTER_POWER);
+                    setupJitter(gardenPickupPose, State.WAIT_GARDEN_INTAKE, gardenJitterPower);
                     sm.waitForEvents(State.JITTER_BACK, event);
                     break;
 
@@ -355,11 +378,7 @@ public class CmdPasteurRightAuto implements TrcRobot.RobotCommand
                     {
                         // Shooter is empty: under the middle of the hive, flower approach and flower pickup are one
                         // path. Keep the intake off until we are clear of the hive.
-                        TrcPose2D[] path = new TrcPose2D[]
-                            {
-                                HIVE_PASS_POS, HIVE_EXIT_POS, RobotParams.Game.BLUE_LEFT_FLOWER_APPROACH,
-                                RobotParams.Game.BLUE_LEFT_FLOWER_PICKUP
-                            };
+                        TrcPose2D[] path = new TrcPose2D[] {HIVE_PASS_POS, HIVE_EXIT_POS, LEFT_FLOWER_APPROACH_POS};
                         robot.robotBase.purePursuitDrive.start(
                             event, 0.0, false,
                             (ctxt, canceled) ->
@@ -370,23 +389,11 @@ public class CmdPasteurRightAuto implements TrcRobot.RobotCommand
                                 if (wpCtxt.index >= 2 && robot.intake != null)
                                 {
                                     robot.setIntakeOn(true);
-                                    robot.intakeSubsystem.extendFlowerIntake();
-                                }
-                                // Index 3 is the flower approach waypoint: slow down for the final drive in.
-                                if (wpCtxt.index == 3)
-                                {
-                                    robot.globalTracer.traceInfo(
-                                        moduleName, "***** Past flower approach waypoint, slowing to %.2f.",
-                                        FLOWER_PICKUP_POWER);
-                                    robot.robotBase.purePursuitDrive.setMoveOutputLimit(
-                                        FLOWER_PICKUP_POWER);
                                 }
                             },
                             robot.adjustPathByAlliance(Dashboard.DashboardParams.alliance, false, false, path));
-                        setupJitter(
-                            RobotParams.Game.BLUE_LEFT_FLOWER_PICKUP,
-                            State.WAIT_LEFT_FLOWER_INTAKE, FLOWER_JITTER_POWER);
-                        sm.waitForEvents(State.JITTER_BACK, event);
+                        // Flower intake is deployed once we reach the approach waypoint.
+                        sm.waitForEvents(State.DRIVE_IN_TO_LEFT_FLOWER, event);
                     }
                     break;
 
@@ -410,34 +417,34 @@ public class CmdPasteurRightAuto implements TrcRobot.RobotCommand
                     break;
 
                 case PICKUP_LEFT_FLOWER:
+                    // Drive to the flower approach waypoint first. We deploy the flower intake when we get there.
                     if (robot.intake != null)
                     {
                         robot.setIntakeOn(true);
-                        robot.intakeSubsystem.extendFlowerIntake();
                     }
                     robot.robotBase.purePursuitDrive.setMoveOutputLimit(1.0);
                     robot.robotBase.purePursuitDrive.start(
-                        event, 0.0, false,
-                        (ctxt, canceled) ->
-                        {
-                            TrcPurePursuitDrive.WaypointContext wpCtxt =
-                                (TrcPurePursuitDrive.WaypointContext) ctxt;
-                            // Index 0 is the robot's own pose. The callback for the approach waypoint comes when we
-                            // start the final segment from the approach waypoint to the flower pickup.
-                            if (wpCtxt.index == 1)
-                            {
-                                robot.globalTracer.traceInfo(
-                                    moduleName, "***** Past flower approach waypoint, slowing to %.2f.",
-                                    FLOWER_PICKUP_POWER);
-                                robot.robotBase.purePursuitDrive.setMoveOutputLimit(FLOWER_PICKUP_POWER);
-                            }
-                        },
+                        event, 0.0, false, null,
+                        robot.adjustPoseByAlliance(Dashboard.DashboardParams.alliance, LEFT_FLOWER_APPROACH_POS));
+                    sm.waitForEvents(State.DRIVE_IN_TO_LEFT_FLOWER, event);
+                    break;
+
+                case DRIVE_IN_TO_LEFT_FLOWER:
+                    // At the approach waypoint: deploy the flower intake, then drive in slowly to the flower.
+                    robot.globalTracer.traceInfo(
+                        moduleName, "***** At flower approach waypoint %s, deploying flower intake, drive in at %.2f.",
+                        robot.robotBase.driveBase.getFieldPosition(), FLOWER_PICKUP_POWER);
+                    if (robot.intake != null)
+                    {
+                        robot.intakeSubsystem.extendFlowerIntake();
+                    }
+                    robot.robotBase.purePursuitDrive.setMoveOutputLimit(FLOWER_PICKUP_POWER);
+                    robot.robotBase.purePursuitDrive.start(
+                        event, 0.0, false, null,
                         robot.adjustPoseByAlliance(
-                            Dashboard.DashboardParams.alliance, RobotParams.Game.BLUE_LEFT_FLOWER_APPROACH),
-                        robot.adjustPoseByAlliance(
-                            Dashboard.DashboardParams.alliance, RobotParams.Game.BLUE_LEFT_FLOWER_PICKUP));
+                            Dashboard.DashboardParams.alliance, LEFT_FLOWER_PICKUP_POS));
                     setupJitter(
-                        RobotParams.Game.BLUE_LEFT_FLOWER_PICKUP, State.WAIT_LEFT_FLOWER_INTAKE, FLOWER_JITTER_POWER);
+                        LEFT_FLOWER_PICKUP_POS, State.WAIT_LEFT_FLOWER_INTAKE, FLOWER_JITTER_POWER);
                     sm.waitForEvents(State.JITTER_BACK, event);
                     break;
 
@@ -506,9 +513,9 @@ public class CmdPasteurRightAuto implements TrcRobot.RobotCommand
                         robot.adjustPoseByAlliance(Dashboard.DashboardParams.alliance, MIDDLE_FLOWER_VIA_POS),
                         robot.adjustPoseByAlliance(Dashboard.DashboardParams.alliance, MIDDLE_FLOWER_APPROACH_POS),
                         robot.adjustPoseByAlliance(
-                            Dashboard.DashboardParams.alliance, RobotParams.Game.BLUE_MIDDLE_FLOWER_PICKUP));
+                            Dashboard.DashboardParams.alliance, MIDDLE_FLOWER_PICKUP_POS));
                     setupJitter(
-                        RobotParams.Game.BLUE_MIDDLE_FLOWER_PICKUP,
+                        MIDDLE_FLOWER_PICKUP_POS,
                         State.WAIT_MIDDLE_FLOWER_INTAKE, FLOWER_JITTER_POWER);
                     sm.waitForEvents(State.JITTER_BACK, event);
                     break;
@@ -641,7 +648,7 @@ public class CmdPasteurRightAuto implements TrcRobot.RobotCommand
     private void setupJitter(TrcPose2D pickupPose, State nextState, double power)
     {
         jitterPower = power;
-        jitterRemaining = RobotParams.Preferences.useIntakeJitter? JITTER_COUNT: 0;
+        jitterRemaining = RobotParams.Preferences.useRightIntakeJitter? JITTER_COUNT: 0;
         jitterPickupPose = pickupPose;
         jitterNextState = nextState;
     }   //setupJitter
