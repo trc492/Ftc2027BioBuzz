@@ -54,6 +54,7 @@ import trclib.pathdrive.TrcPose2D;
 import trclib.robotcore.TrcBufferLogger;
 import trclib.robotcore.TrcEvent;
 import trclib.robotcore.TrcRobot;
+import trclib.robotcore.TrcTaskMgr;
 import trclib.sensor.TrcEncoder;
 import trclib.sensor.TrcTrigger;
 import trclib.sensor.TrcTriggerThresholdRange;
@@ -130,6 +131,9 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         // Stagger feed: intake time after a ball is shot to move the next ball up to the gate. Tune it to about the
         // flywheel recovery time so neither waits long on the other.
         public static final double STAGGER_LOAD_TIME            = 0.2;      // in seconds
+        // Watchdog for the stagger load timer: if the load timer has not fired this long after it should have (a lost
+        // TrcTimer), load the next ball anyway so the shoot doesn't stall until the shoot timeout.
+        public static final double STAGGER_LOAD_WATCHDOG_GRACE = 0.15;      // in seconds
         // Intake pulse before the first ball. Keep it short: a long pulse packs the first two balls against the gate
         // and they leave together.
         public static final double STAGGER_FIRST_LOAD_TIME      = 0.0;      // in seconds, 0 to feed right away
@@ -482,6 +486,10 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     private double preFeedRPM = 0.0;
     private final Object staggerLock = new Object();
     private boolean staggerBallLoaded = false;
+    // Time the current stagger load started, 0 if none is pending. The watchdog task checks it. Guarded by staggerLock.
+    private double staggerLoadStartTime = 0.0;
+    private boolean staggerWatchdogRegistered = false;
+    private final TrcTaskMgr.TaskObject staggerWatchdogTaskObj;
     private boolean staggerFlywheelReady = false;
     private boolean staggerFirstFeed = false;
     // Latched from Preferences.useStaggerFeed at the start of each shoot so toggling it mid-shoot can't mix paths.
@@ -684,6 +692,8 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         feedUnjamTimer = new TrcTimer(SUBSYSTEM_NAME + ".feedUnjamTimer");
         feedGateTimer = new TrcTimer(SUBSYSTEM_NAME + ".feedGateTimer");
         doubleDipTimer = new TrcTimer(SUBSYSTEM_NAME + ".doubleDipTimer");
+        staggerWatchdogTaskObj = TrcTaskMgr.createTask(
+            SUBSYSTEM_NAME + ".staggerWatchdogTask", this::staggerWatchdogTask);
     }   //Shooter
 
     /**
@@ -1486,6 +1496,8 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
      */
     private void resetStaggerState()
     {
+        boolean unregister;
+
         staggerTimer.cancel();
         doubleDipTimer.cancel();
         feedGateTimer.cancel();
@@ -1495,6 +1507,14 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             staggerBallLoaded = false;
             staggerFlywheelReady = false;
             staggerFirstFeed = false;
+            staggerLoadStartTime = 0.0;
+            unregister = staggerWatchdogRegistered;
+            staggerWatchdogRegistered = false;
+        }
+
+        if (unregister)
+        {
+            staggerWatchdogTaskObj.unregisterTask();
         }
     }   //resetStaggerState
 
@@ -1546,7 +1566,9 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             {
                 staggerBallLoaded = false;
                 staggerFlywheelReady = false;
+                staggerLoadStartTime = TrcTimer.getCurrentTime();
             }
+            startStaggerWatchdog();
             if (robot.intake != null)
             {
                 robot.intake.setPower(Intake.Params.INTAKE_POWER);
@@ -1572,10 +1594,68 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             synchronized (staggerLock)
             {
                 staggerBallLoaded = true;
+                staggerLoadStartTime = 0.0;
             }
             resumeStaggerIfReady();
         }
     }   //staggerLoadDone
+
+    /**
+     * This method registers the stagger watchdog task if it is not already registered. The task runs every loop and
+     * does not depend on TrcTimer, so it still works if the stagger load timer is lost.
+     */
+    private void startStaggerWatchdog()
+    {
+        boolean register;
+
+        synchronized (staggerLock)
+        {
+            register = !staggerWatchdogRegistered;
+            staggerWatchdogRegistered = true;
+        }
+
+        if (register)
+        {
+            staggerWatchdogTaskObj.registerTask(TrcTaskMgr.TaskType.PRE_PERIODIC_TASK);
+        }
+    }   //startStaggerWatchdog
+
+    /**
+     * This method is called periodically while the stagger watchdog is registered. If the stagger load timer should
+     * have fired by now but didn't (a lost timer), it cancels that timer and loads the next ball anyway.
+     *
+     * @param taskType specifies the task type (not used).
+     * @param runMode specifies the robot run mode (not used).
+     * @param slowPeriodicLoop specifies true if it is running the slow periodic loop (not used).
+     */
+    private void staggerWatchdogTask(TrcTaskMgr.TaskType taskType, TrcRobot.RunMode runMode, boolean slowPeriodicLoop)
+    {
+        boolean expired = false;
+        double elapsed = 0.0;
+
+        synchronized (staggerLock)
+        {
+            if (staggerLoadStartTime > 0.0 && !staggerBallLoaded && shootAction != null)
+            {
+                elapsed = TrcTimer.getCurrentTime() - staggerLoadStartTime;
+                if (elapsed >= ShootMotorParams.STAGGER_LOAD_TIME + ShootMotorParams.STAGGER_LOAD_WATCHDOG_GRACE)
+                {
+                    staggerLoadStartTime = 0.0;
+                    expired = true;
+                }
+            }
+        }
+
+        if (expired)
+        {
+            shooter.tracer.traceWarn(
+                instanceName, "Stagger load timer did not fire after %.3fs (lost timer?), loading the next ball now.",
+                elapsed);
+            // Cancel the stale timer so it can't fire late and mark a later ball as loaded.
+            staggerTimer.cancel();
+            staggerLoadDone(null, false);
+        }
+    }   //staggerWatchdogTask
 
     /**
      * This method stops the intake and feeds the next ball with the transfer if the next ball is loaded and the

@@ -50,6 +50,9 @@ public class CmdPasteurLeftAuto implements TrcRobot.RobotCommand
     private static final double SHOOT_TIMEOUT = 20.0;
     // Time for the intake to pick up the pollen after reaching the flower (in seconds).
     private static final double FLOWER_INTAKE_DELAY = 1.0;
+    // Turn the intake on while waiting to shoot? Keep this off: the shooter feeds the first ball with the intake off,
+    // and a long intake run before the first feed packs the first two balls against the gate so they leave together.
+    private static final boolean PRE_SHOOT_INTAKE = false;
     // Left flower approach waypoint: this far (in inches) straight back from the pickup pose. The flower intake is
     // deployed when we reach it, then we drive in slowly. Tune on the field.
     private static final double LEFT_FLOWER_APPROACH_DISTANCE = 16.0;
@@ -297,7 +300,7 @@ public class CmdPasteurLeftAuto implements TrcRobot.RobotCommand
 
                 case SCORE_LEFT_FLOWER:
                     checkDriveTimedOut();
-                    if (robot.intake != null)
+                    if (PRE_SHOOT_INTAKE && robot.intake != null)
                     {
                         robot.intake.setPower(Intake.Params.INTAKE_POWER);
                     }
@@ -317,7 +320,7 @@ public class CmdPasteurLeftAuto implements TrcRobot.RobotCommand
                 case SCORE_PRELOAD:
                     // Stay at the start position. Auto shoot with tip vision waits for the hive to tip up, then
                     // shoots the 4 balls.
-                    if (robot.intake != null)
+                    if (PRE_SHOOT_INTAKE && robot.intake != null)
                     {
                         // Intake only, auto shoot runs the transfer once the shooter is ready.
                         robot.intake.setPower(Intake.Params.INTAKE_POWER);
@@ -416,6 +419,12 @@ public class CmdPasteurLeftAuto implements TrcRobot.RobotCommand
 
                 case DONE:
                 default:
+                    // We are parked: stop tracking the target (and the flywheel with it).
+                    if (robot.shooterSubsystem != null && robot.shooterSubsystem.isTargetTrackingEnabled())
+                    {
+                        robot.globalTracer.traceInfo(moduleName, "***** Parked, disabling target tracking.");
+                        robot.shooterSubsystem.disableTargetTracking();
+                    }
                     // We are done.
                     cancel();
                     break;

@@ -76,6 +76,9 @@ public class CmdPasteurRightAuto implements TrcRobot.RobotCommand
     private static final TrcPose2D MIDDLE_RETURN_VIA_POS = new TrcPose2D(30.0, 42.0, 90.0);
     // Time for the intake to pick up the pollen after reaching a flower (in seconds).
     private static final double FLOWER_INTAKE_DELAY = 1.0;
+    // Turn the intake on while waiting to shoot? Keep this off: the shooter feeds the first ball with the intake off,
+    // and a long intake run before the first feed packs the first two balls against the gate so they leave together.
+    private static final boolean PRE_SHOOT_INTAKE = false;
     // Left flower approach waypoint: this far (in inches) straight back from the pickup pose. The flower intake is
     // deployed when we reach it, then we drive in slowly. Tune on the field.
     private static final double LEFT_FLOWER_APPROACH_DISTANCE = 16.0;
@@ -235,7 +238,7 @@ public class CmdPasteurRightAuto implements TrcRobot.RobotCommand
 
                 case SCORE_PRELOAD:
                     // Shoot the 4 preload right at the start position.
-                    if (robot.intake != null)
+                    if (PRE_SHOOT_INTAKE && robot.intake != null)
                     {
                         // Intake only, auto shoot runs the transfer once the shooter is ready.
                         robot.intake.setPower(Intake.Params.INTAKE_POWER);
@@ -344,7 +347,7 @@ public class CmdPasteurRightAuto implements TrcRobot.RobotCommand
                     robot.globalTracer.traceInfo(
                         moduleName, "***** Shooting garden balls at the untipped hive from %s.",
                         robot.robotBase.driveBase.getFieldPosition());
-                    if (robot.intake != null)
+                    if (PRE_SHOOT_INTAKE && robot.intake != null)
                     {
                         robot.intake.setPower(Intake.Params.INTAKE_POWER);
                     }
@@ -398,7 +401,7 @@ public class CmdPasteurRightAuto implements TrcRobot.RobotCommand
                     break;
 
                 case SCORE_GARDEN_POLLEN:
-                    if (robot.intake != null)
+                    if (PRE_SHOOT_INTAKE && robot.intake != null)
                     {
                         robot.intake.setPower(Intake.Params.INTAKE_POWER);
                     }
@@ -469,7 +472,7 @@ public class CmdPasteurRightAuto implements TrcRobot.RobotCommand
                     break;
 
                 case SCORE_LEFT_FLOWER:
-                    if (robot.intake != null)
+                    if (PRE_SHOOT_INTAKE && robot.intake != null)
                     {
                         robot.intake.setPower(Intake.Params.INTAKE_POWER);
                     }
@@ -550,7 +553,7 @@ public class CmdPasteurRightAuto implements TrcRobot.RobotCommand
                     break;
 
                 case SCORE_MIDDLE_FLOWER:
-                    if (robot.intake != null)
+                    if (PRE_SHOOT_INTAKE && robot.intake != null)
                     {
                         robot.intake.setPower(Intake.Params.INTAKE_POWER);
                     }
