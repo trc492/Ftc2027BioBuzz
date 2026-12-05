@@ -98,6 +98,7 @@ public class RobotParams
         // Auto Tasks
         public static boolean useAutoShoot                      = true;
         public static boolean useAutoPickup                     = false;
+        public static boolean useIntakeJitter                   = true;     // Auto: jitter the intake at pickups.
     }   //class Preferences
 
     /**
