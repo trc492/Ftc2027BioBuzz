@@ -154,6 +154,13 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         // the transfer and intake, then feed again at full power. Tried once per feed. 0 to disable.
         public static final double STAGGER_FEED_UNJAM_DELAY     = 1.0;      // in seconds
         public static final double STAGGER_UNJAM_TIME           = 0.15;     // in seconds
+        // Only start a feed when the flywheel RPM is within this of the target, so every ball starts from the same
+        // speed (bang-bang recovery overshoots, and a higher start means a deeper dip). If the RPM is not in range
+        // after STAGGER_FEED_GATE_MAX_WAIT, feed anyway. A tolerance of 0 disables the gate.
+        // RPM reads in 43 RPM steps, so keep the tolerance at least 50.
+        public static final double STAGGER_FEED_RPM_TOLERANCE     = 50.0;       // in RPM
+        public static final double STAGGER_FEED_GATE_MAX_WAIT     = 0.3;        // in seconds
+        public static final double STAGGER_FEED_GATE_POLL         = 0.01;       // in seconds
         // Two balls can leave together (two dips ~0.15 s apart). If the RPM rises at least DOUBLE_DIP_RISE after a
         // dip and then falls DOUBLE_DIP_DROP from the peak before it recovers, count an extra ball. RPM reads in
         // 43 RPM steps, so keep both well above that. DOUBLE_DIP_DROP of 0 disables the detector.
@@ -428,17 +435,17 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     public static final TrcLookupTable shootParamsTable = new TrcLookupTable()
         //        name,                 distance,   region,         ShooterVel(RPM), TiltAngle, ToF
         // dx 25.18+1.49, dy 0.98
-        .addEntry(null,                 25.8,       region,         2125.0, 5.0, 1.0)
+        .addEntry(null,                 25.8,       region,         2165.0, 5.0, 1.0)
         // dx 35.49+1.49, dy 0.98
-        .addEntry(null,                 35.2,       region,         2225.0, 8.0, 1.0)
+        .addEntry(null,                 35.2,       region,         2265.0, 8.0, 1.0)
         // dx 48.49+1.49, dy 0.98
-        .addEntry(WALL_SHOT,            47.5,       region,         2325.0, 12.0, 1.0)
+        .addEntry(WALL_SHOT,            47.5,       region,         2365.0, 12.0, 1.0)
         // dx 49.98, dy 17.35
-        .addEntry(null,                 51.5,       region,         2375.0, 13.0, 1.0)
+        .addEntry(null,                 51.5,       region,         2415.0, 13.0, 1.0)
         // dx 49.98, dy 32.18
-        .addEntry(null,                 58.4,       region,         2425.0, 14.0, 1.0)
+        .addEntry(null,                 58.4,       region,         2465.0, 14.0, 1.0)
         // dx 49.98, dy 46.24
-        .addEntry(null,                 67.5,       region,         2500.0, 14.0, 1.0);
+        .addEntry(null,                 67.5,       region,         2540.0, 14.0, 1.0);
 
     public static final ManualShootParams wallShotParams =
         new ManualShootParams(WALL_SHOT, 0.0, 4, 5.0);
@@ -460,6 +467,8 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     private final TrcTimer feedTimeoutTimer;
     private final TrcTimer feedAssistTimer;
     private final TrcTimer feedUnjamTimer;
+    private final TrcTimer feedGateTimer;
+    private double feedGateWaitStart = 0.0;     // 0 if not waiting for the RPM gate
     // Double-shot detector: watches the flywheel RPM after a feed starts for a second dip while it is recovering.
     private final TrcTimer doubleDipTimer;
     private int doubleDipState = 0;     // 0: wait for dip, 1: falling, 2: rising, 3: done
@@ -672,6 +681,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         feedTimeoutTimer = new TrcTimer(SUBSYSTEM_NAME + ".feedTimeoutTimer");
         feedAssistTimer = new TrcTimer(SUBSYSTEM_NAME + ".feedAssistTimer");
         feedUnjamTimer = new TrcTimer(SUBSYSTEM_NAME + ".feedUnjamTimer");
+        feedGateTimer = new TrcTimer(SUBSYSTEM_NAME + ".feedGateTimer");
         doubleDipTimer = new TrcTimer(SUBSYSTEM_NAME + ".doubleDipTimer");
     }   //Shooter
 
@@ -1440,8 +1450,10 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     {
         staggerTimer.cancel();
         doubleDipTimer.cancel();
+        feedGateTimer.cancel();
         synchronized (staggerLock)
         {
+            feedGateWaitStart = 0.0;
             staggerBallLoaded = false;
             staggerFlywheelReady = false;
             staggerFirstFeed = false;
@@ -1535,17 +1547,45 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     {
         boolean ready;
         boolean firstFeed = false;
+        boolean gated = false;
 
         synchronized (staggerLock)
         {
             ready = staggerBallLoaded && staggerFlywheelReady;
+            if (ready && ShootMotorParams.STAGGER_FEED_RPM_TOLERANCE > 0.0 && shootAction != null)
+            {
+                double now = TrcTimer.getCurrentTime();
+
+                if (Math.abs(shooter.getShootMotor1RPM() - getShootCenterRPM()) >
+                    ShootMotorParams.STAGGER_FEED_RPM_TOLERANCE)
+                {
+                    // Not at the same starting speed yet (probably overshooting), wait a little.
+                    if (feedGateWaitStart == 0.0)
+                    {
+                        feedGateWaitStart = now;
+                    }
+                    if (now - feedGateWaitStart < ShootMotorParams.STAGGER_FEED_GATE_MAX_WAIT)
+                    {
+                        ready = false;
+                        gated = true;
+                    }
+                }
+            }
+
             if (ready)
             {
+                feedGateWaitStart = 0.0;
                 firstFeed = staggerFirstFeed;
                 staggerFirstFeed = false;
                 staggerBallLoaded = false;
                 staggerFlywheelReady = false;
             }
+        }
+
+        if (gated)
+        {
+            feedGateTimer.cancel();
+            feedGateTimer.set(ShootMotorParams.STAGGER_FEED_GATE_POLL, this::feedGateRecheck);
         }
 
         if (ready && shootAction != null && transfer != null)
@@ -1592,6 +1632,21 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             }
         }
     }   //resumeStaggerIfReady
+
+    /**
+     * This method is called while a feed is waiting for the flywheel RPM to be within range of the target. It checks
+     * again and starts the feed if it is ready.
+     *
+     * @param context specifies the timer context (not used).
+     * @param canceled specifies true if the timer was canceled.
+     */
+    private void feedGateRecheck(Object context, boolean canceled)
+    {
+        if (!canceled && shootAction != null)
+        {
+            resumeStaggerIfReady();
+        }
+    }   //feedGateRecheck
 
     /**
      * This method starts watching the flywheel RPM for a double shot (two balls leaving together). It is called
