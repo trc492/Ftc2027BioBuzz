@@ -475,7 +475,8 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     private double doubleDipCenter = 0.0;
     private double doubleDipMin = 0.0;
     private double doubleDipPeak = 0.0;
-    // True once the shot of the current stagger feed was counted, by the trigger or by the poll, whichever saw it first.
+    // True once the shot of the current stagger feed was counted, by the trigger or by the poll, whichever saw it
+    // first.
     private boolean feedShotCounted = false;
     private double feedStartTime = 0.0;
     private double preFeedRPM = 0.0;
@@ -964,6 +965,16 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
 
         updatePanVelocity();
         TrcPose2D targetPose = getShooterToTargetPose(Dashboard.SubsystemShooter.aimByVision);
+        if (targetPose != null && !isPositionValid(targetPose))
+        {
+            // A NaN in the pose (e.g. a bad odometry read) makes the shoot table lookup return null. Skip aiming for
+            // this loop instead of crashing; the trackers keep their last targets.
+            shooter.tracer.traceErr(
+                instanceName, "Invalid target pose, skip aiming this loop (targetPose=%s, robotPose=%s).",
+                targetPose, robot.robotBase.driveBase.getFieldPosition());
+            targetPose = null;
+        }
+
         if (targetPose != null)
         {
             TrcLookupTable.Entry shootParams =
@@ -985,9 +996,19 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                            shootParams.outputs[1]), //tiltAngle
                         shootParams.outputs[2]),    //ToF
                     0.0, 0.0001, 15, ShootMotorParams.EXIT_DELAY);
-                targetPose = targetInfo.targetPose;
-                shootParams = shootParamsTable.get(
-                    Math.hypot(targetPose.x, targetPose.y), Dashboard.SubsystemShooter.interpolation);
+                if (isPositionValid(targetInfo.targetPose))
+                {
+                    targetPose = targetInfo.targetPose;
+                    shootParams = shootParamsTable.get(
+                        Math.hypot(targetPose.x, targetPose.y), Dashboard.SubsystemShooter.interpolation);
+                }
+                else
+                {
+                    // E.g. a NaN robot velocity or turn rate. Aim without motion compensation for this loop.
+                    shooter.tracer.traceErr(
+                        instanceName, "Invalid SOTM target pose, aim without SOTM this loop (targetPose=%s).",
+                        targetInfo.targetPose);
+                }
             }
 
             double panAngle = Math.toDegrees(Math.atan2(targetPose.x, targetPose.y));
@@ -1133,18 +1154,35 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     private TrcShooter.TargetInfo getTargetInfo(TrcPose2D targetPose)
     {
         // Called by compensateRobotMotion.
-        TrcLookupTable.Entry shootParams = shootParamsTable.get(
-            Math.hypot(targetPose.x, targetPose.y), Dashboard.SubsystemShooter.interpolation);
+        TrcLookupTable.Entry shootParams = isPositionValid(targetPose)?
+            shootParamsTable.get(Math.hypot(targetPose.x, targetPose.y), Dashboard.SubsystemShooter.interpolation):
+            null;
 
         shooter.tracer.traceDebug(instanceName, "targetPose=" + targetPose + ", shootParams=" + shootParams);
+        // An invalid pose has no table entry. Return NaN values instead of crashing: compensateRobotMotion then returns
+        // a NaN target pose, which getAimInfo rejects.
         return new TrcShooter.TargetInfo(
             targetPose,
-            new TrcShooter.AimInfo(shootParams.outputs[0],
+            new TrcShooter.AimInfo(
+                shootParams != null? shootParams.outputs[0]: Double.NaN,
                 null,
                 Math.toDegrees(Math.atan2(targetPose.x, targetPose.y)),
-                shootParams.outputs[1]),
-            shootParams.outputs[2]);
+                shootParams != null? shootParams.outputs[1]: Double.NaN),
+            shootParams != null? shootParams.outputs[2]: Double.NaN);
     }   //getTargetInfo
+
+    /**
+     * This method checks if the X and Y of a pose are valid numbers (not NaN or infinite). The shoot table lookup
+     * returns null for a NaN distance.
+     *
+     * @param pose specifies the pose to check.
+     * @return true if X and Y are valid numbers, false otherwise.
+     */
+    private static boolean isPositionValid(TrcPose2D pose)
+    {
+        return !Double.isNaN(pose.x) && !Double.isInfinite(pose.x) && !Double.isNaN(pose.y) &&
+               !Double.isInfinite(pose.y);
+    }   //isPositionValid
 
     /**
      * This method is called to transfer the game piece into the shooter, typically when TrcShooter has reached shooting
