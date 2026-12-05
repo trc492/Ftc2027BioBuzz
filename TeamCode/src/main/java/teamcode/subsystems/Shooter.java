@@ -99,10 +99,10 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final double BANGBANG_HIGH_POWER          = 1.0;
         public static final double BANGBANG_EXIT_ERROR          = 0.0;    // in RPM, PID takes over at this error
 
-        public static final double PID_KP                       = 0.2;
+        public static final double PID_KP                       = 0.15;
         public static final double PID_KI                       = 0.0;
         public static final double PID_KD                       = 0.0;
-        public static final double PID_KF                       = 0.02;
+        public static final double PID_KF                       = 0.0125;
         public static final double PID_IZONE                    = 0.0;
         public static final double PID_TOLERANCE                = 1.0;      // in RPS (60 RPM)
         public static final boolean USE_SOFTWARE_PID            = true;
@@ -303,7 +303,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final double GEAR_RATIO                   = (182.0/13.0) * (24.0/30.0);
         public static final double ENCODER_CPR                  = 1.0;  //Axon servo analog encoder (0.0 to 1.0 range)
         public static final double DEG_PER_COUNT                = 360.0 / (ENCODER_CPR * GEAR_RATIO);
-        public static final double ENC_ZERO_OFFSET              = 0.216970;
+        public static final double ENC_ZERO_OFFSET              = 0.090909;
         public static final double POS_OFFSET                   = 5.0;
         public static final double MIN_POS                      = 5.0;
         public static final double MAX_POS                      = 15.1;
@@ -428,17 +428,17 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     public static final TrcLookupTable shootParamsTable = new TrcLookupTable()
         //        name,                 distance,   region,         ShooterVel(RPM), TiltAngle, ToF
         // dx 25.18+1.49, dy 0.98
-        .addEntry(null,                 23.5,       region,         2000.0, 5.0, 1.0)
+        .addEntry(null,                 25.8,       region,         2125.0, 5.0, 1.0)
         // dx 35.49+1.49, dy 0.98
-        .addEntry(null,                 35.5,       region,         2125.0, 8.0, 1.0)
+        .addEntry(null,                 35.2,       region,         2225.0, 8.0, 1.0)
         // dx 48.49+1.49, dy 0.98
-        .addEntry(WALL_SHOT,            47.5,       region,         2225.0, 13.0, 1.0)
+        .addEntry(WALL_SHOT,            47.5,       region,         2325.0, 12.0, 1.0)
         // dx 49.98, dy 17.35
-        .addEntry(null,                 51.8,       region,         2250.0, 13.0, 1.0)
+        .addEntry(null,                 51.5,       region,         2375.0, 13.0, 1.0)
         // dx 49.98, dy 32.18
-        .addEntry(null,                 59.4,       region,         2300.0, 14.0, 1.0)
+        .addEntry(null,                 58.4,       region,         2425.0, 14.0, 1.0)
         // dx 49.98, dy 46.24
-        .addEntry(null,                 67.5,       region,         2350.0, 14.0, 1.0);
+        .addEntry(null,                 67.5,       region,         2500.0, 14.0, 1.0);
 
     public static final ManualShootParams wallShotParams =
         new ManualShootParams(WALL_SHOT, 0.0, 4, 5.0);
@@ -466,6 +466,8 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     private double doubleDipCenter = 0.0;
     private double doubleDipMin = 0.0;
     private double doubleDipPeak = 0.0;
+    // True once the shot of the current stagger feed was counted, by the trigger or by the poll, whichever saw it first.
+    private boolean feedShotCounted = false;
     private double feedStartTime = 0.0;
     private double preFeedRPM = 0.0;
     private final Object staggerLock = new Object();
@@ -1268,6 +1270,12 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
      */
     private void velTriggerCallback(Object context, boolean canceled)
     {
+        if (!canceled && staggerFeedActive && !claimFeedShot())
+        {
+            // This feed's shot was already counted by the other detector.
+            return;
+        }
+
         if (shootAction != null)
         {
             // A ball was detected (or we are ending), so the no-ball watchdog is not needed.
@@ -1310,6 +1318,23 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             }
         }
     }   //velTriggerCallback
+
+    /**
+     * This method claims the shot of the current stagger feed. The dip trigger and the RPM poll both watch for it, so
+     * whichever sees it first counts it and the other one is ignored.
+     *
+     * @return true if the caller claimed the shot and must count it, false if it was already counted.
+     */
+    private boolean claimFeedShot()
+    {
+        synchronized (staggerLock)
+        {
+            boolean claimed = !feedShotCounted;
+
+            feedShotCounted = true;
+            return claimed;
+        }
+    }   //claimFeedShot
 
     /**
      * This method ends the shoot: it stops the detectors, timers, transfer and intake, and signals the completion
@@ -1574,6 +1599,10 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
      */
     private void startDoubleDipWatch()
     {
+        synchronized (staggerLock)
+        {
+            feedShotCounted = false;
+        }
         if (ShootMotorParams.DOUBLE_DIP_DROP > 0.0)
         {
             doubleDipTimer.cancel();
@@ -1600,6 +1629,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             double rpm = shooter.getShootMotor1RPM();
             boolean detected = false;
             boolean done = false;
+            boolean firstDip = false;
 
             synchronized (staggerLock)
             {
@@ -1610,6 +1640,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                         {
                             doubleDipState = 1;
                             doubleDipMin = rpm;
+                            firstDip = true;
                         }
                         break;
 
@@ -1642,6 +1673,14 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                 done = doubleDipState == 3;
             }
 
+            if (firstDip && !feedShotCounted)
+            {
+                // The dip trigger has not reported this ball yet. Count it here (the callback ignores it if the trigger
+                // wins the race).
+                shooter.tracer.traceInfo(instanceName, "Shot seen by the RPM poll (rpm=%.0f).", rpm);
+                velTriggerCallback(null, false);
+            }
+
             if (detected)
             {
                 ShootAction action = shootAction;
@@ -1659,7 +1698,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                     }
                 }
             }
-            else if (!done)
+            else if (!done && shootAction != null)
             {
                 doubleDipTimer.set(ShootMotorParams.DOUBLE_DIP_POLL, this::doubleDipPoll);
             }
