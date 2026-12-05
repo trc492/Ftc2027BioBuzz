@@ -839,10 +839,13 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         double refRaw = -1.0;
         double raw = 0.0;
         boolean settled = false;
+        FtcOpMode opMode = FtcOpMode.getInstance();
 
-        while (!settled && TrcTimer.getCurrentTime() < expiredTime)
+        // Give up if Stop is pressed: stopping cuts servo power, so the Axon would never settle and this loop would
+        // run to its timeout, long enough for the SDK to force stop the OpMode as stuck.
+        while (!settled && TrcTimer.getCurrentTime() < expiredTime && !opMode.isStopRequested())
         {
-            FtcOpMode.getInstance().clearBulkCacheInManualMode();
+            opMode.clearBulkCacheInManualMode();
             raw = encoder.getRawPosition();
             double currTime = TrcTimer.getCurrentTime();
 
@@ -865,8 +868,16 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
 
         if (!settled)
         {
-            shooter.tracer.traceWarn(
-                instanceName, "%s abs encoder not settled after %.1f sec (raw=%f).", name, ABS_ENC_WAIT_TIMEOUT, raw);
+            if (opMode.isStopRequested())
+            {
+                shooter.tracer.traceInfo(instanceName, "%s abs encoder wait cancelled by Stop.", name);
+            }
+            else
+            {
+                shooter.tracer.traceWarn(
+                    instanceName, "%s abs encoder not settled after %.1f sec (raw=%f).", name, ABS_ENC_WAIT_TIMEOUT,
+                    raw);
+            }
         }
 
         return settled;
