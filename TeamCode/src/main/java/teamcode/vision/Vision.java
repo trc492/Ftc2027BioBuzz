@@ -933,6 +933,30 @@ public class Vision
         return hiveUp;
     }   //isTargetHiveUp
 
+    /**
+     * This method checks if Vision has a reading (up or not) of the hive that the robot is targeting. The state is
+     * Unknown if the hive tipped trigger is disabled or the hive AprilTags have not been detected yet, in which case
+     * isTargetHiveUp returns false even though the hive may not be tipped.
+     *
+     * @return true if there is a hive state reading for the target hive, false otherwise.
+     */
+    public boolean isTargetHiveStateKnown()
+    {
+        RobotParams.Game.HiveCluster targetCluster = robot.fieldZoneTrigger != null?
+            robot.fieldZoneTrigger.targetHiveCluster: null;
+
+        if (targetCluster == null)
+        {
+            return false;
+        }
+
+        Robot.Alliance hiveAlliance =
+            targetCluster == RobotParams.Game.redAudienceCluster || targetCluster == RobotParams.Game.redScoringCluster?
+                Robot.Alliance.Red: Robot.Alliance.Blue;
+
+        return getHiveState(hiveAlliance) != HiveState.Unknown;
+    }   //isTargetHiveStateKnown
+
 //    /**
 //     * This method enables/disables ColorBlob Webcam Vision for the specified ColorBlob type.
 //     *

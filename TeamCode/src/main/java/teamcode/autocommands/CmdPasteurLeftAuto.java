@@ -50,6 +50,9 @@ public class CmdPasteurLeftAuto implements TrcRobot.RobotCommand
     private static final double SHOOT_TIMEOUT = 20.0;
     // Time to let the hive settle after it tips up before we shoot (in seconds). Tune on the field.
     private static final double HIVE_SETTLE_TIME = 0.5;
+    // Max time (in seconds) to wait for pan/tilt to be on-target before shooting the preload. The turret has the
+    // furthest to go for this shot. Tune on the field.
+    private static final double PRELOAD_AIM_TIMEOUT = 1.0;
     // Time for the intake to pick up the pollen after reaching the flower (in seconds).
     private static final double FLOWER_INTAKE_DELAY = 1.0;
     // Turn the intake on while waiting to shoot? Keep this off: the shooter feeds the first ball with the intake off,
@@ -342,7 +345,7 @@ public class CmdPasteurLeftAuto implements TrcRobot.RobotCommand
                         {
                             robot.autoShootTask.autoShoot(
                                 null, event, RobotParams.Game.AUTO_BALLS_TO_SHOOT, SHOOT_TIMEOUT,
-                                true, HIVE_SETTLE_TIME);
+                                true, HIVE_SETTLE_TIME, PRELOAD_AIM_TIMEOUT);
                             sm.waitForEvents(State.PICKUP_LEFT_FLOWER, event);
                         }
                         else
@@ -354,7 +357,7 @@ public class CmdPasteurLeftAuto implements TrcRobot.RobotCommand
                     {
                         robot.autoShootTask.autoShoot(
                             null, event, RobotParams.Game.AUTO_BALLS_TO_SHOOT, SHOOT_TIMEOUT, true,
-                            HIVE_SETTLE_TIME);
+                            HIVE_SETTLE_TIME, PRELOAD_AIM_TIMEOUT);
                         sm.waitForEvents(State.GO_TO_PARK, SHOOT_TIMEOUT, event);
                     }
                     else

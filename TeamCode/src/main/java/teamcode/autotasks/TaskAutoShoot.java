@@ -41,6 +41,9 @@ import trclib.timer.TrcTimer;
 public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
 {
     private static final String moduleName = TaskAutoShoot.class.getSimpleName();
+    // Max time (in seconds) to wait for pan/tilt to be on-target before shooting anyway in Autonomous. TeleOp uses the
+    // dashboard value. If the dashboard value is smaller, it is used in Autonomous too.
+    private static final double AUTO_MODE_AIM_TIMEOUT = 0.75;
 
     public enum State
     {
@@ -57,13 +60,16 @@ public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
         double timeout;
         boolean useVisionTipping;
         double hiveSettleTime;
+        double aimTimeout;
 
-        TaskParams(int ballsToShoot, double timeout, boolean useVisionTipping, double hiveSettleTime)
+        TaskParams(
+            int ballsToShoot, double timeout, boolean useVisionTipping, double hiveSettleTime, double aimTimeout)
         {
             this.ballsToShoot = ballsToShoot;
             this.timeout = timeout;
             this.useVisionTipping = useVisionTipping;
             this.hiveSettleTime = hiveSettleTime;
+            this.aimTimeout = aimTimeout;
         }   //TaskParams
 
         @NonNull
@@ -72,7 +78,8 @@ public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
             return "ballsToShoot=" + ballsToShoot +
                    ", timeout=" + timeout +
                    ", useVisionTipping=" + useVisionTipping +
-                   ", hiveSettleTime=" + hiveSettleTime;
+                   ", hiveSettleTime=" + hiveSettleTime +
+                   ", aimTimeout=" + aimTimeout;
         }   //toString
     }   //class TaskParams
 
@@ -126,7 +133,27 @@ public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
         String owner, TrcEvent completionEvent, int ballsToShoot, double timeout, boolean useVisionTipping,
         double hiveSettleTime)
     {
-        taskParams = new TaskParams(ballsToShoot, timeout, useVisionTipping, hiveSettleTime);
+        autoShoot(owner, completionEvent, ballsToShoot, timeout, useVisionTipping, hiveSettleTime, 0.0);
+    }   //autoShoot
+
+    /**
+     * This method starts the auto-assist operation.
+     *
+     * @param owner specifies the owner to acquire subsystem ownerships, can be null if not requiring ownership.
+     * @param completionEvent specifies the event to signal when done, can be null if none provided.
+     * @param ballsToShoot specifies the number of balls to shoot.
+     * @param timeout specifies timeout period in seconds waiting for shooter ready, Hive tipped up and shooting.
+     * @param useVisionTipping specifies true to use Vision to detect tipping, false otherwise.
+     * @param hiveSettleTime specifies the time in seconds to wait after the hive is seen tipped up before shooting,
+     *        0 to shoot right away. It is ignored if not using Vision tipping.
+     * @param aimTimeout specifies the max time in seconds to wait for pan/tilt to be on-target before shooting
+     *        anyway, 0 to use the default for the run mode.
+     */
+    public void autoShoot(
+        String owner, TrcEvent completionEvent, int ballsToShoot, double timeout, boolean useVisionTipping,
+        double hiveSettleTime, double aimTimeout)
+    {
+        taskParams = new TaskParams(ballsToShoot, timeout, useVisionTipping, hiveSettleTime, aimTimeout);
         hiveTippedTime = 0.0;
         tracer.traceInfo(
             moduleName,
@@ -227,7 +254,12 @@ public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
                     new TrcShooter.TargetTrackingParams(true, true, true), robot.shooterSubsystem::getAimInfo);
                 expiredTime = taskParams.timeout > 0.0? TrcTimer.getCurrentTime() + taskParams.timeout: 0.0;
                 // The ready event is signaled after the aim timeout even if pan/tilt never report on-target.
-                robot.shooter.monitorShooterReady(event, Dashboard.SubsystemShooter.autoShootAimTimeout);
+                robot.shooter.monitorShooterReady(
+                    event,
+                    taskParams.aimTimeout > 0.0? taskParams.aimTimeout:
+                    runMode == TrcRobot.RunMode.AUTO_MODE?
+                        Math.min(Dashboard.SubsystemShooter.autoShootAimTimeout, AUTO_MODE_AIM_TIMEOUT):
+                        Dashboard.SubsystemShooter.autoShootAimTimeout);
                 sm.waitForEvents(State.CHECK_TIMED_OUT, taskParams.timeout, event);
                 break;
 

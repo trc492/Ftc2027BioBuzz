@@ -99,7 +99,7 @@ public class RobotParams
         public static boolean useAutoShoot                      = true;
         public static boolean useAutoPickup                     = false;
         public static boolean useLeftIntakeJitter               = false;    // Auto: intake jitter (Left).
-        public static boolean useRightIntakeJitter              = true;     // Auto: intake jitter (Right).
+        public static boolean useRightIntakeJitter              = false;    // Auto: intake jitter (Right).
     }   //class Preferences
 
     /**
@@ -430,7 +430,7 @@ public class RobotParams
         public static final TrcPose2D BLUE_LEFT_PARK_POS        =
             new TrcPose2D(Field.halfFieldInches - 24.0, Field.halfFieldInches - 17.0, 90.0);    // (46.62, 53.62, 90.0)
         public static final TrcPose2D BLUE_RIGHT_PARK_POS       =
-            new TrcPose2D(Field.halfFieldInches - 47.0, Field.halfFieldInches - 17.0, 90.0); // (23.62, 53.62, 90.0)
+            new TrcPose2D(Field.halfFieldInches - 41.5, Field.halfFieldInches - 17.0, 90.0); // (29.12, 53.62, 90.0)
 
         public static final TrcPose2D[] BLUE_SIDE_DRIVE_TO_LEFT_SIDE_PATH =
         {
