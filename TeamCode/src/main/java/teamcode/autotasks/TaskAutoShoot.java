@@ -56,12 +56,14 @@ public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
         int ballsToShoot;
         double timeout;
         boolean useVisionTipping;
+        double hiveSettleTime;
 
-        TaskParams(int ballsToShoot, double timeout, boolean useVisionTipping)
+        TaskParams(int ballsToShoot, double timeout, boolean useVisionTipping, double hiveSettleTime)
         {
             this.ballsToShoot = ballsToShoot;
             this.timeout = timeout;
             this.useVisionTipping = useVisionTipping;
+            this.hiveSettleTime = hiveSettleTime;
         }   //TaskParams
 
         @NonNull
@@ -69,7 +71,8 @@ public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
         {
             return "ballsToShoot=" + ballsToShoot +
                    ", timeout=" + timeout +
-                   ", useVisionTipping=" + useVisionTipping;
+                   ", useVisionTipping=" + useVisionTipping +
+                   ", hiveSettleTime=" + hiveSettleTime;
         }   //toString
     }   //class TaskParams
 
@@ -79,6 +82,7 @@ public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
     private TaskParams taskParams = null;
     private TrcShooter.TargetTrackingParams prevTrackingParams = null;
     private double expiredTime = 0.0;
+    private double hiveTippedTime = 0.0;    // 0 if the hive has not been seen tipped up yet.
 
     /**
      * Constructor: Create an instance of the object.
@@ -104,7 +108,26 @@ public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
     public void autoShoot(
         String owner, TrcEvent completionEvent, int ballsToShoot, double timeout, boolean useVisionTipping)
     {
-        taskParams = new TaskParams(ballsToShoot, timeout, useVisionTipping);
+        autoShoot(owner, completionEvent, ballsToShoot, timeout, useVisionTipping, 0.0);
+    }   //autoShoot
+
+    /**
+     * This method starts the auto-assist operation.
+     *
+     * @param owner specifies the owner to acquire subsystem ownerships, can be null if not requiring ownership.
+     * @param completionEvent specifies the event to signal when done, can be null if none provided.
+     * @param ballsToShoot specifies the number of balls to shoot.
+     * @param timeout specifies timeout period in seconds waiting for shooter ready, Hive tipped up and shooting.
+     * @param useVisionTipping specifies true to use Vision to detect tipping, false otherwise.
+     * @param hiveSettleTime specifies the time in seconds to wait after the hive is seen tipped up before shooting,
+     *        0 to shoot right away. It is ignored if not using Vision tipping.
+     */
+    public void autoShoot(
+        String owner, TrcEvent completionEvent, int ballsToShoot, double timeout, boolean useVisionTipping,
+        double hiveSettleTime)
+    {
+        taskParams = new TaskParams(ballsToShoot, timeout, useVisionTipping, hiveSettleTime);
+        hiveTippedTime = 0.0;
         tracer.traceInfo(
             moduleName,
             "autoShoot(owner=" + owner + ", event=" + completionEvent + ", taskParams=(" + taskParams + "))");
@@ -250,11 +273,26 @@ public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
                 break;
 
             case WAIT_FOR_HIVE:
-                if (robot.vision.isTargetHiveUp())
+                double hiveNow = TrcTimer.getCurrentTime();
+
+                if (hiveTippedTime == 0.0 && robot.vision.isTargetHiveUp())
                 {
-                    sm.setState(State.SHOOT);
+                    hiveTippedTime = hiveNow;
+                    tracer.traceInfo(
+                        moduleName, "Hive is tipped up, settling for " + taskParams.hiveSettleTime +
+                        "s before shooting.");
                 }
-                else if (expiredTime > 0.0 && TrcTimer.getCurrentTime() >= expiredTime)
+
+                if (hiveTippedTime > 0.0)
+                {
+                    // Hive is up, shoot once it has settled.
+                    if (hiveNow - hiveTippedTime >= taskParams.hiveSettleTime)
+                    {
+                        hiveTippedTime = 0.0;
+                        sm.setState(State.SHOOT);
+                    }
+                }
+                else if (expiredTime > 0.0 && hiveNow >= expiredTime)
                 {
                     tracer.traceInfo(moduleName, "Timed out because Hive is not tipped up.");
                     sm.setState(State.DONE);

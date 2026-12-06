@@ -48,6 +48,8 @@ public class CmdPasteurLeftAuto implements TrcRobot.RobotCommand
     private static final String moduleName = CmdPasteurLeftAuto.class.getSimpleName();
     // Max time to wait for the shooter and the hive to tip before giving up and parking (in seconds).
     private static final double SHOOT_TIMEOUT = 20.0;
+    // Time to let the hive settle after it tips up before we shoot (in seconds). Tune on the field.
+    private static final double HIVE_SETTLE_TIME = 0.5;
     // Time for the intake to pick up the pollen after reaching the flower (in seconds).
     private static final double FLOWER_INTAKE_DELAY = 1.0;
     // Turn the intake on while waiting to shoot? Keep this off: the shooter feeds the first ball with the intake off,
@@ -55,10 +57,16 @@ public class CmdPasteurLeftAuto implements TrcRobot.RobotCommand
     private static final boolean PRE_SHOOT_INTAKE = false;
     // Left flower approach waypoint: this far (in inches) straight back from the pickup pose. The flower intake is
     // deployed when we reach it, then we drive in slowly. Tune on the field.
-    private static final double LEFT_FLOWER_APPROACH_DISTANCE = 16.0;
+    private static final double LEFT_FLOWER_APPROACH_DISTANCE = 17.0;
     private static final TrcPose2D LEFT_FLOWER_APPROACH_POS = new TrcPose2D(
         RobotParams.Game.BLUE_LEFT_FLOWER_PICKUP.x - LEFT_FLOWER_APPROACH_DISTANCE,
         RobotParams.Game.BLUE_LEFT_FLOWER_PICKUP.y, RobotParams.Game.BLUE_LEFT_FLOWER_PICKUP.angle);
+    // Shoot position after the flower: next to the wall. The start x is where the robot touches the wall, so back off
+    // this far (in inches) from it. Tune on the field.
+    private static final double LEFT_SHOOT_WALL_MARGIN = 1.0;
+    private static final TrcPose2D LEFT_SHOOT_POS = new TrcPose2D(
+        RobotParams.Game.STARTPOS_BLUE_LEFT_X - LEFT_SHOOT_WALL_MARGIN, RobotParams.Game.BLUE_LEFT_FAR_SCORE_POS.y,
+        RobotParams.Game.BLUE_LEFT_FAR_SCORE_POS.angle);
     // After picking up the flower, back off this far (in inches) straight back from the pickup pose before going to
     // the score position (the flower intake is retracted after the back-off). Tune on the field.
     private static final double LEFT_FLOWER_BACKOFF_DISTANCE = 14.0;
@@ -89,7 +97,9 @@ public class CmdPasteurLeftAuto implements TrcRobot.RobotCommand
     private static final double JITTER_BACKOFF_DISTANCE = 6.5;  // inches to back off from the pickup pose
     private static final double FLOWER_JITTER_POWER = 0.8;      // drive power limit while jittering at a flower
     // Drive power limit for the final drive in to a flower pickup (0.0 to 1.0, 1.0 = no slowdown). Tune on the field.
-    private static final double FLOWER_PICKUP_POWER = 0.8;
+    private static final double FLOWER_PICKUP_POWER = 1.0;
+    // Drive power limit while backing off the flower after the pickup. Separate from the drive-in power.
+    private static final double LEFT_FLOWER_BACKOFF_POWER = 0.8;
 
     private enum State
     {
@@ -220,10 +230,12 @@ public class CmdPasteurLeftAuto implements TrcRobot.RobotCommand
 
                 case PICKUP_LEFT_FLOWER:
                     robot.globalTracer.traceInfo(moduleName, "***** Preload + Flower + Park: pick up the left flower.");
-                    // Drive to the flower approach waypoint first. We deploy the flower intake when we get there.
+                    // Drive to the flower approach waypoint first. Deploy the flower intake while we are on the way
+                    // so it is out by the time we get there.
                     if (robot.intake != null)
                     {
                         robot.setIntakeOn(true);
+                        robot.intakeSubsystem.extendFlowerIntake();
                     }
                     robot.robotBase.purePursuitDrive.setMoveOutputLimit(1.0);
                     robot.robotBase.purePursuitDrive.start(
@@ -235,14 +247,10 @@ public class CmdPasteurLeftAuto implements TrcRobot.RobotCommand
 
                 case DRIVE_IN_TO_LEFT_FLOWER:
                     checkDriveTimedOut();
-                    // At the approach waypoint: deploy the flower intake, then drive in slowly to the flower.
+                    // At the approach waypoint (the flower intake is already out): drive in to the flower.
                     robot.globalTracer.traceInfo(
-                        moduleName, "***** At flower approach waypoint %s, deploying flower intake, drive in at %.2f.",
+                        moduleName, "***** At flower approach waypoint %s, driving in at %.2f.",
                         robot.robotBase.driveBase.getFieldPosition(), FLOWER_PICKUP_POWER);
-                    if (robot.intake != null)
-                    {
-                        robot.intakeSubsystem.extendFlowerIntake();
-                    }
                     robot.robotBase.purePursuitDrive.setMoveOutputLimit(FLOWER_PICKUP_POWER);
                     robot.robotBase.purePursuitDrive.start(
                         event, 0.0, false, null,
@@ -269,7 +277,7 @@ public class CmdPasteurLeftAuto implements TrcRobot.RobotCommand
                     backOffTargetPose =
                         robot.adjustPoseByAlliance(Dashboard.DashboardParams.alliance, LEFT_FLOWER_BACKOFF_POS);
                     retractPending = true;
-                    robot.robotBase.purePursuitDrive.setMoveOutputLimit(FLOWER_PICKUP_POWER);
+                    robot.robotBase.purePursuitDrive.setMoveOutputLimit(LEFT_FLOWER_BACKOFF_POWER);
                     robot.robotBase.purePursuitDrive.start(event, 0.0, false, null, backOffTargetPose);
                     driveStep = "back off flower";
                     sm.waitForEvents(State.RETURN_TO_SCORE_POS, LEFT_FLOWER_LEG_TIMEOUT, event);
@@ -293,7 +301,7 @@ public class CmdPasteurLeftAuto implements TrcRobot.RobotCommand
                     robot.robotBase.purePursuitDrive.start(
                         event, 0.0, false, null,
                         robot.adjustPoseByAlliance(
-                            Dashboard.DashboardParams.alliance, RobotParams.Game.BLUE_LEFT_FAR_SCORE_POS));
+                            Dashboard.DashboardParams.alliance, LEFT_SHOOT_POS));
                     driveStep = "drive to score position";
                     sm.waitForEvents(State.SCORE_LEFT_FLOWER, LEFT_FLOWER_LEG_TIMEOUT, event);
                     break;
@@ -332,7 +340,7 @@ public class CmdPasteurLeftAuto implements TrcRobot.RobotCommand
                         {
                             robot.autoShootTask.autoShoot(
                                 null, event, RobotParams.Game.AUTO_BALLS_TO_SHOOT, SHOOT_TIMEOUT,
-                                true);
+                                true, HIVE_SETTLE_TIME);
                             sm.waitForEvents(State.PICKUP_LEFT_FLOWER, event);
                         }
                         else
@@ -343,7 +351,8 @@ public class CmdPasteurLeftAuto implements TrcRobot.RobotCommand
                     else if (robot.autoShootTask != null)
                     {
                         robot.autoShootTask.autoShoot(
-                            null, event, RobotParams.Game.AUTO_BALLS_TO_SHOOT, SHOOT_TIMEOUT, true);
+                            null, event, RobotParams.Game.AUTO_BALLS_TO_SHOOT, SHOOT_TIMEOUT, true,
+                            HIVE_SETTLE_TIME);
                         sm.waitForEvents(State.GO_TO_PARK, SHOOT_TIMEOUT, event);
                     }
                     else
@@ -406,7 +415,7 @@ public class CmdPasteurLeftAuto implements TrcRobot.RobotCommand
                     TrcPose2D parkViaPose = new TrcPose2D(
                         parkPos.x, RobotParams.Game.STARTPOSE_BLUE_LEFT.y,
                         leftFlowerAuto?
-                            RobotParams.Game.BLUE_LEFT_FAR_SCORE_POS.angle: RobotParams.Game.STARTPOSE_BLUE_LEFT.angle);
+                            LEFT_SHOOT_POS.angle: RobotParams.Game.STARTPOSE_BLUE_LEFT.angle);
                     // Keep the heading we have (start heading, or the score heading for the flower auto), don't turn
                     // around to park.
                     TrcPose2D parkPose = new TrcPose2D(parkPos.x, parkPos.y, parkViaPose.angle);
