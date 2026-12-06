@@ -130,6 +130,7 @@ public class CmdPasteurLeftAuto implements TrcRobot.RobotCommand
     private TrcPose2D backOffTargetPose = null;
     private boolean retractPending = false;
     private final boolean leftFlowerAuto;
+    private final boolean parkOnlyAuto;
 
     /**
      * Constructor: Creates an instance of the object.
@@ -142,6 +143,7 @@ public class CmdPasteurLeftAuto implements TrcRobot.RobotCommand
         this.robot = robot;
         this.autoChoices = autoChoices;
         leftFlowerAuto = autoChoices.pasteurLeftAutoType == FtcAuto.PasteurLeftAutoType.PreloadFlowerPark;
+        parkOnlyAuto = autoChoices.pasteurLeftAutoType == FtcAuto.PasteurLeftAutoType.ParkOnly;
         timer = new TrcTimer(moduleName);
         event = new TrcEvent(moduleName);
         sm = new TrcStateMachine<>(moduleName);
@@ -220,11 +222,11 @@ public class CmdPasteurLeftAuto implements TrcRobot.RobotCommand
                     {
                         robot.globalTracer.traceInfo(moduleName, "***** Do delay " + autoChoices.startDelay + "s.");
                         timer.set(autoChoices.startDelay, event);
-                        sm.waitForEvents(State.SCORE_PRELOAD, event);
+                        sm.waitForEvents(parkOnlyAuto? State.GO_TO_PARK: State.SCORE_PRELOAD, event);
                     }
                     else
                     {
-                        sm.setState(State.SCORE_PRELOAD);
+                        sm.setState(parkOnlyAuto? State.GO_TO_PARK: State.SCORE_PRELOAD);
                     }
                     break;
 

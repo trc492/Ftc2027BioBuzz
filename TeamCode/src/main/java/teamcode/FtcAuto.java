@@ -88,7 +88,8 @@ public class FtcAuto extends FtcOpMode
     public enum PasteurLeftAutoType
     {
         PreloadPark,
-        PreloadFlowerPark
+        PreloadFlowerPark,
+        ParkOnly
     }   //enum PasteurLeftAutoType
 
     public enum GardenPickupType
@@ -164,7 +165,7 @@ public class FtcAuto extends FtcOpMode
         public String purePursuitPathFile = null;
         // Game specific choices.
         public PasteurAutoType pasteurAutoType = PasteurAutoType.Main;
-        public PasteurLeftAutoType pasteurLeftAutoType = PasteurLeftAutoType.PreloadPark;
+        public PasteurLeftAutoType pasteurLeftAutoType = PasteurLeftAutoType.PreloadFlowerPark;
         public GardenPickupType gardenPickupType = GardenPickupType.Vertical;
         public boolean lookBack = false;
         public boolean useTipVision = false;
@@ -251,9 +252,10 @@ public class FtcAuto extends FtcOpMode
             pasteurAutoMenu.addChoice(
                 "Right With Alliance Auto", PasteurAutoType.RightWithAlliance, false, driveLaneMenu);
 
-            pasteurLeftAutoMenu.addChoice("Preload + Park", PasteurLeftAutoType.PreloadPark, true, parkPosMenu);
+            pasteurLeftAutoMenu.addChoice("Preload + Park", PasteurLeftAutoType.PreloadPark, false, parkPosMenu);
             pasteurLeftAutoMenu.addChoice(
-                "Preload + Flower + Park", PasteurLeftAutoType.PreloadFlowerPark, false, parkPosMenu);
+                "Preload + Flower + Park", PasteurLeftAutoType.PreloadFlowerPark, true, parkPosMenu);
+            pasteurLeftAutoMenu.addChoice("Park Only", PasteurLeftAutoType.ParkOnly, false, parkPosMenu);
 
             gardenPickupMenu.addChoice("Vertical Balls", GardenPickupType.Vertical, true, scorePosMenu);
             gardenPickupMenu.addChoice("Horizontal Balls", GardenPickupType.Horizontal, false, scorePosMenu);
