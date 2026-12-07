@@ -89,6 +89,8 @@ public class RobotParams
         // Check the Pinpoint heading against the Control Hub IMU, log drift, and optionally correct it.
         public static boolean usePinpointHeadingCheck           = true;
         public static boolean correctPinpointHeading            = false;
+        // Arm a OneShot vision relocalization when the Pinpoint heading drifts or the Pinpoint resets.
+        public static boolean relocalizeOnPinpointFault         = true;
         // Other Subsystems
         public static boolean useShooter                        = true;
         public static boolean useBangBangMode                   = true;

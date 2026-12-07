@@ -22,6 +22,7 @@
 
 package teamcode.vision;
 
+import ftclib.sensor.FtcPinpointOdometry;
 import ftclib.vision.FtcLimelightVision;
 import ftclib.vision.FtcVisionAprilTag;
 import teamcode.Robot;
@@ -64,6 +65,10 @@ public class VisionLocalizer
     private final Robot robot;
     private final TrcVisionLocalizer trcVisionLocalizer;
     private final TrcTaskMgr.TaskObject localizationTaskObj;
+    private final FtcPinpointOdometry pinpointOdo;
+    private final TrcTaskMgr.TaskObject pinpointFaultTaskObj;
+    private int pinpointFaultCount = 0;
+    private boolean faultRelocalize = false;
     private LocalizationMode localizationMode = LocalizationMode.Disabled;
     private boolean localizePositionOnly = false;
     private Double stillPanAngle = null;
@@ -83,6 +88,20 @@ public class VisionLocalizer
         this.robot = robot;
         this.trcVisionLocalizer = new TrcVisionLocalizer(bufferSize);
         this.localizationTaskObj = TrcTaskMgr.createTask(moduleName + ".localization", this::localizationTask);
+        // Watch the Pinpoint for heading drift or reset and relocalize by vision when it happens.
+        this.pinpointOdo =
+            RobotParams.Preferences.relocalizeOnPinpointFault && robot.robotBase != null &&
+            robot.robotBase.robotInfo.absoluteOdometry instanceof FtcPinpointOdometry?
+                (FtcPinpointOdometry) robot.robotBase.robotInfo.absoluteOdometry: null;
+        if (pinpointOdo != null)
+        {
+            pinpointFaultTaskObj = TrcTaskMgr.createTask(moduleName + ".pinpointFault", this::pinpointFaultTask);
+            pinpointFaultTaskObj.registerTask(TrcTaskMgr.TaskType.PRE_PERIODIC_TASK);
+        }
+        else
+        {
+            pinpointFaultTaskObj = null;
+        }
     }   //VisionLocalizer
 
     /**
@@ -105,6 +124,8 @@ public class VisionLocalizer
     {
         tracer.traceInfo(moduleName, "Set Localization Mode to " + localizationMode);
         this.localizationMode = localizationMode;
+        // Any caller other than pinpointFaultTask (which sets it after this call) is not a fault relocalization.
+        faultRelocalize = false;
         this.localizePositionOnly = positionOnly;
         // Don't compare against a turret angle from an earlier localization.
         stillPanAngle = null;
@@ -178,6 +199,13 @@ public class VisionLocalizer
             visionPose = null;
         }
 
+        if (visionPose != null && faultRelocalize && isPathFollowing())
+        {
+            // Relocalizing for a Pinpoint fault: don't make the pose jump under a running path, wait until it's done.
+            tracer.traceDebug(moduleName, "Path following, defer fault relocalization.");
+            visionPose = null;
+        }
+
         if (visionPose != null)
         {
             // Vision returns the CAMERA field pose at frame time. Convert it to the robot field pose with the turret
@@ -217,6 +245,17 @@ public class VisionLocalizer
 
         return false;
     }   //localizeRobot
+
+    /**
+     * This method checks if the robot is following a path (Pure Pursuit or PID drive).
+     *
+     * @return true if following a path, false otherwise.
+     */
+    private boolean isPathFollowing()
+    {
+        return robot.robotBase.purePursuitDrive != null && robot.robotBase.purePursuitDrive.isActive() ||
+               robot.robotBase.pidDrive != null && robot.robotBase.pidDrive.isActive();
+    }   //isPathFollowing
 
     /**
      * This method checks if the turret angle can be used for localization: the pan has a valid zero, is not zero
@@ -305,6 +344,35 @@ public class VisionLocalizer
             setLocalizationMode(LocalizationMode.Disabled, false);
         }
     }   //runLocalization
+
+    /**
+     * This method is called every robot loop to watch the Pinpoint for heading drift or a reset. When it happens and
+     * no localization is armed, it arms a OneShot relocalization (position and heading). The relocalization waits
+     * for a good AprilTag fix as usual, and also until any running path is done so the pose doesn't jump under it.
+     *
+     * @param taskType specifies the type of task being run.
+     * @param runMode specifies the competition mode that is running.
+     * @param slowPeriodicLoop specifies true if it is running the slow periodic loop on the main robot thread,
+     *        false otherwise.
+     */
+    private void pinpointFaultTask(TrcTaskMgr.TaskType taskType, TrcRobot.RunMode runMode, boolean slowPeriodicLoop)
+    {
+        int faultCount = pinpointOdo.getHeadingDriftCount() + pinpointOdo.getResetCount();
+
+        if (faultCount != pinpointFaultCount)
+        {
+            pinpointFaultCount = faultCount;
+            // Don't override a localization that is already armed (driver OneShot or Continuous).
+            if (localizationMode == LocalizationMode.Disabled)
+            {
+                robot.globalTracer.traceInfo(
+                    moduleName, "Pinpoint fault (drift=%d, reset=%d): arming OneShot relocalization.",
+                    pinpointOdo.getHeadingDriftCount(), pinpointOdo.getResetCount());
+                setLocalizationMode(LocalizationMode.OneShot, false);
+                faultRelocalize = true;
+            }
+        }
+    }   //pinpointFaultTask
 
     /**
      * This method is called periodically to run the auto task.
