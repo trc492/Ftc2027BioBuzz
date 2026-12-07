@@ -72,16 +72,18 @@ public class FtcTeleOp extends FtcOpMode
     @Override
     public void robotInit()
     {
-        // Create and initialize robot object.
-        robot = new Robot(TrcRobot.getRunMode());
-        // Open trace log.
+        // Open trace log first so Init is logged too. The match info comes from the preceding Auto, so the final name
+        // is already known here.
         if (RobotParams.Preferences.useTraceLog)
         {
             String filePrefix = Robot.matchInfo != null?
                 String.format(Locale.US, "%s%02d_TeleOp", Robot.matchInfo.matchType, Robot.matchInfo.matchNumber):
                 "Standalone_TeleOp";
             TrcDbgTrace.openTraceLog(RobotParams.Robot.logFolderPath, filePrefix);
+            TrcDbgTrace.setTraceLogEnabled(true);
         }
+        // Create and initialize robot object.
+        robot = new Robot(TrcRobot.getRunMode());
         // Create and initialize Gamepads.
         driverGamepad = new FtcGamepad("DriverGamepad", gamepad1);
         driverGamepad.setLeftStickInverted(false, true);
@@ -118,10 +120,6 @@ public class FtcTeleOp extends FtcOpMode
     @Override
     public void startMode(TrcRobot.RunMode prevMode, TrcRobot.RunMode nextMode)
     {
-        if (TrcDbgTrace.isTraceLogOpened())
-        {
-            TrcDbgTrace.setTraceLogEnabled(true);
-        }
         robot.globalTracer.traceInfo(
             moduleName, "***** Starting TeleOp: " + TrcTimer.getCurrentTimeString() + " *****");
         robot.dashboard.clearDisplay();

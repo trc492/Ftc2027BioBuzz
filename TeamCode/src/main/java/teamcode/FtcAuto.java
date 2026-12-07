@@ -26,6 +26,7 @@ import androidx.annotation.NonNull;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
+import java.io.File;
 import java.util.Locale;
 
 import ftclib.driverio.FtcChoiceMenu;
@@ -403,19 +404,19 @@ public class FtcAuto extends FtcOpMode
     public void robotInit()
     {
         //
+        // Open trace log first so Init is logged too. The match info isn't known until after its menu, so open it with
+        // a generic name and rename it with the match info when it is closed in stopMode.
+        //
+        if (RobotParams.Preferences.useTraceLog)
+        {
+            TrcDbgTrace.openTraceLog(RobotParams.Robot.logFolderPath, "Auto");
+            TrcDbgTrace.setTraceLogEnabled(true);
+        }
+        //
         // Create and initialize robot object.
         //
         robot = new Robot(TrcRobot.getRunMode());
         Robot.matchInfo = FtcMatchInfo.getMatchInfo();
-        //
-        // Open trace log.
-        //
-        if (RobotParams.Preferences.useTraceLog)
-        {
-            String filePrefix = String.format(
-                Locale.US, "%s%02d_Auto", Robot.matchInfo.matchType, Robot.matchInfo.matchNumber);
-            TrcDbgTrace.openTraceLog(RobotParams.Robot.logFolderPath, filePrefix);
-        }
         autoChoices.fetchChoices(robot.dashboard);
         //
         // Create autonomous command according to chosen strategy.
@@ -590,10 +591,6 @@ public class FtcAuto extends FtcOpMode
     @Override
     public void startMode(TrcRobot.RunMode prevMode, TrcRobot.RunMode nextMode)
     {
-        if (TrcDbgTrace.isTraceLogOpened())
-        {
-            TrcDbgTrace.setTraceLogEnabled(true);
-        }
         robot.globalTracer.traceInfo(
             moduleName, "***** Starting autonomous: " + TrcTimer.getCurrentTimeString() + " *****");
         if (Robot.matchInfo != null)
@@ -673,7 +670,16 @@ public class FtcAuto extends FtcOpMode
 
         if (TrcDbgTrace.isTraceLogOpened())
         {
-            TrcDbgTrace.closeTraceLog(null);
+            // Rename the log from <timestamp>!Auto to <timestamp>!<matchType><matchNumber>_Auto, keeping the
+            // timestamp of when it was opened at Init.
+            String newLogName = null;
+            if (Robot.matchInfo != null)
+            {
+                String logName = new File(TrcDbgTrace.getTraceLogName()).getName();
+                newLogName = logName.substring(0, logName.indexOf('!') + 1) + String.format(
+                    Locale.US, "%s%02d_Auto", Robot.matchInfo.matchType, Robot.matchInfo.matchNumber);
+            }
+            TrcDbgTrace.closeTraceLog(newLogName);
         }
     }   //stopMode
 
