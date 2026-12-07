@@ -1,0 +1,688 @@
+FtcAuto.startMode_INFO [0.001805417] ***** Starting autonomous: 20261206@172436 *****
+FtcAuto.startMode_MSG [0.00380275] <Info name="MatchInfo" date="Sun Dec 06 17:22:12 PST 2026" type="QUALIFICATION" number=23 />
+FtcAuto.startMode_MSG [0.0055125] <Info name="AutoChoices" alliance="Red" startPos="Left" strategy="PasteurAuto" startDelay=0.0 sec xDistance=4.0 ft yDistance=4.0 ft turnDegrees=90.0 deg drivePower=0.5 turnPower=0.5 timedDrivePower=0.5 timedDriveTime=5.0 sec ppPathFile="/sdcard/FIRST/ftc3543/PurePursuitPath1.csv" pasteurAutoType="Main" pasteurLeftAutoType="PreloadFlowerPark" gardenPickupType="Vertical" lookBack=false useTipVision=true partnerCanScore=true driveLane="Side" scorePosition="Far" parkPosition="Left"  />
+Shooter.enableTargetTracking_INFO [0.007485917] Enable TargetTracking (trackingParams=(trackFlywheelVel=true,trackTiltPos=true,trackPanPos=true)).
+FieldZoneTrigger.setTargetHive_INFO [0.015895251] Set Target Hive to RED_SCORING.
+FieldZoneTrigger.setTargetHive_INFO [0.018965627] xTriggerInfo=(value=-60.059,zone=2->0), yTriggerInfo=(value=0.000,zone=2->2), inShootingZone=true
+CmdPasteurLeftAuto.cmdPeriodic_MSG [0.020838419] <Event name="StateInfo" time="0.02042221" tag="vvvvv" CmdPasteurLeftAuto.state="START" />
+CmdPasteurLeftAuto.cmdPeriodic_MSG [0.023420835] <Event name="StateInfo" time="0.02303496" tag="^^^^^" CmdPasteurLeftAuto.state="START" />
+CmdPasteurLeftAuto.cmdPeriodic_MSG [0.050650838] <Event name="StateInfo" time="0.050141005" tag="vvvvv" CmdPasteurLeftAuto.state="SCORE_PRELOAD" />
+TaskAutoShoot.autoShoot_INFO [0.051775505] autoShoot(owner=null, event=(CmdPasteurLeftAuto=CLEARED), taskParams=(ballsToShoot=4, timeout=20.0, useVisionTipping=true, hiveSettleTime=0.5, aimTimeout=1.15))
+TaskAutoShoot.autoShoot_INFO [0.052488922] prevTrackingParams: (trackFlywheelVel=true,trackTiltPos=true,trackPanPos=true)
+CmdPasteurLeftAuto.cmdPeriodic_MSG [0.059357381] <Event name="StateInfo" time="0.059023714" tag="^^^^^" CmdPasteurLeftAuto.state="SCORE_PRELOAD" />
+TaskAutoShoot.autoTask_MSG [0.074403299] <Event name="StateInfo" time="0.074010716" tag="vvvvv" TaskAutoShoot.state="START" />
+Shooter.enableTargetTracking_INFO [0.075786382] Enable TargetTracking (trackingParams=(trackFlywheelVel=true,trackTiltPos=true,trackPanPos=true)).
+TaskAutoShoot.autoTask_MSG [0.077928091] <Event name="StateInfo" time="0.077335716" tag="^^^^^" TaskAutoShoot.state="START" />
+Shooter.targetTrackingTask_INFO [1.250376] Shooter is TimedOut: rpm1=2314.285714/2363.006020, rpm2=null/0.000000, tilt=11.720767/11.920241, pan=-0.659375/1.944801
+TaskAutoShoot.autoTask_MSG [1.252280876] <Event name="StateInfo" time="1.251960042" tag="vvvvv" TaskAutoShoot.state="CHECK_TIMED_OUT" />
+TaskAutoShoot.autoTask_MSG [1.254176709] <Event name="StateInfo" time="1.253827292" tag="^^^^^" TaskAutoShoot.state="CHECK_TIMED_OUT" />
+TaskAutoShoot.autoTask_MSG [1.287241796] <Event name="StateInfo" time="1.286600129" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [1.288929088] <Event name="StateInfo" time="1.287967463" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [1.309803965] <Event name="StateInfo" time="1.309172506" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [1.313460298] <Event name="StateInfo" time="1.312521132" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [1.332067467] <Event name="StateInfo" time="1.331248759" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [1.333832342] <Event name="StateInfo" time="1.333381425" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [1.371406304] <Event name="StateInfo" time="1.371077596" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [1.373647471] <Event name="StateInfo" time="1.373257513" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [1.402087016] <Event name="StateInfo" time="1.401718932" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [1.402849433] <Event name="StateInfo" time="1.402470266" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [1.418508434] <Event name="StateInfo" time="1.418048184" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [1.420223143] <Event name="StateInfo" time="1.419870517" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [1.444626603] <Event name="StateInfo" time="1.444168978" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [1.447162645] <Event name="StateInfo" time="1.446799812" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [1.464707272] <Event name="StateInfo" time="1.464317605" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [1.46543148] <Event name="StateInfo" time="1.465091397" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [1.501350526] <Event name="StateInfo" time="1.500905151" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [1.502273067] <Event name="StateInfo" time="1.501893901" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [1.526982487] <Event name="StateInfo" time="1.526661653" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [1.527738195] <Event name="StateInfo" time="1.52736807" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [1.565074449] <Event name="StateInfo" time="1.564704615" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [1.565910949] <Event name="StateInfo" time="1.565527699" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [1.585434826] <Event name="StateInfo" time="1.585131784" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [1.586899576] <Event name="StateInfo" time="1.586572326" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [1.591934618] <Event name="StateInfo" time="1.591604451" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [1.593653118] <Event name="StateInfo" time="1.593313035" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [1.602584244] <Event name="StateInfo" time="1.602215286" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [1.604363119] <Event name="StateInfo" time="1.603983953" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [1.625426705] <Event name="StateInfo" time="1.625116371" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [1.626159663] <Event name="StateInfo" time="1.625748413" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [1.650194457] <Event name="StateInfo" time="1.649817624" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [1.651080832] <Event name="StateInfo" time="1.650704582" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [1.667551542] <Event name="StateInfo" time="1.667240042" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [1.668329709] <Event name="StateInfo" time="1.667862751" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [1.690143753] <Event name="StateInfo" time="1.689787628" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [1.693269253] <Event name="StateInfo" time="1.692890378" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [1.70903763] <Event name="StateInfo" time="1.708714172" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [1.71133713] <Event name="StateInfo" time="1.711003755" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [1.740288258] <Event name="StateInfo" time="1.739010758" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [1.745150342] <Event name="StateInfo" time="1.744756008" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [1.787733971] <Event name="StateInfo" time="1.786269221" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [1.790222471] <Event name="StateInfo" time="1.78811343" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [1.835303351] <Event name="StateInfo" time="1.834680934" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [1.836477893] <Event name="StateInfo" time="1.835772059" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [1.864439104] <Event name="StateInfo" time="1.864059645" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [1.865369812] <Event name="StateInfo" time="1.864937271" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [1.883860022] <Event name="StateInfo" time="1.883551439" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [1.884538731] <Event name="StateInfo" time="1.884205647" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [1.902311441] <Event name="StateInfo" time="1.901973399" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [1.903115274] <Event name="StateInfo" time="1.902692358" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [1.923320485] <Event name="StateInfo" time="1.922964943" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [1.925289235] <Event name="StateInfo" time="1.924771526" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [1.942098278] <Event name="StateInfo" time="1.94176607" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [1.942844945] <Event name="StateInfo" time="1.942467528" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [1.971481948] <Event name="StateInfo" time="1.968338073" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [1.972426948] <Event name="StateInfo" time="1.971969323" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [1.994792242] <Event name="StateInfo" time="1.994294367" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [1.995896492] <Event name="StateInfo" time="1.995540659" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.027107162] <Event name="StateInfo" time="2.026760078" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.02855587] <Event name="StateInfo" time="2.028194495" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.04337283] <Event name="StateInfo" time="2.04286883" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.044168205] <Event name="StateInfo" time="2.04380158" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.061468707] <Event name="StateInfo" time="2.06110704" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.062157624] <Event name="StateInfo" time="2.06181754" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.081308459] <Event name="StateInfo" time="2.080993167" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.082541626] <Event name="StateInfo" time="2.082181126" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.107133503] <Event name="StateInfo" time="2.10676717" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.108079962] <Event name="StateInfo" time="2.107623795" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.132607672] <Event name="StateInfo" time="2.132218297" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.133416172] <Event name="StateInfo" time="2.133032631" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.180651011] <Event name="StateInfo" time="2.179713885" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.184050094] <Event name="StateInfo" time="2.182855136" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.213827222] <Event name="StateInfo" time="2.213450389" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.214635139] <Event name="StateInfo" time="2.214259472" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.246871017] <Event name="StateInfo" time="2.244081517" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.249475017] <Event name="StateInfo" time="2.247286059" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.284546479] <Event name="StateInfo" time="2.284210188" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.285464063] <Event name="StateInfo" time="2.285007021" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.313583066] <Event name="StateInfo" time="2.313158107" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.318446608] <Event name="StateInfo" time="2.318021941" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.367361154] <Event name="StateInfo" time="2.366985779" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.368257738] <Event name="StateInfo" time="2.367772113" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.375577697] <Event name="StateInfo" time="2.375248405" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.376604072] <Event name="StateInfo" time="2.376022197" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.409097492] <Event name="StateInfo" time="2.406800617" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.409872159] <Event name="StateInfo" time="2.409511659" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.424178118] <Event name="StateInfo" time="2.423829577" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.425492952] <Event name="StateInfo" time="2.425151119" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.442026954] <Event name="StateInfo" time="2.441682203" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.442759329] <Event name="StateInfo" time="2.442378995" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.463699247] <Event name="StateInfo" time="2.463381914" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.464393706] <Event name="StateInfo" time="2.464038164" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.483405124] <Event name="StateInfo" time="2.483076124" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.48644575] <Event name="StateInfo" time="2.484127291" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.515923628] <Event name="StateInfo" time="2.513731169" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.528081171] <Event name="StateInfo" time="2.527700545" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.545390422] <Event name="StateInfo" time="2.545038089" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.547788214] <Event name="StateInfo" time="2.547401464" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.570884425] <Event name="StateInfo" time="2.570533841" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.573812758] <Event name="StateInfo" time="2.573494842" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.61020722] <Event name="StateInfo" time="2.609762429" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.611937387] <Event name="StateInfo" time="2.611598762" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.629035764] <Event name="StateInfo" time="2.628588639" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.630755723] <Event name="StateInfo" time="2.629769889" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.652774808] <Event name="StateInfo" time="2.652243683" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.657212517] <Event name="StateInfo" time="2.656718142" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.678770477] <Event name="StateInfo" time="2.675396477" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.680957102] <Event name="StateInfo" time="2.680551394" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.695765604] <Event name="StateInfo" time="2.693719854" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.700686604] <Event name="StateInfo" time="2.700331354" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.712799231] <Event name="StateInfo" time="2.712439897" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.714467564] <Event name="StateInfo" time="2.714007606" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.731884149] <Event name="StateInfo" time="2.731414274" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.733380983] <Event name="StateInfo" time="2.732870274" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.757001902] <Event name="StateInfo" time="2.75626136" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.758554735] <Event name="StateInfo" time="2.758180527" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.772899778] <Event name="StateInfo" time="2.772418528" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.773655195] <Event name="StateInfo" time="2.773291779" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.784226363] <Event name="StateInfo" time="2.783743946" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.784890196] <Event name="StateInfo" time="2.78455128" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.820790867] <Event name="StateInfo" time="2.8203732" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.82214595] <Event name="StateInfo" time="2.821202408" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.853624662] <Event name="StateInfo" time="2.852902787" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.855371453] <Event name="StateInfo" time="2.855013287" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.869292413] <Event name="StateInfo" time="2.868873288" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.87204283] <Event name="StateInfo" time="2.87112583" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.889076165] <Event name="StateInfo" time="2.88867279" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.89085854] <Event name="StateInfo" time="2.890526915" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.925329752] <Event name="StateInfo" time="2.925013002" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.926504586] <Event name="StateInfo" time="2.925851252" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.966792798] <Event name="StateInfo" time="2.966493548" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.96782209] <Event name="StateInfo" time="2.967120923" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.995722342] <Event name="StateInfo" time="2.994520676" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [2.997665134] <Event name="StateInfo" time="2.996135634" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.016346678] <Event name="StateInfo" time="3.015971303" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.017154595] <Event name="StateInfo" time="3.016755595" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.034407846] <Event name="StateInfo" time="3.034030138" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.035121555] <Event name="StateInfo" time="3.03477768" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.051819765] <Event name="StateInfo" time="3.051422223" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.052828932] <Event name="StateInfo" time="3.052127182" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.082390518] <Event name="StateInfo" time="3.082007851" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.085406351] <Event name="StateInfo" time="3.084954268" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.107467729] <Event name="StateInfo" time="3.107059687" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.108341854] <Event name="StateInfo" time="3.107917187" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.131170898] <Event name="StateInfo" time="3.130815064" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.13203044] <Event name="StateInfo" time="3.131645148" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.150979441] <Event name="StateInfo" time="3.150628566" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.151680316] <Event name="StateInfo" time="3.151375233" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.170091777] <Event name="StateInfo" time="3.169667402" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.17109336] <Event name="StateInfo" time="3.170708943" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.193666029] <Event name="StateInfo" time="3.193283362" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.195462696] <Event name="StateInfo" time="3.194645737" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.230803658] <Event name="StateInfo" time="3.230334949" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.231609241] <Event name="StateInfo" time="3.231238533" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.27343512] <Event name="StateInfo" time="3.273056245" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.279818246] <Event name="StateInfo" time="3.278841454" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.307286249] <Event name="StateInfo" time="3.305609457" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.308380291] <Event name="StateInfo" time="3.30788329" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.360070629] <Event name="StateInfo" time="3.359678629" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.360812629] <Event name="StateInfo" time="3.360433171" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.379283006] <Event name="StateInfo" time="3.378721839" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.380848965] <Event name="StateInfo" time="3.380479715" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.412422759] <Event name="StateInfo" time="3.412089093" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.413137926] <Event name="StateInfo" time="3.412793759" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.435125512] <Event name="StateInfo" time="3.434795053" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.437728345] <Event name="StateInfo" time="3.437340137" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.447501221] <Event name="StateInfo" time="3.447197013" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.448317596] <Event name="StateInfo" time="3.44781943" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.468709473] <Event name="StateInfo" time="3.468365598" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.469742265] <Event name="StateInfo" time="3.469294557" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.4875141] <Event name="StateInfo" time="3.48722535" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.488608142] <Event name="StateInfo" time="3.48786935" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.50557381] <Event name="StateInfo" time="3.505103644" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.506575394] <Event name="StateInfo" time="3.506090352" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.523748729] <Event name="StateInfo" time="3.523444812" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.525028562] <Event name="StateInfo" time="3.524726687" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.543765814] <Event name="StateInfo" time="3.543196189" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.547358856] <Event name="StateInfo" time="3.546904731" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.564647691] <Event name="StateInfo" time="3.564260358" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.565466108] <Event name="StateInfo" time="3.565102983" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.58362061] <Event name="StateInfo" time="3.583316401" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.58429786] <Event name="StateInfo" time="3.583985193" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.616417363] <Event name="StateInfo" time="3.616002321" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.61785878] <Event name="StateInfo" time="3.617516655" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.63625449] <Event name="StateInfo" time="3.635876198" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.636927657] <Event name="StateInfo" time="3.636594865" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.655203492] <Event name="StateInfo" time="3.6548777" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.655839617] <Event name="StateInfo" time="3.655492242" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.672282619] <Event name="StateInfo" time="3.671979577" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.673395036] <Event name="StateInfo" time="3.673035994" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.687367912] <Event name="StateInfo" time="3.687083537" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.687979829] <Event name="StateInfo" time="3.68766162" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.699872538] <Event name="StateInfo" time="3.699541205" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.700535205] <Event name="StateInfo" time="3.70020883" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.71614054] <Event name="StateInfo" time="3.715752331" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.718309082] <Event name="StateInfo" time="3.717834248" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.739737542] <Event name="StateInfo" time="3.739337376" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.741307584] <Event name="StateInfo" time="3.740875334" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.763167711] <Event name="StateInfo" time="3.761334586" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.76439242] <Event name="StateInfo" time="3.764069253" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.770210004] <Event name="StateInfo" time="3.769874879" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.770892504] <Event name="StateInfo" time="3.770557379" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.790903756] <Event name="StateInfo" time="3.790309631" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.795120381] <Event name="StateInfo" time="3.794787006" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.808885008] <Event name="StateInfo" time="3.808548424" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.811282216] <Event name="StateInfo" time="3.810397008" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.835235635] <Event name="StateInfo" time="3.834671843" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.838503469] <Event name="StateInfo" time="3.835643094" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.864397638] <Event name="StateInfo" time="3.863460221" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.867329763] <Event name="StateInfo" time="3.864959097" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.884787182] <Event name="StateInfo" time="3.884291057" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.88644939] <Event name="StateInfo" time="3.885404057" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.9019191] <Event name="StateInfo" time="3.901526517" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.902783892] <Event name="StateInfo" time="3.902359517" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.921473019] <Event name="StateInfo" time="3.921096185" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.923742186] <Event name="StateInfo" time="3.923185394" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.940619479] <Event name="StateInfo" time="3.940262771" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.943553938] <Event name="StateInfo" time="3.943206271" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.963978481] <Event name="StateInfo" time="3.963584148" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.968513315] <Event name="StateInfo" time="3.968059774" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.98475215] <Event name="StateInfo" time="3.984400108" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [3.9858949] <Event name="StateInfo" time="3.985402567" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.009195569] <Event name="StateInfo" time="4.008293153" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.011227028] <Event name="StateInfo" time="4.010003778" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.028395113] <Event name="StateInfo" time="4.028071071" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.029061863] <Event name="StateInfo" time="4.028717405" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.049540657] <Event name="StateInfo" time="4.049108115" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.050277407] <Event name="StateInfo" time="4.049901448" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.073216409] <Event name="StateInfo" time="4.072917742" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.073877034] <Event name="StateInfo" time="4.073537242" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.098583537] <Event name="StateInfo" time="4.098255703" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.099337495] <Event name="StateInfo" time="4.098976703" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.116093455] <Event name="StateInfo" time="4.11565508" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.116932872] <Event name="StateInfo" time="4.116494205" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.142020583] <Event name="StateInfo" time="4.141685166" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.142684416] <Event name="StateInfo" time="4.142353958" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.159571334] <Event name="StateInfo" time="4.159093584" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.160378376] <Event name="StateInfo" time="4.15990296" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.190636754] <Event name="StateInfo" time="4.189129129" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.191371171] <Event name="StateInfo" time="4.190990838" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.213436048] <Event name="StateInfo" time="4.213033548" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.214283632] <Event name="StateInfo" time="4.213876173" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.241129509] <Event name="StateInfo" time="4.240725843" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.242093176] <Event name="StateInfo" time="4.241597926" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.268358054] <Event name="StateInfo" time="4.26787797" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.269182304] <Event name="StateInfo" time="4.268812179" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.305400016] <Event name="StateInfo" time="4.304746099" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.307706516] <Event name="StateInfo" time="4.307264933" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.324353976] <Event name="StateInfo" time="4.323749934" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.325751059] <Event name="StateInfo" time="4.325373643" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.346271561] <Event name="StateInfo" time="4.345772811" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.34728977] <Event name="StateInfo" time="4.346884645" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.378126523] <Event name="StateInfo" time="4.375544106" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.37906044] <Event name="StateInfo" time="4.378594356" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.392825066] <Event name="StateInfo" time="4.392444441" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.394520525] <Event name="StateInfo" time="4.393690441" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.416195444] <Event name="StateInfo" time="4.413254277" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.418072319] <Event name="StateInfo" time="4.417654652" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.430274778] <Event name="StateInfo" time="4.429002236" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.431813612] <Event name="StateInfo" time="4.43139857" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.459183906] <Event name="StateInfo" time="4.45884324" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.460575156] <Event name="StateInfo" time="4.460192781" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.477830741] <Event name="StateInfo" time="4.477348616" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.480404117] <Event name="StateInfo" time="4.480024075" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.495362826] <Event name="StateInfo" time="4.494994743" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.49712041] <Event name="StateInfo" time="4.495772618" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.513432162] <Event name="StateInfo" time="4.513040745" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.516566995] <Event name="StateInfo" time="4.515369995" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.531355955] <Event name="StateInfo" time="4.531059913" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.532600497] <Event name="StateInfo" time="4.532278789" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.548122998] <Event name="StateInfo" time="4.54770329" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.548978749] <Event name="StateInfo" time="4.548449665" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.572215834] <Event name="StateInfo" time="4.571925042" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.573027543] <Event name="StateInfo" time="4.572620084" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.593630295] <Event name="StateInfo" time="4.593340378" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.59474242] <Event name="StateInfo" time="4.594425378" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.613782422] <Event name="StateInfo" time="4.613441463" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.61544988] <Event name="StateInfo" time="4.614766797" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.638096924] <Event name="StateInfo" time="4.637729716" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.638919716] <Event name="StateInfo" time="4.638460049" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.659640885] <Event name="StateInfo" time="4.65926901" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.660402426] <Event name="StateInfo" time="4.660033468" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.682186137] <Event name="StateInfo" time="4.681841095" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.682835387] <Event name="StateInfo" time="4.682469345" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.705433431] <Event name="StateInfo" time="4.705023348" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.706379014] <Event name="StateInfo" time="4.705816681" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.729294683] <Event name="StateInfo" time="4.7289931" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.729927017] <Event name="StateInfo" time="4.7295951" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.746825893] <Event name="StateInfo" time="4.74648756" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.74761981] <Event name="StateInfo" time="4.747177644" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.769324187] <Event name="StateInfo" time="4.769007729" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.769964687] <Event name="StateInfo" time="4.769647937" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.784635814] <Event name="StateInfo" time="4.784276772" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.787961398] <Event name="StateInfo" time="4.786509189" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.820385693] <Event name="StateInfo" time="4.820036567" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.827257068] <Event name="StateInfo" time="4.822462943" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.861534613] <Event name="StateInfo" time="4.859736196" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.867178655] <Event name="StateInfo" time="4.866712864" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.884492282] <Event name="StateInfo" time="4.883692532" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.888357741] <Event name="StateInfo" time="4.887945616" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.900057659] <Event name="StateInfo" time="4.899718742" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.900721201] <Event name="StateInfo" time="4.900384034" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.914831744] <Event name="StateInfo" time="4.914515577" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.91544016] <Event name="StateInfo" time="4.915105619" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.940256621] <Event name="StateInfo" time="4.939966996" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.942913122] <Event name="StateInfo" time="4.94192058" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.962908915] <Event name="StateInfo" time="4.959053665" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.969095749] <Event name="StateInfo" time="4.968017749" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.989758876] <Event name="StateInfo" time="4.989332168" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [4.991479126] <Event name="StateInfo" time="4.991132335" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.020157546] <Event name="StateInfo" time="5.018908629" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.021042171] <Event name="StateInfo" time="5.020534088" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.031239422] <Event name="StateInfo" time="5.03088913" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.033703422] <Event name="StateInfo" time="5.03243963" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.056008633] <Event name="StateInfo" time="5.052408007" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.05687605] <Event name="StateInfo" time="5.05647355" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.08140026] <Event name="StateInfo" time="5.081068927" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.082056219] <Event name="StateInfo" time="5.081705052" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.099987596] <Event name="StateInfo" time="5.099489721" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.101094762] <Event name="StateInfo" time="5.100479346" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.136334808] <Event name="StateInfo" time="5.135847141" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.138005766] <Event name="StateInfo" time="5.137622808" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.155095393] <Event name="StateInfo" time="5.154795851" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.156679726] <Event name="StateInfo" time="5.156318935" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.182180437] <Event name="StateInfo" time="5.181404604" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.184858812] <Event name="StateInfo" time="5.184300854" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.203937023] <Event name="StateInfo" time="5.203626398" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.205895856] <Event name="StateInfo" time="5.205497148" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.233583192] <Event name="StateInfo" time="5.233289192" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.234950526] <Event name="StateInfo" time="5.234486192" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.265916487] <Event name="StateInfo" time="5.265291154" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.267215571] <Event name="StateInfo" time="5.266846029" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.288901281] <Event name="StateInfo" time="5.287797906" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.293380698] <Event name="StateInfo" time="5.292908782" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.323438701] <Event name="StateInfo" time="5.323059243" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.324758785] <Event name="StateInfo" time="5.324369993" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.34755837] <Event name="StateInfo" time="5.347053787" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.348928329] <Event name="StateInfo" time="5.348615954" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.376030582] <Event name="StateInfo" time="5.375714123" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.378357499] <Event name="StateInfo" time="5.378026749" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.401936709] <Event name="StateInfo" time="5.401615293" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.402618918] <Event name="StateInfo" time="5.402281751" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.419550169] <Event name="StateInfo" time="5.419180044" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.420161211] <Event name="StateInfo" time="5.419844753" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.441305005] <Event name="StateInfo" time="5.44101188" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.441902047] <Event name="StateInfo" time="5.441586463" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.457544423] <Event name="StateInfo" time="5.457122382" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.45823159] <Event name="StateInfo" time="5.457854757" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.4784858] <Event name="StateInfo" time="5.47815155" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.479158675] <Event name="StateInfo" time="5.4788183" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.499158552] <Event name="StateInfo" time="5.498776761" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.499805761] <Event name="StateInfo" time="5.499474427" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.515914221] <Event name="StateInfo" time="5.515593679" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.516744012] <Event name="StateInfo" time="5.516299221" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.541701057] <Event name="StateInfo" time="5.541396557" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.542330473] <Event name="StateInfo" time="5.541982515" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.561955267] <Event name="StateInfo" time="5.5615516" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.562611517] <Event name="StateInfo" time="5.562264142" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.582788727] <Event name="StateInfo" time="5.582374561" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.583613269] <Event name="StateInfo" time="5.583143394" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.60762123] <Event name="StateInfo" time="5.607304188" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.608531813] <Event name="StateInfo" time="5.608107147" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.62908994] <Event name="StateInfo" time="5.628790399" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.629746482] <Event name="StateInfo" time="5.629366732" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.646933526] <Event name="StateInfo" time="5.646547359" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.647749317] <Event name="StateInfo" time="5.647336026" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.65513636] <Event name="StateInfo" time="5.654820776" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.655908401] <Event name="StateInfo" time="5.65541636" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.719006699] <Event name="StateInfo" time="5.718176908" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.720285075] <Event name="StateInfo" time="5.71935145" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.732114784] <Event name="StateInfo" time="5.731783159" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.732970826] <Event name="StateInfo" time="5.732427159" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.744409702] <Event name="StateInfo" time="5.744056494" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.74514266] <Event name="StateInfo" time="5.744777202" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.769207204] <Event name="StateInfo" time="5.768904454" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.771923496] <Event name="StateInfo" time="5.770506288" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.79156404] <Event name="StateInfo" time="5.79123329" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.793262124] <Event name="StateInfo" time="5.79287304" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.805953708] <Event name="StateInfo" time="5.805523208" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.807536] <Event name="StateInfo" time="5.806723708" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.815113792] <Event name="StateInfo" time="5.814784501" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.815719876] <Event name="StateInfo" time="5.815394667" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.831682211] <Event name="StateInfo" time="5.831288752" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.832342253] <Event name="StateInfo" time="5.831990503" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.854052755] <Event name="StateInfo" time="5.853731338" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.854741088] <Event name="StateInfo" time="5.854351421" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.878770049] <Event name="StateInfo" time="5.878429382" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.879456341] <Event name="StateInfo" time="5.879075132" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.901511301] <Event name="StateInfo" time="5.901202134" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.902123801] <Event name="StateInfo" time="5.901781384" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.923640637] <Event name="StateInfo" time="5.923291512" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.924478303] <Event name="StateInfo" time="5.924016595" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.944118847] <Event name="StateInfo" time="5.94375368" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.944798722] <Event name="StateInfo" time="5.944444055" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.961440057] <Event name="StateInfo" time="5.96113439" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.962071516] <Event name="StateInfo" time="5.961723266" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [5.999535811] <Event name="StateInfo" time="5.998784186" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [6.000158519] <Event name="StateInfo" time="5.999819603" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [6.022158647] <Event name="StateInfo" time="6.02013973" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [6.024155689] <Event name="StateInfo" time="6.023808313" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [6.047677441] <Event name="StateInfo" time="6.047251607" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [6.048278274] <Event name="StateInfo" time="6.047962691" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [6.07617036] <Event name="StateInfo" time="6.071368068" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [6.078479194] <Event name="StateInfo" time="6.078113736" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [6.115672239] <Event name="StateInfo" time="6.115378823" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [6.118858406] <Event name="StateInfo" time="6.118099781" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [6.140083575] <Event name="StateInfo" time="6.139693033" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.runTaskState_INFO [6.141814617] Hive is tipped up, settling for 0.5s before shooting.
+TaskAutoShoot.autoTask_MSG [6.142914492] <Event name="StateInfo" time="6.142495075" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [6.161375244] <Event name="StateInfo" time="6.161003952" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [6.163023744] <Event name="StateInfo" time="6.162577786" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [6.201617081] <Event name="StateInfo" time="6.20125629" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [6.203231456] <Event name="StateInfo" time="6.202835081" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [6.211242082] <Event name="StateInfo" time="6.210885374" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [6.212857332] <Event name="StateInfo" time="6.212001291" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [6.247449878] <Event name="StateInfo" time="6.247005086" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [6.248007836] <Event name="StateInfo" time="6.247707711" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [6.263663046] <Event name="StateInfo" time="6.263327921" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [6.264343796] <Event name="StateInfo" time="6.263947129" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [6.287477048] <Event name="StateInfo" time="6.286278298" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [6.290498715] <Event name="StateInfo" time="6.289009465" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [6.311267426] <Event name="StateInfo" time="6.310964384" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [6.312036842] <Event name="StateInfo" time="6.311595259" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [6.348034638] <Event name="StateInfo" time="6.347595971" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [6.34959593] <Event name="StateInfo" time="6.34914443" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [6.384064516] <Event name="StateInfo" time="6.383382891" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [6.386118433] <Event name="StateInfo" time="6.385757642" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [6.414302478] <Event name="StateInfo" time="6.413977853" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [6.415948936] <Event name="StateInfo" time="6.415551103" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [6.427027896] <Event name="StateInfo" time="6.426595062" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [6.427744229] <Event name="StateInfo" time="6.427325979" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [6.445491856] <Event name="StateInfo" time="6.445087314" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [6.448002814] <Event name="StateInfo" time="6.447582814" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [6.465578066] <Event name="StateInfo" time="6.465277649" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [6.466465024] <Event name="StateInfo" time="6.465856608" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [6.478616442] <Event name="StateInfo" time="6.478311651" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [6.479138234] <Event name="StateInfo" time="6.478852109" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [6.495512402] <Event name="StateInfo" time="6.495161819" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [6.498997528] <Event name="StateInfo" time="6.498230444" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [6.516353446] <Event name="StateInfo" time="6.515649654" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [6.517006488] <Event name="StateInfo" time="6.516667863" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [6.534702781] <Event name="StateInfo" time="6.534389531" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [6.53531149] <Event name="StateInfo" time="6.53497899" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [6.553353117] <Event name="StateInfo" time="6.55287595" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [6.554699158] <Event name="StateInfo" time="6.554187575" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [6.569575035] <Event name="StateInfo" time="6.569159118" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [6.570945285] <Event name="StateInfo" time="6.570625035" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [6.601461205] <Event name="StateInfo" time="6.600126246" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [6.602495455] <Event name="StateInfo" time="6.601993496" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [6.612395789] <Event name="StateInfo" time="6.611478206" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [6.613197289] <Event name="StateInfo" time="6.612811414" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [6.648011209] <Event name="StateInfo" time="6.647703501" tag="vvvvv" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [6.652448335] <Event name="StateInfo" time="6.652131877" tag="^^^^^" TaskAutoShoot.state="WAIT_FOR_HIVE" />
+TaskAutoShoot.autoTask_MSG [6.670063837] <Event name="StateInfo" time="6.669331462" tag="vvvvv" TaskAutoShoot.state="SHOOT" />
+TaskAutoShoot.runTaskState_INFO [6.670696462] Shoot 4 balls.
+Shooter.shoot_INFO [6.675016046] shootAction(owner=null,event=(TaskAutoShoot.event=CLEARED),ballsToShoot=4,timeout=13.406755924224854,useStaggerFeed=true)
+Shooter.resumeStaggerIfReady_INFO [6.678524796] Ball loaded and flywheel on target, feeding next ball (first=true, rpm=2357, target=2363, ballsRemaining=4, power=0.70).
+Intake.Motor1.cancel_INFO [6.695999131] Cancel: stopping motor.
+Shooter.shoot_INFO [6.707823007] Shooting: ballsRemaining=4
+TaskAutoShoot.autoTask_MSG [6.708422382] <Event name="StateInfo" time="6.708050215" tag="^^^^^" TaskAutoShoot.state="SHOOT" />
+Shooter.velTriggerCallback_INFO [6.83685227] Shot trigger (canceled=false): rpm=2143, rpmAtFeedStart=2357, target=2363, feedToTrigger=0.158s, ballsRemainingBefore=4.
+Shooter.startStaggerLoad_INFO [6.837640354] Ball shot, loading next ball while the flywheel recovers (rpm=2143, target=2363, ballsRemaining=3).
+Shooter.TransferMotor.cancel_INFO [6.83817002] Cancel: stopping motor.
+Intake.Motor1.cancel_INFO [6.846108313] Cancel: stopping motor.
+Shooter.resumeTransfer_INFO [6.945060906] Stagger: flywheel back on target (canceled=false, rpm=2314).
+Shooter.staggerLoadDone_INFO [7.08317967] Stagger: next ball loaded (canceled=false, rpm=2486).
+Shooter.resumeStaggerIfReady_INFO [7.126305216] Ball loaded and flywheel on target, feeding next ball (first=false, rpm=2400, target=2363, ballsRemaining=3, power=0.70).
+Shooter.resumeTransfer_INFO [7.145473259] Stagger: flywheel back on target (canceled=false, rpm=2400).
+Shooter.staggerOverlapDone_INFO [7.205276599] Stagger: intake overlap done, intake off.
+Intake.Motor1.cancel_INFO [7.207005307] Cancel: stopping motor.
+Shooter.doubleDipPoll_INFO [7.380900783] Shot seen by the RPM poll (rpm=2057).
+Shooter.velTriggerCallback_INFO [7.383093242] Shot trigger (canceled=false): rpm=2057, rpmAtFeedStart=2400, target=2363, feedToTrigger=0.257s, ballsRemainingBefore=3.
+Shooter.startStaggerLoad_INFO [7.384108533] Ball shot, loading next ball while the flywheel recovers (rpm=2057, target=2363, ballsRemaining=2).
+Shooter.TransferMotor.cancel_INFO [7.384831867] Cancel: stopping motor.
+Intake.Motor1.cancel_INFO [7.391599409] Cancel: stopping motor.
+Shooter.resumeTransfer_INFO [7.472870876] Stagger: flywheel back on target (canceled=false, rpm=2357).
+Shooter.staggerLoadDone_INFO [7.632625183] Stagger: next ball loaded (canceled=false, rpm=2443).
+Shooter.resumeStaggerIfReady_INFO [7.666900978] Ball loaded and flywheel on target, feeding next ball (first=false, rpm=2400, target=2364, ballsRemaining=2, power=0.70).
+Shooter.resumeTransfer_INFO [7.689097689] Stagger: flywheel back on target (canceled=false, rpm=2400).
+Shooter.staggerOverlapDone_INFO [7.746724903] Stagger: intake overlap done, intake off.
+Intake.Motor1.cancel_INFO [7.748167487] Cancel: stopping motor.
+Shooter.feedAssist_INFO [8.09578373] No ball detected 0.429s after feeding, running intake to push the ball up (rpm=2357).
+Intake.Motor1.cancel_INFO [8.097345605] Cancel: stopping motor.
+Shooter.doubleDipPoll_INFO [8.283794707] Shot seen by the RPM poll (rpm=2143).
+Shooter.velTriggerCallback_INFO [8.285299124] Shot trigger (canceled=false): rpm=2143, rpmAtFeedStart=2400, target=2364, feedToTrigger=0.618s, ballsRemainingBefore=2.
+Shooter.startStaggerLoad_INFO [8.287371999] Ball shot, loading next ball while the flywheel recovers (rpm=2143, target=2364, ballsRemaining=1).
+Shooter.TransferMotor.cancel_INFO [8.288046624] Cancel: stopping motor.
+Intake.Motor1.cancel_INFO [8.292303208] Cancel: stopping motor.
+Shooter.resumeTransfer_INFO [8.474912518] Stagger: flywheel back on target (canceled=false, rpm=2357).
+Shooter.staggerLoadDone_INFO [8.565608319] Stagger: next ball loaded (canceled=false, rpm=2529).
+Shooter.resumeStaggerIfReady_INFO [8.684790622] Ball loaded and flywheel on target, feeding next ball (first=false, rpm=2400, target=2363, ballsRemaining=1, power=0.70).
+Shooter.resumeTransfer_INFO [8.698046582] Stagger: flywheel back on target (canceled=false, rpm=2357).
+Shooter.staggerOverlapDone_INFO [8.745655045] Stagger: intake overlap done, intake off.
+Intake.Motor1.cancel_INFO [8.749054421] Cancel: stopping motor.
+Shooter.feedAssist_INFO [9.096849164] No ball detected 0.411s after feeding, running intake to push the ball up (rpm=2357).
+Intake.Motor1.cancel_INFO [9.097616831] Cancel: stopping motor.
+Shooter.feedUnjam_INFO [9.699964558] No ball detected 1.014s after feeding, reversing to free a wedged ball (rpm=2357).
+Intake.Motor1.cancel_INFO [9.723180935] Cancel: stopping motor.
+Shooter.feedUnjamDone_INFO [9.949408708] Unjam done, feeding again at full power.
+Intake.Motor1.cancel_INFO [9.960333667] Cancel: stopping motor.
+Shooter.feedTimedOut_WARN [11.712147135] No ball detected 3.027s after feeding, ending shoot (rpm=2357, rpmAtFeedStart=2400, target=2363, ballsRemaining=1).
+Shooter.velTriggerCallback_INFO [11.714651677] Shot trigger (canceled=true): rpm=2357, rpmAtFeedStart=2400, target=2363, feedToTrigger=3.030s, ballsRemainingBefore=1.
+Shooter.TransferMotor.cancel_INFO [11.719860552] Cancel: stopping motor.
+Intake.Motor1.cancel_INFO [11.731045387] Cancel: stopping motor.
+Shooter.stopIntakeForShoot_INFO [11.745679472] Shooting done: intake and first stage off.
+TaskAutoShoot.autoTask_MSG [11.752222431] <Event name="StateInfo" time="11.751862806" tag="vvvvv" TaskAutoShoot.state="DONE" />
+TaskAutoShoot.stopSubsystems_INFO [11.753589472] Stopping subsystems.
+Shooter.enableTargetTracking_INFO [11.754604181] Enable TargetTracking (trackingParams=(trackFlywheelVel=true,trackTiltPos=true,trackPanPos=true)).
+Shooter.TransferMotor.cancel_INFO [11.755489681] Cancel: stopping motor.
+TaskAutoShoot.autoTask_MSG [11.757535139] <Event name="StateInfo" time="11.757167348" tag="^^^^^" TaskAutoShoot.state="DONE" />
+CmdPasteurLeftAuto.cmdPeriodic_MSG [11.763917099] <Event name="StateInfo" time="11.763556015" tag="vvvvv" CmdPasteurLeftAuto.state="PICKUP_LEFT_FLOWER" />
+CmdPasteurLeftAuto.cmdPeriodic_INFO [11.771673974] ***** Preload + Flower + Park: pick up the left flower.
+Intake.Motor1.cancel_INFO [11.772555391] Cancel: stopping motor.
+Intake.extendFlowerIntake_INFO [11.801653519] >>>>> Extend Flower Intake.
+CmdPasteurLeftAuto.cmdPeriodic_MSG [11.876635193] <Event name="StateInfo" time="11.876256901" tag="^^^^^" CmdPasteurLeftAuto.state="PICKUP_LEFT_FLOWER" RobotPose=(x=-60.048463,y=-10.682765,angle=90.449948) TargetPose=(x=-41.850000,y=-23.540000,angle=270.000000) vel=(x=0.015119,y=0.053946,angle=-0.445518) Path=TrcPath(degrees=true, [Waypoint(simple=true,index=0,pose=(x=0.000000,y=0.000000,angle=0.000000),vel=0.0), Waypoint(simple=true,index=1,pose=(x=12.709508,y=18.301422,angle=179.540018),vel=0.0)]) />
+FieldZoneTrigger.setTargetHive_INFO [12.783097659] Set Target Hive to RED_SCORING.
+FieldZoneTrigger.setTargetHive_INFO [12.787875743] xTriggerInfo=(value=-46.439,zone=0->1), yTriggerInfo=(value=0.000,zone=2->2), inShootingZone=true
+FieldZoneTrigger.setTargetHive_INFO [13.388280095] Set Target Hive to RED_SCORING.
+FieldZoneTrigger.setTargetHive_INFO [13.391650595] xTriggerInfo=(value=-46.439,zone=0->1), yTriggerInfo=(value=-23.571,zone=2->1), inShootingZone=true
+purePursuitDrive.xPosPid.isStalled_INFO [14.618625594] PID stalled (stallTime=0.2053391933441162/0.2, error=0.31948463605250765, errorRate=-0.06292156281578015/0.1).
+purePursuitDrive.yPosPid.isStalled_INFO [14.619132219] PID stalled (stallTime=2.315938949584961/0.2, error=2.5258811154727603, errorRate=0.014691844395936671/0.1).
+purePursuitDrive.driveTask_INFO [15.195989443] Done: index=1/2, stalled=false, timeout=false, posOnTarget=true, headingOnTarget=true, robotPose=(x=-40.823508,y=-23.752410,angle=269.406129)
+purePursuitDrive.driveTask_INFO [15.211234862] Signal completion event (CmdPasteurLeftAuto=CLEARED).
+CmdPasteurLeftAuto.cmdPeriodic_MSG [15.216437029] <Event name="StateInfo" time="15.215962195" tag="vvvvv" CmdPasteurLeftAuto.state="DRIVE_IN_TO_LEFT_FLOWER" />
+CmdPasteurLeftAuto.cmdPeriodic_INFO [15.225263155] ***** At flower approach waypoint (x=-40.823508,y=-23.752410,angle=269.406129), driving in at 1.00.
+CmdPasteurLeftAuto.cmdPeriodic_MSG [15.232536447] <Event name="StateInfo" time="15.232070947" tag="^^^^^" CmdPasteurLeftAuto.state="DRIVE_IN_TO_LEFT_FLOWER" RobotPose=(x=-40.989351,y=-23.762351,angle=269.355122) TargetPose=(x=-58.850000,y=-23.540000,angle=270.000000) vel=(x=-4.062160,y=-0.295188,angle=-2.058095) Path=TrcPath(degrees=true, [Waypoint(simple=true,index=0,pose=(x=0.000000,y=0.000000,angle=0.000000),vel=0.0), Waypoint(simple=true,index=1,pose=(x=0.423359,y=17.857015,angle=0.644878),vel=0.0)]) />
+FieldZoneTrigger.setTargetHive_INFO [15.704465411] Set Target Hive to RED_SCORING.
+FieldZoneTrigger.setTargetHive_INFO [15.707841745] xTriggerInfo=(value=-47.590,zone=1->0), yTriggerInfo=(value=-23.571,zone=2->1), inShootingZone=true
+FieldZoneTrigger.setTargetHive_INFO [16.247937299] Set Target Hive to RED_SCORING.
+FieldZoneTrigger.setTargetHive_INFO [16.252002258] xTriggerInfo=(value=-47.590,zone=1->0), yTriggerInfo=(value=-23.512,zone=1->2), inShootingZone=true
+FieldZoneTrigger.setTargetHive_INFO [16.933947868] Not in shooting zone: Don't know Target Hive.
+FieldZoneTrigger.setTargetHive_INFO [16.935766118] xTriggerInfo=(value=-0.000,zone=0->2), yTriggerInfo=(value=-23.512,zone=1->2), inShootingZone=false
+FieldZoneTrigger.setTargetHive_INFO [17.036091587] Not in shooting zone: Don't know Target Hive.
+FieldZoneTrigger.setTargetHive_INFO [17.038383212] xTriggerInfo=(value=-0.000,zone=0->2), yTriggerInfo=(value=-23.591,zone=2->1), inShootingZone=false
+FieldZoneTrigger.setTargetHive_INFO [17.043380337] Set Target Hive to RED_SCORING.
+FieldZoneTrigger.setTargetHive_INFO [17.044724629] xTriggerInfo=(value=-51.666,zone=2->0), yTriggerInfo=(value=-23.591,zone=2->1), inShootingZone=true
+purePursuitDrive.xPosPid.isStalled_INFO [17.773839452] PID stalled (stallTime=0.21659088134765625/0.2, error=0.28072749420407206, errorRate=-0.04110690498173029/0.1).
+purePursuitDrive.yPosPid.isStalled_INFO [17.774323911] PID stalled (stallTime=2.043287992477417/0.2, error=6.934437540756758, errorRate=0.006334403350681966/0.1).
+CmdPasteurLeftAuto.cmdPeriodic_MSG [18.236455499] <Event name="StateInfo" time="18.235536457" tag="vvvvv" CmdPasteurLeftAuto.state="JITTER_BACK" />
+CmdPasteurLeftAuto.checkDriveTimedOut_WARN [18.237381249] ***** TIMED OUT on drive in to flower at (x=-51.909338,y=-23.795296,angle=269.738596), canceling drive and carrying on.
+CmdPasteurLeftAuto.cmdPeriodic_MSG [18.286895754] <Event name="StateInfo" time="18.285622337" tag="^^^^^" CmdPasteurLeftAuto.state="JITTER_BACK" />
+CmdPasteurLeftAuto.cmdPeriodic_MSG [18.321879424] <Event name="StateInfo" time="18.321515424" tag="vvvvv" CmdPasteurLeftAuto.state="WAIT_LEFT_FLOWER_INTAKE" />
+CmdPasteurLeftAuto.cmdPeriodic_MSG [18.323841758] <Event name="StateInfo" time="18.323397549" tag="^^^^^" CmdPasteurLeftAuto.state="WAIT_LEFT_FLOWER_INTAKE" />
+CmdPasteurLeftAuto.cmdPeriodic_MSG [19.327798775] <Event name="StateInfo" time="19.327457817" tag="vvvvv" CmdPasteurLeftAuto.state="BACK_OFF_FROM_FLOWER" />
+CmdPasteurLeftAuto.cmdPeriodic_INFO [19.328861025] ***** Backing off the flower to (x=44.850000,y=17.540000,angle=90.000000).
+CmdPasteurLeftAuto.cmdPeriodic_MSG [19.333567942] <Event name="StateInfo" time="19.331512276" tag="^^^^^" CmdPasteurLeftAuto.state="BACK_OFF_FROM_FLOWER" RobotPose=(x=-51.741597,y=-23.800938,angle=269.604861) TargetPose=(x=-44.850000,y=-17.540000,angle=270.000000) vel=(x=0.006613,y=0.025013,angle=0.205745) Path=TrcPath(degrees=true, [Waypoint(simple=true,index=0,pose=(x=0.000000,y=0.000000,angle=0.000000),vel=0.0), Waypoint(simple=true,index=1,pose=(x=6.213262,y=-6.934612,angle=0.395139),vel=0.0)]) />
+FieldZoneTrigger.setTargetHive_INFO [19.522643211] Set Target Hive to RED_SCORING.
+FieldZoneTrigger.setTargetHive_INFO [19.52628292] xTriggerInfo=(value=-51.666,zone=2->0), yTriggerInfo=(value=-23.438,zone=1->2), inShootingZone=true
+FieldZoneTrigger.setTargetHive_INFO [20.202573405] Set Target Hive to RED_SCORING.
+FieldZoneTrigger.setTargetHive_INFO [20.20425078] xTriggerInfo=(value=-47.049,zone=0->1), yTriggerInfo=(value=-23.438,zone=1->2), inShootingZone=true
+purePursuitDrive.driveTask_INFO [20.322500917] Done: index=1/2, stalled=false, timeout=false, posOnTarget=true, headingOnTarget=true, robotPose=(x=-46.732846,y=-19.257934,angle=269.926890)
+purePursuitDrive.driveTask_INFO [20.333270709] Signal completion event (CmdPasteurLeftAuto=CLEARED).
+CmdPasteurLeftAuto.cmdPeriodic_MSG [20.358700254] <Event name="StateInfo" time="20.358305337" tag="vvvvv" CmdPasteurLeftAuto.state="RETURN_TO_SCORE_POS" />
+Intake.Motor1.cancel_INFO [20.359799837] Cancel: stopping motor.
+CmdPasteurLeftAuto.cmdPeriodic_WARN [20.385754965] ***** Retract fallback: retracting flower intake.
+Intake.retractFlowerIntake_INFO [20.409747176] >>>>> Retract Flower Intake.
+CmdPasteurLeftAuto.cmdPeriodic_MSG [20.414506593] <Event name="StateInfo" time="20.414045759" tag="^^^^^" CmdPasteurLeftAuto.state="RETURN_TO_SCORE_POS" RobotPose=(x=-46.636180,y=-19.246334,angle=269.857987) TargetPose=(x=-60.620000,y=-11.770000,angle=270.000000) vel=(x=1.373903,y=-0.100962,angle=-0.859816) Path=TrcPath(degrees=true, [Waypoint(simple=true,index=0,pose=(x=0.000000,y=0.000000,angle=0.000000),vel=0.0), Waypoint(simple=true,index=1,pose=(x=7.510971,y=13.965247,angle=0.142013),vel=0.0)]) />
+FieldZoneTrigger.setTargetHive_INFO [20.584505693] Set Target Hive to RED_SCORING.
+FieldZoneTrigger.setTargetHive_INFO [20.587591527] xTriggerInfo=(value=-47.228,zone=1->0), yTriggerInfo=(value=-23.438,zone=1->2), inShootingZone=true
+purePursuitDrive.driveTask_INFO [22.844220545] Done: index=1/2, stalled=false, timeout=false, posOnTarget=true, headingOnTarget=true, robotPose=(x=-59.041743,y=-12.396128,angle=269.349493)
+purePursuitDrive.driveTask_INFO [22.859690547] Signal completion event (CmdPasteurLeftAuto=CLEARED).
+CmdPasteurLeftAuto.cmdPeriodic_MSG [22.871131173] <Event name="StateInfo" time="22.870688423" tag="vvvvv" CmdPasteurLeftAuto.state="SCORE_LEFT_FLOWER" />
+TaskAutoShoot.autoShoot_INFO [22.873394798] autoShoot(owner=null, event=(CmdPasteurLeftAuto=SIGNALED), taskParams=(ballsToShoot=4, timeout=5.0, useVisionTipping=false, hiveSettleTime=0.0, aimTimeout=0.0))
+TaskAutoShoot.autoShoot_INFO [22.874597632] prevTrackingParams: (trackFlywheelVel=true,trackTiltPos=true,trackPanPos=true)
+CmdPasteurLeftAuto.cmdPeriodic_MSG [22.878105215] <Event name="StateInfo" time="22.877380132" tag="^^^^^" CmdPasteurLeftAuto.state="SCORE_LEFT_FLOWER" />
+TaskAutoShoot.autoTask_MSG [22.89113805] <Event name="StateInfo" time="22.890828883" tag="vvvvv" TaskAutoShoot.state="START" />
+Shooter.enableTargetTracking_INFO [22.891764258] Enable TargetTracking (trackingParams=(trackFlywheelVel=true,trackTiltPos=true,trackPanPos=true)).
+TaskAutoShoot.autoTask_MSG [22.892403592] <Event name="StateInfo" time="22.892076925" tag="^^^^^" TaskAutoShoot.state="START" />
+Shooter.targetTrackingTask_INFO [23.906001652] Shooter is TimedOut: rpm1=2314.285714/2302.956124, rpm2=null/0.000000, tilt=9.792195/9.518245, pan=177.758594/181.322467
+TaskAutoShoot.autoTask_MSG [23.907325235] <Event name="StateInfo" time="23.907022194" tag="vvvvv" TaskAutoShoot.state="CHECK_TIMED_OUT" />
+TaskAutoShoot.runTaskState_INFO [23.908869319] Not using HiveTippedTrigger, shoot now.
+TaskAutoShoot.autoTask_MSG [23.910301402] <Event name="StateInfo" time="23.909956361" tag="^^^^^" TaskAutoShoot.state="CHECK_TIMED_OUT" />
+TaskAutoShoot.autoTask_MSG [23.927178987] <Event name="StateInfo" time="23.926685779" tag="vvvvv" TaskAutoShoot.state="SHOOT" />
+TaskAutoShoot.runTaskState_INFO [23.928526487] Shoot 4 balls.
+Shooter.shoot_INFO [23.929877488] shootAction(owner=null,event=(TaskAutoShoot.event=CLEARED),ballsToShoot=4,timeout=3.963815212249756,useStaggerFeed=true)
+Shooter.resumeStaggerIfReady_INFO [23.936684988] Ball loaded and flywheel on target, feeding next ball (first=true, rpm=2314, target=2303, ballsRemaining=4, power=0.70).
+Intake.Motor1.cancel_INFO [23.95780399] Cancel: stopping motor.
+Shooter.shoot_INFO [23.981896535] Shooting: ballsRemaining=4
+TaskAutoShoot.autoTask_MSG [23.984164243] <Event name="StateInfo" time="23.983755618" tag="^^^^^" TaskAutoShoot.state="SHOOT" />
+Shooter.feedAssist_INFO [24.374610282] No ball detected 0.438s after feeding, running intake to push the ball up (rpm=2314).
+Intake.Motor1.cancel_INFO [24.375328366] Cancel: stopping motor.
+Shooter.feedUnjam_INFO [24.984224594] No ball detected 1.047s after feeding, reversing to free a wedged ball (rpm=2314).
+Intake.Motor1.cancel_INFO [25.00134047] Cancel: stopping motor.
+Shooter.feedUnjamDone_INFO [25.2166952] Unjam done, feeding again at full power.
+Intake.Motor1.cancel_INFO [25.224248493] Cancel: stopping motor.
+Shooter.feedTimedOut_WARN [26.973568502] No ball detected 3.035s after feeding, ending shoot (rpm=2314, rpmAtFeedStart=2314, target=2303, ballsRemaining=4).
+Shooter.velTriggerCallback_INFO [26.974524002] Shot trigger (canceled=true): rpm=2314, rpmAtFeedStart=2314, target=2303, feedToTrigger=3.038s, ballsRemainingBefore=4.
+Shooter.TransferMotor.cancel_INFO [26.980191377] Cancel: stopping motor.
+Intake.Motor1.cancel_INFO [26.989060962] Cancel: stopping motor.
+Shooter.stopIntakeForShoot_INFO [27.014386089] Shooting done: intake and first stage off.
+TaskAutoShoot.autoTask_MSG [27.01971659] <Event name="StateInfo" time="27.019337423" tag="vvvvv" TaskAutoShoot.state="DONE" />
+TaskAutoShoot.stopSubsystems_INFO [27.020327631] Stopping subsystems.
+Shooter.enableTargetTracking_INFO [27.021879882] Enable TargetTracking (trackingParams=(trackFlywheelVel=true,trackTiltPos=true,trackPanPos=true)).
+Shooter.TransferMotor.cancel_INFO [27.022516007] Cancel: stopping motor.
+TaskAutoShoot.autoTask_MSG [27.023846007] <Event name="StateInfo" time="27.022818465" tag="^^^^^" TaskAutoShoot.state="DONE" />
+CmdPasteurLeftAuto.cmdPeriodic_MSG [27.036475175] <Event name="StateInfo" time="27.036028925" tag="vvvvv" CmdPasteurLeftAuto.state="GO_TO_PARK" />
+CmdPasteurLeftAuto.cmdPeriodic_INFO [27.037420758] ***** Done shooting: eventSignaled=true (false means timed out), pose=(x=-59.112352,y=-12.397296,angle=269.248625).
+TaskAutoShoot.cancel_INFO [27.037995925] Canceling auto task operation.
+Intake.Motor1.cancel_INFO [27.038825133] Cancel: stopping motor.
+CmdPasteurLeftAuto.cmdPeriodic_MSG [27.047125967] <Event name="StateInfo" time="27.046738634" tag="^^^^^" CmdPasteurLeftAuto.state="GO_TO_PARK" RobotPose=(x=-59.112352,y=-12.397296,angle=269.248625) TargetPose=(x=-46.620000,y=-53.620000,angle=270.000000) vel=(x=0.000832,y=0.003229,angle=0.026514) Path=TrcPath(degrees=true, [Waypoint(simple=true,index=0,pose=(x=0.000000,y=0.000000,angle=0.000000),vel=0.0), Waypoint(simple=true,index=1,pose=(x=0.463423,y=-12.499504,angle=0.751375),vel=0.0), Waypoint(simple=true,index=2,pose=(x=-41.382979,y=-11.950700,angle=0.751375),vel=0.0)]) />
+FieldZoneTrigger.setTargetHive_INFO [28.933100574] Set Target Hive to RED_SCORING.
+FieldZoneTrigger.setTargetHive_INFO [28.939309574] xTriggerInfo=(value=-46.992,zone=0->1), yTriggerInfo=(value=-23.438,zone=1->2), inShootingZone=true
+FieldZoneTrigger.setTargetHive_INFO [29.091340256] Set Target Hive to RED_SCORING.
+FieldZoneTrigger.setTargetHive_INFO [29.098979882] xTriggerInfo=(value=-46.992,zone=0->1), yTriggerInfo=(value=-23.647,zone=2->1), inShootingZone=true
+FieldZoneTrigger.setTargetHive_INFO [29.631251185] Not in shooting zone: Don't know Target Hive.
+FieldZoneTrigger.setTargetHive_INFO [29.634086186] xTriggerInfo=(value=-46.992,zone=0->1), yTriggerInfo=(value=-48.269,zone=1->0), inShootingZone=false
+Robot.cancelAll_INFO [30.089809565] Cancel all operations.
+TaskAutoShoot.cancel_INFO [30.090300148] Canceling auto task operation.
+Intake.Motor1.cancel_INFO [30.148863321] Cancel: stopping motor.
+Intake.retractFlowerIntake_INFO [30.153244446] >>>>> Retract Flower Intake.
+Shooter.cancel_INFO [30.153887571] owner=null
+Shooter.disableTargetTracking_INFO [30.154451655] Disable Target Tracking.
+Shooter.stopTargetTracking_INFO [30.154971988] Stop TargetTracking.
+Shooter.PanCRServo.cancel_INFO [30.159010988] Cancel: stopping motor.
+Shooter.TiltMotor.cancel_INFO [30.159995655] Cancel: stopping motor.
+Shooter.ShootMotor1.cancel_INFO [30.160899239] Cancel: stopping motor.
+Shooter.ShootMotor1.cancel_INFO [30.161948364] Cancel: stopping motor.
+Shooter.TiltMotor.cancel_INFO [30.162887822] Cancel: stopping motor.
+Shooter.PanCRServo.cancel_INFO [30.16354903] Cancel: stopping motor.
+Shooter.TransferMotor.cancel_INFO [30.164315822] Cancel: stopping motor.
+Robot.stopMode_INFO [30.167450948] Saved robot pose=(x=-45.753034,y=-57.773611,angle=269.379847)
+Robot.stopMode_INFO [30.168089698] Disabling Webcam AprilTagVision.
+Vision.setCameraStreamEnabled_INFO [30.168795531] Disabling CameraStream Processor.
+Vision.setAprilTagWebcamVisionEnabled_INFO [30.169669948] Disabling AprilTagWebcamVision
+Robot.stopMode_INFO [30.171713656] Turning all LED indicators OFF.
+TrcDigitalInput.getInput.printElapsedTime_INFO [30.177754949] TrcDigitalInput.getInput: avgElapsed=0.0, minElapsed=0.0, maxElapsed=0.0
+TrcMotor.getPos.printElapsedTime_INFO [30.179823449] TrcMotor.getPos: avgElapsed=4.422338556883577E-4, minElapsed=2.916E-6, maxElapsed=0.01640771
+TrcMotor.setPower.printElapsedTime_INFO [30.181249116] TrcMotor.setPower: avgElapsed=0.002439850380195599, minElapsed=1.0791E-5, maxElapsed=0.01765721
+TrcMotor.setVel.printElapsedTime_INFO [30.184101324] TrcMotor.setVel: avgElapsed=0.0, minElapsed=0.0, maxElapsed=0.0
+TrcMotor.setPos.printElapsedTime_INFO [30.185653866] TrcMotor.setPos: avgElapsed=0.0, minElapsed=0.0, maxElapsed=0.0
+TrcMotor.setCurrent.printElapsedTime_INFO [30.187640116] TrcMotor.setCurrent: avgElapsed=0.0, minElapsed=0.0, maxElapsed=0.0
+TrcServo.setPos.printElapsedTime_INFO [30.18880095] TrcServo.setPos: avgElapsed=0.009148126, minElapsed=0.004565751, maxElapsed=0.013829376
+FtcAuto.stopMode_INFO [30.19105495] ***** Stopping autonomous: 20261206@172506 *****
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.192393408] FtcDashboard.task: STANDALONE_TASK=0.003260067804793389/0.013022076890330579
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.1935907] TrcWatchdogMgr: STANDALONE_TASK=2.08026582278481E-4/0.9942989530126582
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.194702242] flDriveMotor.pidCtrlTask: OUTPUT_TASK=9.716911141181778E-6/0.014214530062967974
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.195976534] frDriveMotor.pidCtrlTask: OUTPUT_TASK=3.5296771312584573E-6/0.014214523564005412
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.198803367] blDriveMotor.pidCtrlTask: OUTPUT_TASK=3.5864395128552096E-6/0.014214520722327468
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.199923368] brDriveMotor.pidCtrlTask: OUTPUT_TASK=3.294162832656743E-6/0.014214518117456021
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.200789618] TrcMecanumDrive.odometryTask: INPUT_TASK=0.006818666587311614/0.014214020353217218
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.201652951] purePursuitDrive.driveTask: OUTPUT_TASK=0.02819243615/0.06528247426785715
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.202330784] TrcMecanumDrive.absOdoHeadingWrap.converterTask: STANDALONE_TASK=1.4919846802749333E-5/1.4348215462854966E-4
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.203027868] FieldZoneTrigger.gridX.triggerTask: PRE_PERIODIC_TASK=0.0017286183278092157/0.012153671171786581
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.203612951] FieldZoneTrigger.gridY.triggerTask: PRE_PERIODIC_TASK=6.774308084074373E-5/0.01215619761398545
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.204155743] StatusLED: OUTPUT_TASK=1.0644521017499549E-4/0.014214215072253292
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.204757743] IntakeLED: OUTPUT_TASK=2.2389854997293884E-4/0.014214205600847917
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.205305785] ShooterLED: OUTPUT_TASK=2.2626702588850805E-4/0.014213276455980516
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.20586666] Vision.hiveTippedTrigger.triggerTask: PRE_PERIODIC_TASK=8.485675913500404E-4/0.01215618523484236
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.206586202] Intake.Motor1.pidCtrlTask: OUTPUT_TASK=8.030304167418365E-6/0.014212164302363342
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.20748541] Intake.Motor2.pidCtrlTask: OUTPUT_TASK=3.405180227313729E-6/0.014212161224156594
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.208537452] Shooter.ShootMotor1.pidCtrlTask: OUTPUT_TASK=4.4300487245174094E-4/0.01421215667265019
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.209242702] Shooter.TiltMotor.pidCtrlTask: OUTPUT_TASK=2.7129043721811294E-4/0.014212154409976547
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.20988466] Shooter.PanCRServo.pidCtrlTask: OUTPUT_TASK=0.004454842820313909/0.01421215219998196
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.210576202] Shooter.targetTracking: POST_PERIODIC_TASK=0.007339863485448666/0.012151995444219887
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.21120241] Shooter.shootVelTrigger.triggerTask: PRE_PERIODIC_TASK=0.00239626303539823/0.059731819914454275
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.212002744] Shooter.TransferMotor.pidCtrlTask: OUTPUT_TASK=9.278478711888868E-6/0.014211583626195201
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.212630702] Shooter.loopTimerTask: PRE_PERIODIC_TASK=4.0871204744525545E-4/0.010659386658759125
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.213239994] Shooter.staggerWatchdogTask: PRE_PERIODIC_TASK=1.9289722513089005E-5/0.025055225905759163
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.213814286] TaskAutoShoot: POST_PERIODIC_TASK=0.001221265748125937/0.04039787512293853
+FtcOpMode.printPerformanceMetrics_INFO [30.214819952] [FtcAutonomous] Main robot thread average elapsed times:
+       robotInit=18.729623s
+    initPeriodic=0.000003s
+       startMode=0.000049s
+    loopInterval=0.012154s (82.278Hz)
+             sdk=0.000255s
+ prePeriodicTask=0.003486s
+        periodic=0.000258s
+postPeriodicTask=0.007800s
+         loopSum=0.011903s
+        stopMode=0.000000s

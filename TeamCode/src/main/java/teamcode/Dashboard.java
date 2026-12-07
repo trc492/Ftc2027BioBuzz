@@ -75,8 +75,8 @@ public class Dashboard
     @Config
     public static class SubsystemIntake
     {
-        public static double stowPos = Intake.Params.DEPLOYER_STOW_POS;
-        public static double deployPos = Intake.Params.DEPLOYER_DEPLOY_POS;
+        public static double flowerRetractPos = Intake.Params.FLOWER_RETRACT_POS;
+        public static double flowerExtendPos = Intake.Params.FLOWER_EXTEND_POS;
     }   //class SubsystemIntake
 
     public static String TUNE_TARGET = "TuneTarget";
@@ -109,5 +109,6 @@ public class Dashboard
         public static double shootMotor1Velocity = Shooter.ShootMotorParams.DEF_VEL;  // in RPM
         public static double panAngle = 0.0;                // in degrees
         public static double tiltAngle = 26.0;              // in degrees
+        public static boolean useStaggerFeed = false;       // true to test with the stagger feed
     }   //class TuneShootTable
 }   //class Dashboard

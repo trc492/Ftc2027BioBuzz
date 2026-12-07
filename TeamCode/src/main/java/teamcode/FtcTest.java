@@ -33,6 +33,8 @@ import ftclib.driverio.FtcGamepad;
 import ftclib.driverio.FtcMenu;
 import ftclib.driverio.FtcValueMenu;
 import ftclib.vision.FtcLimelightVision;
+import teamcode.subsystems.Intake;
+import teamcode.subsystems.Shooter;
 import teamcode.vision.Vision;
 import teamcode.vision.VisionLocalizer;
 import trclib.command.CmdDriveMotorsTest;
@@ -717,7 +719,9 @@ public class FtcTest extends FtcTeleOp
                             if (robot.shooter.shootMotor1.isVelocityOnTarget())
                             {
                                 // Shooter is ready, go shoot.
-                                robot.shooterSubsystem.shoot(moduleName, null, null);
+                                Shooter.ShootAction tuneShootAction = new Shooter.ShootAction(4, 3.0);
+                                tuneShootAction.useStaggerFeed = Dashboard.TuneShootTable.useStaggerFeed;
+                                robot.shooterSubsystem.shoot(moduleName, null, tuneShootAction);
                             }
                             else
                             {
@@ -748,17 +752,11 @@ public class FtcTest extends FtcTeleOp
             case X:
                 if (testChoices.test == Test.SubsystemsTest && robot.intakeSubsystem != null)
                 {
-                    // Toggle the intake deployer between stow and deploy positions.
+                    // Press to toggle the flower intake between Dashboard flowerExtendPos and flowerRetractPos.
+                    // Each press reads the current Dashboard values, so tune them live.
                     if (pressed)
                     {
-                        if (robot.intakeSubsystem.isDeployed())
-                        {
-                            robot.intakeSubsystem.stow();
-                        }
-                        else
-                        {
-                            robot.intakeSubsystem.deploy();
-                        }
+                        robot.intakeSubsystem.subsystemAction(Intake.Action.ToggleFlowerIntake, null);
                     }
                     passToTeleOp = false;
                 }
@@ -995,7 +993,8 @@ public class FtcTest extends FtcTeleOp
                             {
                                 if (robot.visionLocalizer != null)
                                 {
-                                    robot.visionLocalizer.setLocalizationMode(VisionLocalizer.LocalizationMode.OneShot, true);
+                                    robot.visionLocalizer.setLocalizationMode(
+                                        VisionLocalizer.LocalizationMode.OneShot, true);
                                     robot.globalTracer.traceInfo(
                                         moduleName, "LocalizeRobot: robotPose= %s",
                                         robot.robotBase.driveBase.getFieldPosition());
@@ -1003,10 +1002,12 @@ public class FtcTest extends FtcTeleOp
                             }
                             else
                             {
-                                Dashboard.DashboardParams.alliance = Dashboard.DashboardParams.alliance == Robot.Alliance.Blue?
-                                    Robot.Alliance.Red: Robot.Alliance.Blue;
+                                Dashboard.DashboardParams.alliance =
+                                    Dashboard.DashboardParams.alliance == Robot.Alliance.Blue?
+                                        Robot.Alliance.Red: Robot.Alliance.Blue;
                                 robot.globalTracer.traceInfo(
-                                    moduleName, ">>>>> Toggle alliance: alliance=" + Dashboard.DashboardParams.alliance);
+                                    moduleName,
+                                    ">>>>> Toggle alliance: alliance=" + Dashboard.DashboardParams.alliance);
 //                                fpsMeterEnabled = !fpsMeterEnabled;
 //                                robot.vision.setFpsMeterEnabled(fpsMeterEnabled);
 //                                robot.globalTracer.traceInfo(moduleName, "fpsMeterEnabled = %s", fpsMeterEnabled);

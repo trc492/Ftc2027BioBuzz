@@ -1,0 +1,345 @@
+FtcAuto.startMode_INFO [0.002887792] ***** Starting autonomous: 20261206@163318 *****
+FtcAuto.startMode_MSG [0.003847375] <Info name="MatchInfo" date="Sun Dec 06 16:31:39 PST 2026" type="QUALIFICATION" number=14 />
+FtcAuto.startMode_MSG [0.00463925] <Info name="AutoChoices" alliance="Blue" startPos="Right" strategy="PasteurAuto" startDelay=0.0 sec xDistance=4.0 ft yDistance=4.0 ft turnDegrees=90.0 deg drivePower=0.5 turnPower=0.5 timedDrivePower=0.5 timedDriveTime=5.0 sec ppPathFile="/sdcard/FIRST/ftc3543/PurePursuitPath1.csv" pasteurAutoType="Main" pasteurLeftAutoType="PreloadFlowerPark" gardenPickupType="Vertical" lookBack=false useTipVision=true partnerCanScore=true driveLane="Side" scorePosition="Far" parkPosition="Right"  />
+Shooter.enableTargetTracking_INFO [0.012432584] Enable TargetTracking (trackingParams=(trackFlywheelVel=true,trackTiltPos=true,trackPanPos=true)).
+FieldZoneTrigger.setTargetHive_INFO [0.018824168] Set Target Hive to BLUE_SCORING.
+FieldZoneTrigger.setTargetHive_INFO [0.020274044] xTriggerInfo=(value=-60.991,zone=2->0), yTriggerInfo=(value=0.000,zone=2->2), inShootingZone=true
+CmdPasteurRightAuto.cmdPeriodic_MSG [0.021143794] <Event name="StateInfo" time="0.020774252" tag="vvvvv" CmdPasteurRightAuto.state="START" />
+CmdPasteurRightAuto.cmdPeriodic_MSG [0.02189221] <Event name="StateInfo" time="0.02149671" tag="^^^^^" CmdPasteurRightAuto.state="START" />
+CmdPasteurRightAuto.cmdPeriodic_MSG [0.032742795] <Event name="StateInfo" time="0.032429836" tag="vvvvv" CmdPasteurRightAuto.state="SCORE_PRELOAD" />
+TaskAutoShoot.autoShoot_INFO [0.034591962] autoShoot(owner=null, event=(CmdPasteurRightAuto=CLEARED), taskParams=(ballsToShoot=4, timeout=5.0, useVisionTipping=false, hiveSettleTime=0.0, aimTimeout=1.15))
+TaskAutoShoot.autoShoot_INFO [0.036591628] prevTrackingParams: (trackFlywheelVel=true,trackTiltPos=true,trackPanPos=true)
+CmdPasteurRightAuto.cmdPeriodic_MSG [0.03914692] <Event name="StateInfo" time="0.038732462" tag="^^^^^" CmdPasteurRightAuto.state="SCORE_PRELOAD" />
+TaskAutoShoot.autoTask_MSG [0.046077796] <Event name="StateInfo" time="0.045628629" tag="vvvvv" TaskAutoShoot.state="START" />
+Shooter.enableTargetTracking_INFO [0.047972171] Enable TargetTracking (trackingParams=(trackFlywheelVel=true,trackTiltPos=true,trackPanPos=true)).
+TaskAutoShoot.autoTask_MSG [0.049548921] <Event name="StateInfo" time="0.049202713" tag="^^^^^" TaskAutoShoot.state="START" />
+Shooter.targetTrackingTask_INFO [1.205329246] Shooter is TimedOut: rpm1=2357.142857/2344.881271, rpm2=null/0.000000, tilt=11.029208/11.195251, pan=90.878711/86.549477
+TaskAutoShoot.autoTask_MSG [1.206203371] <Event name="StateInfo" time="1.205781038" tag="vvvvv" TaskAutoShoot.state="CHECK_TIMED_OUT" />
+TaskAutoShoot.runTaskState_INFO [1.207586454] Not using HiveTippedTrigger, shoot now.
+TaskAutoShoot.autoTask_MSG [1.208190205] <Event name="StateInfo" time="1.207835246" tag="^^^^^" TaskAutoShoot.state="CHECK_TIMED_OUT" />
+TaskAutoShoot.autoTask_MSG [1.225072748] <Event name="StateInfo" time="1.224579248" tag="vvvvv" TaskAutoShoot.state="SHOOT" />
+TaskAutoShoot.runTaskState_INFO [1.227436123] Shoot 4 balls.
+Shooter.shoot_INFO [1.23066604] shootAction(owner=null,event=(TaskAutoShoot.event=CLEARED),ballsToShoot=4,timeout=3.8219797611236572,useStaggerFeed=true)
+Shooter.resumeStaggerIfReady_INFO [1.239913624] Ball loaded and flywheel on target, feeding next ball (first=true, rpm=2314, target=2345, ballsRemaining=4, power=0.70).
+Intake.Motor1.cancel_INFO [1.254708709] Cancel: stopping motor.
+Shooter.shoot_INFO [1.269702711] Shooting: ballsRemaining=4
+TaskAutoShoot.autoTask_MSG [1.272199961] <Event name="StateInfo" time="1.271780544" tag="^^^^^" TaskAutoShoot.state="SHOOT" />
+Shooter.doubleDipPoll_INFO [1.408701141] Shot seen by the RPM poll (rpm=2143).
+Shooter.velTriggerCallback_INFO [1.409764558] Shot trigger (canceled=false): rpm=2143, rpmAtFeedStart=2314, target=2345, feedToTrigger=0.170s, ballsRemainingBefore=4.
+Shooter.startStaggerLoad_INFO [1.4106556] Ball shot, loading next ball while the flywheel recovers (rpm=2143, target=2345, ballsRemaining=3).
+Shooter.TransferMotor.cancel_INFO [1.411298142] Cancel: stopping motor.
+Intake.Motor1.cancel_INFO [1.419465976] Cancel: stopping motor.
+Shooter.resumeTransfer_INFO [1.52655957] Stagger: flywheel back on target (canceled=false, rpm=2357).
+Shooter.staggerLoadDone_INFO [1.651137999] Stagger: next ball loaded (canceled=false, rpm=2357).
+Shooter.resumeStaggerIfReady_INFO [1.658770625] Ball loaded and flywheel on target, feeding next ball (first=false, rpm=2357, target=2345, ballsRemaining=3, power=0.70).
+Shooter.resumeTransfer_INFO [1.672852001] Stagger: flywheel back on target (canceled=false, rpm=2357).
+Shooter.staggerOverlapDone_INFO [1.74694555] Stagger: intake overlap done, intake off.
+Intake.Motor1.cancel_INFO [1.748577717] Cancel: stopping motor.
+Shooter.doubleDipPoll_INFO [1.9092324] Shot seen by the RPM poll (rpm=2014).
+Shooter.velTriggerCallback_INFO [1.91121515] Shot trigger (canceled=false): rpm=2014, rpmAtFeedStart=2357, target=2344, feedToTrigger=0.252s, ballsRemainingBefore=3.
+Shooter.startStaggerLoad_INFO [1.91245765] Ball shot, loading next ball while the flywheel recovers (rpm=2014, target=2344, ballsRemaining=2).
+Shooter.TransferMotor.cancel_INFO [1.914408317] Cancel: stopping motor.
+Intake.Motor1.cancel_INFO [1.928243235] Cancel: stopping motor.
+Shooter.resumeTransfer_INFO [2.037336496] Stagger: flywheel back on target (canceled=false, rpm=2314).
+Shooter.staggerLoadDone_INFO [2.171893135] Stagger: next ball loaded (canceled=false, rpm=2443).
+Shooter.resumeStaggerIfReady_INFO [2.247372392] Ball loaded and flywheel on target, feeding next ball (first=false, rpm=2357, target=2345, ballsRemaining=2, power=0.70).
+Shooter.resumeTransfer_INFO [2.269906853] Stagger: flywheel back on target (canceled=false, rpm=2400).
+Shooter.staggerOverlapDone_INFO [2.321097858] Stagger: intake overlap done, intake off.
+Intake.Motor1.cancel_INFO [2.322814317] Cancel: stopping motor.
+Shooter.doubleDipPoll_INFO [2.499380876] Shot seen by the RPM poll (rpm=2186).
+Shooter.velTriggerCallback_INFO [2.50199771] Shot trigger (canceled=false): rpm=2186, rpmAtFeedStart=2357, target=2345, feedToTrigger=0.255s, ballsRemainingBefore=2.
+Shooter.startStaggerLoad_INFO [2.511426419] Ball shot, loading next ball while the flywheel recovers (rpm=2014, target=2345, ballsRemaining=1).
+Shooter.TransferMotor.cancel_INFO [2.515981086] Cancel: stopping motor.
+Intake.Motor1.cancel_INFO [2.527055379] Cancel: stopping motor.
+Shooter.resumeTransfer_INFO [2.638708015] Stagger: flywheel back on target (canceled=false, rpm=2357).
+Shooter.staggerLoadDone_INFO [2.766353903] Stagger: next ball loaded (canceled=false, rpm=2400).
+Shooter.resumeStaggerIfReady_INFO [2.791228697] Ball loaded and flywheel on target, feeding next ball (first=false, rpm=2357, target=2345, ballsRemaining=1, power=0.70).
+Shooter.resumeTransfer_INFO [2.815678533] Stagger: flywheel back on target (canceled=false, rpm=2357).
+Shooter.staggerOverlapDone_INFO [2.877205914] Stagger: intake overlap done, intake off.
+Intake.Motor1.cancel_INFO [2.877964539] Cancel: stopping motor.
+Shooter.doubleDipPoll_INFO [3.073390267] Shot seen by the RPM poll (rpm=2100).
+Shooter.velTriggerCallback_INFO [3.075197725] Shot trigger (canceled=false): rpm=2100, rpmAtFeedStart=2357, target=2345, feedToTrigger=0.285s, ballsRemainingBefore=1.
+Shooter.TransferMotor.cancel_INFO [3.076575559] Cancel: stopping motor.
+Intake.Motor1.cancel_INFO [3.089568435] Cancel: stopping motor.
+Shooter.stopIntakeForShoot_INFO [3.099857853] Shooting done: intake and first stage off.
+TaskAutoShoot.autoTask_MSG [3.119563438] <Event name="StateInfo" time="3.119130022" tag="vvvvv" TaskAutoShoot.state="DONE" />
+TaskAutoShoot.stopSubsystems_INFO [3.120322355] Stopping subsystems.
+Shooter.enableTargetTracking_INFO [3.121053272] Enable TargetTracking (trackingParams=(trackFlywheelVel=true,trackTiltPos=true,trackPanPos=true)).
+Shooter.TransferMotor.cancel_INFO [3.121724397] Cancel: stopping motor.
+TaskAutoShoot.autoTask_MSG [3.122828355] <Event name="StateInfo" time="3.122065939" tag="^^^^^" TaskAutoShoot.state="DONE" />
+CmdPasteurRightAuto.cmdPeriodic_MSG [3.130189439] <Event name="StateInfo" time="3.129812023" tag="vvvvv" CmdPasteurRightAuto.state="PICKUP_GARDEN" />
+CmdPasteurRightAuto.cmdPeriodic_INFO [3.131110523] ***** Pickup garden (Vertical balls) at (x=-61.620000,y=63.120000,angle=0.000000).
+Intake.Motor1.cancel_INFO [3.131814606] Cancel: stopping motor.
+CmdPasteurRightAuto.cmdPeriodic_MSG [3.165932026] <Event name="StateInfo" time="3.165580276" tag="^^^^^" CmdPasteurRightAuto.state="PICKUP_GARDEN" RobotPose=(x=-60.988702,y=13.418174,angle=0.250356) TargetPose=(x=-61.620000,y=63.120000,angle=0.000000) vel=(x=-0.691551,y=-0.020487,angle=0.712299) Path=TrcPath(degrees=true, [Waypoint(simple=true,index=0,pose=(x=0.000000,y=0.000000,angle=0.000000),vel=0.0), Waypoint(simple=true,index=1,pose=(x=-0.729964,y=22.578852,angle=-0.250356),vel=0.0), Waypoint(simple=true,index=2,pose=(x=-0.848465,y=49.698593,angle=-0.250356),vel=0.0)]) />
+FieldZoneTrigger.setTargetHive_INFO [3.810465549] Set Target Hive to BLUE_SCORING.
+FieldZoneTrigger.setTargetHive_INFO [3.812843216] xTriggerInfo=(value=-60.991,zone=2->0), yTriggerInfo=(value=25.220,zone=2->3), inShootingZone=true
+CmdPasteurRightAuto.lambda$cmdPeriodic$0$teamcode-autocommands-CmdPasteurRightAuto_INFO [4.124167956] ***** Past garden waypoint, power set to 0.8 for pickup.
+purePursuitDrive.xPosPid.isStalled_INFO [4.580371418] PID stalled (stallTime=0.21353435516357422/0.2, error=-0.7487858206656384, errorRate=-0.08095527264010699/0.1).
+purePursuitDrive.yPosPid.isStalled_INFO [4.580925293] PID stalled (stallTime=0.9213128089904785/0.2, error=5.953093296326713, errorRate=-0.010159629409298414/0.1).
+purePursuitDrive.xPosPid.isStalled_INFO [4.860458363] PID stalled (stallTime=0.20153379440307617/0.2, error=-0.7654455253205867, errorRate=-0.09757380780170824/0.1).
+purePursuitDrive.yPosPid.isStalled_INFO [4.861088363] PID stalled (stallTime=1.2013609409332275/0.2, error=5.95097413435537, errorRate=-0.012524997612944686/0.1).
+FieldZoneTrigger.setTargetHive_INFO [5.657242193] Set Target Hive to BLUE_SCORING.
+FieldZoneTrigger.setTargetHive_INFO [5.660057944] xTriggerInfo=(value=-60.991,zone=2->0), yTriggerInfo=(value=47.586,zone=3->4), inShootingZone=true
+purePursuitDrive.xPosPid.isStalled_INFO [6.944168406] PID stalled (stallTime=0.2136225700378418/0.2, error=-0.8751739342906646, errorRate=-0.020844737419701286/0.1).
+purePursuitDrive.xPosPid.isStalled_INFO [6.978305951] PID stalled (stallTime=0.2477436065673828/0.2, error=-0.8758557165491752, errorRate=-0.019975425787252372/0.1).
+purePursuitDrive.xPosPid.isStalled_INFO [7.024194747] PID stalled (stallTime=0.29369497299194336/0.2, error=-0.8763302860303952, errorRate=-0.010345628996819919/0.1).
+purePursuitDrive.xPosPid.isStalled_INFO [7.060453001] PID stalled (stallTime=0.32999563217163086/0.2, error=-0.8764566535775131, errorRate=-0.0034842028657714953/0.1).
+purePursuitDrive.xPosPid.isStalled_INFO [7.104281755] PID stalled (stallTime=0.3737785816192627/0.2, error=-0.8772296566890603, errorRate=-0.01761725989901257/0.1).
+purePursuitDrive.xPosPid.isStalled_INFO [7.15372451] PID stalled (stallTime=0.4231748580932617/0.2, error=-0.8800389357667768, errorRate=-0.05698312444522125/0.1).
+purePursuitDrive.xPosPid.isStalled_INFO [7.191155556] PID stalled (stallTime=0.4606003761291504/0.2, error=-0.8780733558103861, errorRate=0.05237131396724202/0.1).
+purePursuitDrive.xPosPid.isStalled_INFO [7.23881331] PID stalled (stallTime=0.5083668231964111/0.2, error=-0.8746077641006238, errorRate=0.07258581600862428/0.1).
+purePursuitDrive.xPosPid.isStalled_INFO [7.28712469] PID stalled (stallTime=0.5566575527191162/0.2, error=-0.8753134621894958, errorRate=-0.014606464128956078/0.1).
+purePursuitDrive.xPosPid.isStalled_INFO [7.326984444] PID stalled (stallTime=0.5965049266815186/0.2, error=-0.8756038754206514, errorRate=-0.007289666344033846/0.1).
+purePursuitDrive.xPosPid.isStalled_INFO [7.373802491] PID stalled (stallTime=0.6432466506958008/0.2, error=-0.8779471269005086, errorRate=-0.050150574840647534/0.1).
+purePursuitDrive.xPosPid.isStalled_INFO [7.436511122] PID stalled (stallTime=0.7060153484344482/0.2, error=-0.8765828286886546, errorRate=0.0217329337150481/0.1).
+purePursuitDrive.xPosPid.isStalled_INFO [7.47849596] PID stalled (stallTime=0.7479190826416016/0.2, error=-0.8794332701749568, errorRate=-0.06805609358161625/0.1).
+purePursuitDrive.xPosPid.isStalled_INFO [7.527951256] PID stalled (stallTime=0.7973861694335938/0.2, error=-0.8792860863314687, errorRate=0.0029754323779384935/0.1).
+purePursuitDrive.xPosPid.isStalled_INFO [7.576037761] PID stalled (stallTime=0.8455204963684082/0.2, error=-0.8823243981757898, errorRate=-0.06307184654159875/0.1).
+purePursuitDrive.xPosPid.isStalled_INFO [7.614357223] PID stalled (stallTime=0.8837323188781738/0.2, error=-0.8822943929226241, errorRate=7.85631860552205E-4/0.1).
+purePursuitDrive.xPosPid.isStalled_INFO [7.652109977] PID stalled (stallTime=0.9216098785400391/0.2, error=-0.8812721474857454, errorRate=0.027013319671387603/0.1).
+purePursuitDrive.driveTask_INFO [7.65320081] Done: index=2/3, stalled=false, timeout=false, posOnTarget=true, headingOnTarget=true, robotPose=(x=-60.729966,y=61.309094,angle=-0.276889)
+purePursuitDrive.driveTask_INFO [7.66621527] Signal completion event (CmdPasteurRightAuto=CLEARED).
+CmdPasteurRightAuto.cmdPeriodic_MSG [7.673189896] <Event name="StateInfo" time="7.671665062" tag="vvvvv" CmdPasteurRightAuto.state="JITTER_BACK" />
+CmdPasteurRightAuto.cmdPeriodic_MSG [7.675103813] <Event name="StateInfo" time="7.673665021" tag="^^^^^" CmdPasteurRightAuto.state="JITTER_BACK" />
+CmdPasteurRightAuto.cmdPeriodic_MSG [7.689429606] <Event name="StateInfo" time="7.689029147" tag="vvvvv" CmdPasteurRightAuto.state="WAIT_GARDEN_INTAKE" />
+CmdPasteurRightAuto.cmdPeriodic_MSG [7.698813107] <Event name="StateInfo" time="7.697600648" tag="^^^^^" CmdPasteurRightAuto.state="WAIT_GARDEN_INTAKE" />
+CmdPasteurRightAuto.cmdPeriodic_MSG [8.202436616] <Event name="StateInfo" time="8.202082532" tag="vvvvv" CmdPasteurRightAuto.state="RETURN_TO_TIP_CHECK_POS" />
+Intake.Motor1.cancel_INFO [8.203549616] Cancel: stopping motor.
+CmdPasteurRightAuto.cmdPeriodic_INFO [8.221513951] ***** Locking turret at 0.0 deg for the tip check.
+Shooter.enableTargetTracking_INFO [8.222390118] Enable TargetTracking (trackingParams=(trackFlywheelVel=true,trackTiltPos=true,trackPanPos=false)).
+Shooter.PanCRServo.cancel_INFO [8.229103702] Cancel: stopping motor.
+CmdPasteurRightAuto.cmdPeriodic_INFO [8.239650078] ***** Returning to tip check pos (x=-61.870000,y=11.770000,angle=90.000000) (tipVisionAvailable=true).
+CmdPasteurRightAuto.cmdPeriodic_MSG [8.243217745] <Event name="StateInfo" time="8.242775286" tag="^^^^^" CmdPasteurRightAuto.state="RETURN_TO_TIP_CHECK_POS" RobotPose=(x=-60.710416,y=61.121504,angle=-0.167738) TargetPose=(x=-61.870000,y=11.770000,angle=90.000000) vel=(x=-0.584988,y=-0.831915,angle=1.061173) Path=TrcPath(degrees=true, [Waypoint(simple=true,index=0,pose=(x=0.000000,y=0.000000,angle=0.000000),vel=0.0), Waypoint(simple=true,index=1,pose=(x=-1.304060,y=-49.347898,angle=90.167738),vel=0.0)]) />
+FieldZoneTrigger.setTargetHive_INFO [8.891884477] Set Target Hive to BLUE_SCORING.
+FieldZoneTrigger.setTargetHive_INFO [8.89447856] xTriggerInfo=(value=-60.991,zone=2->0), yTriggerInfo=(value=46.196,zone=4->3), inShootingZone=true
+FieldZoneTrigger.setTargetHive_INFO [9.518342248] Set Target Hive to BLUE_SCORING.
+FieldZoneTrigger.setTargetHive_INFO [9.520840665] xTriggerInfo=(value=-60.991,zone=2->0), yTriggerInfo=(value=23.043,zone=3->2), inShootingZone=true
+purePursuitDrive.xPosPid.isStalled_INFO [11.160945205] PID stalled (stallTime=0.2320556640625/0.2, error=-0.7836832301560861, errorRate=0.013308308312771144/0.1).
+purePursuitDrive.yPosPid.isStalled_INFO [11.161451246] PID stalled (stallTime=2.419801950454712/0.2, error=-4.4187241992065545, errorRate=0.043284518713548485/0.1).
+purePursuitDrive.xPosPid.isStalled_INFO [11.199533875] PID stalled (stallTime=0.2706465721130371/0.2, error=-0.7869097224947694, errorRate=-0.08360241253650316/0.1).
+purePursuitDrive.xPosPid.isStalled_INFO [11.245060713] PID stalled (stallTime=0.316068172454834/0.2, error=-0.7911822032906031, errorRate=-0.09419179553268175/0.1).
+CmdPasteurRightAuto.cmdPeriodic_MSG [13.242337664] <Event name="StateInfo" time="13.241921164" tag="vvvvv" CmdPasteurRightAuto.state="CHECK_IF_PRELOAD_TIPPED" />
+CmdPasteurRightAuto.checkDriveTimedOut_WARN [13.245370997] ***** TIMED OUT on return to tip check position at (x=-57.802797,y=10.914582,angle=87.518807), canceling drive and carrying on.
+CmdPasteurRightAuto.cmdPeriodic_INFO [13.276330834] ***** Arrived for tip check at (x=-57.800850,y=10.913754,angle=87.461126), elapsedTime=13.24, shooterIsEmpty=false.
+Vision.isTargetHiveUp_INFO [13.278257584] [CmdPasteurRightAuto] TipCheck: fieldZoneTrigger=true, targetCluster=BLUE SCORING, hiveTippedTriggerEnabled=true, redHive=Unknown, blueHive=Unknown, hiveUp=false
+CmdPasteurRightAuto.cmdPeriodic_INFO [13.280000584] ***** Tip check at (x=-57.800850,y=10.913754,angle=87.461126): hiveReadingKnown=false, hiveUp=false -> no hive reading, move on to the left side
+Shooter.enableTargetTracking_INFO [13.281773626] Enable TargetTracking (trackingParams=(trackFlywheelVel=true,trackTiltPos=true,trackPanPos=true)).
+CmdPasteurRightAuto.cmdPeriodic_MSG [13.283403459] <Event name="StateInfo" time="13.282848709" tag="^^^^^" CmdPasteurRightAuto.state="CHECK_IF_PRELOAD_TIPPED" />
+CmdPasteurRightAuto.cmdPeriodic_MSG [13.309101629] <Event name="StateInfo" time="13.308780795" tag="vvvvv" CmdPasteurRightAuto.state="DRIVE_TO_LEFT_SIDE" />
+CmdPasteurRightAuto.cmdPeriodic_MSG [13.322651588] <Event name="StateInfo" time="13.322253463" tag="^^^^^" CmdPasteurRightAuto.state="DRIVE_TO_LEFT_SIDE" RobotPose=(x=-57.717396,y=10.909806,angle=87.458967) TargetPose=(x=62.620000,y=11.770000,angle=90.000000) vel=(x=1.380255,y=-0.731563,angle=0.759433) Path=TrcPath(degrees=true, [Waypoint(simple=true,index=0,pose=(x=0.000000,y=0.000000,angle=0.000000),vel=0.0), Waypoint(simple=true,index=1,pose=(x=4.475792,y=120.257208,angle=2.541033),vel=0.0)]) />
+CmdPasteurRightAuto.lambda$cmdPeriodic$1$teamcode-autocommands-CmdPasteurRightAuto_INFO [13.349213091] ***** Cross leg: passing waypoint index=0 at (x=-57.677305,y=10.902915,angle=87.513902), time=13.35.
+FieldZoneTrigger.setTargetHive_INFO [13.785263843] Set Target Hive to BLUE_SCORING.
+FieldZoneTrigger.setTargetHive_INFO [13.790998885] xTriggerInfo=(value=-45.733,zone=0->1), yTriggerInfo=(value=23.043,zone=3->2), inShootingZone=true
+FieldZoneTrigger.setTargetHive_INFO [14.186177509] Not in shooting zone: Don't know Target Hive.
+FieldZoneTrigger.setTargetHive_INFO [14.195306676] xTriggerInfo=(value=-21.826,zone=1->2), yTriggerInfo=(value=23.043,zone=3->2), inShootingZone=false
+FieldZoneTrigger.setTargetHive_INFO [14.875042911] Set Target Hive to BLUE_AUDIENCE.
+FieldZoneTrigger.setTargetHive_INFO [14.877917578] xTriggerInfo=(value=26.263,zone=2->3), yTriggerInfo=(value=23.043,zone=3->2), inShootingZone=true
+FieldZoneTrigger.setTargetHive_INFO [15.232375739] Set Target Hive to BLUE_AUDIENCE.
+FieldZoneTrigger.setTargetHive_INFO [15.234397572] xTriggerInfo=(value=49.376,zone=3->4), yTriggerInfo=(value=23.043,zone=3->2), inShootingZone=true
+purePursuitDrive.driveTask_INFO [15.892137472] Done: index=1/2, stalled=false, timeout=false, posOnTarget=true, headingOnTarget=true, robotPose=(x=63.671659,y=11.318603,angle=90.096711)
+purePursuitDrive.driveTask_INFO [15.901930181] Signal completion event (CmdPasteurRightAuto=CLEARED).
+CmdPasteurRightAuto.cmdPeriodic_MSG [15.904101931] <Event name="StateInfo" time="15.903669389" tag="vvvvv" CmdPasteurRightAuto.state="SCORE_GARDEN_POLLEN" />
+CmdPasteurRightAuto.lambda$cmdPeriodic$1$teamcode-autocommands-CmdPasteurRightAuto_INFO [15.908637057] ***** Cross leg: passing waypoint index=-1 at (x=63.671659,y=11.318603,angle=90.096711), time=15.91.
+TaskAutoShoot.autoShoot_INFO [15.914853932] autoShoot(owner=null, event=(CmdPasteurRightAuto=SIGNALED), taskParams=(ballsToShoot=4, timeout=5.0, useVisionTipping=false, hiveSettleTime=0.0, aimTimeout=0.0))
+TaskAutoShoot.autoShoot_INFO [15.917813183] prevTrackingParams: (trackFlywheelVel=true,trackTiltPos=true,trackPanPos=true)
+CmdPasteurRightAuto.cmdPeriodic_MSG [15.919554724] <Event name="StateInfo" time="15.918797849" tag="^^^^^" CmdPasteurRightAuto.state="SCORE_GARDEN_POLLEN" />
+TaskAutoShoot.autoTask_MSG [15.931059226] <Event name="StateInfo" time="15.9307486" tag="vvvvv" TaskAutoShoot.state="START" />
+Shooter.enableTargetTracking_INFO [15.931802976] Enable TargetTracking (trackingParams=(trackFlywheelVel=true,trackTiltPos=true,trackPanPos=true)).
+TaskAutoShoot.autoTask_MSG [15.932508226] <Event name="StateInfo" time="15.932187976" tag="^^^^^" TaskAutoShoot.state="START" />
+Shooter.targetTrackingTask_INFO [16.239707048] Shooter is Ready: rpm1=2357.142857/2339.007257, rpm2=null/0.000000, tilt=11.282455/10.960290, pan=181.713672/181.334637
+TaskAutoShoot.autoTask_MSG [16.24042484] <Event name="StateInfo" time="16.240083298" tag="vvvvv" TaskAutoShoot.state="CHECK_TIMED_OUT" />
+TaskAutoShoot.runTaskState_INFO [16.24094809] Not using HiveTippedTrigger, shoot now.
+TaskAutoShoot.autoTask_MSG [16.241477173] <Event name="StateInfo" time="16.241182007" tag="^^^^^" TaskAutoShoot.state="CHECK_TIMED_OUT" />
+TaskAutoShoot.autoTask_MSG [16.273010718] <Event name="StateInfo" time="16.272679968" tag="vvvvv" TaskAutoShoot.state="SHOOT" />
+TaskAutoShoot.runTaskState_INFO [16.27465076] Shoot 4 balls.
+Shooter.shoot_INFO [16.276009344] shootAction(owner=null,event=(TaskAutoShoot.event=CLEARED),ballsToShoot=4,timeout=4.65766167640686,useStaggerFeed=true)
+Shooter.resumeStaggerIfReady_INFO [16.278818677] Ball loaded and flywheel on target, feeding next ball (first=true, rpm=2357, target=2340, ballsRemaining=4, power=0.70).
+Intake.Motor1.cancel_INFO [16.313235639] Cancel: stopping motor.
+Shooter.shoot_INFO [16.332272141] Shooting: ballsRemaining=4
+TaskAutoShoot.autoTask_MSG [16.337156975] <Event name="StateInfo" time="16.333448433" tag="^^^^^" TaskAutoShoot.state="SHOOT" />
+Shooter.feedAssist_INFO [16.729001556] No ball detected 0.447s after feeding, running intake to push the ball up (rpm=2357).
+Intake.Motor1.cancel_INFO [16.729772431] Cancel: stopping motor.
+Shooter.doubleDipPoll_INFO [16.955885578] Shot seen by the RPM poll (rpm=2186).
+Shooter.velTriggerCallback_INFO [16.961394871] Shot trigger (canceled=false): rpm=2014, rpmAtFeedStart=2357, target=2340, feedToTrigger=0.683s, ballsRemainingBefore=4.
+Shooter.startStaggerLoad_INFO [16.962545787] Ball shot, loading next ball while the flywheel recovers (rpm=2014, target=2340, ballsRemaining=3).
+Shooter.TransferMotor.cancel_INFO [16.963346704] Cancel: stopping motor.
+Intake.Motor1.cancel_INFO [16.973967164] Cancel: stopping motor.
+Shooter.staggerLoadDone_INFO [17.228781189] Stagger: next ball loaded (canceled=false, rpm=2357).
+Shooter.resumeTransfer_INFO [17.230665648] Stagger: flywheel back on target (canceled=false, rpm=2357).
+Shooter.resumeStaggerIfReady_INFO [17.232175606] Ball loaded and flywheel on target, feeding next ball (first=false, rpm=2357, target=2340, ballsRemaining=3, power=0.70).
+Shooter.staggerOverlapDone_INFO [17.303023488] Stagger: intake overlap done, intake off.
+Intake.Motor1.cancel_INFO [17.30423828] Cancel: stopping motor.
+Shooter.doubleDipPoll_INFO [17.422325959] Shot seen by the RPM poll (rpm=2014).
+Shooter.velTriggerCallback_INFO [17.426259376] Shot trigger (canceled=false): rpm=2014, rpmAtFeedStart=2357, target=2340, feedToTrigger=0.193s, ballsRemainingBefore=3.
+Shooter.startStaggerLoad_INFO [17.428684293] Ball shot, loading next ball while the flywheel recovers (rpm=2014, target=2340, ballsRemaining=2).
+Shooter.TransferMotor.cancel_INFO [17.431339335] Cancel: stopping motor.
+Intake.Motor1.cancel_INFO [17.444584794] Cancel: stopping motor.
+Shooter.resumeTransfer_INFO [17.562779514] Stagger: flywheel back on target (canceled=false, rpm=2357).
+Shooter.staggerLoadDone_INFO [17.702050653] Stagger: next ball loaded (canceled=false, rpm=2357).
+Shooter.resumeStaggerIfReady_INFO [17.703299279] Ball loaded and flywheel on target, feeding next ball (first=false, rpm=2357, target=2341, ballsRemaining=2, power=0.70).
+Shooter.resumeTransfer_INFO [17.722471114] Stagger: flywheel back on target (canceled=false, rpm=2357).
+Shooter.staggerOverlapDone_INFO [17.801770622] Stagger: intake overlap done, intake off.
+Intake.Motor1.cancel_INFO [17.802490747] Cancel: stopping motor.
+Shooter.doubleDipPoll_INFO [17.823379916] Shot seen by the RPM poll (rpm=1929).
+Shooter.velTriggerCallback_INFO [17.825147416] Shot trigger (canceled=false): rpm=1929, rpmAtFeedStart=2357, target=2341, feedToTrigger=0.122s, ballsRemainingBefore=2.
+Shooter.startStaggerLoad_INFO [17.827033916] Ball shot, loading next ball while the flywheel recovers (rpm=1929, target=2341, ballsRemaining=1).
+Shooter.TransferMotor.cancel_INFO [17.828402999] Cancel: stopping motor.
+Intake.Motor1.cancel_INFO [17.833324] Cancel: stopping motor.
+Shooter.resumeTransfer_INFO [17.940646844] Stagger: flywheel back on target (canceled=false, rpm=2314).
+Shooter.staggerLoadDone_INFO [18.058765148] Stagger: next ball loaded (canceled=false, rpm=2486).
+Shooter.resumeStaggerIfReady_INFO [18.147365323] Ball loaded and flywheel on target, feeding next ball (first=false, rpm=2314, target=2340, ballsRemaining=1, power=0.70).
+Shooter.resumeTransfer_INFO [18.163793158] Stagger: flywheel back on target (canceled=false, rpm=2314).
+Shooter.staggerOverlapDone_INFO [18.211605788] Stagger: intake overlap done, intake off.
+Intake.Motor1.cancel_INFO [18.218029164] Cancel: stopping motor.
+Shooter.feedAssist_INFO [18.572538658] No ball detected 0.425s after feeding, running intake to push the ball up (rpm=2314).
+Intake.Motor1.cancel_INFO [18.574685033] Cancel: stopping motor.
+Shooter.feedUnjam_INFO [19.170056384] No ball detected 1.023s after feeding, reversing to free a wedged ball (rpm=2357).
+Intake.Motor1.cancel_INFO [19.199103762] Cancel: stopping motor.
+Shooter.feedUnjamDone_INFO [19.382674114] Unjam done, feeding again at full power.
+Intake.Motor1.cancel_INFO [19.399862324] Cancel: stopping motor.
+Shooter.velTriggerCallback_INFO [20.965767731] Shot trigger (canceled=true): rpm=2314, rpmAtFeedStart=2314, target=2340, feedToTrigger=2.818s, ballsRemainingBefore=1.
+Shooter.TransferMotor.cancel_INFO [20.968813315] Cancel: stopping motor.
+Intake.Motor1.cancel_INFO [20.977987691] Cancel: stopping motor.
+Shooter.stopIntakeForShoot_INFO [20.995337776] Shooting done: intake and first stage off.
+TaskAutoShoot.autoTask_MSG [21.016794237] <Event name="StateInfo" time="21.01633107" tag="vvvvv" TaskAutoShoot.state="DONE" />
+TaskAutoShoot.stopSubsystems_INFO [21.017811278] Stopping subsystems.
+Shooter.enableTargetTracking_INFO [21.023549529] Enable TargetTracking (trackingParams=(trackFlywheelVel=true,trackTiltPos=true,trackPanPos=true)).
+Shooter.TransferMotor.cancel_INFO [21.029340571] Cancel: stopping motor.
+TaskAutoShoot.autoTask_MSG [21.031441738] <Event name="StateInfo" time="21.030936863" tag="^^^^^" TaskAutoShoot.state="DONE" />
+CmdPasteurRightAuto.cmdPeriodic_MSG [21.044690114] <Event name="StateInfo" time="21.043991281" tag="vvvvv" CmdPasteurRightAuto.state="PICKUP_LEFT_FLOWER" />
+Intake.Motor1.cancel_INFO [21.046794781] Cancel: stopping motor.
+CmdPasteurRightAuto.cmdPeriodic_MSG [21.060737324] <Event name="StateInfo" time="21.060294866" tag="^^^^^" CmdPasteurRightAuto.state="PICKUP_LEFT_FLOWER" RobotPose=(x=63.719530,y=11.309521,angle=90.202326) TargetPose=(x=41.850000,y=23.540000,angle=90.000000) vel=(x=-0.000711,y=-0.002578,angle=0.021266) Path=TrcPath(degrees=true, [Waypoint(simple=true,index=0,pose=(x=0.000000,y=0.000000,angle=0.000000),vel=0.0), Waypoint(simple=true,index=1,pose=(x=-12.153176,y=-21.912583,angle=-0.202326),vel=0.0)]) />
+FieldZoneTrigger.setTargetHive_INFO [21.897937408] Set Target Hive to BLUE_AUDIENCE.
+FieldZoneTrigger.setTargetHive_INFO [21.900264617] xTriggerInfo=(value=49.376,zone=3->4), yTriggerInfo=(value=23.602,zone=2->3), inShootingZone=true
+FieldZoneTrigger.setTargetHive_INFO [22.054010299] Set Target Hive to BLUE_AUDIENCE.
+FieldZoneTrigger.setTargetHive_INFO [22.057789716] xTriggerInfo=(value=46.601,zone=4->3), yTriggerInfo=(value=23.602,zone=2->3), inShootingZone=true
+CmdPasteurRightAuto.cmdPeriodic_INFO [22.156991684] ***** Within 4.0 in of the flower approach waypoint at (x=44.874825,y=24.615224,angle=89.911845), deploying flower intake.
+Intake.extendFlowerIntake_INFO [22.191809105] >>>>> Extend Flower Intake.
+purePursuitDrive.driveTask_INFO [22.454122464] Done: index=1/2, stalled=false, timeout=false, posOnTarget=true, headingOnTarget=true, robotPose=(x=42.563159,y=24.323461,angle=90.017973)
+purePursuitDrive.driveTask_INFO [22.471170383] Signal completion event (CmdPasteurRightAuto=CLEARED).
+CmdPasteurRightAuto.cmdPeriodic_MSG [22.472533049] <Event name="StateInfo" time="22.472204924" tag="vvvvv" CmdPasteurRightAuto.state="DRIVE_IN_TO_LEFT_FLOWER" />
+CmdPasteurRightAuto.cmdPeriodic_INFO [22.473577508] ***** At flower approach waypoint (x=42.563159,y=24.323461,angle=90.017973), driving in at 1.00.
+CmdPasteurRightAuto.cmdPeriodic_MSG [22.476484842] <Event name="StateInfo" time="22.475678383" tag="^^^^^" CmdPasteurRightAuto.state="DRIVE_IN_TO_LEFT_FLOWER" RobotPose=(x=42.563159,y=24.323461,angle=90.017973) TargetPose=(x=63.850000,y=23.540000,angle=90.000000) vel=(x=-2.707306,y=-0.407425,angle=-2.379928) Path=TrcPath(degrees=true, [Waypoint(simple=true,index=0,pose=(x=0.000000,y=0.000000,angle=0.000000),vel=0.0), Waypoint(simple=true,index=1,pose=(x=0.776784,y=21.287085,angle=-0.017973),vel=0.0)]) />
+FieldZoneTrigger.setTargetHive_INFO [22.838176336] Set Target Hive to BLUE_AUDIENCE.
+FieldZoneTrigger.setTargetHive_INFO [22.840682045] xTriggerInfo=(value=47.636,zone=3->4), yTriggerInfo=(value=23.602,zone=2->3), inShootingZone=true
+purePursuitDrive.xPosPid.isStalled_INFO [24.125386341] PID stalled (stallTime=0.2420816421508789/0.2, error=0.09222038496766771, errorRate=-0.04405241310362207/0.1).
+purePursuitDrive.yPosPid.isStalled_INFO [24.125951299] PID stalled (stallTime=1.1510932445526123/0.2, error=7.4743081824213675, errorRate=0.006032564276531421/0.1).
+CmdPasteurRightAuto.cmdPeriodic_MSG [24.476954084] <Event name="StateInfo" time="24.476667084" tag="vvvvv" CmdPasteurRightAuto.state="JITTER_BACK" />
+CmdPasteurRightAuto.checkDriveTimedOut_WARN [24.480621501] ***** TIMED OUT on drive in to flower at (x=56.375636,y=23.662400,angle=90.291296), canceling drive and carrying on.
+CmdPasteurRightAuto.cmdPeriodic_MSG [24.507326212] <Event name="StateInfo" time="24.506903587" tag="^^^^^" CmdPasteurRightAuto.state="JITTER_BACK" />
+CmdPasteurRightAuto.cmdPeriodic_MSG [24.525373964] <Event name="StateInfo" time="24.525006464" tag="vvvvv" CmdPasteurRightAuto.state="WAIT_LEFT_FLOWER_INTAKE" />
+CmdPasteurRightAuto.cmdPeriodic_MSG [24.526784464] <Event name="StateInfo" time="24.526381964" tag="^^^^^" CmdPasteurRightAuto.state="WAIT_LEFT_FLOWER_INTAKE" />
+CmdPasteurRightAuto.cmdPeriodic_MSG [25.028835306] <Event name="StateInfo" time="25.028407431" tag="vvvvv" CmdPasteurRightAuto.state="BACK_OFF_FROM_LEFT_FLOWER" />
+CmdPasteurRightAuto.cmdPeriodic_INFO [25.030024723] ***** Backing off the flower to (x=49.850000,y=17.540000,angle=90.000000).
+CmdPasteurRightAuto.cmdPeriodic_MSG [25.032802848] <Event name="StateInfo" time="25.032386057" tag="^^^^^" CmdPasteurRightAuto.state="BACK_OFF_FROM_LEFT_FLOWER" RobotPose=(x=56.180766,y=23.692901,angle=90.142890) TargetPose=(x=49.850000,y=17.540000,angle=90.000000) vel=(x=0.000818,y=0.002979,angle=-0.024565) Path=TrcPath(degrees=true, [Waypoint(simple=true,index=0,pose=(x=0.000000,y=0.000000,angle=0.000000),vel=0.0), Waypoint(simple=true,index=1,pose=(x=6.168670,y=-6.315402,angle=-0.142890),vel=0.0)]) />
+FieldZoneTrigger.setTargetHive_INFO [25.21096395] Set Target Hive to BLUE_AUDIENCE.
+FieldZoneTrigger.setTargetHive_INFO [25.21404045] xTriggerInfo=(value=47.636,zone=3->4), yTriggerInfo=(value=23.414,zone=3->2), inShootingZone=true
+purePursuitDrive.driveTask_INFO [26.16067067] Done: index=1/2, stalled=false, timeout=false, posOnTarget=true, headingOnTarget=true, robotPose=(x=51.457928,y=19.040662,angle=89.964021)
+purePursuitDrive.driveTask_INFO [26.17429938] Signal completion event (CmdPasteurRightAuto=CLEARED).
+CmdPasteurRightAuto.cmdPeriodic_MSG [26.175451463] <Event name="StateInfo" time="26.175117505" tag="vvvvv" CmdPasteurRightAuto.state="DRIVE_TO_LEFT_SCORE_POS" />
+Intake.Motor1.cancel_INFO [26.176818213] Cancel: stopping motor.
+CmdPasteurRightAuto.cmdPeriodic_WARN [26.196017174] ***** Retract fallback: retracting flower intake.
+Intake.retractFlowerIntake_INFO [26.21028055] >>>>> Retract Flower Intake.
+CmdPasteurRightAuto.cmdPeriodic_MSG [26.221762593] <Event name="StateInfo" time="26.221269676" tag="^^^^^" CmdPasteurRightAuto.state="DRIVE_TO_LEFT_SCORE_POS" RobotPose=(x=51.416333,y=19.036541,angle=89.965223) TargetPose=(x=62.620000,y=11.770000,angle=90.000000) vel=(x=-0.705832,y=0.131413,angle=-1.086327) Path=TrcPath(degrees=true, [Waypoint(simple=true,index=0,pose=(x=0.000000,y=0.000000,angle=0.000000),vel=0.0), Waypoint(simple=true,index=1,pose=(x=7.273340,y=11.199255,angle=0.034777),vel=0.0)]) />
+purePursuitDrive.driveTask_INFO [27.51714189] Done: index=1/2, stalled=false, timeout=false, posOnTarget=true, headingOnTarget=true, robotPose=(x=61.094932,y=12.408338,angle=90.008677)
+purePursuitDrive.driveTask_INFO [27.527492557] Signal completion event (CmdPasteurRightAuto=CLEARED).
+CmdPasteurRightAuto.cmdPeriodic_MSG [27.545052934] <Event name="StateInfo" time="27.544662684" tag="vvvvv" CmdPasteurRightAuto.state="SCORE_LEFT_FLOWER" />
+TaskAutoShoot.autoShoot_INFO [27.545792601] autoShoot(owner=null, event=(CmdPasteurRightAuto=SIGNALED), taskParams=(ballsToShoot=4, timeout=5.0, useVisionTipping=false, hiveSettleTime=0.0, aimTimeout=0.0))
+TaskAutoShoot.autoShoot_INFO [27.546319934] prevTrackingParams: (trackFlywheelVel=true,trackTiltPos=true,trackPanPos=true)
+CmdPasteurRightAuto.cmdPeriodic_MSG [27.547119976] <Event name="StateInfo" time="27.546713684" tag="^^^^^" CmdPasteurRightAuto.state="SCORE_LEFT_FLOWER" />
+TaskAutoShoot.autoTask_MSG [27.551456476] <Event name="StateInfo" time="27.551066518" tag="vvvvv" TaskAutoShoot.state="START" />
+Shooter.enableTargetTracking_INFO [27.553829185] Enable TargetTracking (trackingParams=(trackFlywheelVel=true,trackTiltPos=true,trackPanPos=true)).
+TaskAutoShoot.autoTask_MSG [27.555556144] <Event name="StateInfo" time="27.555250185" tag="^^^^^" TaskAutoShoot.state="START" />
+Shooter.targetTrackingTask_INFO [27.647868069] Shooter is Ready: rpm1=2357.142857/2323.722352, rpm2=null/0.000000, tilt=10.551935/10.348894, pan=180.087695/181.325202
+TaskAutoShoot.autoTask_MSG [27.648656445] <Event name="StateInfo" time="27.648324819" tag="vvvvv" TaskAutoShoot.state="CHECK_TIMED_OUT" />
+TaskAutoShoot.runTaskState_INFO [27.649189903] Not using HiveTippedTrigger, shoot now.
+TaskAutoShoot.autoTask_MSG [27.649803278] <Event name="StateInfo" time="27.649483028" tag="^^^^^" TaskAutoShoot.state="CHECK_TIMED_OUT" />
+TaskAutoShoot.autoTask_MSG [27.674507155] <Event name="StateInfo" time="27.674110197" tag="vvvvv" TaskAutoShoot.state="SHOOT" />
+TaskAutoShoot.runTaskState_INFO [27.675249156] Shoot 4 balls.
+Shooter.shoot_INFO [27.677872406] shootAction(owner=null,event=(TaskAutoShoot.event=CLEARED),ballsToShoot=4,timeout=4.880201816558838,useStaggerFeed=true)
+Shooter.resumeStaggerIfReady_INFO [27.683398906] Ball loaded and flywheel on target, feeding next ball (first=true, rpm=2314, target=2320, ballsRemaining=4, power=0.70).
+Intake.Motor1.cancel_INFO [27.710448951] Cancel: stopping motor.
+Shooter.shoot_INFO [27.729863744] Shooting: ballsRemaining=4
+TaskAutoShoot.autoTask_MSG [27.730643953] <Event name="StateInfo" time="27.730277619" tag="^^^^^" TaskAutoShoot.state="SHOOT" />
+Shooter.feedAssist_INFO [28.121920367] No ball detected 0.439s after feeding, running intake to push the ball up (rpm=2314).
+Intake.Motor1.cancel_INFO [28.123650242] Cancel: stopping motor.
+Shooter.feedUnjam_INFO [28.741913638] No ball detected 1.056s after feeding, reversing to free a wedged ball (rpm=2271).
+Intake.Motor1.cancel_INFO [28.772922474] Cancel: stopping motor.
+Shooter.feedUnjamDone_INFO [28.971024827] Unjam done, feeding again at full power.
+Intake.Motor1.cancel_INFO [28.983562412] Cancel: stopping motor.
+Shooter.doubleDipPoll_INFO [30.096432149] Shot seen by the RPM poll (rpm=-0).
+Shooter.velTriggerCallback_INFO [30.103723525] Shot trigger (canceled=false): rpm=-0, rpmAtFeedStart=2314, target=2320, feedToTrigger=2.414s, ballsRemainingBefore=4.
+Shooter.startStaggerLoad_INFO [30.106188108] Ball shot, loading next ball while the flywheel recovers (rpm=-0, target=2320, ballsRemaining=3).
+Shooter.TransferMotor.cancel_INFO [30.1086034] Cancel: stopping motor.
+Intake.Motor1.cancel_INFO [30.112224734] Cancel: stopping motor.
+Robot.cancelAll_INFO [30.14005032] Cancel all operations.
+TaskAutoShoot.cancel_INFO [30.140710945] Canceling auto task operation.
+TaskAutoShoot.stopSubsystems_INFO [30.141346778] Stopping subsystems.
+Shooter.velTriggerCallback_INFO [30.142619903] Shot trigger (canceled=true): rpm=-0, rpmAtFeedStart=2314, target=2320, feedToTrigger=2.459s, ballsRemainingBefore=3.
+Shooter.TransferMotor.cancel_INFO [30.143895362] Cancel: stopping motor.
+Intake.Motor1.cancel_INFO [30.150055363] Cancel: stopping motor.
+Shooter.stopIntakeForShoot_INFO [30.153070321] Shooting done: intake and first stage off.
+Shooter.enableTargetTracking_INFO [30.154044488] Enable TargetTracking (trackingParams=(trackFlywheelVel=true,trackTiltPos=true,trackPanPos=true)).
+Shooter.TransferMotor.cancel_INFO [30.155914071] Cancel: stopping motor.
+Intake.Motor1.cancel_INFO [30.177623407] Cancel: stopping motor.
+Intake.retractFlowerIntake_INFO [30.180087407] >>>>> Retract Flower Intake.
+Shooter.cancel_INFO [30.180620282] owner=null
+Shooter.disableTargetTracking_INFO [30.181117866] Disable Target Tracking.
+Shooter.stopTargetTracking_INFO [30.181634991] Stop TargetTracking.
+Shooter.PanCRServo.cancel_INFO [30.182231741] Cancel: stopping motor.
+Shooter.TiltMotor.cancel_INFO [30.186287074] Cancel: stopping motor.
+Shooter.ShootMotor1.cancel_INFO [30.190566408] Cancel: stopping motor.
+Shooter.ShootMotor1.cancel_INFO [30.191845367] Cancel: stopping motor.
+Shooter.TiltMotor.cancel_INFO [30.192439783] Cancel: stopping motor.
+Shooter.PanCRServo.cancel_INFO [30.193070367] Cancel: stopping motor.
+Shooter.TransferMotor.cancel_INFO [30.193682284] Cancel: stopping motor.
+Robot.stopMode_INFO [30.196418701] Saved robot pose=(x=61.178051,y=12.410091,angle=89.944576)
+Robot.stopMode_INFO [30.197008451] Disabling Webcam AprilTagVision.
+Vision.setCameraStreamEnabled_INFO [30.197595867] Disabling CameraStream Processor.
+Vision.setAprilTagWebcamVisionEnabled_INFO [30.198444909] Disabling AprilTagWebcamVision
+Robot.stopMode_INFO [30.199416742] Turning all LED indicators OFF.
+TrcDigitalInput.getInput.printElapsedTime_INFO [30.202381826] TrcDigitalInput.getInput: avgElapsed=0.0, minElapsed=0.0, maxElapsed=0.0
+TrcMotor.getPos.printElapsedTime_INFO [30.203027868] TrcMotor.getPos: avgElapsed=6.240983648564295E-4, minElapsed=2.917E-6, maxElapsed=0.017126085
+TrcMotor.setPower.printElapsedTime_INFO [30.20355841] TrcMotor.setPower: avgElapsed=0.002547703007662835, minElapsed=1.05E-5, maxElapsed=0.015166085
+TrcMotor.setVel.printElapsedTime_INFO [30.20402391] TrcMotor.setVel: avgElapsed=0.0, minElapsed=0.0, maxElapsed=0.0
+TrcMotor.setPos.printElapsedTime_INFO [30.204473951] TrcMotor.setPos: avgElapsed=0.0, minElapsed=0.0, maxElapsed=0.0
+TrcMotor.setCurrent.printElapsedTime_INFO [30.20568466] TrcMotor.setCurrent: avgElapsed=0.0, minElapsed=0.0, maxElapsed=0.0
+TrcServo.setPos.printElapsedTime_INFO [30.207691035] TrcServo.setPos: avgElapsed=0.01123339675, minElapsed=0.005847626, maxElapsed=0.021365168
+FtcAuto.stopMode_INFO [30.210673035] ***** Stopping autonomous: 20261206@163349 *****
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.21209666] FtcDashboard.task: STANDALONE_TASK=0.0033884351917228615/0.013140634352902287
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.212975452] TrcWatchdogMgr: STANDALONE_TASK=1.9553338E-4/0.9906975432899999
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.213741952] flDriveMotor.pidCtrlTask: OUTPUT_TASK=9.688888992104041E-6/0.01538820261572999
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.214643786] frDriveMotor.pidCtrlTask: OUTPUT_TASK=3.705144139959746E-6/0.015388197467874285
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.215371494] blDriveMotor.pidCtrlTask: OUTPUT_TASK=4.308438922433813E-6/0.015388193539247561
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.215958036] brDriveMotor.pidCtrlTask: OUTPUT_TASK=3.9320642514321105E-6/0.015388190694379935
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.216559453] TrcMecanumDrive.odometryTask: INPUT_TASK=0.00691674517472119/0.015387633451827757
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.217490453] purePursuitDrive.driveTask: OUTPUT_TASK=0.027568157754950494/0.06024444695792079
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.218367786] TrcMecanumDrive.absOdoHeadingWrap.converterTask: STANDALONE_TASK=1.5558758849946794E-5/1.3880585972886697E-4
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.219041536] FieldZoneTrigger.gridX.triggerTask: PRE_PERIODIC_TASK=9.631157734857849E-4/0.009291583211063041
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.219690495] FieldZoneTrigger.gridY.triggerTask: PRE_PERIODIC_TASK=5.354823825710754E-5/0.00929358927564895
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.22025137] StatusLED: OUTPUT_TASK=9.952851819167054E-5/0.015388182159777055
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.220839661] IntakeLED: OUTPUT_TASK=2.499635482272798E-4/0.015388165948598855
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.221398203] ShooterLED: OUTPUT_TASK=2.3860851679826598E-4/0.015386250268617433
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.222048328] Vision.hiveTippedTrigger.triggerTask: PRE_PERIODIC_TASK=7.11445283065513E-4/0.009293459395859086
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.222757661] Intake.Motor1.pidCtrlTask: OUTPUT_TASK=8.210870877844868E-6/0.01538429778603499
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.22337512] Intake.Motor2.pidCtrlTask: OUTPUT_TASK=3.742406037151703E-6/0.015383553803250774
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.224198787] Shooter.ShootMotor1.pidCtrlTask: OUTPUT_TASK=6.074831216718266E-4/0.015383544728018577
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.226300829] Shooter.TiltMotor.pidCtrlTask: OUTPUT_TASK=4.0833504783281736E-4/0.015383540167956657
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.227117787] Shooter.PanCRServo.pidCtrlTask: OUTPUT_TASK=0.0041771171421052635/0.015383536555882354
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.228379245] Shooter.targetTracking: POST_PERIODIC_TASK=0.005895525075710754/0.009306409991965388
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.229183954] Shooter.shootVelTrigger.triggerTask: PRE_PERIODIC_TASK=0.0024608718629032258/0.07743428062903225
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.229847787] Shooter.TransferMotor.pidCtrlTask: OUTPUT_TASK=1.0112978482972136E-5/0.015383531228328175
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.230498496] Shooter.loopTimerTask: PRE_PERIODIC_TASK=3.9154851538944724E-4/0.009047465458228644
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.231086496] Shooter.staggerWatchdogTask: PRE_PERIODIC_TASK=2.744474770642202E-5/0.13155803863761467
+TrcTaskMgr.printTaskPerformanceMetrics_INFO [30.231818871] TaskAutoShoot: POST_PERIODIC_TASK=5.357095875831485E-4/0.06672721374501109
+FtcOpMode.printPerformanceMetrics_INFO [30.232988454] [FtcAutonomous] Main robot thread average elapsed times:
+       robotInit=32.802401s
+    initPeriodic=0.000004s
+       startMode=0.000067s
+    loopInterval=0.009292s (107.623Hz)
+             sdk=0.000209s
+ prePeriodicTask=0.002537s
+        periodic=0.000216s
+postPeriodicTask=0.006090s
+         loopSum=0.009101s
+        stopMode=0.000000s

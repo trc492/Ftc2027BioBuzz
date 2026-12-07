@@ -34,8 +34,9 @@ import trclib.subsystem.TrcRollerIntake;
 import trclib.subsystem.TrcSubsystem;
 
 /**
- * This class implements an Intake Subsystem. This implementation consists of a single roller motor (no sensors) and
- * a servo that deploys the intake once at the start of the match.
+ * This class implements an Intake Subsystem. This implementation consists of one or two intake motors which drives
+ * the intake as well as the first stage transfer belted to it, and two mirrored servos (a primary and a follower) that
+ * extend the flower intake.
  */
 public class Intake extends TrcSubsystem<Intake.Action>
 {
@@ -44,19 +45,25 @@ public class Intake extends TrcSubsystem<Intake.Action>
 
     public static final class Params
     {
-        private static final boolean HAS_DEPLOYER               = true;
+        private static final boolean HAS_TWO_MOTORS             = true;
+        private static final boolean HAS_FLOWER_INTAKE          = true;
 
         public static final MotorType MOTOR_TYPE                = MotorType.DcMotor;
 
-        public static final String MOTOR_NAME                   = SUBSYSTEM_NAME + ".Motor";
-        public static final boolean MOTOR_INVERTED              = true;
+        public static final String MOTOR1_NAME                  = SUBSYSTEM_NAME + ".Motor1";
+        public static final boolean MOTOR1_INVERTED             = true;
         public static final boolean MOTOR_VOLTCOMP_ENABLED      = true;
         public static final boolean MOTOR_BRAKE_ENABLED         = true;
 
-        public static final String DEPLOYER_SERVO_NAME          = SUBSYSTEM_NAME + ".Deployer";
-        public static final boolean DEPLOYER_SERVO_INVERTED     = true;
-        public static final double DEPLOYER_STOW_POS            = 0.37;
-        public static final double DEPLOYER_DEPLOY_POS          = 0.45;
+        public static final String MOTOR2_NAME                  = SUBSYSTEM_NAME + ".Motor2";
+        public static final boolean MOTOR2_INVERTED             = MOTOR1_INVERTED;  // same as motor1.
+
+        public static final String FLOWER_SERVO_NAME            = SUBSYSTEM_NAME + ".FlowerIntake1";
+        public static final boolean FLOWER_SERVO_INVERTED       = false;
+        public static final String FLOWER_SERVO2_NAME           = SUBSYSTEM_NAME + ".FlowerIntake2";
+        public static final boolean FLOWER_SERVO2_INVERTED      = !FLOWER_SERVO_INVERTED;   // mounted mirrored.
+        public static final double FLOWER_RETRACT_POS           = 0.79;
+        public static final double FLOWER_EXTEND_POS            = 0.31;
 
         public static final double INTAKE_POWER                 = 1.0;  // Intake forward
         public static final double EJECT_POWER                  = -1.0; // Eject (reverse of intake)
@@ -72,13 +79,15 @@ public class Intake extends TrcSubsystem<Intake.Action>
         ToggleManualEject,
         SetManualIntake,
         SetManualEject,
-        DeployIntake
+        ToggleFlowerIntake,
+        SetFlowerIntake
     }   //enum Action
 
     private final Robot robot;
     private final FtcDashboard dashboard;
     private final TrcRollerIntake intake;
-    private final TrcServo deployer;
+    private final TrcServo flowerIntake;
+    private boolean flowerIntakeExtended = false;
     private boolean manualIntakeOn = false;
     private boolean manualEjectOn = false;
 
@@ -95,21 +104,31 @@ public class Intake extends TrcSubsystem<Intake.Action>
         dashboard = FtcDashboard.getInstance();
         FtcRollerIntake.Params intakeParams = new FtcRollerIntake.Params()
             .setPrimaryMotor(
-                Params.MOTOR_NAME, Params.MOTOR_TYPE, Params.MOTOR_INVERTED,
+                Params.MOTOR1_NAME, Params.MOTOR_TYPE, Params.MOTOR1_INVERTED,
                 Params.MOTOR_VOLTCOMP_ENABLED, Params.MOTOR_BRAKE_ENABLED)
             .setPowerLevels(Params.INTAKE_POWER, Params.EJECT_POWER, Params.RETAIN_POWER)
             .setFinishDelays(Params.INTAKE_FINISH_DELAY, Params.EJECT_FINISH_DELAY);
+
+        if (Params.HAS_TWO_MOTORS)
+        {
+            intakeParams.addFollowerMotor(
+                Params.MOTOR2_NAME, Params.MOTOR_TYPE, Params.MOTOR2_INVERTED,
+                Params.MOTOR_VOLTCOMP_ENABLED, Params.MOTOR_BRAKE_ENABLED);
+        }
+
         intake = new FtcRollerIntake(SUBSYSTEM_NAME, intakeParams).getIntake();
 
-        if (Params.HAS_DEPLOYER)
+        if (Params.HAS_FLOWER_INTAKE)
         {
-            FtcServoActuator.Params deployerParams = new FtcServoActuator.Params()
-                .setPrimaryServo(Params.DEPLOYER_SERVO_NAME, Params.DEPLOYER_SERVO_INVERTED);
-            deployer = new FtcServoActuator(deployerParams).getServo();
+            FtcServoActuator.Params flowerParams = new FtcServoActuator.Params()
+                .setPrimaryServo(Params.FLOWER_SERVO_NAME, Params.FLOWER_SERVO_INVERTED)
+                .setFollowerServo(Params.FLOWER_SERVO2_NAME, Params.FLOWER_SERVO2_INVERTED);
+            flowerIntake = new FtcServoActuator(flowerParams).getServo();
+            retractFlowerIntake();
         }
         else
         {
-            deployer = null;
+            flowerIntake = null;
         }
     }   //Intake
 
@@ -124,39 +143,40 @@ public class Intake extends TrcSubsystem<Intake.Action>
     }   //getIntake
 
     /**
-     * This method deploys the intake to the Dashboard deployPos. Deployment is a one-time operation, so subsequent
-     * calls are ignored.
+     * This method extends the flower intake.
      */
-    public void deploy()
+    public void extendFlowerIntake()
     {
-        if (deployer != null && !isDeployed())
+        if (flowerIntake != null)
         {
-            deployer.setPosition(Dashboard.SubsystemIntake.deployPos);
-            intake.tracer.traceInfo(instanceName, ">>>>> Deploy Intake.");
+            flowerIntake.setPosition(Dashboard.SubsystemIntake.flowerExtendPos);
+            flowerIntakeExtended = true;
+            intake.tracer.traceInfo(instanceName, ">>>>> Extend Flower Intake.");
         }
-    }   //deploy
+    }   //extendFlowerIntake
 
     /**
-     * This method stows the intake to the stow position.
+     * This method retracts the flower intake.
      */
-    public void stow()
+    public void retractFlowerIntake()
     {
-        if (deployer != null)
+        if (flowerIntake != null)
         {
-            deployer.setPosition(Dashboard.SubsystemIntake.stowPos);
-            intake.tracer.traceInfo(instanceName, ">>>>> Stow Intake.");
+            flowerIntake.setPosition(Dashboard.SubsystemIntake.flowerRetractPos);
+            flowerIntakeExtended = false;
+            intake.tracer.traceInfo(instanceName, ">>>>> Retract Flower Intake.");
         }
-    }   //stow
+    }   //retractFlowerIntake
 
     /**
-     * This method returns whether the intake has been deployed.
+     * This method returns whether the flower intake is extended.
      *
-     * @return true if deployed, false otherwise.
+     * @return true if extended, false if retracted or there is no flower intake.
      */
-    public boolean isDeployed()
+    public boolean isFlowerIntakeExtended()
     {
-        return deployer != null && deployer.getPosition() == Dashboard.SubsystemIntake.deployPos;
-    }   //isDeployed
+        return flowerIntake != null && flowerIntakeExtended;
+    }   //isFlowerIntakeExtended
 
     //
     // Implements TrcSubsystem abstract methods.
@@ -170,10 +190,7 @@ public class Intake extends TrcSubsystem<Intake.Action>
     {
         manualIntakeOn = false;
         intake.cancel();
-        if (deployer != null)
-        {
-            deployer.cancel();
-        }
+        retractFlowerIntake();
     }   //cancel
 
     /**
@@ -195,7 +212,7 @@ public class Intake extends TrcSubsystem<Intake.Action>
     @Override
     public void resetState()
     {
-        // Intake does not support resetState.
+        retractFlowerIntake();
     }   //resetState
 
     /**
@@ -300,10 +317,25 @@ public class Intake extends TrcSubsystem<Intake.Action>
                 }
                 break;
 
-            case DeployIntake:
-                if (deployer != null)
+            case ToggleFlowerIntake:
+                if (isFlowerIntakeExtended())
                 {
-                    deploy();
+                    retractFlowerIntake();
+                }
+                else
+                {
+                    extendFlowerIntake();
+                }
+                break;
+
+            case SetFlowerIntake:
+                if (context != null && (Boolean) context)
+                {
+                    extendFlowerIntake();
+                }
+                else
+                {
+                    retractFlowerIntake();
                 }
                 break;
 
@@ -346,8 +378,8 @@ public class Intake extends TrcSubsystem<Intake.Action>
         if (slowLoop)
         {
             dashboard.displayPrintf(
-                lineNum++, "%s: power=%.3f, current=%.3f, deployed=%s",
-                SUBSYSTEM_NAME, intake.getPower(), intake.getCurrent(), isDeployed());
+                lineNum++, "%s: power=%.3f, current=%.3f, flowerExtended=%s",
+                SUBSYSTEM_NAME, intake.getPower(), intake.getCurrent(), isFlowerIntakeExtended());
         }
 
         return lineNum;

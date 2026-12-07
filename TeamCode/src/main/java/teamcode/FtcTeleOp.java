@@ -284,9 +284,13 @@ public class FtcTeleOp extends FtcOpMode
                 break;
 
             case X:
-                if (robot.intakeSubsystem != null && pressed)
+                if (pressed)
                 {
-                    robot.intakeSubsystem.subsystemAction(Intake.Action.DeployIntake, null);
+                    if (robot.shooterSubsystem != null)
+                    {
+                        robot.shooterSubsystem.subsystemAction(
+                            Shooter.Action.ToggleManualShoot, Shooter.wallShotParams);
+                    }
                 }
                 break;
 
@@ -303,7 +307,12 @@ public class FtcTeleOp extends FtcOpMode
                 break;
 
             case RightBumper:
-                setDriveSpeedMode(pressed, driverAltFunc);
+                // Slow drive is disabled, RightBumper toggles the flower intake instead.
+//                setDriveSpeedMode(pressed, driverAltFunc);
+                if (pressed && robot.intakeSubsystem != null)
+                {
+                    robot.intakeSubsystem.subsystemAction(Intake.Action.ToggleFlowerIntake, null);
+                }
                 break;
 
             case LeftTriggerButton:
@@ -326,11 +335,11 @@ public class FtcTeleOp extends FtcOpMode
                 {
                     if (pressed)
                     {
-                        // Run the transfer along with the intake, reversed when ejecting (AltFunc).
-                        robot.shooterSubsystem.subsystemAction(
-                            driverAltFunc? Shooter.Action.SetManualReverseTransfer: Shooter.Action.SetManualTransfer,
-                            true);
-                        intakeTransferOn = true;
+                        if (driverAltFunc)
+                        {
+                            robot.shooterSubsystem.subsystemAction(Shooter.Action.SetManualReverseTransfer, true);
+                            intakeTransferOn = true;
+                        }
                     }
                     else if (intakeTransferOn)
                     {
@@ -408,7 +417,7 @@ public class FtcTeleOp extends FtcOpMode
                     {
                         if (robot.visionLocalizer != null)
                         {
-                            robot.visionLocalizer.setLocalizationMode(VisionLocalizer.LocalizationMode.OneShot, true);
+                            robot.visionLocalizer.setLocalizationMode(VisionLocalizer.LocalizationMode.OneShot, false);
                         }
                     }
                     else
@@ -475,7 +484,8 @@ public class FtcTeleOp extends FtcOpMode
                 {
                     if (operatorAltFunc || robot.autoShootTask == null)
                     {
-                        robot.shooterSubsystem.subsystemAction(Shooter.Action.ToggleManualShoot, null);
+                        robot.shooterSubsystem.subsystemAction(
+                            Shooter.Action.ToggleManualShoot, Shooter.wallShotParams);
                     }
                     else
                     {
@@ -488,13 +498,6 @@ public class FtcTeleOp extends FtcOpMode
                 if (pressed && robot.shooterSubsystem != null)
                 {
                     robot.shooterSubsystem.subsystemAction(Shooter.Action.ToggleTargetTracking, null);
-                }
-                break;
-
-            case Y:
-                if (pressed && robot.intakeSubsystem != null)
-                {
-                    robot.intakeSubsystem.subsystemAction(Intake.Action.DeployIntake, null);
                 }
                 break;
 

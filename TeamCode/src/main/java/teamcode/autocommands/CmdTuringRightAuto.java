@@ -153,10 +153,6 @@ public class CmdTuringRightAuto implements TrcRobot.RobotCommand
             switch (state)
             {
                 case START:
-                    if (robot.intakeSubsystem != null)
-                    {
-                        robot.intakeSubsystem.subsystemAction(Intake.Action.DeployIntake, null);
-                    }
                     if (autoChoices.startDelay > 0.0)
                     {
                         robot.globalTracer.traceInfo(moduleName, "***** Do delay " + autoChoices.startDelay + "s.");

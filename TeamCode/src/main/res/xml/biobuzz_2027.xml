@@ -30,36 +30,33 @@ SOFTWARE.
             <!-- Motors -->
             <goBILDA5202SeriesMotor name="brDriveMotor" port="0"/>
             <goBILDA5202SeriesMotor name="Shooter.ShootMotor1" port="1"/>
-            <goBILDA5202SeriesMotor name="Shooter.MotorEncoder" port="2" />
+            <goBILDA5202SeriesMotor name="Intake.Motor1" port="2" />
             <goBILDA5202SeriesMotor name="frDriveMotor" port="3"/>
             <!-- Servos -->
-            <ContinuousRotationServo name="Shooter.PanMotor1" port="0" />
-            <ContinuousRotationServo name="Shooter.PanMotor2" port="2" />
+            <ContinuousRotationServo name="Shooter.PanCRServo" port="0" />
+            <ContinuousRotationServo name="Shooter.PanPosServo" port="2" />
             <ContinuousRotationServo name="Shooter.TiltMotor" port="4" />
-            <Servo name="Intake.Deployer" port="5" />
+            <Servo name="Intake.FlowerIntake1" port="5" />
             <!-- Analog -->
             <AnalogInput name="Shooter.TiltEncoder" port="0" />
-            <AnalogInput name="Shooter.PanEncoder" port="1" />
+            <AnalogInput name="Shooter.PanCRAbsEncoder" port="1" />
+            <AnalogInput name="Shooter.PanPosAbsEncoder" port="2" />
             <!-- Digital -->
             <!-- I2C -->
             <goBILDAPrism name="StatusLED" port="0" bus="2"/>
-            <goBILDAPinpoint name="pinpointOdo" port="0" bus="3"/>
-            <!--
-            <RevColorSensorV3 name="Spindexer.EntrySensor1" port="0" bus="3" />
-            <RevColorSensorV3 name="Spindexer.EntrySensor2" port="0" bus="3" />
-            <ControlHubImuBHI260AP name="imu" port="0" bus="0"/>
-            -->
+            <goBILDAPinpoint name="pinpointOdo" port="0" bus="1"/>
         </LynxModule>
         <!-- Expansion Hub -->
         <LynxModule name="Expansion Hub 2" port="2">
             <!-- Motors -->
             <goBILDA5202SeriesMotor name="flDriveMotor" port="0"/>
-            <goBILDA5202SeriesMotor name="Intake.Motor" port="1"/>
+            <goBILDA5202SeriesMotor name="Intake.Motor2" port="1"/>
             <goBILDA5202SeriesMotor name="Shooter.TransferMotor" port="2"/>
             <goBILDA5202SeriesMotor name="blDriveMotor" port="3"/>
             <!-- Servos -->
             <Servo name="IntakeLED" port="0" />
             <Servo name="ShooterLED" port="1" />
+            <Servo name="Intake.FlowerIntake2" port="5" />
             <!-- Analog -->
             <!-- Digital -->
             <!-- I2C -->

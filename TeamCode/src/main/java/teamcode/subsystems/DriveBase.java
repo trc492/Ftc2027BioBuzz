@@ -97,14 +97,14 @@ public class DriveBase extends TrcSubsystem<DriveBase.Action>
         public BioBuzzRobotInfo()
         {
             this.setBaseParams(baseParams)
-                .setRobotInfo(ROBOT_WIDTH, ROBOT_LENGTH, 384.0*TrcUtil.INCHES_PER_MM, 312.0*TrcUtil.INCHES_PER_MM)
+                .setRobotInfo(ROBOT_WIDTH, ROBOT_LENGTH, 390.0*TrcUtil.INCHES_PER_MM, 312.0*TrcUtil.INCHES_PER_MM)
                 .setDriveMotorInfo(
                     FtcMotorActuator.MotorType.DcMotor,
                     new String[] {"flDriveMotor", "frDriveMotor", "blDriveMotor", "brDriveMotor"},
                     new boolean[] {true, false, true, false})
                 .setPinpointOdometry(
-                    "pinpointOdo", -24.0*2, -24.0 * 6.5, GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD,
-                    true, true, -180.0, 180.0)
+                    "pinpointOdo", -24.0*2, -24.0*6.5 - 20.6,   //offsets from robot (sizing box) center in mm
+                    GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD, true, true, -180.0, 180.0)
                 .setPidStallDetectionEnabled(true)
                 .setPidDriveParams(false)
                 .setPurePursuitDriveParams(6.0, true, false)

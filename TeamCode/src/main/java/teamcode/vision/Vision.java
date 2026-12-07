@@ -23,6 +23,8 @@
 package teamcode.vision;
 
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
+import org.firstinspires.ftc.robotcore.external.hardware.camera.controls.ExposureControl;
+import org.firstinspires.ftc.robotcore.external.hardware.camera.controls.FocusControl;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.vision.VisionProcessor;
@@ -70,7 +72,15 @@ public class Vision
     // AprilTag webcam properties
     public static final TrcVision.CameraInfo aprilTagWebcamInfo = new TrcVision.CameraInfo()
         .setCameraInfo("Webcam 1", 640, 480)
-        .setCameraPose(0.0, 0.0, 13.854, 40.0, 0.0, 0.0);
+        .setCameraPose(0.0, 0.0, 13.793, 40.0, 0.0, 0.0);
+    // Fixed focus length for the AprilTag webcam (camera specific units, see the lock trace for the range). The lens
+    // calibration assumes a fixed focus; autofocus changes the effective focal length and scales AprilTag distances.
+    public static final double APRILTAG_WEBCAM_FOCUS_LENGTH = 0.0;
+    // Manual exposure for the AprilTag webcam. Auto exposure darkens the frame when a bright light is in view, so the
+    // tags are too dark to detect. A short exposure also reduces motion blur. Starting values, tune them with the
+    // ranges in the exposure trace.
+    public static final long APRILTAG_WEBCAM_EXPOSURE = 6000;    // in usec
+    public static final int APRILTAG_WEBCAM_GAIN = 250;
     // ColorBlob webcam properties
     public static final TrcVision.CameraInfo colorBlobWebcamInfo = new TrcVision.CameraInfo()
         .setCameraInfo("Webcam 2", 640, 480)
@@ -279,6 +289,9 @@ public class Vision
                     aprilTagWebcam, null, aprilTagWebcamInfo.camImageWidth,
                     aprilTagWebcamInfo.camImageHeight, RobotParams.Preferences.showVisionView,
                     RobotParams.Preferences.showVisionStat, visionProcessors);
+                setWebcamFocus(RobotParams.Preferences.lockWebcamFocus, APRILTAG_WEBCAM_FOCUS_LENGTH);
+                setWebcamExposure(
+                    RobotParams.Preferences.useManualExposure, APRILTAG_WEBCAM_EXPOSURE, APRILTAG_WEBCAM_GAIN);
             }
 
             // Disable all vision until they are needed.
@@ -360,6 +373,51 @@ public class Vision
 //    {
 //        ftcVision.setActiveWebcam(webcam);
 //    }   //setActiveWebcam
+
+    /**
+     * This method sets the webcam focus to match the lockWebcamFocus preference: fixed focus at the given focus length
+     * if lockFocus is true, autofocus otherwise. FtcVision changes the camera only if it differs, because the camera
+     * may keep its focus mode from a previous OpMode until it is power cycled.
+     *
+     * @param lockFocus specifies true to lock the focus, false to use autofocus.
+     * @param focusLength specifies the focus length to lock at, in camera specific units, ignored if lockFocus is
+     *        false.
+     */
+    private void setWebcamFocus(boolean lockFocus, double focusLength)
+    {
+        FocusControl.Mode prevMode = ftcVision.getFocusMode();
+        boolean success = lockFocus? ftcVision.setFixedFocus(focusLength): ftcVision.setAutoFocus();
+        double[] focusRange = ftcVision.getFocusSetting();
+
+        tracer.traceInfo(
+            moduleName, "Webcam focus: lock=%s, mode=%s->%s, success=%s, focusLength=%s (range %s)",
+            lockFocus, prevMode, ftcVision.getFocusMode(), success, ftcVision.getCurrentFocusLength(),
+            focusRange != null? focusRange[0] + " to " + focusRange[1]: "unknown");
+    }   //setWebcamFocus
+
+    /**
+     * This method sets the webcam exposure to match the useManualExposure preference: manual exposure with the given
+     * exposure and gain if manualExposure is true, auto exposure otherwise. FtcVision changes the camera only if it
+     * differs, because the camera may keep manual exposure from a previous OpMode until it is power cycled.
+     *
+     * @param manualExposure specifies true for manual exposure, false for auto exposure.
+     * @param exposureUsec specifies the exposure time in usec, ignored if manualExposure is false.
+     * @param gain specifies the camera gain, ignored if manualExposure is false.
+     */
+    private void setWebcamExposure(boolean manualExposure, long exposureUsec, int gain)
+    {
+        ExposureControl.Mode prevMode = ftcVision.getExposureMode();
+        boolean success = manualExposure? ftcVision.setManualExposure(exposureUsec, gain): ftcVision.setAutoExposure();
+        long[] exposureRange = ftcVision.getExposureSetting();
+        int[] gainRange = ftcVision.getGainSetting();
+
+        tracer.traceInfo(
+            moduleName,
+            "Webcam exposure: manual=%s, mode=%s->%s, success=%s, exposure=%d usec (range %s), gain=%d (range %s)",
+            manualExposure, prevMode, ftcVision.getExposureMode(), success, ftcVision.getCurrentExposure(),
+            exposureRange != null? exposureRange[0] + " to " + exposureRange[1]: "unknown",
+            ftcVision.getCurrentGain(), gainRange != null? gainRange[0] + " to " + gainRange[1]: "unknown");
+    }   //setWebcamExposure
 
     /**
      * This method displays the exposure settings on the dashboard. This will help tuning camera exposure.
@@ -848,6 +906,56 @@ public class Vision
         return robot.fieldZoneTrigger != null && robot.fieldZoneTrigger.targetHiveCluster != null &&
                isHiveUp(robot.fieldZoneTrigger.targetHiveCluster);
     }   //isTargetHiveUp
+
+    /**
+     * This method does the same check as isTargetHiveUp but also traces all the values that went into the decision
+     * so that tip detection can be debugged from the trace log. Use this for one-shot checks (such as an auto command
+     * checking if the hive tipped), not for periodic polling.
+     *
+     * @param caller specifies the caller's name for the log message.
+     * @return true if hive is ready to be shot at, false otherwise.
+     */
+    public boolean isTargetHiveUp(String caller)
+    {
+        boolean hiveUp = isTargetHiveUp();
+        RobotParams.Game.HiveCluster targetCluster = robot.fieldZoneTrigger != null?
+            robot.fieldZoneTrigger.targetHiveCluster: null;
+
+        boolean triggerEnabled = hiveTippedTrigger != null && hiveTippedTrigger.isEnabled();
+
+        tracer.traceInfo(
+            moduleName,
+            "[%s] TipCheck: fieldZoneTrigger=%s, targetCluster=%s, hiveTippedTriggerEnabled=%s, redHive=%s, " +
+            "blueHive=%s, hiveUp=%s",
+            caller, robot.fieldZoneTrigger != null, targetCluster != null? targetCluster.name: null,
+            triggerEnabled, triggerEnabled? getHiveState(Robot.Alliance.Red): null,
+            triggerEnabled? getHiveState(Robot.Alliance.Blue): null, hiveUp);
+        return hiveUp;
+    }   //isTargetHiveUp
+
+    /**
+     * This method checks if Vision has a reading (up or not) of the hive that the robot is targeting. The state is
+     * Unknown if the hive tipped trigger is disabled or the hive AprilTags have not been detected yet, in which case
+     * isTargetHiveUp returns false even though the hive may not be tipped.
+     *
+     * @return true if there is a hive state reading for the target hive, false otherwise.
+     */
+    public boolean isTargetHiveStateKnown()
+    {
+        RobotParams.Game.HiveCluster targetCluster = robot.fieldZoneTrigger != null?
+            robot.fieldZoneTrigger.targetHiveCluster: null;
+
+        if (targetCluster == null)
+        {
+            return false;
+        }
+
+        Robot.Alliance hiveAlliance =
+            targetCluster == RobotParams.Game.redAudienceCluster || targetCluster == RobotParams.Game.redScoringCluster?
+                Robot.Alliance.Red: Robot.Alliance.Blue;
+
+        return getHiveState(hiveAlliance) != HiveState.Unknown;
+    }   //isTargetHiveStateKnown
 
 //    /**
 //     * This method enables/disables ColorBlob Webcam Vision for the specified ColorBlob type.

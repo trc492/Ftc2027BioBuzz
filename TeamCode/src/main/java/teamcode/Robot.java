@@ -76,6 +76,8 @@ public class Robot
     public FtcRobotBase robotBase;
     public FieldZoneTrigger fieldZoneTrigger;
     private static TrcPose2D endOfAutoRobotPose = null;
+    // Set by startMode. An OpMode stopped during init never starts, so stopMode must not save its pose.
+    private boolean modeStarted = false;
     // Sensors and indicators.
     public FtcRobotBattery battery;
     public LEDIndicator ledIndicator;
@@ -144,16 +146,18 @@ public class Robot
             if (RobotParams.Preferences.useSubsystems)
             {
                 // Create subsystems.
-                if (RobotParams.Preferences.useShooter)
-                {
-                    shooterSubsystem = new Shooter(this);
-                    shooter = shooterSubsystem.getShooter();
-                }
-
+                // If the shooter's pan motor is using Melonbotics encoder, it borrows the Intake motor 2's encoder
+                // port. Therefore, we must create Intake ahead of Shooter.
                 if (RobotParams.Preferences.useIntake)
                 {
                     intakeSubsystem = new Intake(this);
                     intake = intakeSubsystem.getIntake();
+                }
+
+                if (RobotParams.Preferences.useShooter)
+                {
+                    shooterSubsystem = new Shooter(this);
+                    shooter = shooterSubsystem.getShooter();
                 }
                 // Create autotasks.
                 if (RobotParams.Preferences.useAutoShoot && shooter != null)
@@ -165,12 +169,6 @@ public class Robot
                 {
                     autoPickupTask = new TaskAutoPickup(this);
                 }
-                // Zero calibrate all subsystems only in Auto or if TeleOp is run standalone without prior Auto.
-                // There is no reason to zero calibrate again if Auto was run right before TeleOp.
-                if (runMode == TrcRobot.RunMode.AUTO_MODE || FtcAuto.autoChoices.strategy == null)
-                {
-                    zeroCalibrate(null, null);
-                }
             }
         }
 
@@ -180,7 +178,7 @@ public class Robot
             {
                 // Auto already localized the robot location at start and odometry has been updating robot
                 // location. Don't need to do it again, just restore the saved RobotPose at the end of Auto.
-                subsystemsInit(false, false);
+                subsystemsInit(runMode, false, false);
                 // We had a previous autonomous run that saved the robot position at the end, restore it.
                 if (robotBase != null)
                 {
@@ -190,9 +188,9 @@ public class Robot
             }
             else
             {
-                // We are runing a standalone TeleOp (without prior autonomous), so we don't know the robot's
+                // We are running a standalone TeleOp (without prior autonomous), so we don't know the robot's
                 // location. Let's do robot localization.
-                subsystemsInit(true, false);
+                subsystemsInit(runMode, true, false);
             }
         }
         // Consume it so it's no longer valid for next run.
@@ -221,10 +219,11 @@ public class Robot
     /**
      * This method called by all OpModes to initialize all subsystems way before match starts.
      *
+     * @param runMode specifies robot running mode (Auto, TeleOp, Test).
      * @param doLocalization specifies true to perform robot localization by vision, false to skip it.
      * @param localizePositionOnly specifies true to localize robot for position only (not heading), false otherwise.
      */
-    public void subsystemsInit(boolean doLocalization, boolean localizePositionOnly)
+    public void subsystemsInit(TrcRobot.RunMode runMode, boolean doLocalization, boolean localizePositionOnly)
     {
         // Enable odometry for all OpModes. We may need odometry in TeleOp for auto-assist drive.
         // This resets the pose, so it must be done before the robot start position is set.
@@ -232,7 +231,7 @@ public class Robot
         {
             robotBase.driveBase.setOdometryEnabled(true);
         }
-       // Initialize vision for AprilTag clusters which is required by Vision Localization.
+        // Initialize vision for AprilTag clusters which is required by Vision Localization.
         if (vision != null)
         {
             vision.setAprilTagWebcamVisionEnabled(true);
@@ -263,6 +262,14 @@ public class Robot
 //                shooterSubsystem.enableTargetTracking(false, true, true);
 //            }
         }
+        // Zero calibrate all subsystems only in Auto or if TeleOp is run standalone without prior Auto.
+        // There is no reason to zero calibrate again if Auto was run right before TeleOp. endOfAutoRobotPose is only
+        // saved by an Auto that started, so TeleOp after an Auto stopped during init (possibly mid zero cal) still
+        // zero calibrates. It is consumed at the end of the Robot constructor, after this.
+        if (runMode == TrcRobot.RunMode.AUTO_MODE || endOfAutoRobotPose == null)
+        {
+            zeroCalibrate(null, null);
+        }
     }   //subsystemsInit
 
     /**
@@ -273,6 +280,7 @@ public class Robot
      */
     public void startMode(TrcRobot.RunMode runMode)
     {
+        modeStarted = true;
         if (robotBase != null)
         {
             if (robotBase.gyro != null)
@@ -283,10 +291,11 @@ public class Robot
                 robotBase.gyro.setElapsedTimerEnabled(true);
             }
         }
-        // Track the target with tilt and pan (not flywheel) in Autonomous only. AutoShoot task enables the flywheel.
+        // Track the target with tilt (hood) and pan in Autonomous only. The flywheel is tracked too if
+        // Preferences.defaultTrackFlywheelOn is true, otherwise the AutoShoot task enables the flywheel.
         if (runMode == TrcRobot.RunMode.AUTO_MODE && shooterSubsystem != null)
         {
-            shooterSubsystem.enableTargetTracking(false, true, true);
+            shooterSubsystem.enableTargetTracking(RobotParams.Preferences.defaultTrackFlywheelOn, true, true);
         }
         // Start performance timers.
         TrcDigitalInput.setElapsedTimerEnabled(true);
@@ -308,9 +317,16 @@ public class Robot
         {
             if (runMode == TrcRobot.RunMode.AUTO_MODE)
             {
-                // Save current robot location at the end of autonomous so subsequent teleop run can restore it.
-                endOfAutoRobotPose = robotBase.driveBase.getFieldPosition();
-                globalTracer.traceInfo(moduleName, "Saved robot pose=" + endOfAutoRobotPose);
+                if (modeStarted)
+                {
+                    // Save current robot location at the end of autonomous so subsequent teleop run can restore it.
+                    endOfAutoRobotPose = robotBase.driveBase.getFieldPosition();
+                    globalTracer.traceInfo(moduleName, "Saved robot pose=" + endOfAutoRobotPose);
+                }
+                else
+                {
+                    globalTracer.traceInfo(moduleName, "Auto stopped during init, robot pose not saved.");
+                }
             }
             // Disable odometry.
             robotBase.driveBase.setOdometryEnabled(false);
@@ -396,10 +412,9 @@ public class Robot
     }   //cancelAll
 
     /**
-     * This method turns the intake on or off. The transfer has no gate and is the only path for balls into the robot,
-     * so it runs forward together with the intake.
+     * This method turns the intake and first stage on or off. The last stage is run by the Shooter.
      *
-     * @param on specifies true to run the intake and transfer, false to stop them.
+     * @param on specifies true to run the intake and first stage, false to stop them.
      */
     public void setIntakeOn(boolean on)
     {
@@ -413,11 +428,6 @@ public class Robot
             {
                 intake.cancel();
             }
-        }
-
-        if (shooterSubsystem != null)
-        {
-            shooterSubsystem.subsystemAction(Shooter.Action.SetManualTransfer, on);
         }
     }   //setIntakeOn
 
