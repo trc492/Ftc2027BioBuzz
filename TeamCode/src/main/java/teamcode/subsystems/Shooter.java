@@ -228,11 +228,11 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             new TrcMotor.PidParams().setPidControlParams(PID_TOLERANCE, false);
         public static final String QUAD_ENCODER_NAME            = SUBSYSTEM_NAME + ".PanQuadEncoder";
         public static final boolean QUAD_ENCODER_INVERTED       = !Intake.Params.MOTOR2_INVERTED;
-        public static final double MELONBOTICS_KP               = 0.011; //0.0115
-        public static final double MELONBOTICS_KI               = 0.032; //0.05
-        public static final double MELONBOTICS_KD               = 0.000375; //0.000250
+        public static final double MELONBOTICS_KP               = 0.010; //0.0115
+        public static final double MELONBOTICS_KI               = 0.1; //0.05
+        public static final double MELONBOTICS_KD               = 0.0006; //0.000250
         public static final double MELONBOTICS_KF               = 0.0;
-        public static final double MELONBOTICS_IZONE            = 9.0; // 9.0
+        public static final double MELONBOTICS_IZONE            = 4.0; // 9.0
         public static final TrcMotor.PidParams melonboticsPidParams =
             new TrcMotor.PidParams()
                 .setPidCoefficients(MELONBOTICS_KP, MELONBOTICS_KI, MELONBOTICS_KD, MELONBOTICS_KF, MELONBOTICS_IZONE)
@@ -315,7 +315,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final double GEAR_RATIO                   = (182.0/13.0) * (24.0/30.0);
         public static final double ENCODER_CPR                  = 1.0;  //Axon servo analog encoder (0.0 to 1.0 range)
         public static final double DEG_PER_COUNT                = 360.0 / (ENCODER_CPR * GEAR_RATIO);
-        public static final double ENC_ZERO_OFFSET              = 0.070000;
+        public static final double ENC_ZERO_OFFSET              = 0.096061;
         public static final double POS_OFFSET                   = 5.0;
         public static final double MIN_POS                      = 5.0;
         public static final double MAX_POS                      = 15.1;

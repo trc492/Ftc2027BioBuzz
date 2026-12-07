@@ -44,7 +44,7 @@ SOFTWARE.
             <!-- Digital -->
             <!-- I2C -->
             <goBILDAPrism name="StatusLED" port="0" bus="2"/>
-            <goBILDAPinpoint name="pinpointOdo" port="0" bus="3"/>
+            <goBILDAPinpoint name="pinpointOdo" port="0" bus="1"/>
         </LynxModule>
         <!-- Expansion Hub -->
         <LynxModule name="Expansion Hub 2" port="2">

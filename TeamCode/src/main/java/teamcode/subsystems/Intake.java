@@ -63,7 +63,7 @@ public class Intake extends TrcSubsystem<Intake.Action>
         public static final String FLOWER_SERVO2_NAME           = SUBSYSTEM_NAME + ".FlowerIntake2";
         public static final boolean FLOWER_SERVO2_INVERTED      = !FLOWER_SERVO_INVERTED;   // mounted mirrored.
         public static final double FLOWER_RETRACT_POS           = 0.79;
-        public static final double FLOWER_EXTEND_POS            = 0.27;
+        public static final double FLOWER_EXTEND_POS            = 0.31;
 
         public static final double INTAKE_POWER                 = 1.0;  // Intake forward
         public static final double EJECT_POWER                  = -1.0; // Eject (reverse of intake)

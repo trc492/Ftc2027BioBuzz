@@ -160,7 +160,7 @@ public class RobotParams
         public static final double MIN_TIME_TO_PARK             = 0.0;      // min time left to cycle instead of park
         public static final double TIP_WAIT_TIMEOUT             = 0.0;      // max time to wait for tipping
         public static final int AUTO_BALLS_TO_SHOOT             = 4;        // balls to shoot per auto scoring
-        public static final double AUTO_SHOOT_TIMEOUT           = 6.0;      // max time to wait for shooter/tipping
+        public static final double AUTO_SHOOT_TIMEOUT           = 5.0;      // max time to wait for shooter/tipping
         //
         // AprilTag locations.
         //

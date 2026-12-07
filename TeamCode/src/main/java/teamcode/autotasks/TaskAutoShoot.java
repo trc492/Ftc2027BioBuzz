@@ -43,7 +43,7 @@ public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
     private static final String moduleName = TaskAutoShoot.class.getSimpleName();
     // Max time (in seconds) to wait for pan/tilt to be on-target before shooting anyway in Autonomous. TeleOp uses the
     // dashboard value. If the dashboard value is smaller, it is used in Autonomous too.
-    private static final double AUTO_MODE_AIM_TIMEOUT = 0.75;
+    private static final double AUTO_MODE_AIM_TIMEOUT = 1.0;
 
     public enum State
     {

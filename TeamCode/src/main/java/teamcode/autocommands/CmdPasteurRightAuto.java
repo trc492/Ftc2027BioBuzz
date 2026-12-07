@@ -160,9 +160,12 @@ public class CmdPasteurRightAuto implements TrcRobot.RobotCommand
     private static final double FLOWER_DRIVE_IN_TIMEOUT = 2.0;
     private static final double FLOWER_LEG_TIMEOUT = 3.0;
     private static final double PARK_TIMEOUT = 4.5;
+    // Turret pan angle (in degrees, 0 is robot forward) to lock the turret at for the tip check. The robot faces the
+    // hive straight on there, so Vision gets a steady view of the hive without target tracking moving the turret.
+    private static final double TIP_CHECK_PAN_ANGLE = 0.0;
     // Max time (in seconds) to wait for pan/tilt to be on-target before shooting the preload. The turret has the
     // furthest to go for this shot. Tune on the field.
-    private static final double PRELOAD_AIM_TIMEOUT = 1.0;
+    private static final double PRELOAD_AIM_TIMEOUT = 1.15;
 
     private enum State
     {
@@ -402,6 +405,18 @@ public class CmdPasteurRightAuto implements TrcRobot.RobotCommand
                     {
                         robot.setIntakeOn(false);
                     }
+                    // Lock the turret straight ahead (no pan tracking) so Vision sees the hive steadily at the tip
+                    // check.
+                    if (robot.shooterSubsystem != null && robot.vision != null &&
+                        robot.vision.aprilTagWebcamVision != null)
+                    {
+                        robot.globalTracer.traceInfo(
+                            moduleName, "***** Locking turret at %.1f deg for the tip check.", TIP_CHECK_PAN_ANGLE);
+                        // Keep tracking the hood, only lock the pan.
+                        robot.shooterSubsystem.enableTargetTracking(
+                            RobotParams.Preferences.defaultTrackFlywheelOn, true, false);
+                        robot.shooter.setPanAngle(TIP_CHECK_PAN_ANGLE);
+                    }
                     // Straight back along the wall side to the tip check position, ending up facing the hive.
                     robot.globalTracer.traceInfo(
                         moduleName, "***** Returning to tip check pos %s (tipVisionAvailable=%b).", TIP_CHECK_POS,
@@ -432,6 +447,12 @@ public class CmdPasteurRightAuto implements TrcRobot.RobotCommand
                         hiveUp? "hive NOT tipped, shoot the garden balls at it":
                                 hiveReadingKnown? "preload tipped the hive, move on to the left side":
                                                   "no hive reading, move on to the left side");
+                    // Done with the tip check: go back to tracking the target with pan.
+                    if (robot.shooterSubsystem != null)
+                    {
+                        robot.shooterSubsystem.enableTargetTracking(
+                            RobotParams.Preferences.defaultTrackFlywheelOn, true, true);
+                    }
                     sm.setState(hiveUp? State.SHOOT_MISSED_PRELOAD: State.DRIVE_TO_LEFT_SIDE);
                     break;
 
