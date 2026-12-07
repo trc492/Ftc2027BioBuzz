@@ -60,9 +60,7 @@ SOFTWARE.
             <!-- Analog -->
             <!-- Digital -->
             <!-- I2C -->
-            <!--
-            <LynxEmbeddedIMU name="imu 1" port="0" bus="0"/>
-            -->
+            <LynxEmbeddedIMU name="imu" port="0" bus="0"/>
         </LynxModule>
     </LynxUsbDevice>
 </Robot>

@@ -86,6 +86,9 @@ public class RobotParams
         public static boolean showPidDrive                      = false;
         public static boolean showDriveBaseGraph                = false;
         public static boolean tuneDriveBase                     = false;
+        // Check the Pinpoint heading against the Control Hub IMU, log drift, and optionally correct it.
+        public static boolean usePinpointHeadingCheck           = true;
+        public static boolean correctPinpointHeading            = false;
         // Other Subsystems
         public static boolean useShooter                        = true;
         public static boolean useBangBangMode                   = true;

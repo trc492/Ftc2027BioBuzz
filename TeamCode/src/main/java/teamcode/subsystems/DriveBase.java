@@ -22,6 +22,8 @@
 
 package teamcode.subsystems;
 
+import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
+
 import ftclib.drivebase.FtcMecanumBase;
 import ftclib.drivebase.FtcRobotBase;
 import ftclib.drivebase.FtcRobotBase.IndicatorInfo;
@@ -29,6 +31,7 @@ import ftclib.drivebase.FtcRobotBase.IndicatorType;
 import ftclib.drivebase.FtcSwerveBase;
 import ftclib.driverio.FtcDashboard;
 import ftclib.motor.FtcMotorActuator;
+import ftclib.sensor.FtcPinpointOdometry;
 import ftclib.sensor.GoBildaPinpointDriver;
 import teamcode.Dashboard;
 import teamcode.Robot;
@@ -102,6 +105,11 @@ public class DriveBase extends TrcSubsystem<DriveBase.Action>
                     FtcMotorActuator.MotorType.DcMotor,
                     new String[] {"flDriveMotor", "frDriveMotor", "blDriveMotor", "brDriveMotor"},
                     new boolean[] {true, false, true, false})
+                .setIMUInfo(
+                    "imu",
+                    RevHubOrientationOnRobot.LogoFacingDirection.LEFT,
+                    RevHubOrientationOnRobot.UsbFacingDirection.DOWN,
+                    false)
                 .setPinpointOdometry(
                     "pinpointOdo", -24.0*2, -24.0*6.5 - 20.6,   //offsets from robot (sizing box) center in mm
                     GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD, true, true, -180.0, 180.0)
@@ -219,6 +227,15 @@ public class DriveBase extends TrcSubsystem<DriveBase.Action>
                 robotInfo = null;
                 robotBase = null;
                 break;
+        }
+
+        if (robotBase != null && RobotParams.Preferences.usePinpointHeadingCheck && robotInfo.imuName != null &&
+            robotInfo.absoluteOdometry instanceof FtcPinpointOdometry)
+        {
+            // Check the Pinpoint heading against the Control Hub IMU (see FtcPinpointOdometry.enableHeadingCheck).
+            ((FtcPinpointOdometry) robotInfo.absoluteOdometry).enableHeadingCheck(
+                robotInfo.imuName, robotInfo.hubLogoDirection, robotInfo.hubUsbDirection,
+                RobotParams.Preferences.correctPinpointHeading);
         }
     }   //DriveBase
 
@@ -440,14 +457,14 @@ public class DriveBase extends TrcSubsystem<DriveBase.Action>
                     swerveDrive.steerEncoders[MotorIndex.BackRight.value].getRawPosition());
             }
 
-            if (robotBase.gyro != null)
+            if (robotBase.ftcImu != null)
             {
                 dashboard.displayPrintf(
-                    lineNum++, "Gyro(x,y,z): Heading=(%.1f,%.1f,%.1f), Rate=(%.3f,%.3f,%.3f)",
-                    robotBase.gyro.getXHeading().value, robotBase.gyro.getYHeading().value,
-                    robotBase.gyro.getZHeading().value, robotBase.gyro.getXRotationRate().value,
-                    robotBase.gyro.getYRotationRate().value,
-                    robotBase.gyro.getZRotationRate().value);
+                    lineNum++, "Imu(x,y,z): Heading=(%.1f,%.1f,%.1f), Rate=(%.3f,%.3f,%.3f)",
+                    robotBase.ftcImu.getXHeading().value, robotBase.ftcImu.getYHeading().value,
+                    robotBase.ftcImu.getZHeading().value, robotBase.ftcImu.getXRotationRate().value,
+                    robotBase.ftcImu.getYRotationRate().value,
+                    robotBase.ftcImu.getZRotationRate().value);
             }
 
             if (RobotParams.Preferences.showPidDrive)

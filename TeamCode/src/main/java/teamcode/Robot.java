@@ -283,12 +283,12 @@ public class Robot
         modeStarted = true;
         if (robotBase != null)
         {
-            if (robotBase.gyro != null)
+            if (robotBase.ftcImu != null)
             {
-                robotBase.gyro.setEnabled(true);
+                robotBase.ftcImu.setEnabled(true);
                 // The following are performance counters, could be disabled for competition if you want.
                 // But it might give you some insight if somehow autonomous wasn't performing as expected.
-                robotBase.gyro.setElapsedTimerEnabled(true);
+                robotBase.ftcImu.setElapsedTimerEnabled(true);
             }
         }
         // Track the target with tilt (hood) and pan in Autonomous only. The flywheel is tracked too if
@@ -331,9 +331,9 @@ public class Robot
             // Disable odometry.
             robotBase.driveBase.setOdometryEnabled(false);
             // Disable gyro task.
-            if (robotBase.gyro != null)
+            if (robotBase.ftcImu != null)
             {
-                robotBase.gyro.setEnabled(false);
+                robotBase.ftcImu.setEnabled(false);
             }
         }
         //
@@ -373,10 +373,10 @@ public class Robot
         //
         // Print all performance counters if there are any.
         //
-        if (robotBase != null && robotBase.gyro != null)
+        if (robotBase != null && robotBase.ftcImu != null)
         {
-            robotBase.gyro.printElapsedTime(globalTracer);
-            robotBase.gyro.setElapsedTimerEnabled(false);
+            robotBase.ftcImu.printElapsedTime(globalTracer);
+            robotBase.ftcImu.setElapsedTimerEnabled(false);
         }
         TrcDigitalInput.printElapsedTime(globalTracer);
         TrcDigitalInput.setElapsedTimerEnabled(false);
