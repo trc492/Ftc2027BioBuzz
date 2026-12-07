@@ -27,7 +27,6 @@ import androidx.annotation.NonNull;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
 
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -467,21 +466,15 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     private final TrcTriggerThresholdRange shootVelTrigger;
     public final TrcDiscreteValue shootMotorVelocity;
     private final TrcMotor transfer;
-    // The feed/shoot timers are LoopTimers, checked every robot loop by loopTimerTask, instead of TrcTimers. TrcTimer's
-    // shared timer thread can lose or delay a timer when several are set in a burst (as at the start of a feed), which
-    // made the intake overlap late and the feed assist, unjam and feed timeout never fire.
-    private final Object loopTimerLock = new Object();
-    private final ArrayList<LoopTimer> loopTimers = new ArrayList<>();
-    private final TrcTaskMgr.TaskObject loopTimerTaskObj;
-    private final LoopTimer shootTimer;
-    private final LoopTimer staggerTimer;
-    private final LoopTimer feedTimeoutTimer;
-    private final LoopTimer feedAssistTimer;
-    private final LoopTimer feedUnjamTimer;
-    private final LoopTimer feedGateTimer;
+    private final TrcTimer shootTimer;
+    private final TrcTimer staggerTimer;
+    private final TrcTimer feedTimeoutTimer;
+    private final TrcTimer feedAssistTimer;
+    private final TrcTimer feedUnjamTimer;
+    private final TrcTimer feedGateTimer;
     private double feedGateWaitStart = 0.0;     // 0 if not waiting for the RPM gate
     // Double-shot detector: watches the flywheel RPM after a feed starts for a second dip while it is recovering.
-    private final LoopTimer doubleDipTimer;
+    private final TrcTimer doubleDipTimer;
     private int doubleDipState = 0;     // 0: wait for dip, 1: falling, 2: rising, 3: done
     private double doubleDipCenter = 0.0;
     private double doubleDipMin = 0.0;
@@ -692,14 +685,13 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             transfer = null;
         }
 
-        loopTimerTaskObj = TrcTaskMgr.createTask(SUBSYSTEM_NAME + ".loopTimerTask", this::loopTimerTask);
-        shootTimer = new LoopTimer(SUBSYSTEM_NAME + ".shootTimer");
-        staggerTimer = new LoopTimer(SUBSYSTEM_NAME + ".staggerTimer");
-        feedTimeoutTimer = new LoopTimer(SUBSYSTEM_NAME + ".feedTimeoutTimer");
-        feedAssistTimer = new LoopTimer(SUBSYSTEM_NAME + ".feedAssistTimer");
-        feedUnjamTimer = new LoopTimer(SUBSYSTEM_NAME + ".feedUnjamTimer");
-        feedGateTimer = new LoopTimer(SUBSYSTEM_NAME + ".feedGateTimer");
-        doubleDipTimer = new LoopTimer(SUBSYSTEM_NAME + ".doubleDipTimer");
+        shootTimer = new TrcTimer(SUBSYSTEM_NAME + ".shootTimer");
+        staggerTimer = new TrcTimer(SUBSYSTEM_NAME + ".staggerTimer");
+        feedTimeoutTimer = new TrcTimer(SUBSYSTEM_NAME + ".feedTimeoutTimer");
+        feedAssistTimer = new TrcTimer(SUBSYSTEM_NAME + ".feedAssistTimer");
+        feedUnjamTimer = new TrcTimer(SUBSYSTEM_NAME + ".feedUnjamTimer");
+        feedGateTimer = new TrcTimer(SUBSYSTEM_NAME + ".feedGateTimer");
+        doubleDipTimer = new TrcTimer(SUBSYSTEM_NAME + ".doubleDipTimer");
         staggerWatchdogTaskObj = TrcTaskMgr.createTask(
             SUBSYSTEM_NAME + ".staggerWatchdogTask", this::staggerWatchdogTask);
     }   //Shooter
@@ -2927,118 +2919,5 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                 instanceName, "Tune %s: pidParams=%s, target=%.3f", tuneSubsystemName, pidParams, target);
         }
     }   //updateParamsFromDashboard
-
-    /**
-     * This class implements a one-shot timer that is checked every robot loop by loopTimerTask. It is used instead of
-     * TrcTimer for the shoot and feed timing so a timer can't be lost or delayed by TrcTimer's timer thread. The
-     * callback runs on the robot thread, so it is accurate to about one loop. Canceling a LoopTimer does not call
-     * the callback.
-     */
-    private final class LoopTimer
-    {
-        private final String name;
-        private TrcEvent.Callback callback = null;
-        private double expireTime = 0.0;
-        private boolean armed = false;
-
-        /**
-         * Constructor: Creates an instance of the object.
-         *
-         * @param name specifies the name of the timer.
-         */
-        LoopTimer(String name)
-        {
-            this.name = name;
-            loopTimers.add(this);
-        }   //LoopTimer
-
-        /**
-         * This method arms the timer. If it was already armed, it is re-armed with the new time and callback.
-         *
-         * @param time specifies the time in seconds from now when the timer expires.
-         * @param callback specifies the callback to call when the timer expires.
-         */
-        void set(double time, TrcEvent.Callback callback)
-        {
-            synchronized (loopTimerLock)
-            {
-                this.callback = callback;
-                expireTime = TrcTimer.getCurrentTime() + time;
-                armed = true;
-            }
-            // Registering is a no-op if the task is already registered.
-            loopTimerTaskObj.registerTask(TrcTaskMgr.TaskType.PRE_PERIODIC_TASK);
-        }   //set
-
-        /**
-         * This method cancels the timer if it is armed. The callback is not called.
-         */
-        void cancel()
-        {
-            synchronized (loopTimerLock)
-            {
-                armed = false;
-                callback = null;
-            }
-        }   //cancel
-
-        /**
-         * This method returns the callback if the timer has expired, and disarms the timer.
-         *
-         * @param now specifies the current time.
-         * @return the callback to call if the timer expired, null otherwise.
-         */
-        private TrcEvent.Callback takeIfExpired(double now)
-        {
-            TrcEvent.Callback expiredCallback = null;
-
-            synchronized (loopTimerLock)
-            {
-                if (armed && now >= expireTime)
-                {
-                    expiredCallback = callback;
-                    armed = false;
-                    callback = null;
-                }
-            }
-
-            return expiredCallback;
-        }   //takeIfExpired
-
-        /**
-         * This method returns the name of the timer.
-         *
-         * @return timer name.
-         */
-        @NonNull
-        @Override
-        public String toString()
-        {
-            return name;
-        }   //toString
-
-    }   //class LoopTimer
-
-    /**
-     * This method is called every robot loop. It calls the callback of every LoopTimer that has expired.
-     *
-     * @param taskType specifies the task type (not used).
-     * @param runMode specifies the robot run mode (not used).
-     * @param slowPeriodicLoop specifies true if it is running the slow periodic loop (not used).
-     */
-    private void loopTimerTask(TrcTaskMgr.TaskType taskType, TrcRobot.RunMode runMode, boolean slowPeriodicLoop)
-    {
-        double now = TrcTimer.getCurrentTime();
-
-        for (LoopTimer timer: loopTimers)
-        {
-            TrcEvent.Callback callback = timer.takeIfExpired(now);
-
-            if (callback != null)
-            {
-                callback.notify(null, false);
-            }
-        }
-    }   //loopTimerTask
 
 }   //class Shooter
