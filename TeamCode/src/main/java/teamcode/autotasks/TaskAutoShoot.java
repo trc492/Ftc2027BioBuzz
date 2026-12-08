@@ -226,7 +226,7 @@ public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
         }
         else
         {
-            robot.shooter.enableTargetTracking(prevTrackingParams, robot.shooterSubsystem::getAimInfo);
+            robot.shooter.enableTargetTracking(prevTrackingParams, robot.shooterSubsystem.getAimer());
             prevTrackingParams = null;
         }
         // The flywheel may have just been turned off: back off any ball left at the top of the transfer.
@@ -251,7 +251,7 @@ public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
         {
             case START:
                 robot.shooter.enableTargetTracking(
-                    new TrcShooter.TargetTrackingParams(true, true, true), robot.shooterSubsystem::getAimInfo);
+                    new TrcShooter.TargetTrackingParams(true, true, true), robot.shooterSubsystem.getAimer());
                 expiredTime = taskParams.timeout > 0.0? TrcTimer.getCurrentTime() + taskParams.timeout: 0.0;
                 // The ready event is signaled after the aim timeout even if pan/tilt never report on-target.
                 robot.shooter.monitorShooterReady(

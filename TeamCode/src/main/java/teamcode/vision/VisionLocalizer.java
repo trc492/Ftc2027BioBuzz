@@ -211,7 +211,7 @@ public class VisionLocalizer
             // Vision returns the CAMERA field pose at frame time. Convert it to the robot field pose with the turret
             // angle first, then advance it by the odometry travel since the frame. The travel is in the robot frame,
             // so applying it to the camera pose (rotated by the turret) would move it in the wrong direction.
-            TrcPose2D visionRobotPose = robot.shooterSubsystem.adjustRobotFieldPosition(visionPose);
+            TrcPose2D visionRobotPose = robot.shooterSubsystem.getAimer().adjustRobotFieldPosition(visionPose);
             TrcPose2D robotVel = robot.robotBase.driveBase.getRobotVelocity();
             TrcPose2D localizedPose =
                 Math.hypot(robotVel.x, robotVel.y) > 0.01 || Math.abs(robotVel.angle) > 1.0?
