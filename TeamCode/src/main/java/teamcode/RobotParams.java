@@ -94,8 +94,7 @@ public class RobotParams
         // Other Subsystems
         public static boolean useShooter                        = true;
         public static boolean useBangBangMode                   = true;
-        public static boolean useShootRecovery                  = false;
-        public static boolean useStaggerFeed                    = true;
+        public static boolean useMeteredFeed                    = true;
         public static boolean defaultTrackFlywheelOn            = true;
         public static boolean debugTurret                       = false;
         public static boolean debugFlywheel                     = false;

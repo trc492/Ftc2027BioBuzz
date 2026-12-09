@@ -109,6 +109,6 @@ public class Dashboard
         public static double shootMotor1Velocity = Shooter.ShootMotorParams.DEF_VEL;  // in RPM
         public static double panAngle = 0.0;                // in degrees
         public static double tiltAngle = 26.0;              // in degrees
-        public static boolean useStaggerFeed = false;       // true to test with the stagger feed
+        public static boolean useMeteredFeed = false;       // true to test with the metered feed
     }   //class TuneShootTable
 }   //class Dashboard

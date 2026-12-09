@@ -53,11 +53,9 @@ import trclib.pathdrive.TrcPose2D;
 import trclib.robotcore.TrcBufferLogger;
 import trclib.robotcore.TrcEvent;
 import trclib.robotcore.TrcRobot;
-import trclib.robotcore.TrcTaskMgr;
 import trclib.sensor.TrcEncoder;
-import trclib.sensor.TrcTrigger;
-import trclib.sensor.TrcTriggerThresholdRange;
 import trclib.subsystem.TrcShooter;
+import trclib.subsystem.TrcShootSequencer;
 import trclib.subsystem.TrcShooterAimer;
 import trclib.subsystem.TrcSubsystem;
 import trclib.timer.TrcTimer;
@@ -128,49 +126,44 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final double VEL_TRIGGER_THRESHOLD        = 150.0;    // in RPM, must exceed steady-state noise
         public static final double VEL_RECOVER_TOLERANCE        = 50.0;     // in RPM, "back up to speed"
         public static final double VEL_TRIGGER_SETTLING         = 0.01;     // in seconds
-        // Stagger feed: intake time after a ball is shot to move the next ball up to the gate. Tune it to about the
+        // Metered feed: intake time after a ball is shot to move the next ball up to the gate. Tune it to about the
         // flywheel recovery time so neither waits long on the other.
-        public static final double STAGGER_LOAD_TIME            = 0.2;      // in seconds
-        // Watchdog for the stagger load timer: if the load timer has not fired this long after it should have (a lost
-        // TrcTimer), load the next ball anyway so the shoot doesn't stall until the shoot timeout.
-        public static final double STAGGER_LOAD_WATCHDOG_GRACE = 0.15;      // in seconds
+        public static final double METERED_LOAD_TIME            = 0.2;      // in seconds
         // Intake pulse before the first ball. Keep it short: a long pulse packs the first two balls against the gate
         // and they leave together.
-        public static final double STAGGER_FIRST_LOAD_TIME      = 0.0;      // in seconds, 0 to feed right away
+        public static final double METERED_FIRST_LOAD_TIME      = 0.0;      // in seconds, 0 to feed right away
         // Keep the intake running this long after the transfer starts feeding, so the intake roller hands the ball
         // to the transfer wheel instead of the ball stalling between them. Keep it shorter than the time the ball
         // needs to reach the flywheel, or two balls may leave together.
-        public static final double STAGGER_FEED_INTAKE_OVERLAP  = 0.05;      // in seconds, 0 to disable
+        public static final double METERED_FEED_INTAKE_OVERLAP  = 0.05;      // in seconds, 0 to disable
         // Transfer power for the first ball only. The first two balls tend to be packed together and leave as a pair,
         // so feed the first one gently. Set it to TransferParams.TRANSFER_POWER to disable.
-        public static final double STAGGER_FIRST_FEED_POWER     = 0.7;
+        public static final double METERED_FIRST_FEED_POWER     = 0.7;
         // Transfer power for the later balls. At full power two touching balls pass the wheel about 0.1 s apart,
         // faster than the shot detector can stop the transfer, so the ball behind leaves with the one in front.
         // Set it to TransferParams.TRANSFER_POWER to disable.
-        public static final double STAGGER_FEED_POWER           = 0.7;
+        public static final double METERED_FEED_POWER           = 0.7;
         // If no ball is detected this long after a feed starts, the ball is not reaching the flywheel (a lone ball
         // sits below the gate, or it is jammed), so run the intake to push it up until the shot is detected.
-        public static final double STAGGER_FEED_ASSIST_DELAY    = 0.4;      // in seconds
+        public static final double METERED_FEED_ASSIST_DELAY    = 0.4;      // in seconds
         // Last resort: stop shooting if no ball is detected this long after a feed starts (no balls left).
-        public static final double STAGGER_FEED_TIMEOUT         = 3.0;      // in seconds
-        public static final double STAGGER_FIRST_FEED_TIMEOUT   = 3.0;      // in seconds
+        public static final double METERED_FEED_TIMEOUT         = 3.0;      // in seconds
+        public static final double METERED_FIRST_FEED_TIMEOUT   = 3.0;      // in seconds
         // If still no ball is detected this long after a feed starts, the ball is probably wedged: briefly reverse
         // the transfer and intake, then feed again at full power. Tried once per feed. 0 to disable.
-        public static final double STAGGER_FEED_UNJAM_DELAY     = 1.0;      // in seconds
-        public static final double STAGGER_UNJAM_TIME           = 0.15;     // in seconds
+        public static final double METERED_FEED_UNJAM_DELAY     = 1.0;      // in seconds
+        public static final double METERED_UNJAM_TIME           = 0.15;     // in seconds
         // Only start a feed when the flywheel RPM is within this of the target, so every ball starts from the same
         // speed (bang-bang recovery overshoots, and a higher start means a deeper dip). If the RPM is not in range
-        // after STAGGER_FEED_GATE_MAX_WAIT, feed anyway. A tolerance of 0 disables the gate.
+        // after METERED_FEED_GATE_MAX_WAIT, feed anyway. A tolerance of 0 disables the gate.
         // RPM reads in 43 RPM steps, so keep the tolerance at least 50.
-        public static final double STAGGER_FEED_RPM_TOLERANCE     = 50.0;       // in RPM
-        public static final double STAGGER_FEED_GATE_MAX_WAIT     = 0.3;        // in seconds
-        public static final double STAGGER_FEED_GATE_POLL         = 0.01;       // in seconds
+        public static final double METERED_FEED_RPM_TOLERANCE     = 50.0;       // in RPM
+        public static final double METERED_FEED_GATE_MAX_WAIT     = 0.3;        // in seconds
         // Two balls can leave together (two dips ~0.15 s apart). If the RPM rises at least DOUBLE_DIP_RISE after a
         // dip and then falls DOUBLE_DIP_DROP from the peak before it recovers, count an extra ball. RPM reads in
         // 43 RPM steps, so keep both well above that. DOUBLE_DIP_DROP of 0 disables the detector.
         public static final double DOUBLE_DIP_RISE              = 80.0;     // in RPM
         public static final double DOUBLE_DIP_DROP              = 130.0;    // in RPM
-        public static final double DOUBLE_DIP_POLL              = 0.02;     // in seconds
         public static final double EXIT_DELAY                   = 0.0;      // in seconds
     }   //class ShootMotorParams
 
@@ -340,43 +333,6 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final double BACKOFF_TIME                 = 0.13;  // in seconds
     }   //class TransferParams
 
-    public static class ShootAction
-    {
-        String owner = null;
-        TrcEvent completionEvent = null;
-        int ballsToShoot;
-        double timeout;
-        // Set to false to feed the old way (no stagger) for this shoot, e.g. when tuning the shoot table.
-        public boolean useStaggerFeed = true;
-
-        public ShootAction(int ballsToShoot, double timeout)
-        {
-            this.ballsToShoot = ballsToShoot;
-            this.timeout = timeout;
-        }   //ShootAction
-
-        @NonNull
-        @Override
-        public String toString()
-        {
-            return "(owner=" + owner +
-                   ",event=" + completionEvent +
-                   ",ballsToShoot=" + ballsToShoot +
-                   ",timeout=" + timeout +
-                   ",useStaggerFeed=" + useStaggerFeed + ")";
-        }   //toString
-
-        @NonNull
-        @Override
-        public ShootAction clone()
-        {
-            ShootAction copy = new ShootAction(this.ballsToShoot, this.timeout);
-
-            copy.useStaggerFeed = this.useStaggerFeed;
-            return copy;
-        }   //clone
-    }   //class ShootAction
-
     public enum Action
     {
         ToggleAutoShoot,
@@ -403,7 +359,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     {
         public final String shootTableEntryName;
         public final Double panAngle;
-        public final ShootAction shootAction;
+        public final TrcShootSequencer.ShootRequest shootRequest;
 
         /**
          * Constructor: Creates an instance of the object.
@@ -417,7 +373,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         {
             this.shootTableEntryName = entryName;
             this.panAngle = panAngle;
-            this.shootAction = new ShootAction(ballsToShoot, timeout);
+            this.shootRequest = createShootRequest(ballsToShoot, timeout);
         }   //ManualShootParams
 
         @NonNull
@@ -426,7 +382,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         {
             return "entry=" + shootTableEntryName +
                    ", panAngle=" + panAngle +
-                   ", shootAction=(" + shootAction + ")";
+                   ", shootRequest=" + shootRequest;
         }   //toString
     }   //class ManualShootParams
 
@@ -464,47 +420,15 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     // True once the pan position has a valid zero (Axon sync, Auto restore or zero calibration). Pan commands are
     // blocked until then because an unsynced turret angle would aim at the wrong place.
     private volatile boolean panZeroValid = false;
-    private final TrcTriggerThresholdRange shootVelTrigger;
     public final TrcDiscreteValue shootMotorVelocity;
     private final TrcMotor transfer;
-    private final TrcTimer shootTimer;
-    private final TrcTimer staggerTimer;
-    private final TrcTimer feedTimeoutTimer;
-    private final TrcTimer feedAssistTimer;
-    private final TrcTimer feedUnjamTimer;
-    private final TrcTimer feedGateTimer;
-    private double feedGateWaitStart = 0.0;     // 0 if not waiting for the RPM gate
-    // Double-shot detector: watches the flywheel RPM after a feed starts for a second dip while it is recovering.
-    private final TrcTimer doubleDipTimer;
-    private int doubleDipState = 0;     // 0: wait for dip, 1: falling, 2: rising, 3: done
-    private double doubleDipCenter = 0.0;
-    private double doubleDipMin = 0.0;
-    private double doubleDipPeak = 0.0;
-    // True once the shot of the current stagger feed was counted, by the trigger or by the poll, whichever saw it
-    // first.
-    private boolean feedShotCounted = false;
-    private double feedStartTime = 0.0;
-    private double preFeedRPM = 0.0;
-    private final Object staggerLock = new Object();
-    private boolean staggerBallLoaded = false;
-    // Time the current stagger load started, 0 if none is pending. The watchdog task checks it. Guarded by staggerLock.
-    private double staggerLoadStartTime = 0.0;
-    private boolean staggerWatchdogRegistered = false;
-    private final TrcTaskMgr.TaskObject staggerWatchdogTaskObj;
-    private boolean staggerFlywheelReady = false;
-    private boolean staggerFirstFeed = false;
-    // Latched from Preferences.useStaggerFeed at the start of each shoot so toggling it mid-shoot can't mix paths.
-    private boolean staggerFeedActive = false;
-
-    private final ShootAction defShootAction = new ShootAction(4, 3.0);
-    private ShootAction shootAction = null;
+    private final TrcShootSequencer shootSequencer;
 
     private String tuneSubsystemName = null;
     private double prevTiltPower = 0.0;
     private double prevPanPower = 0.0;
     private boolean triggerShoot = false;
     private boolean triggerManual = false;
-    private boolean shootStartedIntake = false;
     private double nextTurretDiagTime = 0.0;
 
     /**
@@ -602,8 +526,6 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                     robot.robotBase != null? robot.robotBase.driveBase: null, 0.0, 0.0001, 15,
                     ShootMotorParams.EXIT_DELAY)
                 .setPanAngleValid(() -> panZeroValid));
-        shootVelTrigger = new TrcTriggerThresholdRange(
-            SUBSYSTEM_NAME + ".shootVelTrigger", shooter::getShootMotor1RPM);
         // For tuning shoot motor PID.
         shootMotorVelocity = new TrcDiscreteValue(
             SUBSYSTEM_NAME + ".motorTargetVel",
@@ -702,15 +624,31 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             transfer = null;
         }
 
-        shootTimer = new TrcTimer(SUBSYSTEM_NAME + ".shootTimer");
-        staggerTimer = new TrcTimer(SUBSYSTEM_NAME + ".staggerTimer");
-        feedTimeoutTimer = new TrcTimer(SUBSYSTEM_NAME + ".feedTimeoutTimer");
-        feedAssistTimer = new TrcTimer(SUBSYSTEM_NAME + ".feedAssistTimer");
-        feedUnjamTimer = new TrcTimer(SUBSYSTEM_NAME + ".feedUnjamTimer");
-        feedGateTimer = new TrcTimer(SUBSYSTEM_NAME + ".feedGateTimer");
-        doubleDipTimer = new TrcTimer(SUBSYSTEM_NAME + ".doubleDipTimer");
-        staggerWatchdogTaskObj = TrcTaskMgr.createTask(
-            SUBSYSTEM_NAME + ".staggerWatchdogTask", this::staggerWatchdogTask);
+        // Feed sequence: the transfer feeds the balls into the flywheel, the intake loads the next ball.
+        shootSequencer = transfer == null? null: new TrcShootSequencer(
+            SUBSYSTEM_NAME + ".shootSequencer", shooter,
+            TrcShootSequencer.motorStage(transfer),
+            robot.intake == null? null:
+                TrcShootSequencer.powerStage(robot.intake::setPower, robot.intake::cancel, robot.intake::getPower),
+            new TrcShootSequencer.Params()
+                .setShotDetection(
+                    ShootMotorParams.VEL_TRIGGER_THRESHOLD, ShootMotorParams.VEL_RECOVER_TOLERANCE,
+                    ShootMotorParams.VEL_TRIGGER_SETTLING)
+                .setFeedSpeeds(
+                    TransferParams.TRANSFER_POWER, ShootMotorParams.METERED_FIRST_FEED_POWER,
+                    ShootMotorParams.METERED_FEED_POWER)
+                .setLoader(
+                    Intake.Params.INTAKE_POWER, -Intake.Params.EJECT_POWER, ShootMotorParams.METERED_FIRST_LOAD_TIME,
+                    ShootMotorParams.METERED_LOAD_TIME, ShootMotorParams.METERED_FEED_INTAKE_OVERLAP)
+                .setFeedGate(ShootMotorParams.METERED_FEED_RPM_TOLERANCE, ShootMotorParams.METERED_FEED_GATE_MAX_WAIT)
+                .setJamHandling(
+                    ShootMotorParams.METERED_FEED_ASSIST_DELAY, ShootMotorParams.METERED_FEED_UNJAM_DELAY,
+                    ShootMotorParams.METERED_UNJAM_TIME, ShootMotorParams.METERED_FIRST_FEED_TIMEOUT,
+                    ShootMotorParams.METERED_FEED_TIMEOUT)
+                .setDoubleShotDetection(ShootMotorParams.DOUBLE_DIP_RISE, ShootMotorParams.DOUBLE_DIP_DROP)
+                .setBangBangRecovery(
+                    () -> RobotParams.Preferences.useBangBangMode, ShootMotorParams.BANGBANG_LOW_POWER,
+                    ShootMotorParams.BANGBANG_HIGH_POWER, ShootMotorParams.BANGBANG_EXIT_ERROR));
     }   //Shooter
 
     /**
@@ -763,7 +701,8 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
      */
     public void traceShooterState(String label)
     {
-        shooter.traceShooterState(label, "balls=" + (shootAction != null? shootAction.ballsToShoot: 0));
+        shooter.traceShooterState(
+            label, "balls=" + (shootSequencer != null? shootSequencer.getBallsRemaining(): 0));
     }   //traceShooterState
 
     /**
@@ -1042,47 +981,36 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     }   //getHiveVisionSample
 
     /**
+     * This method creates a shoot request with the feed mode chosen by Preferences.useMeteredFeed.
+     *
+     * @param ballsToShoot specifies the number of balls to shoot.
+     * @param timeout specifies the timeout of the whole shoot in seconds, 0 for no timeout.
+     * @return shoot request.
+     */
+    public static TrcShootSequencer.ShootRequest createShootRequest(int ballsToShoot, double timeout)
+    {
+        return new TrcShootSequencer.ShootRequest(
+            ballsToShoot, timeout,
+            RobotParams.Preferences.useMeteredFeed?
+                TrcShootSequencer.FeedMode.Metered: TrcShootSequencer.FeedMode.Continuous);
+    }   //createShootRequest
+
+    /**
      * This method is called to transfer the game piece into the shooter, typically when TrcShooter has reached shooting
      * velocity and Pan/Tilt have aimed at the target and ready to shoot.
      *
      * @param owner specifies the owner that acquired the subsystem ownerships.
      * @param completionEvent specifies the event to signal when shooting is done, can be null.
-     * @param context specifies ShootAction passed to the ShootOp method, can be null if not provided in which case
-     *                the default ShootAction is used.
+     * @param context specifies the ShootRequest passed to the ShootOp method, null to use the default ShootRequest.
      */
     public void shoot(String owner, TrcEvent completionEvent, Object context)
     {
-        if (completionEvent != null)
-        {
-            completionEvent.clear();
-        }
+        TrcShootSequencer.ShootRequest request =
+            context != null? (TrcShootSequencer.ShootRequest) context: createShootRequest(4, 3.0);
 
-        if (transfer != null)
+        if (shootSequencer != null)
         {
-            shootAction = context != null? ((ShootAction) context).clone(): defShootAction.clone();
-            shootAction.owner = owner;
-            shootAction.completionEvent = completionEvent;
-            shooter.tracer.traceInfo(instanceName, "shootAction" + shootAction);
-
-            staggerFeedActive = RobotParams.Preferences.useStaggerFeed && shootAction.useStaggerFeed;
-            armDipTrigger();
-            if (shootAction.timeout > 0.0)
-            {
-                shootTimer.set(shootAction.timeout, this::shootTimedout);
-            }
-            if (staggerFeedActive)
-            {
-                // Stagger feed: pulse the intake first to bring the first ball up to the gate, then the transfer
-                // feeds it (see resumeStaggerIfReady). The flywheel is already on target when the shoot starts.
-                startStaggerFirstLoad();
-            }
-            else
-            {
-                startIntakeForShoot();
-                transfer.setPower(
-                    owner, 0.0, TransferParams.TRANSFER_POWER, 0.0, null);
-            }
-            shooter.tracer.traceInfo(SUBSYSTEM_NAME, "Shooting: ballsRemaining=" + shootAction.ballsToShoot);
+            shootSequencer.shoot(owner, completionEvent, request);
         }
         else if (completionEvent != null)
         {
@@ -1090,761 +1018,6 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             completionEvent.signal();
         }
     }   //shoot
-
-    /**
-     * This method turns on the intake if it is off, so balls keep feeding up while shooting.
-     */
-    private void startIntakeForShoot()
-    {
-        if (robot.intake != null && robot.intake.getPower() == 0.0)
-        {
-            robot.intake.setPower(Intake.Params.INTAKE_POWER);
-            shootStartedIntake = true;
-            shooter.tracer.traceInfo(instanceName, "Shooting: intake and first stage on.");
-        }
-    }   //startIntakeForShoot
-
-    /**
-     * This method turns off the intake if shooting turned it on.
-     */
-    private void stopIntakeForShoot()
-    {
-        if (shootStartedIntake)
-        {
-            shootStartedIntake = false;
-            if (robot.intake != null)
-            {
-                robot.intake.cancel();
-                shooter.tracer.traceInfo(instanceName, "Shooting done: intake and first stage off.");
-            }
-        }
-    }   //stopIntakeForShoot
-
-    /**
-     * This method returns the flywheel target RPM, or the measured RPM if there is no target. The trigger bands are
-     * centered on the target because the measured RPM is quantized and can read high or low.
-     *
-     * @return flywheel RPM to center the trigger bands on.
-     */
-    private double getShootCenterRPM()
-    {
-        double flywheelRPM = shooter.getShootMotor1TargetRPM();
-
-        return flywheelRPM > 0.0? flywheelRPM: shooter.getShootMotor1RPM();
-    }   //getShootCenterRPM
-
-    /**
-     * This method arms the "flywheel is back up to speed" detector. It fires once the flywheel velocity stays within
-     * +/-VEL_RECOVER_TOLERANCE of the target, and resumes the transfer.
-     */
-    private void armRecoverTrigger()
-    {
-        double flywheelRPM = getShootCenterRPM();
-
-        shootVelTrigger.disableTrigger();
-        shootVelTrigger.setTrigger(
-            flywheelRPM - ShootMotorParams.VEL_RECOVER_TOLERANCE,
-            flywheelRPM + ShootMotorParams.VEL_RECOVER_TOLERANCE,
-            ShootMotorParams.VEL_TRIGGER_SETTLING);
-        shootVelTrigger.enableTrigger(TrcTrigger.TriggerMode.OnActive, this::resumeTransfer);
-    }   //armRecoverTrigger
-
-    /**
-     * This method (re)arms the ball-shot detector. It fires when the flywheel velocity exits the band of
-     * +/-VEL_TRIGGER_THRESHOLD around the target (i.e. a ball went through). It is armed fresh for every ball so no
-     * stale trigger state can carry over from the previous ball.
-     */
-    private void armDipTrigger()
-    {
-        double flywheelRPM = getShootCenterRPM();
-
-        shootVelTrigger.disableTrigger();
-        shootVelTrigger.setTrigger(
-            flywheelRPM - ShootMotorParams.VEL_TRIGGER_THRESHOLD,
-            flywheelRPM + ShootMotorParams.VEL_TRIGGER_THRESHOLD,
-            ShootMotorParams.VEL_TRIGGER_SETTLING);
-        shootVelTrigger.enableTrigger(TrcTrigger.TriggerMode.OnInactive, this::velTriggerCallback);
-    }   //armDipTrigger
-
-    /**
-     * This method is called when the flywheel velocity drops below the threshold, i.e. a ball was shot. It is also
-     * called by shootTimedout and cancelShootAction with canceled set to true.
-     *
-     * @param context specifies the trigger state (not used).
-     * @param canceled specifies true if the shoot is canceled, false it's a ball-shot trigger event.
-     */
-    private void velTriggerCallback(Object context, boolean canceled)
-    {
-        if (!canceled && staggerFeedActive && !claimFeedShot())
-        {
-            // This feed's shot was already counted by the other detector.
-            return;
-        }
-
-        if (shootAction != null)
-        {
-            // A ball was detected (or we are ending), so the no-ball watchdog is not needed.
-            feedTimeoutTimer.cancel();
-            feedAssistTimer.cancel();
-            feedUnjamTimer.cancel();
-            shooter.tracer.traceInfo(
-                instanceName, "Shot trigger (canceled=%s): rpm=%.0f, rpmAtFeedStart=%.0f, target=%.0f, " +
-                "feedToTrigger=%.3fs, ballsRemainingBefore=%d.",
-                canceled, shooter.getShootMotor1RPM(), preFeedRPM, shooter.getShootMotor1TargetRPM(),
-                TrcTimer.getCurrentTime() - feedStartTime, shootAction.ballsToShoot);
-            if (canceled || --shootAction.ballsToShoot <= 0)
-            {
-                // We are done either because we are canceled or we shot the specified number of balls.
-                endShoot(canceled);
-            }
-            else
-            {
-                // A ball was shot and the flywheel dropped out of range. Hold the next ball until it recovers.
-                if (staggerFeedActive)
-                {
-                    startStaggerLoad();
-                }
-                else if (RobotParams.Preferences.useShootRecovery)
-                {
-                    holdTransferUntilReady();
-                }
-                else
-                {
-                    // No recovery wait: keep the transfer running and re-arm the detector for the next ball.
-                    armDipTrigger();
-                }
-                if (RobotParams.Preferences.useBangBangMode)
-                {
-                    // Recover with Bang-Bang.
-                    shooter.shootMotor1.getVelPidCtrl().enableBangBangMode(
-                        ShootMotorParams.BANGBANG_LOW_POWER, ShootMotorParams.BANGBANG_HIGH_POWER,
-                        ShootMotorParams.BANGBANG_EXIT_ERROR / 60.0);   // The PID controller works in RPS.
-                }
-            }
-        }
-    }   //velTriggerCallback
-
-    /**
-     * This method claims the shot of the current stagger feed. The dip trigger and the RPM poll both watch for it, so
-     * whichever sees it first counts it and the other one is ignored.
-     *
-     * @return true if the caller claimed the shot and must count it, false if it was already counted.
-     */
-    private boolean claimFeedShot()
-    {
-        synchronized (staggerLock)
-        {
-            boolean claimed = !feedShotCounted;
-
-            feedShotCounted = true;
-            return claimed;
-        }
-    }   //claimFeedShot
-
-    /**
-     * This method ends the shoot: it stops the detectors, timers, transfer and intake, and signals the completion
-     * event.
-     *
-     * @param canceled specifies true if the shoot was canceled, false if all the balls were shot.
-     */
-    private void endShoot(boolean canceled)
-    {
-        ShootAction action = shootAction;
-
-        if (action != null)
-        {
-            shootVelTrigger.disableTrigger();
-            if (RobotParams.Preferences.useBangBangMode)
-            {
-                shooter.shootMotor1.getVelPidCtrl().disableBangBangMode();
-            }
-            shootTimer.cancel();
-            resetStaggerState();
-            feedTimeoutTimer.cancel();
-            feedAssistTimer.cancel();
-            feedUnjamTimer.cancel();
-            stopTransfer(action.owner);
-            stopIntakeForShoot();
-            // Don't cancel shooter if GoalTracking is enabled.
-            if (!shooter.isTargetTrackingEnabled())
-            {
-                shooter.cancel();
-            }
-
-            if (action.completionEvent != null)
-            {
-                if (canceled)
-                {
-                    action.completionEvent.cancel();
-                }
-                else
-                {
-                    action.completionEvent.signal();
-                }
-                action.completionEvent = null;
-            }
-            shootAction = null;
-        }
-    }   //endShoot
-
-    /**
-     * This method is called after a ball is shot and more balls remain. It stops the transfer, then waits for the
-     * flywheel velocity to be back at target before resuming it. Only the flywheel velocity is waited on (not
-     * pan/tilt) so the hold can never get stuck on turret position.
-     */
-    private void holdTransferUntilReady()
-    {
-        if (transfer != null && shootAction != null)
-        {
-            shooter.tracer.traceInfo(instanceName, "Ball shot, holding transfer until flywheel is back on target.");
-            transfer.cancel();
-            armRecoverTrigger();
-        }
-    }   //holdTransferUntilReady
-
-    /**
-     * This method is called when the flywheel velocity is back at target after shooting a ball. It resumes the
-     * transfer to feed the next ball.
-     *
-     * @param context specifies the trigger state (not used).
-     * @param canceled specifies true if the trigger was canceled.
-     */
-    private void resumeTransfer(Object context, boolean canceled)
-    {
-        if (staggerFeedActive)
-        {
-            shooter.tracer.traceInfo(
-                instanceName, "Stagger: flywheel back on target (canceled=%s, rpm=%.0f).",
-                canceled, shooter.getShootMotor1RPM());
-            if (!canceled && shootAction != null)
-            {
-                synchronized (staggerLock)
-                {
-                    staggerFlywheelReady = true;
-                }
-                resumeStaggerIfReady();
-            }
-            return;
-        }
-
-        if (!canceled && shootAction != null && transfer != null)
-        {
-            shooter.tracer.traceInfo(instanceName, "Shooter back on target, resuming transfer.");
-            transfer.setPower(shootAction.owner, 0.0, TransferParams.TRANSFER_POWER, 0.0, null);
-            shooter.tracer.traceInfo(SUBSYSTEM_NAME, "ResumeShooting: ballsRemaining=" + shootAction.ballsToShoot);
-            // Shooter is on target now, so arm the detector for the next ball.
-            armDipTrigger();
-        }
-    }   //resumeTransfer
-
-    /**
-     * This method cancels the stagger timer and clears the stagger flags so no stale state or late timer callback
-     * carries over to the next shoot.
-     */
-    private void resetStaggerState()
-    {
-        boolean unregister;
-
-        staggerTimer.cancel();
-        doubleDipTimer.cancel();
-        feedGateTimer.cancel();
-        synchronized (staggerLock)
-        {
-            feedGateWaitStart = 0.0;
-            staggerBallLoaded = false;
-            staggerFlywheelReady = false;
-            staggerFirstFeed = false;
-            staggerLoadStartTime = 0.0;
-            unregister = staggerWatchdogRegistered;
-            staggerWatchdogRegistered = false;
-        }
-
-        if (unregister)
-        {
-            staggerWatchdogTaskObj.unregisterTask();
-        }
-    }   //resetStaggerState
-
-    /**
-     * This method starts the stagger feed for the first ball. It pulses the intake to bring the ball up to the gate.
-     * The flywheel is already on target at this point, so the transfer starts as soon as the load time expires.
-     */
-    private void startStaggerFirstLoad()
-    {
-        synchronized (staggerLock)
-        {
-            staggerBallLoaded = false;
-            staggerFlywheelReady = true;
-            staggerFirstFeed = true;
-        }
-        if (ShootMotorParams.STAGGER_FIRST_LOAD_TIME <= 0.0)
-        {
-            // The first ball is already at the gate, any intake pulse packs the second ball against it.
-            synchronized (staggerLock)
-            {
-                staggerBallLoaded = true;
-            }
-            resumeStaggerIfReady();
-            return;
-        }
-        if (robot.intake != null)
-        {
-            robot.intake.setPower(Intake.Params.INTAKE_POWER);
-            shootStartedIntake = true;
-        }
-        staggerTimer.set(ShootMotorParams.STAGGER_FIRST_LOAD_TIME, this::staggerLoadDone);
-    }   //startStaggerFirstLoad
-
-    /**
-     * This method is called after a ball is shot and more balls remain (stagger feed). It stops the transfer and runs
-     * the intake to load the next ball up to the gate while the flywheel recovers. The transfer resumes once both
-     * the ball is loaded and the flywheel is back on target.
-     */
-    private void startStaggerLoad()
-    {
-        if (transfer != null && shootAction != null)
-        {
-            shooter.tracer.traceInfo(
-                instanceName, "Ball shot, loading next ball while the flywheel recovers (rpm=%.0f, target=%.0f, " +
-                "ballsRemaining=%d).",
-                shooter.getShootMotor1RPM(), shooter.getShootMotor1TargetRPM(), shootAction.ballsToShoot);
-            transfer.cancel();
-            synchronized (staggerLock)
-            {
-                staggerBallLoaded = false;
-                staggerFlywheelReady = false;
-                staggerLoadStartTime = TrcTimer.getCurrentTime();
-            }
-            startStaggerWatchdog();
-            if (robot.intake != null)
-            {
-                robot.intake.setPower(Intake.Params.INTAKE_POWER);
-                shootStartedIntake = true;
-            }
-            staggerTimer.set(ShootMotorParams.STAGGER_LOAD_TIME, this::staggerLoadDone);
-            armRecoverTrigger();
-        }
-    }   //startStaggerLoad
-
-    /**
-     * This method is called when the stagger load time has expired, i.e. the next ball is at the gate.
-     *
-     * @param context specifies the timer context (not used).
-     * @param canceled specifies true if the timer was canceled.
-     */
-    private void staggerLoadDone(Object context, boolean canceled)
-    {
-        shooter.tracer.traceInfo(
-            instanceName, "Stagger: next ball loaded (canceled=%s, rpm=%.0f).", canceled, shooter.getShootMotor1RPM());
-        if (!canceled && shootAction != null)
-        {
-            synchronized (staggerLock)
-            {
-                staggerBallLoaded = true;
-                staggerLoadStartTime = 0.0;
-            }
-            resumeStaggerIfReady();
-        }
-    }   //staggerLoadDone
-
-    /**
-     * This method registers the stagger watchdog task if it is not already registered. The task runs every loop and
-     * does not depend on TrcTimer, so it still works if the stagger load timer is lost.
-     */
-    private void startStaggerWatchdog()
-    {
-        boolean register;
-
-        synchronized (staggerLock)
-        {
-            register = !staggerWatchdogRegistered;
-            staggerWatchdogRegistered = true;
-        }
-
-        if (register)
-        {
-            staggerWatchdogTaskObj.registerTask(TrcTaskMgr.TaskType.PRE_PERIODIC_TASK);
-        }
-    }   //startStaggerWatchdog
-
-    /**
-     * This method is called periodically while the stagger watchdog is registered. If the stagger load timer should
-     * have fired by now but didn't (a lost timer), it cancels that timer and loads the next ball anyway.
-     *
-     * @param taskType specifies the task type (not used).
-     * @param runMode specifies the robot run mode (not used).
-     * @param slowPeriodicLoop specifies true if it is running the slow periodic loop (not used).
-     */
-    private void staggerWatchdogTask(TrcTaskMgr.TaskType taskType, TrcRobot.RunMode runMode, boolean slowPeriodicLoop)
-    {
-        boolean expired = false;
-        double elapsed = 0.0;
-
-        synchronized (staggerLock)
-        {
-            if (staggerLoadStartTime > 0.0 && !staggerBallLoaded && shootAction != null)
-            {
-                elapsed = TrcTimer.getCurrentTime() - staggerLoadStartTime;
-                if (elapsed >= ShootMotorParams.STAGGER_LOAD_TIME + ShootMotorParams.STAGGER_LOAD_WATCHDOG_GRACE)
-                {
-                    staggerLoadStartTime = 0.0;
-                    expired = true;
-                }
-            }
-        }
-
-        if (expired)
-        {
-            shooter.tracer.traceWarn(
-                instanceName, "Stagger load timer did not fire after %.3fs (lost timer?), loading the next ball now.",
-                elapsed);
-            // Cancel the stale timer so it can't fire late and mark a later ball as loaded.
-            staggerTimer.cancel();
-            staggerLoadDone(null, false);
-        }
-    }   //staggerWatchdogTask
-
-    /**
-     * This method stops the intake and feeds the next ball with the transfer if the next ball is loaded and the
-     * flywheel is back on target. Otherwise it does nothing and the other condition will call it later.
-     */
-    private void resumeStaggerIfReady()
-    {
-        boolean ready;
-        boolean firstFeed = false;
-        boolean gated = false;
-
-        synchronized (staggerLock)
-        {
-            ready = staggerBallLoaded && staggerFlywheelReady;
-            if (ready && ShootMotorParams.STAGGER_FEED_RPM_TOLERANCE > 0.0 && shootAction != null)
-            {
-                double now = TrcTimer.getCurrentTime();
-
-                if (Math.abs(shooter.getShootMotor1RPM() - getShootCenterRPM()) >
-                    ShootMotorParams.STAGGER_FEED_RPM_TOLERANCE)
-                {
-                    // Not at the same starting speed yet (probably overshooting), wait a little.
-                    if (feedGateWaitStart == 0.0)
-                    {
-                        feedGateWaitStart = now;
-                    }
-                    if (now - feedGateWaitStart < ShootMotorParams.STAGGER_FEED_GATE_MAX_WAIT)
-                    {
-                        ready = false;
-                        gated = true;
-                    }
-                }
-            }
-
-            if (ready)
-            {
-                feedGateWaitStart = 0.0;
-                firstFeed = staggerFirstFeed;
-                staggerFirstFeed = false;
-                staggerBallLoaded = false;
-                staggerFlywheelReady = false;
-            }
-        }
-
-        if (gated)
-        {
-            feedGateTimer.cancel();
-            feedGateTimer.set(ShootMotorParams.STAGGER_FEED_GATE_POLL, this::feedGateRecheck);
-        }
-
-        if (ready && shootAction != null && transfer != null)
-        {
-            feedStartTime = TrcTimer.getCurrentTime();
-            preFeedRPM = shooter.getShootMotor1RPM();
-            shooter.tracer.traceInfo(
-                instanceName, "Ball loaded and flywheel on target, feeding next ball (first=%s, rpm=%.0f, " +
-                "target=%.0f, ballsRemaining=%d, power=%.2f).",
-                firstFeed, preFeedRPM, shooter.getShootMotor1TargetRPM(), shootAction.ballsToShoot,
-                firstFeed? ShootMotorParams.STAGGER_FIRST_FEED_POWER: ShootMotorParams.STAGGER_FEED_POWER);
-            transfer.setPower(
-                shootAction.owner, 0.0,
-                firstFeed? ShootMotorParams.STAGGER_FIRST_FEED_POWER: ShootMotorParams.STAGGER_FEED_POWER, 0.0, null);
-            armDipTrigger();
-            startDoubleDipWatch();
-            feedTimeoutTimer.set(
-                firstFeed? ShootMotorParams.STAGGER_FIRST_FEED_TIMEOUT: ShootMotorParams.STAGGER_FEED_TIMEOUT,
-                this::feedTimedOut);
-            feedAssistTimer.set(ShootMotorParams.STAGGER_FEED_ASSIST_DELAY, this::feedAssist);
-            if (ShootMotorParams.STAGGER_FEED_UNJAM_DELAY > 0.0)
-            {
-                feedUnjamTimer.set(ShootMotorParams.STAGGER_FEED_UNJAM_DELAY, this::feedUnjam);
-            }
-            if (firstFeed)
-            {
-                // No overlap on the first ball: the intake would push the second ball up with it.
-                if (robot.intake != null)
-                {
-                    robot.intake.cancel();
-                }
-            }
-            else
-            {
-                // Intake keeps pushing the ball into the transfer wheel for a short time before stopping.
-                if (ShootMotorParams.STAGGER_FEED_INTAKE_OVERLAP > 0.0)
-                {
-                    staggerTimer.set(ShootMotorParams.STAGGER_FEED_INTAKE_OVERLAP, this::staggerOverlapDone);
-                }
-                else if (robot.intake != null)
-                {
-                    robot.intake.cancel();
-                }
-            }
-        }
-    }   //resumeStaggerIfReady
-
-    /**
-     * This method is called while a feed is waiting for the flywheel RPM to be within range of the target. It checks
-     * again and starts the feed if it is ready.
-     *
-     * @param context specifies the timer context (not used).
-     * @param canceled specifies true if the timer was canceled.
-     */
-    private void feedGateRecheck(Object context, boolean canceled)
-    {
-        if (!canceled && shootAction != null)
-        {
-            resumeStaggerIfReady();
-        }
-    }   //feedGateRecheck
-
-    /**
-     * This method starts watching the flywheel RPM for a double shot (two balls leaving together). It is called
-     * when a feed starts.
-     */
-    private void startDoubleDipWatch()
-    {
-        synchronized (staggerLock)
-        {
-            feedShotCounted = false;
-        }
-        if (ShootMotorParams.DOUBLE_DIP_DROP > 0.0)
-        {
-            doubleDipTimer.cancel();
-            synchronized (staggerLock)
-            {
-                doubleDipState = 0;
-                doubleDipCenter = getShootCenterRPM();
-            }
-            doubleDipTimer.set(ShootMotorParams.DOUBLE_DIP_POLL, this::doubleDipPoll);
-        }
-    }   //startDoubleDipWatch
-
-    /**
-     * This method samples the flywheel RPM. It follows the dip (falling), the recovery (rising) and looks for a
-     * second dip before the flywheel is back on target. If it sees one, a second ball left, so it counts it.
-     *
-     * @param context specifies the timer context (not used).
-     * @param canceled specifies true if the timer was canceled.
-     */
-    private void doubleDipPoll(Object context, boolean canceled)
-    {
-        if (!canceled && shootAction != null)
-        {
-            double rpm = shooter.getShootMotor1RPM();
-            boolean detected = false;
-            boolean done = false;
-            boolean firstDip = false;
-
-            synchronized (staggerLock)
-            {
-                switch (doubleDipState)
-                {
-                    case 0:
-                        if (rpm <= doubleDipCenter - ShootMotorParams.VEL_TRIGGER_THRESHOLD)
-                        {
-                            doubleDipState = 1;
-                            doubleDipMin = rpm;
-                            firstDip = true;
-                        }
-                        break;
-
-                    case 1:
-                        doubleDipMin = Math.min(doubleDipMin, rpm);
-                        if (rpm >= doubleDipMin + ShootMotorParams.DOUBLE_DIP_RISE)
-                        {
-                            doubleDipState = 2;
-                            doubleDipPeak = rpm;
-                        }
-                        break;
-
-                    case 2:
-                        doubleDipPeak = Math.max(doubleDipPeak, rpm);
-                        if (rpm >= doubleDipCenter - ShootMotorParams.VEL_RECOVER_TOLERANCE)
-                        {
-                            // Back on target, a ripple from here on is not a ball.
-                            doubleDipState = 3;
-                        }
-                        else if (doubleDipPeak - rpm >= ShootMotorParams.DOUBLE_DIP_DROP)
-                        {
-                            doubleDipState = 3;
-                            detected = true;
-                        }
-                        break;
-
-                    default:
-                        break;
-                }
-                done = doubleDipState == 3;
-            }
-
-            if (firstDip && !feedShotCounted)
-            {
-                // The dip trigger has not reported this ball yet. Count it here (the callback ignores it if the trigger
-                // wins the race).
-                shooter.tracer.traceInfo(instanceName, "Shot seen by the RPM poll (rpm=%.0f).", rpm);
-                velTriggerCallback(null, false);
-            }
-
-            if (detected)
-            {
-                ShootAction action = shootAction;
-
-                if (action != null)
-                {
-                    action.ballsToShoot--;
-                    shooter.tracer.traceInfo(
-                        instanceName, "Double shot: second dip while recovering (rpm=%.0f, min=%.0f, peak=%.0f), " +
-                        "counting an extra ball, ballsRemaining=%d.",
-                        rpm, doubleDipMin, doubleDipPeak, action.ballsToShoot);
-                    if (action.ballsToShoot <= 0)
-                    {
-                        endShoot(false);
-                    }
-                }
-            }
-            else if (!done && shootAction != null)
-            {
-                doubleDipTimer.set(ShootMotorParams.DOUBLE_DIP_POLL, this::doubleDipPoll);
-            }
-        }
-    }   //doubleDipPoll
-
-    /**
-     * This method is called when no ball was detected a while after a feed started. The ball is probably sitting
-     * below the gate or stalled, so run the intake to push it up. The intake stops when the shot is detected.
-     *
-     * @param context specifies the timer context (not used).
-     * @param canceled specifies true if the timer was canceled.
-     */
-    private void feedAssist(Object context, boolean canceled)
-    {
-        if (!canceled && shootAction != null && robot.intake != null)
-        {
-            shooter.tracer.traceInfo(
-                instanceName, "No ball detected %.3fs after feeding, running intake to push the ball up (rpm=%.0f).",
-                TrcTimer.getCurrentTime() - feedStartTime, shooter.getShootMotor1RPM());
-            robot.intake.setPower(Intake.Params.INTAKE_POWER);
-            shootStartedIntake = true;
-            if (transfer != null)
-            {
-                // The ball is stalled at the gentle feed power, so give it full power. A stalled ball has not
-                // reached the wheel yet, so there is no double-shot risk.
-                transfer.setPower(shootAction.owner, 0.0, TransferParams.TRANSFER_POWER, 0.0, null);
-            }
-        }
-    }   //feedAssist
-
-    /**
-     * This method is called when no ball was detected a long time after a feed started even after the assist, i.e.
-     * the ball is probably wedged. It briefly reverses the transfer and intake to free it. feedUnjamDone then
-     * feeds again at full power.
-     *
-     * @param context specifies the timer context (not used).
-     * @param canceled specifies true if the timer was canceled.
-     */
-    private void feedUnjam(Object context, boolean canceled)
-    {
-        if (!canceled && shootAction != null && transfer != null)
-        {
-            shooter.tracer.traceInfo(
-                instanceName, "No ball detected %.3fs after feeding, reversing to free a wedged ball (rpm=%.0f).",
-                TrcTimer.getCurrentTime() - feedStartTime, shooter.getShootMotor1RPM());
-            transfer.setPower(shootAction.owner, 0.0, -TransferParams.TRANSFER_POWER, 0.0, null);
-            if (robot.intake != null)
-            {
-                robot.intake.setPower(Intake.Params.EJECT_POWER);
-                shootStartedIntake = true;
-            }
-            feedUnjamTimer.set(ShootMotorParams.STAGGER_UNJAM_TIME, this::feedUnjamDone);
-        }
-    }   //feedUnjam
-
-    /**
-     * This method is called when the unjam reverse time has expired. It feeds the ball again at full power with
-     * the intake pushing.
-     *
-     * @param context specifies the timer context (not used).
-     * @param canceled specifies true if the timer was canceled.
-     */
-    private void feedUnjamDone(Object context, boolean canceled)
-    {
-        if (!canceled && shootAction != null && transfer != null)
-        {
-            shooter.tracer.traceInfo(instanceName, "Unjam done, feeding again at full power.");
-            transfer.setPower(shootAction.owner, 0.0, TransferParams.TRANSFER_POWER, 0.0, null);
-            if (robot.intake != null)
-            {
-                robot.intake.setPower(Intake.Params.INTAKE_POWER);
-                shootStartedIntake = true;
-            }
-        }
-    }   //feedUnjamDone
-
-    /**
-     * This method is called when no ball was detected after a feed started, i.e. there are no balls left or the ball
-     * jammed. It ends the shoot.
-     *
-     * @param context specifies the timer context (not used).
-     * @param canceled specifies true if the timer was canceled.
-     */
-    private void feedTimedOut(Object context, boolean canceled)
-    {
-        if (!canceled && shootAction != null)
-        {
-            shooter.tracer.traceWarn(
-                instanceName, "No ball detected %.3fs after feeding, ending shoot (rpm=%.0f, rpmAtFeedStart=%.0f, " +
-                "target=%.0f, ballsRemaining=%d).",
-                TrcTimer.getCurrentTime() - feedStartTime, shooter.getShootMotor1RPM(), preFeedRPM,
-                shooter.getShootMotor1TargetRPM(), shootAction.ballsToShoot);
-            velTriggerCallback(null, true);
-        }
-    }   //feedTimedOut
-
-    /**
-     * This method is called when the intake overlap during a stagger feed has expired. It stops the intake.
-     *
-     * @param context specifies the timer context (not used).
-     * @param canceled specifies true if the timer was canceled.
-     */
-    private void staggerOverlapDone(Object context, boolean canceled)
-    {
-        if (!canceled && shootAction != null && robot.intake != null)
-        {
-            shooter.tracer.traceInfo(instanceName, "Stagger: intake overlap done, intake off.");
-            robot.intake.cancel();
-        }
-    }   //staggerOverlapDone
-
-    /**
-     * This method is called when the shoot action timed out.
-     *
-     * @param context specifies the trigger state (not used).
-     * @param canceled specifies true if the trigger is canceled, false it's a trigger event.
-     */
-    private void shootTimedout(Object context, boolean canceled)
-    {
-        if (!canceled)
-        {
-            // Timed out, cancel the shoot action.
-            velTriggerCallback(null, true);
-        }
-    }   //shootTimedout
 
     /**
      * This method checks if the flywheel is commanded to run.
@@ -1884,9 +1057,9 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
      */
     public void cancelShootAction()
     {
-        if (shootAction != null)
+        if (shootSequencer != null)
         {
-            velTriggerCallback(null, true);
+            shootSequencer.cancel();
         }
     }   //cancelShootAction
 
@@ -1926,7 +1099,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         // unless the restored tracking mode tracks the flywheel.
         shooter.aimShooter(
             instanceName, shootParams.outputs[0], null, null, shootParams.outputs[1], shootDoneEvent, 0.0,
-            this::shoot, manualShootParams.shootAction, shootOffDelay);
+            this::shoot, manualShootParams.shootRequest, shootOffDelay);
         // Lock the turret at the fixed angle with its PID.
         if (manualShootParams.panAngle != null)
         {
@@ -1947,25 +1120,14 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     }   //startManualShoot
 
     /**
-     * This method cancels a manual shoot operation. In addition to canceling the shooter, it must also stop the
-     * transfer, since TrcShooter knows nothing about it and a manual shoot has no ShootAction to stop it.
+     * This method cancels a manual shoot operation: it cancels the shooter and the feed sequence and stops the
+     * transfer.
      */
     private void cancelManualShoot()
     {
         shooter.cancel(instanceName);
-        shootVelTrigger.disableTrigger();
-        shooter.shootMotor1.getVelPidCtrl().disableBangBangMode();
-        shootTimer.cancel();
-        resetStaggerState();
-        feedTimeoutTimer.cancel();
-        feedAssistTimer.cancel();
-        feedUnjamTimer.cancel();
-        shootAction = null;
-        if (transfer != null)
-        {
-            stopTransfer(null);
-        }
-        stopIntakeForShoot();
+        cancelShootAction();
+        stopTransfer(null);
     }   //cancelManualShoot
 
     //
@@ -1980,16 +1142,8 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     {
         triggerShoot = false;
         shooter.cancel();
-        if (transfer != null)
-        {
-            shootTimer.cancel();
-            resetStaggerState();
-            feedTimeoutTimer.cancel();
-            feedAssistTimer.cancel();
-            feedUnjamTimer.cancel();
-            stopTransfer(null);
-        }
-        stopIntakeForShoot();
+        cancelShootAction();
+        stopTransfer(null);
     }   //cancel
 
     /**
@@ -2407,7 +1561,6 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     {
         TrcMotor motor = shooter.getShootMotor1();
         TrcPidController velPidCtrl = motor.getVelPidCtrl();
-        ShootAction action = shootAction;
 
         fields[0] = motor.getPosition();
         fields[1] = shooter.getShootMotor1RPM();
@@ -2415,7 +1568,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         fields[3] = motor.getPower();
         fields[4] = velPidCtrl != null && velPidCtrl.isBangBangModeEnabled()? 1.0: 0.0;
         fields[5] = transfer != null? transfer.getPower(): 0.0;
-        fields[6] = action != null? action.ballsToShoot: 0.0;
+        fields[6] = shootSequencer != null? shootSequencer.getBallsRemaining(): 0.0;
         // Hood: checks whether the ball contact pushes the hood off its angle and how fast the PID brings it back.
         TrcMotor tiltMotor = shooter.getTiltMotor();
         fields[7] = tiltMotor != null? tiltMotor.getPosition(): 0.0;
@@ -2425,7 +1578,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         TrcMotor panMotor = shooter.getPanMotor();
         fields[10] = panMotor != null? panMotor.getPosition(): 0.0;
         fields[11] = panMotor != null? panMotor.getPidTarget(): 0.0;
-        // Intake: shows the transfer/intake alternation in the stagger feed.
+        // Intake: shows the transfer/intake alternation in the metered feed.
         fields[12] = robot.intake != null? robot.intake.getPower(): 0.0;
     }   //sampleFlywheel
 
@@ -2532,7 +1685,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
 
         if (RobotParams.Preferences.debugFlywheel)
         {
-            if (shootAction != null || isFlywheelOn())
+            if (shootSequencer != null && shootSequencer.isActive() || isFlywheelOn())
             {
                 // Flywheel on or shooting: record on the IO thread and cancel any pending tail. This captures the
                 // spin-up and every volley. Turning the flywheel back on during the tail continues the same recording.

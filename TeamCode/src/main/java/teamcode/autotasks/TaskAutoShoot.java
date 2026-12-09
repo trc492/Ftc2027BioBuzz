@@ -32,6 +32,7 @@ import trclib.robotcore.TrcEvent;
 import trclib.robotcore.TrcOwnershipMgr;
 import trclib.robotcore.TrcRobot;
 import trclib.robotcore.TrcTaskMgr;
+import trclib.subsystem.TrcShootSequencer;
 import trclib.subsystem.TrcShooter;
 import trclib.timer.TrcTimer;
 
@@ -338,8 +339,9 @@ public class TaskAutoShoot extends TrcAutoTask<TaskAutoShoot.State>
                 if (expiredTime == 0.0 || timeout > 0.0)
                 {
                     tracer.traceInfo(moduleName, "Shoot " + taskParams.ballsToShoot + " balls.");
-                    Shooter.ShootAction shootAction = new Shooter.ShootAction(taskParams.ballsToShoot, timeout);
-                    robot.shooterSubsystem.shoot(null, event, shootAction);
+                    TrcShootSequencer.ShootRequest shootRequest =
+                        Shooter.createShootRequest(taskParams.ballsToShoot, timeout);
+                    robot.shooterSubsystem.shoot(null, event, shootRequest);
                     sm.waitForEvents(State.DONE, event);
                 }
                 else
