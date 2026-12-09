@@ -742,15 +742,17 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                 instanceName, "No tilt servo to wake the power injector, the pan Axon may stay unpowered.");
         }
 
+        // Axon servo encoders read 0 V until the servo is powered and ramp up after power is applied.
+        TrcMotor.SyncParams panSyncParams = new TrcMotor.SyncParams()
+            .setSettling(
+                ABS_ENC_SETTLE_TOLERANCE*PanMotorParams.ABS_ENC_DEG_PER_COUNT, ABS_ENC_SETTLE_TIME,
+                ABS_ENC_WAIT_TIMEOUT)
+            .setMinValidRawReading(ABS_ENC_MIN_VALID_READING);
         if (panMotor != null)
         {
             if (turretAbsEnc != null)
             {
-                // Melonbotics: sync the quadrature encoder to the absolute encoder.
-                boolean absSettled = waitForAbsEncoder("Pan", turretAbsEnc);
-                double absAngle = turretAbsEnc.getScaledPosition();
-                String syncType;
-
+                // Melonbotics: the quadrature encoder gives the pan angle, set its zero.
                 if (panZeroCalRawCount != null)
                 {
                     // TeleOp after Auto: hardware counts persist, restore the zero from the saved hard stop count.
@@ -758,31 +760,28 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                     TrcEncoder panEncoder = panMotor.getEncoder();
                     panEncoder.reset(panEncoder.getRawPosition() - panZeroCalRawCount);
                     panZeroValid = true;
-                    syncType = "restore";
-                }
-                else if (absSettled)
-                {
-                    panMotor.resetScaledPosition(absAngle);
-                    panZeroValid = true;
-                    syncType = "sync";
+                    shooter.tracer.traceInfo(
+                        instanceName, "Turret zero restored from zero calibration: rawCount=%.0f, quadAngle=%f",
+                        panZeroCalRawCount, panMotor.getPosition());
                 }
                 else
                 {
-                    // An unpowered Axon reads ~0, syncing to it would put the turret angle in the wrong frame.
-                    // In CR mode, zero calibration can still provide the zero. Position servo mode has no zero cal.
-                    shooter.tracer.traceErr(
-                        instanceName, "Turret Axon not settled (injector off or unplugged?), pan is disabled%s.",
-                        PanMotorParams.USE_POS_SERVO_MODE? "": " until zero calibration");
-                    syncType = "NOT synced";
+                    panZeroValid = panMotor.syncPosition(turretAbsEnc, panSyncParams);
+                    if (!panZeroValid)
+                    {
+                        // An unpowered Axon reads ~0, syncing to it would put the turret angle in the wrong frame.
+                        // In CR mode, zero calibration can still provide the zero. Position servo mode has no zero cal.
+                        shooter.tracer.traceErr(
+                            instanceName,
+                            "Turret not synced to the Axon (injector off or unplugged?), pan is disabled%s.",
+                            PanMotorParams.USE_POS_SERVO_MODE? "": " until zero calibration");
+                    }
                 }
-                shooter.tracer.traceInfo(
-                    instanceName, "Turret %s: absRaw=%f, absAngle=%f, quadAngle=%f",
-                    syncType, turretAbsEnc.getRawPosition(), absAngle, panMotor.getPosition());
             }
             else if (panMotor.getEncoder() instanceof FtcAnalogEncoder)
             {
                 // The Axon is the position sensor, so it must be valid.
-                panZeroValid = waitForAbsEncoder("Pan", (FtcAnalogEncoder) panMotor.getEncoder());
+                panZeroValid = panMotor.waitForValidPosition(panSyncParams);
                 if (!panZeroValid)
                 {
                     shooter.tracer.traceErr(
@@ -791,10 +790,14 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             }
         }
 
-        TrcEncoder tiltEncoder = tiltMotor != null? tiltMotor.getEncoder(): null;
-        if (tiltEncoder instanceof FtcAnalogEncoder)
+        if (tiltMotor != null && tiltMotor.getEncoder() instanceof FtcAnalogEncoder)
         {
-            waitForAbsEncoder("Tilt", (FtcAnalogEncoder) tiltEncoder);
+            tiltMotor.waitForValidPosition(
+                new TrcMotor.SyncParams()
+                    .setSettling(
+                        ABS_ENC_SETTLE_TOLERANCE*TiltMotorParams.DEG_PER_COUNT, ABS_ENC_SETTLE_TIME,
+                        ABS_ENC_WAIT_TIMEOUT)
+                    .setMinValidRawReading(ABS_ENC_MIN_VALID_READING));
 
             double tiltPos = tiltMotor.getPosition();
             if (tiltPos < TiltMotorParams.MIN_POS - TiltMotorParams.TILT_SANITY_MARGIN ||
@@ -806,65 +809,6 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             }
         }
     }   //initAbsoluteEncoders
-
-    /**
-     * This method waits for an Axon analog encoder to report a valid and settled reading. An unpowered Axon reads 0
-     * and its output ramps up after power is applied, so the reading must stay within tolerance for a settle period.
-     *
-     * @param name specifies the encoder name for tracing.
-     * @param encoder specifies the analog encoder.
-     * @return true if the reading settled, false if timed out.
-     */
-    private boolean waitForAbsEncoder(String name, FtcAnalogEncoder encoder)
-    {
-        double expiredTime = TrcTimer.getCurrentTime() + ABS_ENC_WAIT_TIMEOUT;
-        double settleStartTime = 0.0;
-        double refRaw = -1.0;
-        double raw = 0.0;
-        boolean settled = false;
-        FtcOpMode opMode = FtcOpMode.getInstance();
-
-        // Give up if Stop is pressed: stopping cuts servo power, so the Axon would never settle and this loop would
-        // run to its timeout, long enough for the SDK to force stop the OpMode as stuck.
-        while (!settled && TrcTimer.getCurrentTime() < expiredTime && !opMode.isStopRequested())
-        {
-            opMode.clearBulkCacheInManualMode();
-            raw = encoder.getRawPosition();
-            double currTime = TrcTimer.getCurrentTime();
-
-            if (raw <= ABS_ENC_MIN_VALID_READING || Math.abs(raw - refRaw) > ABS_ENC_SETTLE_TOLERANCE)
-            {
-                // Not powered yet or still changing, restart the settle window from this reading.
-                refRaw = raw;
-                settleStartTime = currTime;
-            }
-            else if (currTime - settleStartTime >= ABS_ENC_SETTLE_TIME)
-            {
-                settled = true;
-            }
-
-            if (!settled)
-            {
-                Thread.yield();
-            }
-        }
-
-        if (!settled)
-        {
-            if (opMode.isStopRequested())
-            {
-                shooter.tracer.traceInfo(instanceName, "%s abs encoder wait cancelled by Stop.", name);
-            }
-            else
-            {
-                shooter.tracer.traceWarn(
-                    instanceName, "%s abs encoder not settled after %.1f sec (raw=%f).", name, ABS_ENC_WAIT_TIMEOUT,
-                    raw);
-            }
-        }
-
-        return settled;
-    }   //waitForAbsEncoder
 
     //
     // Target Tracking.
@@ -1171,22 +1115,43 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                     shooter.panMotor.setStallProtection(0.0, 0.0, 0.0, 0.0);
                     if (!canceled)
                     {
-                        panZeroCalRawCount = shooter.panMotor.getEncoder().getRawPosition();
-                        panZeroValid = true;
-                        // Sanity check: Axon should also read the min hard stop. A large error means the zero cal
-                        // stalled somewhere else (e.g. pigtail snag).
+                        double rawCount = shooter.panMotor.getEncoder().getRawPosition();
+                        double absRaw = turretAbsEnc.getRawPosition();
                         double absAngle = turretAbsEnc.getScaledPosition();
                         shooter.tracer.traceInfo(
                             instanceName, "Pan zero cal: quadAngle=%.2f, rawCount=%.0f, absAngle=%.2f, absRaw=%f",
-                            shooter.panMotor.getPosition(), panZeroCalRawCount, absAngle,
-                            turretAbsEnc.getRawPosition());
-                        if (Math.abs(absAngle - PanMotorParams.POS_OFFSET) > PanMotorParams.ZERO_CAL_ABS_TOLERANCE)
+                            shooter.panMotor.getPosition(), rawCount, absAngle, absRaw);
+                        // Sanity check: the Axon should also read the min hard stop. A mismatch means the zero cal
+                        // stalled somewhere else (e.g. pigtail snag or obstruction) or the Axon zero offset is stale.
+                        // Disable the pan rather than aim with a wrong zero; fix it and rerun zero calibration.
+                        boolean axonValid = absRaw > ABS_ENC_MIN_VALID_READING;
+                        boolean axonAgrees =
+                            Math.abs(absAngle - PanMotorParams.POS_OFFSET) <= PanMotorParams.ZERO_CAL_ABS_TOLERANCE;
+
+                        if (!axonValid)
                         {
                             shooter.tracer.traceWarn(
-                                instanceName, "Pan zero cal suspect: Axon reads %.1f, expected %.1f at the hard stop.",
+                                instanceName, "Pan zero cal not checked: the Axon is not powered (absRaw=%f).",
+                                absRaw);
+                        }
+
+                        if (axonValid && !axonAgrees)
+                        {
+                            panZeroCalRawCount = null;
+                            panZeroValid = false;
+                            shooter.tracer.traceErr(
+                                instanceName,
+                                "Pan zero cal disagrees with the Axon (reads %.1f, expected %.1f at the hard stop): " +
+                                "check for a snag or obstruction, or a stale ABS_ENC_ZERO_OFFSET. Pan is disabled, " +
+                                "rerun zero calibration.",
                                 absAngle, PanMotorParams.POS_OFFSET);
                         }
-                        moveTurretToStartPosition(owner);
+                        else
+                        {
+                            panZeroCalRawCount = rawCount;
+                            panZeroValid = true;
+                            moveTurretToStartPosition(owner);
+                        }
                     }
 
                     if (completionEvent != null)
