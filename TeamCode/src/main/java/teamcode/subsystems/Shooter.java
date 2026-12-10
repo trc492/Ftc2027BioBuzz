@@ -24,18 +24,13 @@ package teamcode.subsystems;
 
 import androidx.annotation.NonNull;
 
-import com.qualcomm.robotcore.hardware.VoltageSensor;
-
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.List;
-import java.util.Locale;
+import java.util.ArrayList;
+import java.util.Arrays;
 
 import ftclib.driverio.FtcDashboard;
 import ftclib.motor.FtcMotorActuator;
 import ftclib.motor.FtcMotorActuator.MotorType;
 import ftclib.motor.FtcServoMotor;
-import ftclib.robotcore.FtcOpMode;
 import ftclib.sensor.FtcAnalogEncoder;
 import ftclib.sensor.FtcMotorEncoder;
 import ftclib.subsystem.FtcShooter;
@@ -44,7 +39,6 @@ import teamcode.Dashboard;
 import teamcode.FtcAuto;
 import teamcode.Robot;
 import teamcode.RobotParams;
-import trclib.controller.TrcPidController;
 import trclib.dataprocessor.TrcDiscreteValue;
 import trclib.dataprocessor.TrcLookupTable;
 import trclib.motor.TrcMotor;
@@ -649,6 +643,28 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                 .setBangBangRecovery(
                     () -> RobotParams.Preferences.useBangBangMode, ShootMotorParams.BANGBANG_LOW_POWER,
                     ShootMotorParams.BANGBANG_HIGH_POWER, ShootMotorParams.BANGBANG_EXIT_ERROR));
+
+        if (RobotParams.Preferences.debugFlywheel)
+        {
+            // Record the shooter plus the feed while the flywheel is on or shooting. The recording is dumped to the
+            // trace log, or to a CSV file next to it if it is long.
+            ArrayList<TrcBufferLogger.Column> logColumns = new ArrayList<>(Arrays.asList(shooter.getDataLogColumns()));
+            if (transfer != null)
+            {
+                logColumns.add(new TrcBufferLogger.Column("transferPower", "%.2f", transfer::getPower));
+            }
+            logColumns.add(
+                new TrcBufferLogger.Column(
+                    "balls", "%.0f", () -> shootSequencer != null? shootSequencer.getBallsRemaining(): 0.0));
+            if (robot.intake != null)
+            {
+                // Shows the transfer/intake alternation in the metered feed.
+                logColumns.add(new TrcBufferLogger.Column("intake", "%.2f", robot.intake::getPower));
+            }
+            shooter.enableDataLog(
+                () -> shootSequencer != null && shootSequencer.isActive(),
+                logColumns.toArray(new TrcBufferLogger.Column[0]));
+        }
     }   //Shooter
 
     /**
@@ -1492,116 +1508,6 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         // Not applicable for FTC.
     }   //publishToDashboard
 
-    // Keep recording after the flywheel is turned off, long enough to capture the coast-down.
-    private static final double FLYWHEEL_LOG_TAIL = 3.0;    // in seconds
-    // 20 seconds at the 10 ms IO loop. Longer recordings keep the last 20 seconds.
-    private static final int FLYWHEEL_LOG_SIZE = 2000;
-    // Above this many samples, the log goes to a CSV file instead of the trace log, so logcat doesn't drop lines.
-    private static final int FLYWHEEL_LOG_MAX_TRACE_LINES = 300;
-    // Fields filled in by sampleFlywheel, in this order (trace log format, CSV header and CSV format).
-    private static final String FLYWHEEL_LOG_FORMAT =
-        "rev=%.4f, rpm=%.0f, targetRpm=%.0f, power=%.2f, bangBang=%.0f, transferPower=%.2f, balls=%.0f, " +
-        "tilt=%.2f, tiltTarget=%.2f, tiltPower=%.2f, pan=%.2f, panTarget=%.2f, intake=%.2f";
-    private static final String FLYWHEEL_CSV_HEADER =
-        "time,rev,rpm,targetRpm,power,bangBang,transferPower,balls,tilt,tiltTarget,tiltPower,pan,panTarget,intake";
-    private static final String FLYWHEEL_CSV_FORMAT =
-        "%.4f,%.0f,%.0f,%.2f,%.0f,%.2f,%.0f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f";
-    private static final int FLYWHEEL_LOG_NUM_FIELDS = 13;
-    // Sampled on the IO thread, once per IO loop right after the inputs are refreshed.
-    private final TrcBufferLogger flywheelLogger = new TrcBufferLogger(
-        SUBSYSTEM_NAME + ".flywheelLogger", FLYWHEEL_LOG_SIZE, FLYWHEEL_LOG_NUM_FIELDS);
-    private Double logOffTime = null;
-    private Double logStartVoltage = null;
-    // Picked once at init for the flywheel log battery voltage. All hubs read the same battery, so one is enough.
-    private final VoltageSensor voltageSensor = getFirstVoltageSensor();
-
-    /**
-     * This method fills in a flywheel log sample. It is called on the IO thread once per IO loop, right after the
-     * inputs are refreshed. Use flywheelRev differences for velocity: flywheelRpm is the motor controller's velocity,
-     * which is quantized to 1 count per measurement window.
-     *
-     * @param fields specifies the array to fill in, in the order of FLYWHEEL_LOG_FORMAT.
-     */
-    private void sampleFlywheel(double[] fields)
-    {
-        TrcMotor motor = shooter.getShootMotor1();
-        TrcPidController velPidCtrl = motor.getVelPidCtrl();
-
-        fields[0] = motor.getPosition();
-        fields[1] = shooter.getShootMotor1RPM();
-        fields[2] = shooter.getShootMotor1TargetRPM();
-        fields[3] = motor.getPower();
-        fields[4] = velPidCtrl != null && velPidCtrl.isBangBangModeEnabled()? 1.0: 0.0;
-        fields[5] = transfer != null? transfer.getPower(): 0.0;
-        fields[6] = shootSequencer != null? shootSequencer.getBallsRemaining(): 0.0;
-        // Hood: checks whether the ball contact pushes the hood off its angle and how fast the PID brings it back.
-        TrcMotor tiltMotor = shooter.getTiltMotor();
-        fields[7] = tiltMotor != null? tiltMotor.getPosition(): 0.0;
-        fields[8] = tiltMotor != null? tiltMotor.getPidTarget(): 0.0;
-        fields[9] = tiltMotor != null? tiltMotor.getPower(): 0.0;
-        // Turret: checks whether a shot jolts the aim off target.
-        TrcMotor panMotor = shooter.getPanMotor();
-        fields[10] = panMotor != null? panMotor.getPosition(): 0.0;
-        fields[11] = panMotor != null? panMotor.getPidTarget(): 0.0;
-        // Intake: shows the transfer/intake alternation in the metered feed.
-        fields[12] = robot.intake != null? robot.intake.getPower(): 0.0;
-    }   //sampleFlywheel
-
-    /**
-     * This method returns the first FTC SDK voltage sensor in the hardware map.
-     *
-     * @return first voltage sensor, null if there is none.
-     */
-    private static VoltageSensor getFirstVoltageSensor()
-    {
-        List<VoltageSensor> sensors = FtcOpMode.getInstance().hardwareMap.getAll(VoltageSensor.class);
-        return sensors.isEmpty()? null: sensors.get(0);
-    }   //getFirstVoltageSensor
-
-    /**
-     * This method returns the battery voltage for the flywheel log. It reads the hardware (not cached), so it must
-     * not be called per sample.
-     *
-     * @return battery voltage, null if there is no voltage sensor.
-     */
-    private Double getLogBatteryVoltage()
-    {
-        return voltageSensor != null? voltageSensor.getVoltage(): null;
-    }   //getLogBatteryVoltage
-
-    /**
-     * This method dumps the flywheel log: to the trace log if it is short, otherwise to a CSV file in the trace log
-     * folder named by date and time.
-     */
-    private void dumpFlywheelLog()
-    {
-        int sampleCount = flywheelLogger.getSampleCount();
-        String header = String.format(
-            Locale.US, "Flywheel log: %d samples, battery=%s->%s V", sampleCount, logStartVoltage,
-            getLogBatteryVoltage());
-
-        if (sampleCount <= FLYWHEEL_LOG_MAX_TRACE_LINES)
-        {
-            shooter.tracer.traceInfo(instanceName, header + ", samples follow.");
-            flywheelLogger.dump(shooter.tracer, FLYWHEEL_LOG_FORMAT);
-        }
-        else
-        {
-            String filePath =
-                RobotParams.Robot.logFolderPath + "/" +
-                new SimpleDateFormat("yyyyMMdd@HHmmss", Locale.US).format(new Date()) + "_Flywheel.csv";
-
-            if (flywheelLogger.dumpCsv(filePath, FLYWHEEL_CSV_HEADER, FLYWHEEL_CSV_FORMAT))
-            {
-                shooter.tracer.traceInfo(instanceName, header + ", written to " + filePath);
-            }
-            else
-            {
-                shooter.tracer.traceWarn(instanceName, header + ", failed to write " + filePath);
-            }
-        }
-    }   //dumpFlywheelLog
-
     /**
      * This method update the dashboard with the subsystem status.
      *
@@ -1650,33 +1556,6 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
 
         if (RobotParams.Preferences.debugFlywheel)
         {
-            if (shootSequencer != null && shootSequencer.isActive() || isFlywheelOn())
-            {
-                // Flywheel on or shooting: record on the IO thread and cancel any pending tail. This captures the
-                // spin-up and every volley. Turning the flywheel back on during the tail continues the same recording.
-                if (!flywheelLogger.isActive())
-                {
-                    logStartVoltage = getLogBatteryVoltage();
-                    flywheelLogger.start(this::sampleFlywheel);
-                }
-                logOffTime = null;
-            }
-            else if (flywheelLogger.isActive())
-            {
-                // Flywheel off: keep recording for a tail period to capture the coast-down, then dump the log.
-                // Formatting takes a while, but it runs on the dashboard thread, not the robot loop.
-                if (logOffTime == null)
-                {
-                    logOffTime = TrcTimer.getCurrentTime() + FLYWHEEL_LOG_TAIL;
-                }
-                else if (TrcTimer.getCurrentTime() >= logOffTime)
-                {
-                    logOffTime = null;
-                    flywheelLogger.stop();
-                    dumpFlywheelLog();
-                }
-            }
-
             dashboard.putNumber(Dashboard.INPUT_RANGE_LOW, 0.0);
             dashboard.putNumber(Dashboard.TUNE_TARGET, shooter.getShootMotor1TargetRPM());
             dashboard.putNumber(Dashboard.TUNE_INPUT, shooter.getShootMotor1RPM());
