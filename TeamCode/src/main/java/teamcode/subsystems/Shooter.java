@@ -505,21 +505,23 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
 
         shooter = new FtcShooter(SUBSYSTEM_NAME, shooterParams).getShooter();
         // Target tracking and turret camera geometry: the season values and sources go to the generic aimer.
-        aimer = new TrcShooterAimer(
-            SUBSYSTEM_NAME + ".aimer", shooter,
-            new TrcShooterAimer.Params()
-                .setShooterPoseOnRobot(PanMotorParams.shooterPoseOnRobot)
-                .setCameraPoseOnTurret(PanMotorParams.camPoseOnTurret)
+        TrcShooterAimer.Params aimerParams = new TrcShooterAimer.Params()
+            .setShooterPoseOnRobot(PanMotorParams.shooterPoseOnRobot)
+            .setCameraPoseOnTurret(PanMotorParams.camPoseOnTurret)
+            .setVisionTarget(this::getHiveVisionSample, () -> Dashboard.SubsystemShooter.aimByVision)
+            .setShootTable(shootParamsTable, () -> Dashboard.SubsystemShooter.interpolation)
+            .setPanAngleValid(() -> panZeroValid);
+        if (robot.robotBase != null)
+        {
+            // Odometry aiming and motion compensation need the drive base.
+            aimerParams
                 .setOdometryTarget(
                     () -> robot.robotBase.driveBase.getFieldPosition(),
                     () -> robot.fieldZoneTrigger != null? robot.fieldZoneTrigger.targetFieldPose: null)
-                .setVisionTarget(this::getHiveVisionSample, () -> Dashboard.SubsystemShooter.aimByVision)
-                .setShootTable(shootParamsTable, 0, 1, 2, () -> Dashboard.SubsystemShooter.interpolation)
                 .setSotm(
-                    () -> Dashboard.SubsystemShooter.useSOTM,
-                    robot.robotBase != null? robot.robotBase.driveBase: null, 0.0, 0.0001, 15,
-                    ShootMotorParams.EXIT_DELAY)
-                .setPanAngleValid(() -> panZeroValid));
+                    () -> Dashboard.SubsystemShooter.useSOTM, robot.robotBase.driveBase, ShootMotorParams.EXIT_DELAY);
+        }
+        aimer = new TrcShooterAimer(SUBSYSTEM_NAME + ".aimer", shooter, aimerParams);
         // For tuning shoot motor PID.
         shootMotorVelocity = new TrcDiscreteValue(
             SUBSYSTEM_NAME + ".motorTargetVel",
