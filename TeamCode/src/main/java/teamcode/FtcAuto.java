@@ -26,9 +26,6 @@ import androidx.annotation.NonNull;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
-import java.io.File;
-import java.util.Locale;
-
 import ftclib.driverio.FtcChoiceMenu;
 import ftclib.driverio.FtcDashboard;
 import ftclib.driverio.FtcMatchInfo;
@@ -669,19 +666,9 @@ public class FtcAuto extends FtcOpMode
             moduleName, "***** Stopping autonomous: " + TrcTimer.getCurrentTimeString() + " *****");
         printPerformanceMetrics();
 
-        if (TrcDbgTrace.isTraceLogOpened())
-        {
-            // Rename the log from <timestamp>!Auto to <timestamp>!<matchType><matchNumber>_Auto, keeping the
-            // timestamp of when it was opened at Init.
-            String newLogName = null;
-            if (Robot.matchInfo != null)
-            {
-                String logName = new File(TrcDbgTrace.getTraceLogName()).getName();
-                newLogName = logName.substring(0, logName.indexOf('!') + 1) + String.format(
-                    Locale.US, "%s%02d_Auto", Robot.matchInfo.matchType, Robot.matchInfo.matchNumber);
-            }
-            TrcDbgTrace.closeTraceLog(newLogName);
-        }
+        // Rename the log from <timestamp>!Auto to <timestamp>!<matchType><matchNumber>_Auto. The timestamp is the
+        // match start (FtcOpMode marks the mode start), so the log can be matched to the match schedule.
+        TrcDbgTrace.closeTraceLog(Robot.matchInfo != null? Robot.matchInfo.getLogName("Auto"): null);
     }   //stopMode
 
     /**
