@@ -26,7 +26,6 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import java.util.Locale;
 
-import ftclib.drivebase.FtcSwerveBase;
 import ftclib.driverio.FtcGamepad;
 import ftclib.robotcore.FtcOpMode;
 import teamcode.indicators.RumbleIndicator;
@@ -53,8 +52,6 @@ public class FtcTeleOp extends FtcOpMode
     protected FtcGamepad operatorGamepad;
     protected RumbleIndicator driverRumble;
     protected RumbleIndicator operatorRumble;
-    private double drivePowerScale;
-    private double turnPowerScale;
     protected boolean driverAltFunc = false;
     // True if the intake trigger started the transfer, so releasing it won't stop a transfer started by a shoot.
     private boolean intakeTransferOn = false;
@@ -100,8 +97,6 @@ public class FtcTeleOp extends FtcOpMode
             operatorRumble = new RumbleIndicator("OperatorRumble", operatorGamepad);
         }
 
-        drivePowerScale = Dashboard.SubsystemDrivebase.driveNormalScale;
-        turnPowerScale = Dashboard.SubsystemDrivebase.turnNormalScale;
         robot.robotDriveBase.setDriveOrientation(Dashboard.SubsystemDrivebase.driveOrientation);
     }   //robotInit
 
@@ -189,8 +184,8 @@ public class FtcTeleOp extends FtcOpMode
                 //
                 if (robot.robotBase != null)
                 {
-                    double[] inputs = driverGamepad.getDriveInputs(
-                        Dashboard.SubsystemDrivebase.driveMode, true, drivePowerScale, turnPowerScale);
+                    // DriveBase scales the inputs for slow drive.
+                    double[] inputs = driverGamepad.getDriveInputs(Dashboard.SubsystemDrivebase.driveMode, true);
 
                     robot.robotDriveBase.subsystemControl(driverAltFunc, inputs);
                 }
@@ -306,7 +301,7 @@ public class FtcTeleOp extends FtcOpMode
 
             case RightBumper:
                 // Slow drive is disabled, RightBumper toggles the flower intake instead.
-//                setDriveSpeedMode(pressed, driverAltFunc);
+//                robot.robotDriveBase.subsystemAction(DriveBase.Action.SetSlowDrive, pressed);
                 if (pressed && robot.intakeSubsystem != null)
                 {
                     robot.intakeSubsystem.subsystemAction(Intake.Action.ToggleFlowerIntake, null);
@@ -533,39 +528,6 @@ public class FtcTeleOp extends FtcOpMode
     }   //operatorButtonEvent
 
     /**
-     * This method is called to set drive speed modes.
-     *
-     * @param pressed specifies true if the button is pressed, false if released.
-     * @param altFunc specifies true if AltFunc is pressed, false otherwise.
-     */
-    private void setDriveSpeedMode(boolean pressed, boolean altFunc)
-    {
-        if (!altFunc)
-        {
-            // Press and hold for slow drive.
-            if (pressed)
-            {
-                drivePowerScale = Dashboard.SubsystemDrivebase.driveSlowScale;
-                turnPowerScale = Dashboard.SubsystemDrivebase.turnSlowScale;
-                robot.globalTracer.traceInfo(moduleName, ">>>>> DrivePower slow.");
-            }
-            else
-            {
-                drivePowerScale = Dashboard.SubsystemDrivebase.driveNormalScale;
-                turnPowerScale = Dashboard.SubsystemDrivebase.turnNormalScale;
-                robot.globalTracer.traceInfo(moduleName, ">>>>> DrivePower normal.");
-            }
-        }
-        else
-        {
-            if (pressed)
-            {
-                toggleDashboardUpdateMode();
-            }
-        }
-    }   //setDriveSpeedMode
-
-    /**
      * This method is called to zero calibrate all subsystems.
      */
     private void zeroCalibrate()
@@ -575,36 +537,5 @@ public class FtcTeleOp extends FtcOpMode
         robot.zeroCalibrate(null, null);
         robot.globalTracer.traceInfo(moduleName, ">>>>> ZeroCalibrating.");
     }   //zeroCalibrate
-
-    /**
-     * This method is called to set all swerve steering to zero angle.
-     */
-    private void resetSwerveSteering()
-    {
-        // If drive base is SwerveDrive, set all wheels pointing forward.
-        if (robot.robotBase != null && robot.robotBase instanceof FtcSwerveBase)
-        {
-            // Drive base is a Swerve Drive, align all steering wheels forward.
-            robot.globalTracer.traceInfo(moduleName, ">>>>> Set SteerAngle to zero.");
-            ((FtcSwerveBase) robot.robotBase).setSteerAngle(0.0, false, false);
-        }
-    }   //resetSwerveSteering
-
-    /**
-     * This method is called to toggle DashboardUpdate mode.
-     */
-    private void toggleDashboardUpdateMode()
-    {
-        boolean enabled = !robot.dashboard.isDashboardUpdateEnabled();
-        robot.globalTracer.traceInfo(moduleName, ">>>>> setUpdateDashboardEnable=" + enabled);
-        if (enabled)
-        {
-            robot.dashboard.enableDashboardUpdate(1, true);
-        }
-        else
-        {
-            robot.dashboard.disableDashboardUpdate();
-        }
-    }   //toggleDashboardUpdateMode
 
 }   //class FtcTeleOp

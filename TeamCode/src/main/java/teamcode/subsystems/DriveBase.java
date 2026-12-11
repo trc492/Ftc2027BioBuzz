@@ -57,7 +57,9 @@ public class DriveBase extends TrcSubsystem<DriveBase.Action>
     public enum Action
     {
         ToggleDriveMode,
-        ToggleGyroAssist
+        ToggleGyroAssist,
+        SetSlowDrive,
+        ResetSwerveSteering
     }   //enum Action
 
     /**
@@ -194,6 +196,7 @@ public class DriveBase extends TrcSubsystem<DriveBase.Action>
     private final FtcDashboard dashboard;
     private final FtcRobotBase.RobotInfo robotInfo;
     private final FtcRobotBase robotBase;
+    private boolean slowDrive = false;
 
     /**
      * Constructor: Creates an instance of the object.
@@ -326,26 +329,43 @@ public class DriveBase extends TrcSubsystem<DriveBase.Action>
      * This method is called when gamepad analog control is operated on the subsystem.
      *
      * @param altFunc specifies true if the gamepad AltFunc button is pressed, false otherwise.
-     * @param inputs specifies an array of analog values.
+     * @param inputs specifies the unscaled x, y and rotation powers (e.g. from FtcGamepad.getDriveInputs). They are
+     *        scaled by the Dashboard normal or slow scales according to the slow drive mode (see SetSlowDrive).
      */
     @Override
     public void subsystemControl(boolean altFunc, double... inputs)
     {
-        if (robotBase.driveBase.supportsHolonomicDrive())
+        double driveScale, turnScale;
+
+        if (slowDrive)
         {
-            robotBase.driveBase.holonomicDrive(
-                null, inputs[0], inputs[1], inputs[2], robotBase.driveBase.getDriveGyroAngle());
+            driveScale = Dashboard.SubsystemDrivebase.driveSlowScale;
+            turnScale = Dashboard.SubsystemDrivebase.turnSlowScale;
         }
         else
         {
-            robotBase.driveBase.arcadeDrive(inputs[1], inputs[2]);
+            driveScale = Dashboard.SubsystemDrivebase.driveNormalScale;
+            turnScale = Dashboard.SubsystemDrivebase.turnNormalScale;
+        }
+        double xPower = inputs[0]*driveScale;
+        double yPower = inputs[1]*driveScale;
+        double turnPower = inputs[2]*turnScale;
+
+        if (robotBase.driveBase.supportsHolonomicDrive())
+        {
+            robotBase.driveBase.holonomicDrive(
+                null, xPower, yPower, turnPower, robotBase.driveBase.getDriveGyroAngle());
+        }
+        else
+        {
+            robotBase.driveBase.arcadeDrive(yPower, turnPower);
         }
 
         if (dashboard.isDashboardUpdateEnabled() && RobotParams.Preferences.showDriveBaseStatus)
         {
             dashboard.displayPrintf(
                 14, "RobotDrive: Power=(x=%.2f,y=%.2f,rot=%.2f),Mode:%s",
-                inputs[0], inputs[1], inputs[2], robotBase.driveBase.getDriveOrientation());
+                xPower, yPower, turnPower, robotBase.driveBase.getDriveOrientation());
         }
     }   //subsystemControl
 
@@ -353,7 +373,8 @@ public class DriveBase extends TrcSubsystem<DriveBase.Action>
      * This method is called to perform the subsystem action.
      *
      * @param action specifies the subsystem action to perform.
-     * @param context specifies the context object for the action (not used).
+     * @param context specifies the context object for the action: Boolean true/false to turn slow drive on/off for
+     *        SetSlowDrive, not used by the other actions.
      */
     @Override
     public void subsystemAction(Action action, Object context)
@@ -386,6 +407,20 @@ public class DriveBase extends TrcSubsystem<DriveBase.Action>
                 {
                     robotBase.driveBase.setGyroAssistEnabled(robotBase.purePursuitDrive.getTurnPidCtrl());
                     robot.globalTracer.traceInfo(instanceName, ">>>>> Enabling GyroAssist.");
+                }
+                break;
+
+            case SetSlowDrive:
+                slowDrive = (Boolean) context;
+                robot.globalTracer.traceInfo(instanceName, ">>>>> DrivePower " + (slowDrive? "slow.": "normal."));
+                break;
+
+            case ResetSwerveSteering:
+                // Point all swerve wheels forward. Does nothing if the drive base is not a Swerve Drive.
+                if (robotBase instanceof FtcSwerveBase)
+                {
+                    robot.globalTracer.traceInfo(instanceName, ">>>>> Set SteerAngle to zero.");
+                    ((FtcSwerveBase) robotBase).setSteerAngle(0.0, false, false);
                 }
                 break;
 
