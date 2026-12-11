@@ -35,7 +35,6 @@ import ftclib.driverio.FtcValueMenu;
 import ftclib.vision.FtcLimelightVision;
 import teamcode.subsystems.Intake;
 import teamcode.vision.Vision;
-import teamcode.vision.VisionLocalizer;
 import trclib.command.CmdDriveMotorsTest;
 import trclib.command.CmdPidDrive;
 import trclib.command.CmdPurePursuitDrive;
@@ -53,6 +52,7 @@ import trclib.subsystem.TrcShooter.AimInfo;
 import trclib.subsystem.TrcSubsystem;
 import trclib.timer.TrcElapsedTimer;
 import trclib.timer.TrcTimer;
+import trclib.vision.TrcVisionLocalizer;
 
 /**
  * This class contains the Test Mode program. It extends FtcTeleOp so that we can teleop control the robot for
@@ -998,7 +998,7 @@ public class FtcTest extends FtcTeleOp
                                 if (robot.visionLocalizer != null)
                                 {
                                     robot.visionLocalizer.setLocalizationMode(
-                                        VisionLocalizer.LocalizationMode.OneShot, true);
+                                        TrcVisionLocalizer.LocalizationMode.OneShot, true);
                                     robot.globalTracer.traceInfo(
                                         moduleName, "LocalizeRobot: robotPose= %s",
                                         robot.robotBase.driveBase.getFieldPosition());

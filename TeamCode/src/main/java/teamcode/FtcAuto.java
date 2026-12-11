@@ -539,8 +539,9 @@ public class FtcAuto extends FtcOpMode
      */
     private void autoInit()
     {
-        // Arm vision localization (position and heading). initPeriodic localizes when it sees an AprilTag cluster with
-        // the turret settled. Until then, the robot uses the start position set from the auto choices below.
+        // Start pre-match vision localization (position and heading, Continuous until Start). initPeriodic localizes
+        // on stable AprilTag cluster poses with the turret settled. Until then, the robot uses the start position set
+        // from the auto choices below.
         robot.subsystemsInit(TrcRobot.RunMode.AUTO_MODE, true, false);
         // Set up robot start position according to auto choices (after odometry is enabled, which resets the pose).
         robot.setRobotStartPosition(autoChoices);

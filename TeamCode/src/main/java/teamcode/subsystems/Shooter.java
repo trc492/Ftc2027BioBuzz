@@ -522,6 +522,13 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                     () -> Dashboard.SubsystemShooter.useSOTM, robot.robotBase.driveBase, ShootMotorParams.EXIT_DELAY);
         }
         aimer = new TrcShooterAimer(SUBSYSTEM_NAME + ".aimer", shooter, aimerParams);
+        // The camera is on the turret: vision localization needs the aimer to convert the camera field pose to the
+        // robot field pose, and must only use vision poses while the turret (so the camera) is still.
+        if (robot.visionLocalizer != null && aimer.isCameraOnTurret())
+        {
+            robot.visionLocalizer.setRobotPoseConverter(aimer::adjustRobotFieldPosition);
+            robot.visionLocalizer.setCameraStillCheck(aimer::isTurretStill);
+        }
         // For tuning shoot motor PID.
         shootMotorVelocity = new TrcDiscreteValue(
             SUBSYSTEM_NAME + ".motorTargetVel",
@@ -935,7 +942,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                 null, robot.fieldZoneTrigger.targetHiveCluster.name, null);
             if (targetInfo != null)
             {
-                visionSample = new TrcShooterAimer.VisionSample(targetInfo.getTargetPose(), targetInfo.timestampSec);
+                visionSample = new TrcShooterAimer.VisionSample(targetInfo.getTargetPose(), targetInfo.getFrameAge());
             }
         }
 

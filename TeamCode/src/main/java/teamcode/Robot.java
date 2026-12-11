@@ -51,6 +51,7 @@ import trclib.sensor.TrcDigitalInput;
 import trclib.subsystem.TrcRollerIntake;
 import trclib.subsystem.TrcShooter;
 import trclib.subsystem.TrcSubsystem;
+import trclib.vision.TrcVisionLocalizer;
 
 /**
  * This class creates the robot object that consists of sensors, indicators, drive base and all the subsystems.
@@ -240,7 +241,12 @@ public class Robot
         // If we don't, let's hope the robot knows where it is.
         if (doLocalization && visionLocalizer != null)
         {
-            visionLocalizer.setLocalizationMode(VisionLocalizer.LocalizationMode.OneShot, localizePositionOnly);
+            // Auto localizes during init, while the robot may still be carried or adjusted: keep localizing
+            // (Continuous, stable poses only) until Start, so the final placement wins. startMode ends it.
+            visionLocalizer.setLocalizationMode(
+                runMode == TrcRobot.RunMode.AUTO_MODE?
+                    TrcVisionLocalizer.LocalizationMode.Continuous: TrcVisionLocalizer.LocalizationMode.OneShot,
+                localizePositionOnly);
         }
         // Enable FieldZoneTrigger.
         if (fieldZoneTrigger != null)
@@ -281,6 +287,11 @@ public class Robot
     public void startMode(TrcRobot.RunMode runMode)
     {
         modeStarted = true;
+        // End the pre-match Continuous localization, if any (keeps the last stable pose, or OneShot if none).
+        if (visionLocalizer != null)
+        {
+            visionLocalizer.stopContinuousLocalization();
+        }
         if (robotBase != null)
         {
             if (robotBase.ftcImu != null)

@@ -33,10 +33,10 @@ import teamcode.indicators.RumbleIndicator;
 import teamcode.subsystems.DriveBase;
 import teamcode.subsystems.Intake;
 import teamcode.subsystems.Shooter;
-import teamcode.vision.VisionLocalizer;
 import trclib.robotcore.TrcDbgTrace;
 import trclib.robotcore.TrcRobot;
 import trclib.timer.TrcTimer;
+import trclib.vision.TrcVisionLocalizer;
 
 /**
  * This class contains the TeleOp Mode program.
@@ -415,7 +415,8 @@ public class FtcTeleOp extends FtcOpMode
                     {
                         if (robot.visionLocalizer != null)
                         {
-                            robot.visionLocalizer.setLocalizationMode(VisionLocalizer.LocalizationMode.OneShot, false);
+                            robot.visionLocalizer.setLocalizationMode(
+                                TrcVisionLocalizer.LocalizationMode.OneShot, false);
                         }
                     }
                     else
