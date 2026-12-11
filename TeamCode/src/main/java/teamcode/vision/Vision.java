@@ -514,7 +514,7 @@ public class Vision
         {
             String targetName = null;
 
-            targetInfo = limelightVision.getBestDetectedTarget(resultType, matchIds, comparator);
+            targetInfo = limelightVision.getBestDetectedTarget(resultType, comparator, matchIds);
             if (targetInfo != null)
             {
                 switch (pipelineType)
@@ -637,7 +637,7 @@ public class Vision
     {
         // In this season, there is no single AprilTag. They are all clusters, so we should never come here.
         FtcVisionAprilTag.TargetInfo aprilTagInfo =
-            aprilTagWebcamVision.getBestDetectedSingle(null, aprilTagIds, null);
+            aprilTagWebcamVision.getBestDetectedSingle(null, null, aprilTagIds);
 
         if (aprilTagInfo != null && robot.ledIndicator != null)
         {
@@ -668,7 +668,9 @@ public class Vision
         Double lastTimestamp, String clusterName, Comparator<? super FtcVisionAprilTag.TargetInfo> comparator)
     {
         FtcVisionAprilTag.TargetInfo clusterInfo =
-            aprilTagWebcamVision.getBestDetectedCluster(lastTimestamp, clusterName, comparator);
+            clusterName != null?
+                aprilTagWebcamVision.getBestDetectedCluster(lastTimestamp, comparator, clusterName):
+                aprilTagWebcamVision.getBestDetectedCluster(lastTimestamp, comparator);
 
 //        if (clusterInfo != null && robot.ledIndicator != null)
 //        {
