@@ -418,7 +418,6 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     private final TrcMotor transfer;
     private final TrcShootSequencer shootSequencer;
 
-    private String tuneSubsystemName = null;
     private double prevTiltPower = 0.0;
     private double prevPanPower = 0.0;
     private boolean triggerShoot = false;
@@ -1471,40 +1470,95 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     }   //subsystemAction
 
     /**
-     * This method is called to perform subsystem tuning action.
+     * This method is called to move the tune item after its tune parameters were applied from the Dashboard (except
+     * for Stop).
      *
-     * @param action specifies the subsystem tuning action to perform.
-     * @param tuneSubsystemName specifies the subsystem object to tune.
+     * @param action specifies the tune action to perform.
+     * @param tuneItemName specifies the name of the tune item.
      */
     @Override
-    public void tuneSubsystem(TuneAction action, String tuneSubsystemName)
+    public void tuneSubsystem(TuneAction action, String tuneItemName)
     {
         Double target = null;
 
-        if (tuneSubsystemName.equalsIgnoreCase(ShootMotorParams.MOTOR1_NAME))
+        if (tuneItemName.equalsIgnoreCase(ShootMotorParams.MOTOR1_NAME))
         {
-            target = action == TuneAction.SetNextTuneTargetUp?
-                shootMotorVelocity.upValue(): shootMotorVelocity.downValue();
-            shooter.setShootMotorRPM(target, null);
+            switch (action)
+            {
+                case GoToTarget:
+                    target = Dashboard.TuneSubsystem.target;
+                    shootMotorVelocity.setValue(target);
+                    shooter.setShootMotorRPM(target, null);
+                    break;
+
+                case NextTargetUp:
+                case NextTargetDown:
+                    target = action == TuneAction.NextTargetUp?
+                        shootMotorVelocity.upValue(): shootMotorVelocity.downValue();
+                    shooter.setShootMotorRPM(target, null);
+                    break;
+
+                case Stop:
+                    shooter.stopShootMotors();
+                    break;
+            }
         }
-        else if (shooter.panMotor != null && panZeroValid &&
-                 tuneSubsystemName.equalsIgnoreCase(PanMotorParams.MOTOR_NAME))
+        else if (shooter.panMotor != null && tuneItemName.equalsIgnoreCase(PanMotorParams.MOTOR_NAME))
         {
-            target = action == TuneAction.SetNextTuneTargetUp?
-                shooter.panMotor.presetPositionUp(null, null): shooter.panMotor.presetPositionDown(null, null);
+            if (action == TuneAction.Stop)
+            {
+                shooter.panMotor.cancel();
+            }
+            else if (!panZeroValid)
+            {
+                shooter.tracer.traceWarn(instanceName, "Pan zero is not valid, tune target not set.");
+            }
+            else if (action == TuneAction.GoToTarget)
+            {
+                target = Dashboard.TuneSubsystem.target;
+                shooter.panMotor.setPosition(instanceName, 0.0, target, true, null, null, 0.0);
+            }
+            else
+            {
+                target = action == TuneAction.NextTargetUp?
+                    shooter.panMotor.presetPositionUp(null, null): shooter.panMotor.presetPositionDown(null, null);
+            }
         }
-        else if (shooter.tiltMotor != null && tuneSubsystemName.equalsIgnoreCase(TiltMotorParams.MOTOR_NAME))
+        else if (shooter.tiltMotor != null && tuneItemName.equalsIgnoreCase(TiltMotorParams.MOTOR_NAME))
         {
-            target = action == TuneAction.SetNextTuneTargetUp?
-                shooter.tiltMotor.presetPositionUp(null, null): shooter.tiltMotor.presetPositionDown(null, null);
+            switch (action)
+            {
+                case GoToTarget:
+                    target = Dashboard.TuneSubsystem.target;
+                    shooter.tiltMotor.setPosition(instanceName, 0.0, target, true, null, null, 0.0);
+                    break;
+
+                case NextTargetUp:
+                case NextTargetDown:
+                    target = action == TuneAction.NextTargetUp?
+                        shooter.tiltMotor.presetPositionUp(null, null):
+                        shooter.tiltMotor.presetPositionDown(null, null);
+                    break;
+
+                case Stop:
+                    shooter.tiltMotor.cancel();
+                    break;
+            }
         }
 
         if (target != null)
         {
-            Dashboard.TuneSubsystem.target = target;
-            dashboard.updateFtcDashboardConfig();
-            shooter.tracer.traceInfo(
-                instanceName, "Tune %s: action=%s, target=%.3f", tuneSubsystemName, action, target);
+            if (action != TuneAction.GoToTarget)
+            {
+                // Preset target: show it on the Dashboard.
+                Dashboard.TuneSubsystem.target = target;
+                dashboard.updateFtcDashboardConfig();
+            }
+            shooter.tracer.traceInfo(instanceName, "Tune %s: action=%s, target=%.3f", tuneItemName, action, target);
+        }
+        else if (action == TuneAction.Stop)
+        {
+            shooter.tracer.traceInfo(instanceName, "Tune %s: action=%s", tuneItemName, action);
         }
     }   //tuneSubsystem
 
@@ -1570,21 +1624,22 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             dashboard.putNumber(Dashboard.TUNE_INPUT, shooter.getShootMotor1RPM());
         }
         // The following entries need to be updated at fast rate for plotting graphs.
-        if (tuneSubsystemName != null)
+        String tuneItemName = getTuneItemName();
+        if (tuneItemName != null)
         {
-            if (tuneSubsystemName.equalsIgnoreCase(ShootMotorParams.MOTOR1_NAME))
+            if (tuneItemName.equalsIgnoreCase(ShootMotorParams.MOTOR1_NAME))
             {
                 dashboard.putNumber(Dashboard.INPUT_RANGE_LOW, 0.0);
                 dashboard.putNumber(Dashboard.TUNE_TARGET, Dashboard.TuneSubsystem.target);
                 dashboard.putNumber(Dashboard.TUNE_INPUT, shooter.getShootMotor1RPM());
             }
-            else if (shooter.panMotor != null && tuneSubsystemName.equalsIgnoreCase(PanMotorParams.MOTOR_NAME))
+            else if (shooter.panMotor != null && tuneItemName.equalsIgnoreCase(PanMotorParams.MOTOR_NAME))
             {
                 dashboard.putNumber(Dashboard.INPUT_RANGE_LOW, PanMotorParams.MIN_POS);
                 dashboard.putNumber(Dashboard.TUNE_TARGET, Dashboard.TuneSubsystem.target);
                 dashboard.putNumber(Dashboard.TUNE_INPUT, shooter.getPanAngle());
             }
-            else if (shooter.tiltMotor != null && tuneSubsystemName.equalsIgnoreCase(TiltMotorParams.MOTOR_NAME))
+            else if (shooter.tiltMotor != null && tuneItemName.equalsIgnoreCase(TiltMotorParams.MOTOR_NAME))
             {
                 dashboard.putNumber(Dashboard.INPUT_RANGE_LOW, TiltMotorParams.MIN_POS);
                 dashboard.putNumber(Dashboard.TUNE_TARGET, Dashboard.TuneSubsystem.target);
@@ -1596,17 +1651,16 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     }   //updateStatus
 
     /**
-     * This method is called to update subsystem parameter to the Dashboard. This can be used for tuning subsystem
-     * parameters using Dashboard.
+     * This method is called to copy the current tune parameters of the tune item to the Dashboard.
      *
-     * @param subsystemName specifies the name of the subsystem to be updated.
+     * @param tuneItemName specifies the name of the tune item.
      */
     @Override
-    public void updateParamsToDashboard(String subsystemName)
+    public void updateParamsToDashboard(String tuneItemName)
     {
         boolean foundMatch = false;
 
-        if (subsystemName.equalsIgnoreCase(ShootMotorParams.MOTOR1_NAME))
+        if (tuneItemName.equalsIgnoreCase(ShootMotorParams.MOTOR1_NAME))
         {
             Dashboard.TuneSubsystem.pidCoeffs.setAs(ShootMotorParams.motorPidParams.pidCoeffs);
             Dashboard.TuneSubsystem.pidTolerance = ShootMotorParams.PID_TOLERANCE;
@@ -1614,7 +1668,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             Dashboard.TuneSubsystem.target = shootMotorVelocity.getValue();
             foundMatch = true;
         }
-        else if (shooter.panMotor != null && subsystemName.equalsIgnoreCase(PanMotorParams.MOTOR_NAME))
+        else if (shooter.panMotor != null && tuneItemName.equalsIgnoreCase(PanMotorParams.MOTOR_NAME))
         {
             if (turretAbsEnc != null)
             {
@@ -1631,7 +1685,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             Dashboard.TuneSubsystem.target = PanMotorParams.FRONT_POS;
             foundMatch = true;
         }
-        else if (shooter.tiltMotor != null && subsystemName.equalsIgnoreCase(TiltMotorParams.MOTOR_NAME))
+        else if (shooter.tiltMotor != null && tuneItemName.equalsIgnoreCase(TiltMotorParams.MOTOR_NAME))
         {
             Dashboard.TuneSubsystem.pidCoeffs.setAs(TiltMotorParams.motorPidParams.pidCoeffs);
             Dashboard.TuneSubsystem.pidTolerance = TiltMotorParams.PID_TOLERANCE;
@@ -1648,45 +1702,33 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             dashboard.updateFtcDashboardConfig();
             shooter.tracer.traceInfo(
                 instanceName, "%s: pidCoeffs=%s, pidTolerance=%.1f, useSoftwarePid=%s, target=%.3f",
-                subsystemName, Dashboard.TuneSubsystem.pidCoeffs, Dashboard.TuneSubsystem.pidTolerance,
+                tuneItemName, Dashboard.TuneSubsystem.pidCoeffs, Dashboard.TuneSubsystem.pidTolerance,
                 Dashboard.TuneSubsystem.useSoftwarePid, Dashboard.TuneSubsystem.target);
         }
     }   //updateParamsToDashboard
 
     /**
-     * This method is called to update subsystem parameters from the Dashboard. This can be used for tuning subsystem
-     * parameters using Dashboard.
+     * This method is called to apply the Dashboard tune parameters to the tune item. It doesn't move the item (see
+     * tuneSubsystem).
      *
-     * @param subsystemName specifies the name of the subsystem to be updated.
+     * @param tuneItemName specifies the name of the tune item.
      */
     @Override
-    public void updateParamsFromDashboard(String subsystemName)
+    public void updateParamsFromDashboard(String tuneItemName)
     {
         TrcMotor.PidParams pidParams = new TrcMotor.PidParams()
             .setPidCoefficients(Dashboard.TuneSubsystem.pidCoeffs)
             .setPidControlParams(
                 Dashboard.TuneSubsystem.pidTolerance, Dashboard.TuneSubsystem.useSoftwarePid);
-        Double target = null;
+        boolean foundMatch = false;
 
-        tuneSubsystemName = null;
-        if (subsystemName.equalsIgnoreCase(ShootMotorParams.MOTOR1_NAME))
+        if (tuneItemName.equalsIgnoreCase(ShootMotorParams.MOTOR1_NAME))
         {
-            target = Dashboard.TuneSubsystem.target;
             shooter.shootMotor1.setVelocityPidParameters(pidParams, null);
-            shootMotorVelocity.setValue(target);
-            if (shooter.getShootMotor1Power() == 0.0)
-            {
-                shooter.setShootMotorRPM(target, null);
-            }
-            else
-            {
-                shooter.stopShootMotors();
-            }
-            tuneSubsystemName = subsystemName;
+            foundMatch = true;
         }
-        else if (shooter.panMotor != null && subsystemName.equalsIgnoreCase(PanMotorParams.MOTOR_NAME))
+        else if (shooter.panMotor != null && tuneItemName.equalsIgnoreCase(PanMotorParams.MOTOR_NAME))
         {
-            target = Dashboard.TuneSubsystem.target;
             if (PanMotorParams.USE_POS_SERVO_MODE)
             {
                 // Position servo has internal position control, only the tolerance applies.
@@ -1708,29 +1750,17 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                 }
             }
             shooter.panMotor.setPositionPidParameters(pidParams, null);
-            if (panZeroValid)
-            {
-                shooter.panMotor.setPosition(instanceName, 0.0, target, true, null, null, 0.0);
-            }
-            else
-            {
-                shooter.tracer.traceWarn(instanceName, "Pan zero is not valid, tune target not set.");
-            }
-            tuneSubsystemName = subsystemName;
+            foundMatch = true;
         }
-        else if (shooter.tiltMotor != null && subsystemName.equalsIgnoreCase(TiltMotorParams.MOTOR_NAME))
+        else if (shooter.tiltMotor != null && tuneItemName.equalsIgnoreCase(TiltMotorParams.MOTOR_NAME))
         {
-            target = Dashboard.TuneSubsystem.target;
             shooter.tiltMotor.setPositionPidParameters(pidParams, null);
-            shooter.tiltMotor.setPosition(instanceName, 0.0, target, true, null, null, 0.0);
-            tuneSubsystemName = subsystemName;
+            foundMatch = true;
         }
 
-        if (target != null)
+        if (foundMatch)
         {
-            // Matched a subsystem name.
-            shooter.tracer.traceInfo(
-                instanceName, "Tune %s: pidParams=%s, target=%.3f", tuneSubsystemName, pidParams, target);
+            shooter.tracer.traceInfo(instanceName, "Tune %s: pidParams=%s", tuneItemName, pidParams);
         }
     }   //updateParamsFromDashboard
 

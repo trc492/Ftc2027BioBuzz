@@ -795,10 +795,11 @@ public class FtcTest extends FtcTeleOp
                 {
                     if (pressed)
                     {
-                        TrcSubsystem.performTuneSubsystemAction(
-                            TrcSubsystem.TuneAction.SetNextTuneTargetUp, Dashboard.TuneSubsystem.subsystemName);
+                        // Apply the Dashboard tune parameters and move to the next preset target.
+                        TrcSubsystem.performTuneAction(
+                            TrcSubsystem.TuneAction.NextTargetUp, Dashboard.TuneSubsystem.subsystemName);
                         robot.globalTracer.traceInfo(
-                            moduleName, ">>>>> SetTuneTargetUp: " + Dashboard.TuneSubsystem.subsystemName);
+                            moduleName, ">>>>> Tune NextTargetUp: " + Dashboard.TuneSubsystem.subsystemName);
                     }
                     passToTeleOp = false;
                 }
@@ -851,10 +852,11 @@ public class FtcTest extends FtcTeleOp
                 {
                     if (pressed)
                     {
-                        TrcSubsystem.performTuneSubsystemAction(
-                            TrcSubsystem.TuneAction.SetNextTuneTargetDown, Dashboard.TuneSubsystem.subsystemName);
+                        // Apply the Dashboard tune parameters and move to the next preset target.
+                        TrcSubsystem.performTuneAction(
+                            TrcSubsystem.TuneAction.NextTargetDown, Dashboard.TuneSubsystem.subsystemName);
                         robot.globalTracer.traceInfo(
-                            moduleName, ">>>>> SetTuneTargetDown: " + Dashboard.TuneSubsystem.subsystemName);
+                            moduleName, ">>>>> Tune NextTargetDown: " + Dashboard.TuneSubsystem.subsystemName);
                     }
                     passToTeleOp = false;
                 }
@@ -927,6 +929,18 @@ public class FtcTest extends FtcTeleOp
                 break;
 
             case Back:
+                if (testChoices.test == Test.TuneSubsystem)
+                {
+                    if (pressed)
+                    {
+                        // Stop the tune item.
+                        TrcSubsystem.performTuneAction(
+                            TrcSubsystem.TuneAction.Stop, Dashboard.TuneSubsystem.subsystemName);
+                        robot.globalTracer.traceInfo(
+                            moduleName, ">>>>> Tune Stop: " + Dashboard.TuneSubsystem.subsystemName);
+                    }
+                    passToTeleOp = false;
+                }
                 break;
 
             case Start:
@@ -936,17 +950,18 @@ public class FtcTest extends FtcTeleOp
                     {
                         if (driverAltFunc)
                         {
-                            TrcSubsystem.updateSubsystemParamsToDashboard(Dashboard.TuneSubsystem.subsystemName);
+                            // Load the tune item's current tune parameters to the Dashboard and start graphing.
+                            TrcSubsystem.loadTuneParams(Dashboard.TuneSubsystem.subsystemName);
                             robot.globalTracer.traceInfo(
-                                moduleName,
-                                ">>>>> Update Dashboard with subsystem tune params.");
+                                moduleName, ">>>>> Tune LoadParams: " + Dashboard.TuneSubsystem.subsystemName);
                         }
                         else
                         {
-                            TrcSubsystem.updateSubsystemParamsFromDashboard(Dashboard.TuneSubsystem.subsystemName);
+                            // Apply the Dashboard tune parameters and move to the Dashboard target.
+                            TrcSubsystem.performTuneAction(
+                                TrcSubsystem.TuneAction.GoToTarget, Dashboard.TuneSubsystem.subsystemName);
                             robot.globalTracer.traceInfo(
-                                moduleName,
-                                ">>>>> Update subsystem tune params from Dashboard and Start subsystem tuning.");
+                                moduleName, ">>>>> Tune GoToTarget: " + Dashboard.TuneSubsystem.subsystemName);
                         }
                     }
                     passToTeleOp = false;
