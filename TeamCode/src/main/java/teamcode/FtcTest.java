@@ -311,7 +311,7 @@ public class FtcTest extends FtcTeleOp
                         Dashboard.SubsystemDrivebase.driveBaseParams.xDrivePidCoeffs,
                         Dashboard.SubsystemDrivebase.driveBaseParams.yDrivePidCoeffs,
                         Dashboard.SubsystemDrivebase.driveBaseParams.turnPidCoeffs,
-                        Dashboard.SubsystemDrivebase.driveBaseParams.velPidCoeffs);
+                        Dashboard.SubsystemDrivebase.driveBaseParams.pathVelPidCoeffs);
 
                     ((CmdPurePursuitDrive) testCommand).startPath(
                         0.0, true,

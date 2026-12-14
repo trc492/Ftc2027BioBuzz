@@ -89,7 +89,7 @@ public class DriveBase extends TrcSubsystem<DriveBase.Action>
             new TrcPidController.PidCoefficients(0.025, 0.02, 0.003, 0.0, 5.0);
         private static final TrcPidController.PidCoefficients turnPidCoeffs =
             new TrcPidController.PidCoefficients(0.04, 0.0, 0.002, 0.0, 0.0);
-        private static final TrcPidController.PidCoefficients velPidCoeffs =
+        private static final TrcPidController.PidCoefficients pathVelPidCoeffs =
             new TrcPidController.PidCoefficients(0.0, 0.0, 0.0, 0.0, 0.0);
 
         public static TrcDriveBase.BaseParams baseParams = new TrcDriveBase.BaseParams()
@@ -97,7 +97,7 @@ public class DriveBase extends TrcSubsystem<DriveBase.Action>
             .setXPidParams(xDrivePidCoeffs, 1.0)
             .setYPidParams(yDrivePidCoeffs, 1.0)
             .setTurnPidParams(turnPidCoeffs, 0.5)
-            .setVelocityPidParams(velPidCoeffs);
+            .setPathVelocityPidParams(pathVelPidCoeffs);
 
         public BioBuzzRobotInfo()
         {
@@ -145,7 +145,7 @@ public class DriveBase extends TrcSubsystem<DriveBase.Action>
             new TrcPidController.PidCoefficients(0.025, 0.02, 0.003, 0.0, 5.0);
         private static final TrcPidController.PidCoefficients turnPidCoeffs =
             new TrcPidController.PidCoefficients(0.04, 0.0, 0.002, 0.0, 0.0);
-        private static final TrcPidController.PidCoefficients velPidCoeffs =
+        private static final TrcPidController.PidCoefficients pathVelPidCoeffs =
             new TrcPidController.PidCoefficients(0.0, 0.0, 0.0, 0.0, 0.0);
 
         public static TrcDriveBase.BaseParams baseParams = new TrcDriveBase.BaseParams()
@@ -155,7 +155,7 @@ public class DriveBase extends TrcSubsystem<DriveBase.Action>
             .setXPidParams(xDrivePidCoeffs, 1.0)
             .setYPidParams(yDrivePidCoeffs, 1.0)
             .setTurnPidParams(turnPidCoeffs, 0.5)
-            .setVelocityPidParams(velPidCoeffs);
+            .setPathVelocityPidParams(pathVelPidCoeffs);
 //            .setDriveCharacteristics(80.0, 10000.0, 10000.0, 80.0);
 
         public DecodeRobotInfo()
