@@ -35,12 +35,14 @@ import ftclib.driverio.FtcValueMenu;
 import ftclib.vision.FtcLimelightVision;
 import teamcode.subsystems.Intake;
 import teamcode.vision.Vision;
+import trclib.command.CmdDriveCharacterization;
 import trclib.command.CmdDriveMotorsTest;
 import trclib.command.CmdPidDrive;
 import trclib.command.CmdPurePursuitDrive;
 import trclib.command.CmdTimedDrive;
 import trclib.controller.TrcPidController;
 import trclib.dataprocessor.TrcUtil;
+import trclib.drivebase.TrcDriveBase;
 import trclib.drivebase.TrcDriveBase.MotorIndex;
 import trclib.pathdrive.TrcPose2D;
 import trclib.robotcore.TrcDbgTrace;
@@ -72,6 +74,7 @@ public class FtcTest extends FtcTeleOp
         SubsystemsTest,
         DriveSpeedTest,
         DriveMotorsTest,
+        DriveCharacterization,
         XTimedDrive,
         YTimedDrive,
         PurePursuitDrive,
@@ -131,6 +134,7 @@ public class FtcTest extends FtcTeleOp
             testMenu.addChoice("Subsystems test", Test.SubsystemsTest, true);
             testMenu.addChoice("Drive speed test", Test.DriveSpeedTest, false);
             testMenu.addChoice("Drive motors test", Test.DriveMotorsTest, false);
+            testMenu.addChoice("Drive characterization", Test.DriveCharacterization, false);
             testMenu.addChoice("X Timed drive", Test.XTimedDrive, false, timedDrivePowerMenu);
             testMenu.addChoice("Y Timed drive", Test.YTimedDrive, false, timedDrivePowerMenu);
             testMenu.addChoice("Pure Pursuit Drive", Test.PurePursuitDrive, false, xTargetMenu);
@@ -274,6 +278,30 @@ public class FtcTest extends FtcTeleOp
                     testCommand = new CmdDriveMotorsTest(
                         robot.robotBase.driveBase, robot.robotBase.driveMotors, 5.0, 0.5);
                     testCommand.start();
+                }
+                break;
+
+            case DriveCharacterization:
+                if (robot.robotBase != null)
+                {
+                    // The robot drives itself back and forth, strafes and turns in place: it needs a clear run of
+                    // testDistance. Any driver button stops it.
+                    TrcDriveBase.DriveVelocityParams velParams = robot.robotBase.driveBase.getDriveVelocityParams();
+                    boolean motorsScaled = velParams != null && velParams.wheelPosScale != null;
+
+                    if (motorsScaled || Dashboard.DriveCharacterization.wheelPosScale > 0.0)
+                    {
+                        CmdDriveCharacterization.Params params =
+                            new CmdDriveCharacterization.Params(Dashboard.DriveCharacterization.testDistance)
+                                .setMinBatteryVoltage(Dashboard.DriveCharacterization.minBatteryVoltage);
+
+                        if (!motorsScaled)
+                        {
+                            params.setWheelPosScale(Dashboard.DriveCharacterization.wheelPosScale);
+                        }
+                        testCommand = new CmdDriveCharacterization(robot.robotBase.driveBase, params);
+                        testCommand.start();
+                    }
                 }
                 break;
 
@@ -508,6 +536,21 @@ public class FtcTest extends FtcTeleOp
                 }
                 break;
 
+            case DriveCharacterization:
+                if (slowPeriodicLoop)
+                {
+                    if (testCommand != null)
+                    {
+                        lineNum = ((CmdDriveCharacterization) testCommand).displayStatus(lineNum);
+                    }
+                    else if (robot.robotBase != null)
+                    {
+                        robot.dashboard.displayPrintf(
+                            lineNum++, "Set Dashboard DriveCharacterization.wheelPosScale first.");
+                    }
+                }
+                break;
+
             case XTimedDrive:
             case YTimedDrive:
                 if (slowPeriodicLoop && robot.robotBase != null)
@@ -673,6 +716,17 @@ public class FtcTest extends FtcTeleOp
             robot.globalTracer.traceInfo(moduleName, "##### button=" + button + ", pressed=" + pressed);
         }
         robot.dashboard.displayPrintf(15, "Driver: " + button + "=" + (pressed? "pressed": "released"));
+
+        if (testChoices.test == Test.DriveCharacterization && testCommand != null && testCommand.isActive())
+        {
+            // The robot is driving itself: any driver button stops it.
+            if (pressed)
+            {
+                testCommand.cancel();
+            }
+            return;
+        }
+
         switch (button)
         {
             case A:
