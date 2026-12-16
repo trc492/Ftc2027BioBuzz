@@ -30,8 +30,8 @@ import teamcode.Robot;
 import teamcode.RobotParams;
 import teamcode.subsystems.Intake;
 import trclib.pathdrive.TrcPose2D;
+import trclib.robotcore.TrcCommand;
 import trclib.robotcore.TrcEvent;
-import trclib.robotcore.TrcRobot;
 import trclib.robotcore.TrcStateMachine;
 import trclib.timer.TrcTimer;
 
@@ -43,7 +43,7 @@ import trclib.timer.TrcTimer;
  * for the hive to tip), picks up the left flower, returns to the far score position (next to the start position),
  * shoots the flower pollen, and then parks.
  */
-public class CmdPasteurLeftAuto implements TrcRobot.RobotCommand
+public class CmdPasteurLeftAuto extends TrcCommand
 {
     private static final String moduleName = CmdPasteurLeftAuto.class.getSimpleName();
     // Max time to wait for the shooter and the hive to tip before giving up and parking (in seconds).
@@ -143,6 +143,7 @@ public class CmdPasteurLeftAuto implements TrcRobot.RobotCommand
      */
     public CmdPasteurLeftAuto(Robot robot, AutoChoices autoChoices)
     {
+        super(moduleName);
         this.robot = robot;
         this.autoChoices = autoChoices;
         leftFlowerAuto = autoChoices.pasteurLeftAutoType == FtcAuto.PasteurLeftAutoType.PreloadFlowerPark;
@@ -153,50 +154,40 @@ public class CmdPasteurLeftAuto implements TrcRobot.RobotCommand
     }   //CmdPasteurLeftAuto
 
     //
-    // Implements the TrcRobot.RobotCommand interface.
+    // Implements the TrcCommand abstract methods.
     //
 
     /**
-     * This method starts the RobotCommand. It is called to set the state to start from the beginning. Typically,
-     * you will reset the state machine to the initial state and reset any timers used by the command.
+     * This method is called by start to set up the command to run from the beginning.
      */
     @Override
-    public void start()
+    protected void startCommand()
     {
         driveStep = null;
         retractPending = false;
         sm.start(State.START);
-    }   //start
+    }   //startCommand
 
     /**
-     * This method cancels the command if it is active.
+     * This method is called when the command is completed or canceled to stop it.
+     *
+     * @param completed specifies true if the command completed, false if it was canceled.
      */
     @Override
-    public void cancel()
+    protected void stopCommand(boolean completed)
     {
         timer.cancel();
         sm.stop();
-    }   //cancel
+    }   //stopCommand
 
     /**
-     * This method checks if the current RobotCommand  is running.
-     *
-     * @return true if the command is running, false otherwise.
-     */
-    @Override
-    public boolean isActive()
-    {
-        return sm.isEnabled();
-    }   //isActive
-
-    /**
-     * This method must be called periodically by the caller to drive the command sequence forward.
+     * This method is called periodically on the main robot thread to run the command sequence.
      *
      * @param elapsedTime specifies the elapsed time in seconds since the start of the robot mode.
      * @return true if the command sequence is completed, false otherwise.
      */
     @Override
-    public boolean cmdPeriodic(double elapsedTime)
+    protected boolean runCmdTask(double elapsedTime)
     {
         // While backing off the flower, retract the flower intake as we settle on the back-off pose.
         if (retractPending && robot.robotBase.driveBase.getFieldPosition().distanceTo(backOffTargetPose) <=
@@ -440,7 +431,7 @@ public class CmdPasteurLeftAuto implements TrcRobot.RobotCommand
                         robot.shooterSubsystem.disableTargetTracking();
                     }
                     // We are done.
-                    cancel();
+                    sm.stop();
                     break;
             }
             robot.globalTracer.tracePostStateInfo(
@@ -449,7 +440,7 @@ public class CmdPasteurLeftAuto implements TrcRobot.RobotCommand
         }
 
         return !sm.isEnabled();
-    }   //cmdPeriodic
+    }   //runCmdTask
 
 
     /**

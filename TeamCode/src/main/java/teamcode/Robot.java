@@ -44,6 +44,7 @@ import trclib.motor.TrcMotor;
 import trclib.motor.TrcServo;
 import trclib.pathdrive.TrcPose2D;
 import trclib.robotcore.TrcAutoTask;
+import trclib.robotcore.TrcCommand;
 import trclib.robotcore.TrcDbgTrace;
 import trclib.robotcore.TrcEvent;
 import trclib.robotcore.TrcRobot;
@@ -415,7 +416,8 @@ public class Robot
     public void cancelAll()
     {
         globalTracer.traceInfo(moduleName, "Cancel all operations.");
-        // Cancel auto tasks.
+        // Cancel commands and auto tasks.
+        TrcCommand.cancelAll();
         TrcAutoTask.cancelAllTasks();
         // Cancel subsystems.
         if (robotBase != null) robotBase.cancel();

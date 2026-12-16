@@ -31,8 +31,8 @@ import teamcode.RobotParams;
 import teamcode.subsystems.Intake;
 import trclib.pathdrive.TrcPose2D;
 import trclib.pathdrive.TrcPurePursuitDrive;
+import trclib.robotcore.TrcCommand;
 import trclib.robotcore.TrcEvent;
-import trclib.robotcore.TrcRobot;
 import trclib.robotcore.TrcStateMachine;
 import trclib.timer.TrcTimer;
 
@@ -52,7 +52,7 @@ import trclib.timer.TrcTimer;
  *   <li>Park.</li>
  * </ul>
  */
-public class CmdPasteurRightAuto implements TrcRobot.RobotCommand
+public class CmdPasteurRightAuto extends TrcCommand
 {
     private static final String moduleName = CmdPasteurRightAuto.class.getSimpleName();
     // Y of the lane under our hive. It is the same Y as the start and score positions so the lane is a straight line.
@@ -219,6 +219,7 @@ public class CmdPasteurRightAuto implements TrcRobot.RobotCommand
      */
     public CmdPasteurRightAuto(Robot robot, AutoChoices autoChoices)
     {
+        super(moduleName);
         this.robot = robot;
         this.autoChoices = autoChoices;
 
@@ -228,52 +229,42 @@ public class CmdPasteurRightAuto implements TrcRobot.RobotCommand
     }   //CmdPasteurRightAuto
 
     //
-    // Implements the TrcRobot.RobotCommand interface.
+    // Implements the TrcCommand abstract methods.
     //
 
     /**
-     * This method starts the RobotCommand. It is called to set the state to start from the beginning. Typically,
-     * you will reset the state machine to the initial state and reset any timers used by the command.
+     * This method is called by start to set up the command to run from the beginning.
      */
     @Override
-    public void start()
+    protected void startCommand()
     {
         shooterIsEmpty = false;
         retractPending = false;
         deployPending = false;
         driveStep = null;
         sm.start(State.START);
-    }   //start
+    }   //startCommand
 
     /**
-     * This method cancels the command if it is active.
+     * This method is called when the command is completed or canceled to stop it.
+     *
+     * @param completed specifies true if the command completed, false if it was canceled.
      */
     @Override
-    public void cancel()
+    protected void stopCommand(boolean completed)
     {
         timer.cancel();
         sm.stop();
-    }   //cancel
+    }   //stopCommand
 
     /**
-     * This method checks if the current RobotCommand  is running.
-     *
-     * @return true if the command is running, false otherwise.
-     */
-    @Override
-    public boolean isActive()
-    {
-        return sm.isEnabled();
-    }   //isActive
-
-    /**
-     * This method must be called periodically by the caller to drive the command sequence forward.
+     * This method is called periodically on the main robot thread to run the command sequence.
      *
      * @param elapsedTime specifies the elapsed time in seconds since the start of the robot mode.
      * @return true if the command sequence is completed, false otherwise.
      */
     @Override
-    public boolean cmdPeriodic(double elapsedTime)
+    protected boolean runCmdTask(double elapsedTime)
     {
         // While backing off the flower, retract the flower intake as we settle on the back-off pose.
         if (retractPending && robot.robotBase.driveBase.getFieldPosition().distanceTo(backOffTargetPose) <=
@@ -528,7 +519,7 @@ public class CmdPasteurRightAuto implements TrcRobot.RobotCommand
                                 }
                             },
                             robot.adjustPathByAlliance(Dashboard.DashboardParams.alliance, false, false, path));
-                        // The flower intake is deployed once we are close to the approach waypoint (see cmdPeriodic).
+                        // The flower intake is deployed once we are close to the approach waypoint (see runCmdTask).
                         flowerApproachTargetPose =
                             robot.adjustPoseByAlliance(Dashboard.DashboardParams.alliance, LEFT_FLOWER_APPROACH_POS);
                         deployPending = true;
@@ -559,7 +550,7 @@ public class CmdPasteurRightAuto implements TrcRobot.RobotCommand
 
                 case PICKUP_LEFT_FLOWER:
                     // Drive to the flower approach waypoint first. The flower intake is deployed once we are close to
-                    // it (see cmdPeriodic).
+                    // it (see runCmdTask).
                     if (robot.intake != null)
                     {
                         robot.setIntakeOn(true);
@@ -606,7 +597,7 @@ public class CmdPasteurRightAuto implements TrcRobot.RobotCommand
 
                 case BACK_OFF_FROM_LEFT_FLOWER:
                     // Back off the flower first (straight back and a bit to the right) so we don't drag the flower
-                    // intake across the flower. It is retracted as we settle on the back-off pose (see cmdPeriodic).
+                    // intake across the flower. It is retracted as we settle on the back-off pose (see runCmdTask).
                     backOffTargetPose =
                         robot.adjustPoseByAlliance(Dashboard.DashboardParams.alliance, LEFT_FLOWER_BACKOFF_POS);
                     robot.globalTracer.traceInfo(moduleName, "***** Backing off the flower to %s.", backOffTargetPose);
@@ -798,7 +789,7 @@ public class CmdPasteurRightAuto implements TrcRobot.RobotCommand
                         robot.shooterSubsystem.disableTargetTracking();
                     }
                     // We are done.
-                    cancel();
+                    sm.stop();
                     break;
             }
             robot.globalTracer.tracePostStateInfo(
@@ -807,7 +798,7 @@ public class CmdPasteurRightAuto implements TrcRobot.RobotCommand
         }
 
         return !sm.isEnabled();
-    }   //cmdPeriodic
+    }   //runCmdTask
 
     /**
      * This method checks if the last drive leg timed out (its event was never signaled). If so, it logs the timeout

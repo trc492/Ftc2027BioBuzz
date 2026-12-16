@@ -45,6 +45,7 @@ import trclib.dataprocessor.TrcUtil;
 import trclib.drivebase.TrcDriveBase;
 import trclib.drivebase.TrcDriveBase.MotorIndex;
 import trclib.pathdrive.TrcPose2D;
+import trclib.robotcore.TrcCommand;
 import trclib.robotcore.TrcDbgTrace;
 import trclib.robotcore.TrcEvent;
 import trclib.robotcore.TrcRobot;
@@ -205,7 +206,7 @@ public class FtcTest extends FtcTeleOp
     private static final TestChoices testChoices = new TestChoices();
     private static final TrcElapsedTimer loopPerfTimer =
         RobotParams.Preferences.useLoopPerformanceMonitor? new TrcElapsedTimer("loopPerfMonitor", 2.0): null;
-    private TrcRobot.RobotCommand testCommand = null;
+    private TrcCommand testCommand = null;
     // Drive Speed Test.
     private double maxDriveVelocity = 0.0;
     private double maxDriveAcceleration = 0.0;
@@ -276,7 +277,7 @@ public class FtcTest extends FtcTeleOp
                 if (robot.robotBase != null)
                 {
                     testCommand = new CmdDriveMotorsTest(
-                        robot.robotBase.driveBase, robot.robotBase.driveMotors, 5.0, 0.5);
+                        moduleName + ".testCommand", robot.robotBase.driveBase, robot.robotBase.driveMotors, 5.0, 0.5);
                     testCommand.start();
                 }
                 break;
@@ -299,7 +300,8 @@ public class FtcTest extends FtcTeleOp
                         {
                             params.setWheelPosScale(Dashboard.DriveCharacterization.wheelPosScale);
                         }
-                        testCommand = new CmdDriveCharacterization(robot.robotBase.driveBase, params);
+                        testCommand = new CmdDriveCharacterization(
+                            moduleName + ".testCommand", robot.robotBase.driveBase, params);
                         testCommand.start();
                     }
                 }
@@ -324,7 +326,8 @@ public class FtcTest extends FtcTeleOp
                     robot.robotBase.driveBase.resetOdometry();
                     // robot.robotDrive.driveBase.setGyroAssistEnabled(robot.robotDrive.pidDrive.getTurnPidCtrl());
                     testCommand = new CmdTimedDrive(
-                        robot.robotBase.driveBase, 0.0, testChoices.timedDriveTime, xPower, yPower, 0.0);
+                        moduleName + ".testCommand", robot.robotBase.driveBase, 0.0, testChoices.timedDriveTime,
+                        xPower, yPower, 0.0);
                     testCommand.start();
                 }
                 break;
@@ -334,13 +337,13 @@ public class FtcTest extends FtcTeleOp
                 {
                     robot.robotBase.driveBase.resetOdometry();
                     testCommand = new CmdPurePursuitDrive(
-                        robot.robotBase.driveBase,
+                        moduleName + ".testCommand", robot.robotBase.driveBase,
                         Dashboard.SubsystemDrivebase.driveBaseParams.xDrivePidCoeffs,
                         Dashboard.SubsystemDrivebase.driveBaseParams.yDrivePidCoeffs,
                         Dashboard.SubsystemDrivebase.driveBaseParams.turnPidCoeffs,
                         Dashboard.SubsystemDrivebase.driveBaseParams.pathVelPidCoeffs);
 
-                    ((CmdPurePursuitDrive) testCommand).startPath(
+                    ((CmdPurePursuitDrive) testCommand).setPath(
                         0.0, true,
                         Dashboard.SubsystemDrivebase.driveBaseParams.profiledMaxDriveVelocity,
                         Dashboard.SubsystemDrivebase.driveBaseParams.profiledMaxDriveAcceleration,
@@ -352,6 +355,7 @@ public class FtcTest extends FtcTeleOp
                             testChoices.turnTarget));
                     robot.robotBase.purePursuitDrive.setTraceLevel(
                         TrcDbgTrace.MsgLevel.INFO, logEvents, debugPid, false);
+                    testCommand.start();
                 }
                 break;
 
@@ -359,15 +363,17 @@ public class FtcTest extends FtcTeleOp
                 if (robot.robotBase != null && robot.robotBase.pidDrive != null)
                 {
                     robot.robotBase.driveBase.resetOdometry();
-                    testCommand = new CmdPidDrive(robot.robotBase.driveBase, robot.robotBase.pidDrive);
+                    testCommand = new CmdPidDrive(
+                        moduleName + ".testCommand", robot.robotBase.driveBase, robot.robotBase.pidDrive);
 
-                    ((CmdPidDrive) testCommand).startPath(
+                    ((CmdPidDrive) testCommand).setPath(
                         0.0, testChoices.drivePower, testChoices.turnPower, null,
                         new TrcPose2D(
                             testChoices.driveXTarget*12.0,
                             testChoices.driveYTarget*12.0,
                             testChoices.turnTarget));
                     robot.robotBase.pidDrive.setTraceLevel(TrcDbgTrace.MsgLevel.INFO, logEvents, debugPid, false);
+                    testCommand.start();
                 }
                 break;
 
@@ -466,13 +472,7 @@ public class FtcTest extends FtcTeleOp
     public void periodic(double elapsedTime, boolean slowPeriodicLoop)
     {
         int lineNum = 1;
-        //
-        // Run the testCommand if any.
-        //
-        if (testCommand != null)
-        {
-            testCommand.cmdPeriodic(elapsedTime);
-        }
+        // The testCommand, if any, runs itself once started (TrcCommand).
         //
         // Display test status.
         //
