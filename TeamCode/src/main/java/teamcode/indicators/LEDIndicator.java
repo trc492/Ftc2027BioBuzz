@@ -43,6 +43,7 @@ public class LEDIndicator
     public static final String INTAKE_LED_NAME = "IntakeLED";
     public static final String SHOOTER_LED_NAME = "ShooterLED";
     // LED pattern names.
+    public static final String CORNER_RELOCALIZE_REFUSED = "CornerRelocalizeRefused";
     public static final String YELLOW_POLLEN = "YellowPollen";
     public static final String RED_NECTAR = "RedNectar";
     public static final String BLUE_NECTAR = "BlueNectar";
@@ -59,6 +60,7 @@ public class LEDIndicator
     private static final TrcPriorityIndicator.Pattern[] statusLEDBlinkinPatternPriorities =
     {
         // Highest priority.
+        new TrcPriorityIndicator.Pattern(CORNER_RELOCALIZE_REFUSED, RevLedPattern.FixedStrobeGold, 1.0, 0.0),
         new TrcPriorityIndicator.Pattern(RED_HIVE_UP, RevLedPattern.FixedStrobeRed, 0.5, 0.0),
         new TrcPriorityIndicator.Pattern(BLUE_HIVE_UP, RevLedPattern.FixedStrobeBlue, 0.5, 0.0),
         new TrcPriorityIndicator.Pattern(IN_RED_ZONE, RevLedPattern.SolidRed),
@@ -74,6 +76,7 @@ public class LEDIndicator
     private static final TrcPriorityIndicator.Pattern[] statusLEDPrismPatternPriorities =
         {
             // Highest priority.
+            new TrcPriorityIndicator.Pattern(CORNER_RELOCALIZE_REFUSED, FtcGobildaPrism.blinkMagenta, 1.0, 0.0),
             new TrcPriorityIndicator.Pattern(RED_HIVE_UP, FtcGobildaPrism.blinkRed, 0.5, 0.0),
             new TrcPriorityIndicator.Pattern(BLUE_HIVE_UP, FtcGobildaPrism.blinkBlue, 0.5, 0.0),
             new TrcPriorityIndicator.Pattern(IN_RED_ZONE, FtcGobildaPrism.solidRed),

@@ -418,7 +418,7 @@ public class CmdPasteurLeftAuto extends TrcCommand
                     TrcPose2D[] parkPath = new TrcPose2D[] {parkViaPose, parkPose};
                     robot.robotBase.purePursuitDrive.start(
                         event, 0.0, false, null,
-                        robot.adjustPathByAlliance(Dashboard.DashboardParams.alliance, false, false, parkPath));
+                        robot.adjustPathByAlliance(Dashboard.DashboardParams.alliance, parkPath));
                     sm.waitForEvents(State.DONE, event);
                     break;
 

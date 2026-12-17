@@ -29,6 +29,7 @@ import teamcode.FtcAuto.AutoChoices;
 import teamcode.Robot;
 import teamcode.RobotParams;
 import teamcode.subsystems.Intake;
+import teamcode.vision.Vision;
 import trclib.pathdrive.TrcPose2D;
 import trclib.pathdrive.TrcPurePursuitDrive;
 import trclib.robotcore.TrcCommand;
@@ -63,7 +64,8 @@ public class CmdPasteurRightAuto extends TrcCommand
     // Waypoint under the middle of the hive so the (big) robot doesn't clip the hive side. Facing the hive (heading 90)
     // our right side is toward the center line (Y = 0), so we shift right until the robot's right edge touches the
     // center line (Y = half the robot width). Tune this Y if it still clips.
-    private static final TrcPose2D HIVE_PASS_POS = new TrcPose2D(0.0, 0.5*RobotParams.Robot.robotWidth, 90.0);
+    private static final TrcPose2D HIVE_PASS_POS =
+        new TrcPose2D(0.0, 0.5*RobotParams.Robot.baseParams.robotWidth, 90.0);
     // Testing: set to false to cross to the left side without the hive pass waypoint (a straight drive), to see if the
     // robot stops at that waypoint. The robot may clip the hive without it.
     private static final boolean USE_HIVE_PASS_WAYPOINT = false;
@@ -399,7 +401,7 @@ public class CmdPasteurRightAuto extends TrcCommand
                     // Lock the turret straight ahead (no pan tracking) so Vision sees the hive steadily at the tip
                     // check.
                     if (robot.shooterSubsystem != null && robot.vision != null &&
-                        robot.vision.aprilTagWebcamVision != null)
+                        robot.vision.hasVisionJob(null, Vision.VisionJob.AprilTag))
                     {
                         robot.globalTracer.traceInfo(
                             moduleName, "***** Locking turret at %.1f deg for the tip check.", TIP_CHECK_PAN_ANGLE);
@@ -411,13 +413,13 @@ public class CmdPasteurRightAuto extends TrcCommand
                     // Straight back along the wall side to the tip check position, ending up facing the hive.
                     robot.globalTracer.traceInfo(
                         moduleName, "***** Returning to tip check pos %s (tipVisionAvailable=%b).", TIP_CHECK_POS,
-                        robot.vision != null && robot.vision.aprilTagWebcamVision != null);
+                        robot.vision != null && robot.vision.hasVisionJob(null, Vision.VisionJob.AprilTag));
                     robot.robotBase.purePursuitDrive.start(
                         event, 0.0, false, null,
                         robot.adjustPoseByAlliance(Dashboard.DashboardParams.alliance, TIP_CHECK_POS));
                     driveStep = "return to tip check position";
                     sm.waitForEvents(
-                        robot.vision != null && robot.vision.aprilTagWebcamVision != null?
+                        robot.vision != null && robot.vision.hasVisionJob(null, Vision.VisionJob.AprilTag)?
                             State.CHECK_IF_PRELOAD_TIPPED: State.DRIVE_TO_LEFT_SIDE,
                         TIP_CHECK_LEG_TIMEOUT, event);
                     break;
@@ -494,7 +496,7 @@ public class CmdPasteurRightAuto extends TrcCommand
                                     wpCtxt.index, robot.robotBase.driveBase.getFieldPosition(),
                                     TrcTimer.getModeElapsedTime());
                             },
-                            robot.adjustPathByAlliance(Dashboard.DashboardParams.alliance, false, false, path));
+                            robot.adjustPathByAlliance(Dashboard.DashboardParams.alliance, path));
                         driveStep = "cross to the left side";
                         sm.waitForEvents(State.SCORE_GARDEN_POLLEN, CROSS_LEG_TIMEOUT, event);
                     }
@@ -518,7 +520,7 @@ public class CmdPasteurRightAuto extends TrcCommand
                                     robot.setIntakeOn(true);
                                 }
                             },
-                            robot.adjustPathByAlliance(Dashboard.DashboardParams.alliance, false, false, path));
+                            robot.adjustPathByAlliance(Dashboard.DashboardParams.alliance, path));
                         // The flower intake is deployed once we are close to the approach waypoint (see runCmdTask).
                         flowerApproachTargetPose =
                             robot.adjustPoseByAlliance(Dashboard.DashboardParams.alliance, LEFT_FLOWER_APPROACH_POS);

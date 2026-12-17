@@ -24,19 +24,25 @@ package teamcode;
 
 import com.acmerobotics.dashboard.config.Config;
 
-import teamcode.subsystems.DriveBase;
 import teamcode.subsystems.Intake;
 import teamcode.subsystems.Shooter;
+import teamcode.vision.Vision;
 import trclib.controller.TrcPidController;
 import trclib.dataprocessor.TrcLookupTable;
 import trclib.drivebase.TrcDriveBase;
 import trclib.driverio.TrcGameController;
+import trclib.vision.TrcOpenCvColorBlobPipeline;
 
 /**
  * This class creates the robot object that consists of sensors, indicators, drive base and all the subsystems.
  */
 public class Dashboard
 {
+    // Dashboard graph keys for tuning (see TrcSubsystem tuning).
+    public static final String TUNE_TARGET = "TuneTarget";
+    public static final String TUNE_INPUT = "TuneInput";
+    public static final String INPUT_RANGE_LOW = "InputRangeLow";
+
     @Config
     public static class DashboardParams
     {
@@ -48,7 +54,7 @@ public class Dashboard
     @Config
     public static class SubsystemDrivebase
     {
-        public static TrcDriveBase.BaseParams driveBaseParams = DriveBase.DecodeRobotInfo.baseParams;
+        public static TrcDriveBase.BaseParams driveBaseParams = RobotParams.Robot.baseParams;
         public static TrcGameController.DriveMode driveMode = TrcGameController.DriveMode.Arcade;
         public static TrcDriveBase.DriveOrientation driveOrientation  = TrcDriveBase.DriveOrientation.Robot;
         public static double driveSlowScale = 0.3;
@@ -57,11 +63,34 @@ public class Dashboard
         public static double turnNormalScale = 0.5;
     }   //class SubsystemDrivebase
 
-//    @Config
-//    public static class SubsystemVision
-//    {
-//        public static TrcOpenCvColorBlobPipeline.PipelineParams colorBlobVision = Vision.colorBlobPipelineParams;
-//    }   //class SubsystemVision
+    @Config
+    public static class SubsystemVision
+    {
+        public static TrcOpenCvColorBlobPipeline.PipelineParams colorBlobVision = Vision.colorBlobPipelineParams;
+    }   //class SubsystemVision
+
+    @Config
+    public static class TuneSubsystem
+    {
+        public static String subsystemName = "";
+        public static TrcPidController.PidCoefficients pidCoeffs =
+            new TrcPidController.PidCoefficients(0.0, 0.0, 0.0, 0.0, 0.0);
+        public static double pidTolerance = 0.0;
+        public static boolean useSoftwarePid = false;
+        public static double gravityPower = 0.0;
+        public static double target = 0.0;
+    }   //class TuneSubsystem
+
+    @Config
+    public static class DriveCharacterization
+    {
+        // The clear test area: the robot starts with its back against one end (e.g. a wall), centered on the width,
+        // facing down the length. The length is the longer side.
+        public static double testAreaLength = 0.0;          //in inches
+        public static double testAreaWidth = 0.0;           //in inches
+        public static double wheelPosScale = 0.0;           //in inches per encoder count, 0 if motors report inches
+        public static double minBatteryVoltage = 12.0;      //in volts, resting voltage at which batteries are swapped
+    }   //class DriveCharacterization
 
     @Config
     public static class SubsystemShooter
@@ -79,29 +108,6 @@ public class Dashboard
         public static double flowerExtendPos = Intake.Params.FLOWER_EXTEND_POS;
     }   //class SubsystemIntake
 
-    public static String TUNE_TARGET = "TuneTarget";
-    public static String TUNE_INPUT = "TuneInput";
-    public static String INPUT_RANGE_LOW = "InputRangeLow";
-    @Config
-    public static class TuneSubsystem
-    {
-        public static String subsystemName = "";
-        public static TrcPidController.PidCoefficients pidCoeffs =
-            new TrcPidController.PidCoefficients(0.0, 0.0, 0.0, 0.0, 0.0);
-        public static double pidTolerance = 0.0;
-        public static boolean useSoftwarePid = false;
-        public static double gravityPower = 0.0;
-        public static double target = 0.0;
-    }   //class TuneSubsystem
-
-    @Config
-    public static class TuneDrivePid
-    {
-        public static double xTarget = 48.0;                // in inches, relative to start point
-        public static double yTarget = 0.0;                 // in inches, relative to start point
-        public static double turnTarget = 0.0;              // in degrees, relative to start heading
-    }   //class TuneDrivePid
-
     @Config
     public static class TuneShootTable
     {
@@ -111,12 +117,4 @@ public class Dashboard
         public static double tiltAngle = 26.0;              // in degrees
         public static boolean useMeteredFeed = false;       // true to test with the metered feed
     }   //class TuneShootTable
-
-    @Config
-    public static class DriveCharacterization
-    {
-        public static double testDistance = 120.0;          //in inches, the clear run available to the robot
-        public static double wheelPosScale = 0.0;           //in inches per encoder count, 0 if motors report inches
-        public static double minBatteryVoltage = 12.0;      //in volts, resting voltage at which batteries are swapped
-    }   //class DriveCharacterization
 }   //class Dashboard

@@ -26,34 +26,30 @@ import androidx.annotation.NonNull;
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
-import ftclib.drivebase.FtcSwerveBase;
+import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
+
 import ftclib.driverio.FtcChoiceMenu;
 import ftclib.driverio.FtcDashboard;
 import ftclib.driverio.FtcGamepad;
 import ftclib.driverio.FtcMenu;
 import ftclib.driverio.FtcValueMenu;
-import ftclib.vision.FtcLimelightVision;
+import ftclib.vision.FtcVisionManager.VisionJob;
+import teamcode.subsystems.DriveBase;
 import teamcode.subsystems.Intake;
 import teamcode.vision.Vision;
-import trclib.command.CmdDriveCharacterization;
 import trclib.command.CmdDriveMotorsTest;
-import trclib.command.CmdPidDrive;
-import trclib.command.CmdPurePursuitDrive;
+import trclib.command.CmdDriveSpeedTest;
 import trclib.command.CmdTimedDrive;
-import trclib.controller.TrcPidController;
-import trclib.dataprocessor.TrcUtil;
-import trclib.drivebase.TrcDriveBase;
 import trclib.drivebase.TrcDriveBase.MotorIndex;
 import trclib.pathdrive.TrcPose2D;
 import trclib.robotcore.TrcCommand;
-import trclib.robotcore.TrcDbgTrace;
 import trclib.robotcore.TrcEvent;
 import trclib.robotcore.TrcRobot;
 import trclib.subsystem.TrcShootSequencer;
 import trclib.subsystem.TrcShooter.AimInfo;
 import trclib.subsystem.TrcSubsystem;
 import trclib.timer.TrcElapsedTimer;
-import trclib.timer.TrcTimer;
+import trclib.vision.TrcVision;
 import trclib.vision.TrcVisionLocalizer;
 
 /**
@@ -65,8 +61,6 @@ import trclib.vision.TrcVisionLocalizer;
 public class FtcTest extends FtcTeleOp
 {
     private final String moduleName = getClass().getSimpleName();
-    private static final boolean logEvents = false;
-    private static final boolean debugPid = false;
     //
     // Tests.
     //
@@ -75,15 +69,10 @@ public class FtcTest extends FtcTeleOp
         SubsystemsTest,
         DriveSpeedTest,
         DriveMotorsTest,
-        DriveCharacterization,
         XTimedDrive,
         YTimedDrive,
-        PurePursuitDrive,
-        PidDrive,
-        TuneDriveBasePid,
         TuneSubsystem,
         VisionTest,
-        SwerveCalibration,
         TuneShootTable
     }   //enum Test
 
@@ -94,20 +83,10 @@ public class FtcTest extends FtcTeleOp
     {
         // Standard choice menus.
         private FtcChoiceMenu<Test> testMenu;
-        private FtcValueMenu xTargetMenu;
-        private FtcValueMenu yTargetMenu;
-        private FtcValueMenu turnTargetMenu;
-        private FtcValueMenu drivePowerMenu;
-        private FtcValueMenu turnPowerMenu;
         private FtcValueMenu timedDrivePowerMenu;
         private FtcValueMenu timedDriveTimeMenu;
 
         private Test test = Test.SubsystemsTest;
-        private double driveXTarget = 0.0;
-        private double driveYTarget = 0.0;
-        private double turnTarget = 0.0;
-        private double drivePower = 0.0;
-        private double turnPower = 0.0;
         private double timedDrivePower = 0.0;
         private double timedDriveTime = 0.0;
 
@@ -121,38 +100,22 @@ public class FtcTest extends FtcTeleOp
             //
             // Construct menus.
             //
-            testMenu = new FtcChoiceMenu<>("Tests:", null);
-            xTargetMenu = new FtcValueMenu("xTarget:", testMenu, -12.0, 12.0, 0.5, 4.0, " %.1f ft");
-            yTargetMenu = new FtcValueMenu("yTarget:", xTargetMenu, -12.0, 12.0, 0.5, 4.0, " %.1f ft");
-            turnTargetMenu = new FtcValueMenu("turnTarget:", yTargetMenu, -180.0, 180.0, 5.0, 90.0, " %.0f deg");
-            drivePowerMenu = new FtcValueMenu("Drive power:", turnTargetMenu, -1.0, 1.0, 0.1, 0.5, " %.1f");
-            turnPowerMenu = new FtcValueMenu("Turn power:", drivePowerMenu, -1.0, 1.0, 0.1, 0.5, " %.1f");
-            timedDrivePowerMenu = new FtcValueMenu("Drive power:", testMenu, -1.0, 1.0, 0.1, 0.5, " %.1f");
-            timedDriveTimeMenu = new FtcValueMenu("Drive time:", timedDrivePowerMenu, 0.0, 30.0, 1.0, 5.0, " %.0f sec");
+            testMenu = new FtcChoiceMenu<>("Tests:");
+            // Value menus are created after their child menu so they can be linked as they are created.
+            timedDriveTimeMenu = new FtcValueMenu("Drive time:", 0.0, 30.0, 1.0, 5.0, " %.0f sec");
+            timedDrivePowerMenu = new FtcValueMenu("Drive power:", -1.0, 1.0, 0.1, 0.5, " %.1f")
+                .setChildMenu(timedDriveTimeMenu);
             //
             // Populate menus.
             //
             testMenu.addChoice("Subsystems test", Test.SubsystemsTest, true);
             testMenu.addChoice("Drive speed test", Test.DriveSpeedTest, false);
             testMenu.addChoice("Drive motors test", Test.DriveMotorsTest, false);
-            testMenu.addChoice("Drive characterization", Test.DriveCharacterization, false);
             testMenu.addChoice("X Timed drive", Test.XTimedDrive, false, timedDrivePowerMenu);
             testMenu.addChoice("Y Timed drive", Test.YTimedDrive, false, timedDrivePowerMenu);
-            testMenu.addChoice("Pure Pursuit Drive", Test.PurePursuitDrive, false, xTargetMenu);
-            testMenu.addChoice("PID drive", Test.PidDrive, false, xTargetMenu);
-            testMenu.addChoice("Tune DriveBase PID", Test.TuneDriveBasePid, false);
             testMenu.addChoice("Tune Subsystem", Test.TuneSubsystem, false);
             testMenu.addChoice("Vision test", Test.VisionTest, false);
-            testMenu.addChoice("Calibrate Swerve Steering", Test.SwerveCalibration, false);
             testMenu.addChoice("Tune Shoot Table", Test.TuneShootTable, false);
-            //
-            // Link Value Menus to their children.
-            //
-            xTargetMenu.setChildMenu(yTargetMenu);
-            yTargetMenu.setChildMenu(turnTargetMenu);
-            turnTargetMenu.setChildMenu(drivePowerMenu);
-            drivePowerMenu.setChildMenu(turnPowerMenu);
-            timedDrivePowerMenu.setChildMenu(timedDriveTimeMenu);
         }   //createMenus
 
         /**
@@ -172,11 +135,6 @@ public class FtcTest extends FtcTeleOp
             // Fetch choices.
             //
             test = testMenu.getCurrentChoiceObject();
-            driveXTarget = xTargetMenu.getCurrentValue();
-            driveYTarget = yTargetMenu.getCurrentValue();
-            turnTarget = turnTargetMenu.getCurrentValue();
-            drivePower = drivePowerMenu.getCurrentValue();
-            turnPower = turnPowerMenu.getCurrentValue();
             timedDrivePower = timedDrivePowerMenu.getCurrentValue();
             timedDriveTime = timedDriveTimeMenu.getCurrentValue();
             //
@@ -192,13 +150,8 @@ public class FtcTest extends FtcTeleOp
         @Override
         public String toString()
         {
-            return "test=" + test + "\" " +
-                   "xDistance=" + driveXTarget + " ft " +
-                   "yDistance=" + driveYTarget + " ft " +
-                   "turnDegrees=" + turnTarget + " deg " +
-                   "drivePower=" + drivePower + "\" " +
-                   "turnPower=" + turnPower + "\" " +
-                   "timedDrivePower=" + timedDrivePower + "\" " +
+            return "test=\"" + test + "\" " +
+                   "timedDrivePower=" + timedDrivePower + " " +
                    "timedDriveTime=" + timedDriveTime + " sec ";
         }   //toString
     }   //class TestChoices
@@ -207,22 +160,9 @@ public class FtcTest extends FtcTeleOp
     private static final TrcElapsedTimer loopPerfTimer =
         RobotParams.Preferences.useLoopPerformanceMonitor? new TrcElapsedTimer("loopPerfMonitor", 2.0): null;
     private TrcCommand testCommand = null;
-    // Drive Speed Test.
-    private double maxDriveVelocity = 0.0;
-    private double maxDriveAcceleration = 0.0;
-    private double maxDriveDeceleration = 0.0;
-    private double maxTurnVelocity = 0.0;
-    private Double prevTime = null;
-    private Double prevVelocity = null;
-    // Tune Drive PID.
-    private TrcPose2D tuneDriveStartPoint = null;
-    private TrcPose2D tuneDriveEndPoint = null;
-    private boolean tuneDriveAtEndPoint = false;
     // Vision.
     private TrcEvent hiveTippedEvent = null;
     private boolean runVisionTest = true;
-//    private boolean fpsMeterEnabled = false;
-//    private Vision.ColorBlobType testVisionColorBlobType = null;
 
     //
     // Overrides FtcOpMode abstract method.
@@ -265,12 +205,13 @@ public class FtcTest extends FtcTeleOp
         switch (testChoices.test)
         {
             case DriveSpeedTest:
-                maxDriveVelocity = 0.0;
-                maxDriveAcceleration = 0.0;
-                maxDriveDeceleration = 0.0;
-                maxTurnVelocity = 0.0;
-                prevTime = null;
-                prevVelocity = null;
+                if (robot.robotBase != null)
+                {
+                    // Drive the robot with the gamepad: it measures max velocity, acceleration, deceleration and
+                    // turn rate.
+                    testCommand = new CmdDriveSpeedTest(moduleName + ".testCommand", robot.robotBase.driveBase);
+                    testCommand.start();
+                }
                 break;
 
             case DriveMotorsTest:
@@ -282,31 +223,6 @@ public class FtcTest extends FtcTeleOp
                 }
                 break;
 
-            case DriveCharacterization:
-                if (robot.robotBase != null)
-                {
-                    // The robot drives itself back and forth, strafes and turns in place: it needs a clear run of
-                    // testDistance. Any driver button stops it.
-                    TrcDriveBase.DriveVelocityParams velParams = robot.robotBase.driveBase.getDriveVelocityParams();
-                    boolean motorsScaled = velParams != null && velParams.wheelPosScale != null;
-
-                    if (motorsScaled || Dashboard.DriveCharacterization.wheelPosScale > 0.0)
-                    {
-                        CmdDriveCharacterization.Params params =
-                            new CmdDriveCharacterization.Params(Dashboard.DriveCharacterization.testDistance)
-                                .setMinBatteryVoltage(Dashboard.DriveCharacterization.minBatteryVoltage);
-
-                        if (!motorsScaled)
-                        {
-                            params.setWheelPosScale(Dashboard.DriveCharacterization.wheelPosScale);
-                        }
-                        testCommand = new CmdDriveCharacterization(
-                            moduleName + ".testCommand", robot.robotBase.driveBase, params);
-                        testCommand.start();
-                    }
-                }
-                break;
-
             case XTimedDrive:
             case YTimedDrive:
                 if (robot.robotBase != null &&
@@ -314,7 +230,7 @@ public class FtcTest extends FtcTeleOp
                 {
                     double xPower, yPower;
 
-                    xPower = yPower = testChoices.drivePower;
+                    xPower = yPower = testChoices.timedDrivePower;
                     if (testChoices.test == Test.XTimedDrive)
                     {
                         yPower = 0.0;
@@ -324,7 +240,6 @@ public class FtcTest extends FtcTeleOp
                         xPower = 0.0;
                     }
                     robot.robotBase.driveBase.resetOdometry();
-                    // robot.robotDrive.driveBase.setGyroAssistEnabled(robot.robotDrive.pidDrive.getTurnPidCtrl());
                     testCommand = new CmdTimedDrive(
                         moduleName + ".testCommand", robot.robotBase.driveBase, 0.0, testChoices.timedDriveTime,
                         xPower, yPower, 0.0);
@@ -332,74 +247,25 @@ public class FtcTest extends FtcTeleOp
                 }
                 break;
 
-            case PurePursuitDrive:
-                if (robot.robotBase != null && robot.robotBase.purePursuitDrive != null)
-                {
-                    robot.robotBase.driveBase.resetOdometry();
-                    testCommand = new CmdPurePursuitDrive(
-                        moduleName + ".testCommand", robot.robotBase.driveBase,
-                        Dashboard.SubsystemDrivebase.driveBaseParams.xDrivePidCoeffs,
-                        Dashboard.SubsystemDrivebase.driveBaseParams.yDrivePidCoeffs,
-                        Dashboard.SubsystemDrivebase.driveBaseParams.turnPidCoeffs,
-                        Dashboard.SubsystemDrivebase.driveBaseParams.pathVelPidCoeffs);
-
-                    ((CmdPurePursuitDrive) testCommand).setPath(
-                        0.0, true,
-                        Dashboard.SubsystemDrivebase.driveBaseParams.profiledMaxDriveVelocity,
-                        Dashboard.SubsystemDrivebase.driveBaseParams.profiledMaxDriveAcceleration,
-                        Dashboard.SubsystemDrivebase.driveBaseParams.profiledMaxDriveDeceleration,
-                        testChoices.drivePower, testChoices.turnPower,
-                        new TrcPose2D(
-                            testChoices.driveXTarget*12.0,
-                            testChoices.driveYTarget*12.0,
-                            testChoices.turnTarget));
-                    robot.robotBase.purePursuitDrive.setTraceLevel(
-                        TrcDbgTrace.MsgLevel.INFO, logEvents, debugPid, false);
-                    testCommand.start();
-                }
-                break;
-
-            case PidDrive:
-                if (robot.robotBase != null && robot.robotBase.pidDrive != null)
-                {
-                    robot.robotBase.driveBase.resetOdometry();
-                    testCommand = new CmdPidDrive(
-                        moduleName + ".testCommand", robot.robotBase.driveBase, robot.robotBase.pidDrive);
-
-                    ((CmdPidDrive) testCommand).setPath(
-                        0.0, testChoices.drivePower, testChoices.turnPower, null,
-                        new TrcPose2D(
-                            testChoices.driveXTarget*12.0,
-                            testChoices.driveYTarget*12.0,
-                            testChoices.turnTarget));
-                    robot.robotBase.pidDrive.setTraceLevel(TrcDbgTrace.MsgLevel.INFO, logEvents, debugPid, false);
-                    testCommand.start();
-                }
-                break;
-
             case VisionTest:
                 if (robot.vision != null)
                 {
-                    if (robot.vision.aprilTagWebcamVision != null)
+                    // Enable every vision job the cameras have. The Limelight runs one job at a time (the last
+                    // enabled one): DpadDown switches it.
+                    for (VisionJob job: VisionJob.values())
                     {
-                        robot.globalTracer.traceInfo(moduleName, "Enabling AprilTagVision for Webcam.");
-                        robot.vision.setAprilTagWebcamVisionEnabled(true);
-                        robot.vision.setCameraStreamEnabled(true);
+                        if (robot.vision.hasVisionJob(null, job))
+                        {
+                            robot.vision.setVisionJobEnabled(null, job, true);
+                        }
+                    }
+                    robot.vision.setCameraStreamEnabled(true);
+
+                    if (robot.vision.hasVisionJob(null, VisionJob.AprilTag))
+                    {
                         hiveTippedEvent = new TrcEvent(testChoices.test.toString() + ".hiveTipped");
                         robot.vision.enableHiveTippedTrigger(hiveTippedEvent);
                     }
-
-                    if (robot.vision.limelightVision != null)
-                    {
-                        robot.globalTracer.traceInfo(moduleName, "Enabling ColorBlobVision for Limelight.");
-                        robot.vision.setLimelightVisionEnabled(Vision.LimelightPipelineType.ColorBlob);
-                    }
-//
-//                    if (robot.vision.colorBlobWebcamVision != null)
-//                    {
-//                        robot.globalTracer.traceInfo(moduleName, "Enabling ColorBlobVision for Webcam.");
-//                        robot.vision.setColorBlobWebcamVisionEnabled(null, true);
-//                    }
                 }
                 break;
 
@@ -408,15 +274,6 @@ public class FtcTest extends FtcTeleOp
                 if (robot.shooterSubsystem != null)
                 {
                     robot.shooterSubsystem.disableTargetTracking();
-                }
-                break;
-
-            case SwerveCalibration:
-                if (robot.robotBase != null && robot.robotBase instanceof FtcSwerveBase)
-                {
-                    robot.globalTracer.traceInfo(moduleName, "Start Swerve Calibration.");
-                    setControlsEnabled(false);
-                    ((FtcSwerveBase) robot.robotBase).startSteeringCalibration();
                 }
                 break;
         }
@@ -431,26 +288,6 @@ public class FtcTest extends FtcTeleOp
     @Override
     public void stopMode(TrcRobot.RunMode prevMode, TrcRobot.RunMode nextMode)
     {
-        switch (testChoices.test)
-        {
-            case XTimedDrive:
-            case YTimedDrive:
-                // Cancel GyroAssist in case we turned it on for timed drive.
-                robot.robotBase.driveBase.setGyroAssistEnabled(null);
-                break;
-
-            case SwerveCalibration:
-                if (robot.robotBase != null && robot.robotBase instanceof FtcSwerveBase)
-                {
-                    robot.globalTracer.traceInfo(moduleName, "Stop Swerve Calibration.");
-                    ((FtcSwerveBase) robot.robotBase).stopSteeringCalibration();
-                }
-                break;
-
-            default:
-                break;
-        }
-
         if (testCommand != null)
         {
             testCommand.cancel();
@@ -479,75 +316,9 @@ public class FtcTest extends FtcTeleOp
         switch (testChoices.test)
         {
             case DriveSpeedTest:
-                if (robot.robotBase != null)
+                if (testCommand != null && slowPeriodicLoop)
                 {
-                    double currTime = TrcTimer.getCurrentTime();
-                    TrcPose2D velPose = robot.robotBase.driveBase.getRobotVelocity();
-                    double velocity = TrcUtil.magnitude(velPose.x, velPose.y);
-                    double acceleration = 0.0;
-                    double deceleration = 0.0;
-                    Double deltaTime = prevTime == null? null: currTime - prevTime;
-
-                    if (deltaTime != null)
-                    {
-                        if (velocity > prevVelocity)
-                        {
-                            acceleration = (velocity - prevVelocity)/deltaTime;
-                        }
-                        else
-                        {
-                            deceleration = (prevVelocity - velocity)/deltaTime;
-                        }
-                    }
-
-                    if (velocity > maxDriveVelocity)
-                    {
-                        maxDriveVelocity = velocity;
-                    }
-
-                    if (acceleration > maxDriveAcceleration)
-                    {
-                        maxDriveAcceleration = acceleration;
-                    }
-
-                    if (deceleration > maxDriveDeceleration)
-                    {
-                        maxDriveDeceleration = deceleration;
-                    }
-
-                    if (velPose.angle > maxTurnVelocity)
-                    {
-                        maxTurnVelocity = velPose.angle;
-                    }
-
-                    prevTime = currTime;
-                    prevVelocity = velocity;
-
-                    if (slowPeriodicLoop)
-                    {
-                        robot.dashboard.displayPrintf(lineNum++, "Drive Vel: (%.1f/%.1f)", velocity, maxDriveVelocity);
-                        robot.dashboard.displayPrintf(
-                            lineNum++, "Drive Accel: (%.1f/%.1f)", acceleration, maxDriveAcceleration);
-                        robot.dashboard.displayPrintf(
-                            lineNum++, "Drive Decel: (%.1f/%.1f)", deceleration, maxDriveDeceleration);
-                        robot.dashboard.displayPrintf(
-                            lineNum++, "Turn Vel: (%.1f/%.1f)", velPose.angle, maxTurnVelocity);
-                    }
-                }
-                break;
-
-            case DriveCharacterization:
-                if (slowPeriodicLoop)
-                {
-                    if (testCommand != null)
-                    {
-                        lineNum = ((CmdDriveCharacterization) testCommand).displayStatus(lineNum);
-                    }
-                    else if (robot.robotBase != null)
-                    {
-                        robot.dashboard.displayPrintf(
-                            lineNum++, "Set Dashboard DriveCharacterization.wheelPosScale first.");
-                    }
+                    lineNum = ((CmdDriveSpeedTest) testCommand).displayStatus(lineNum);
                 }
                 break;
 
@@ -566,59 +337,6 @@ public class FtcTest extends FtcTeleOp
                 }
                 break;
 
-            case TuneDriveBasePid:
-                if (robot.robotBase != null && robot.robotBase.purePursuitDrive != null)
-                {
-                    robot.dashboard.putNumber(
-                        "robotVelocity", robot.robotBase.purePursuitDrive.getPathRobotVelocity());
-                    robot.dashboard.putNumber(
-                        "targetVelocity", robot.robotBase.purePursuitDrive.getPathTargetVelocity());
-                    robot.dashboard.putNumber(
-                        "robotPosition", robot.robotBase.purePursuitDrive.getPathRelativePosition());
-                    robot.dashboard.putNumber(
-                        "targetPosition", robot.robotBase.purePursuitDrive.getPathPositionTarget());
-                }
-                // Intentionally falling through.
-            case PurePursuitDrive:
-            case PidDrive:
-                if (robot.robotBase != null && slowPeriodicLoop)
-                {
-                    TrcPidController xPidCtrl = null, yPidCtrl = null, turnPidCtrl = null;
-
-                    if ((testChoices.test == Test.PurePursuitDrive || testChoices.test == Test.TuneDriveBasePid) &&
-                        robot.robotBase.purePursuitDrive != null)
-                    {
-                        xPidCtrl = robot.robotBase.purePursuitDrive.getXPosPidCtrl();
-                        yPidCtrl = robot.robotBase.purePursuitDrive.getYPosPidCtrl();
-                        turnPidCtrl = robot.robotBase.purePursuitDrive.getTurnPidCtrl();
-                    }
-                    else if (testChoices.test == Test.PidDrive && robot.robotBase.pidDrive != null)
-                    {
-                        xPidCtrl = robot.robotBase.pidDrive.getXPidCtrl();
-                        yPidCtrl = robot.robotBase.pidDrive.getYPidCtrl();
-                        turnPidCtrl = robot.robotBase.pidDrive.getTurnPidCtrl();
-                    }
-
-                    robot.dashboard.displayPrintf(
-                        lineNum++, "RobotPose=%s", robot.robotBase.driveBase.getFieldPosition());
-                    if (xPidCtrl != null)
-                    {
-                        xPidCtrl.displayPidInfo(lineNum);
-                        lineNum += 2;
-                    }
-                    if (yPidCtrl != null)
-                    {
-                        yPidCtrl.displayPidInfo(lineNum);
-                        lineNum += 2;
-                    }
-                    if (turnPidCtrl != null)
-                    {
-                        turnPidCtrl.displayPidInfo(lineNum);
-                        lineNum += 2;
-                    }
-                }
-                break;
-
             case VisionTest:
                 if (robot.vision != null && runVisionTest && slowPeriodicLoop)
                 {
@@ -628,7 +346,24 @@ public class FtcTest extends FtcTeleOp
                             lineNum++, "RobotPose: " + robot.robotBase.driveBase.getFieldPosition());
                     }
 
-                    if (hiveTippedEvent.isSignaled())
+                    if (robot.vision.isVisionJobEnabled(null, VisionJob.AprilTag))
+                    {
+                        TrcVision.TargetInfo aprilTag = robot.vision.detectAnySingleAprilTag(null, null);
+                        robot.dashboard.displayPrintf(
+                            lineNum++, "AprilTag: %s", aprilTag != null? aprilTag: "Not found.");
+                        TrcVision.TargetInfo cluster = robot.vision.detectAnyAprilTagCluster(null, null);
+                        robot.dashboard.displayPrintf(
+                            lineNum++, "Cluster: %s", cluster != null? cluster: "Not found.");
+                    }
+
+                    if (robot.vision.isVisionJobEnabled(null, VisionJob.GameElement))
+                    {
+                        TrcVision.TargetInfo gameElement = robot.vision.detectGameElement(null, null, null);
+                        robot.dashboard.displayPrintf(
+                            lineNum++, "GameElement: %s", gameElement != null? gameElement: "Not found.");
+                    }
+
+                    if (hiveTippedEvent != null && hiveTippedEvent.isSignaled())
                     {
                         robot.dashboard.displayPrintf(
                             lineNum++, "redHive=%s, blueHive=%s",
@@ -636,25 +371,6 @@ public class FtcTest extends FtcTeleOp
                             robot.vision.getHiveState(Robot.Alliance.Blue));
                         hiveTippedEvent.clear();
                     }
-
-                    if (robot.vision.isLimelightVisionEnabled())
-                    {
-                        FtcLimelightVision.TargetInfo targetInfo = robot.vision.getLimelightDetectedTarget(
-                            FtcLimelightVision.ResultType.Python, null, null);
-                        if (targetInfo != null)
-                        {
-                            robot.globalTracer.traceInfo(moduleName, "targetInfo=" + targetInfo);
-                        }
-                    }
-                }
-                break;
-
-            case SwerveCalibration:
-                if (robot.robotBase != null && robot.robotBase instanceof FtcSwerveBase && slowPeriodicLoop)
-                {
-                    FtcSwerveBase swerveBase = (FtcSwerveBase) robot.robotBase;
-                    swerveBase.runSteeringCalibration();
-                    swerveBase.displaySteerZeroCalibration(lineNum);
                 }
                 break;
 
@@ -717,12 +433,14 @@ public class FtcTest extends FtcTeleOp
         }
         robot.dashboard.displayPrintf(15, "Driver: " + button + "=" + (pressed? "pressed": "released"));
 
-        if (testChoices.test == Test.DriveCharacterization && testCommand != null && testCommand.isActive())
+        if (testChoices.test == Test.TuneSubsystem &&
+            Dashboard.TuneSubsystem.subsystemName.equalsIgnoreCase(DriveBase.TUNE_CHARACTERIZE_NAME) &&
+            robot.robotDriveBase.isCharacterizationActive())
         {
-            // The robot is driving itself: any driver button stops it.
+            // The drive characterization drives the robot by itself: any driver button stops it.
             if (pressed)
             {
-                testCommand.cancel();
+                TrcSubsystem.performTuneAction(TrcSubsystem.TuneAction.Stop, DriveBase.TUNE_CHARACTERIZE_NAME);
             }
             return;
         }
@@ -798,7 +516,8 @@ public class FtcTest extends FtcTeleOp
                 {
                     if (pressed)
                     {
-                        // Apply the Dashboard tune parameters and move to the next preset target.
+                        // Apply the Dashboard tune parameters and move to the next target (subsystem motors: next
+                        // preset; drive base: Dashboard target).
                         TrcSubsystem.performTuneAction(
                             TrcSubsystem.TuneAction.NextTargetUp, Dashboard.TuneSubsystem.subsystemName);
                         robot.globalTracer.traceInfo(
@@ -810,23 +529,16 @@ public class FtcTest extends FtcTeleOp
                 {
                     if (pressed)
                     {
-                        if (robot.vision.isLimelightVisionEnabled())
+                        // With two webcams, switch the active one.
+                        WebcamName webcam1 = robot.vision.getWebcam(Vision.aprilTagWebcamInfo);
+                        WebcamName webcam2 = robot.vision.getWebcam(Vision.colorBlobWebcamInfo);
+                        if (webcam1 != null && webcam2 != null)
                         {
-                            int pipelineIndex = (robot.vision.limelightVision.getPipeline() + 1) %
-                                                Vision.NUM_LIMELIGHT_PIPELINES;
-                            Vision.LimelightPipelineType pipelineType =
-                                Vision.LimelightPipelineType.fromId(pipelineIndex);
-                            robot.vision.setLimelightVisionEnabled(pipelineType);
-                            robot.globalTracer.traceInfo(moduleName, "Switch Limelight pipeline to " + pipelineType);
+                            robot.vision.setActiveWebcam(
+                                robot.vision.getActiveWebcam() == webcam1? webcam2: webcam1);
+                            robot.globalTracer.traceInfo(
+                                moduleName, "Switch active webcam to " + robot.vision.getActiveWebcam());
                         }
-//                        else if (robot.vision.colorBlobWebcamVision != null)
-//                        {
-//                            // Set display to next intermediate Mat in the pipeline.
-//                            if (robot.vision.isColorBlobWebcamVisionEnabled(null))
-//                            {
-//                                robot.vision.colorBlobWebcamVision.getVisionProcessor().getPipeline().setNextVideoOutput();
-//                            }
-//                        }
                     }
                     passToTeleOp = false;
                 }
@@ -837,11 +549,29 @@ public class FtcTest extends FtcTeleOp
                 {
                     if (pressed)
                     {
-                        // Apply the Dashboard tune parameters and move to the next preset target.
+                        // Apply the Dashboard tune parameters and move to the previous target (subsystem motors:
+                        // previous preset; drive base: tune origin).
                         TrcSubsystem.performTuneAction(
                             TrcSubsystem.TuneAction.NextTargetDown, Dashboard.TuneSubsystem.subsystemName);
                         robot.globalTracer.traceInfo(
                             moduleName, ">>>>> Tune NextTargetDown: " + Dashboard.TuneSubsystem.subsystemName);
+                    }
+                    passToTeleOp = false;
+                }
+                else if (testChoices.test == Test.VisionTest && robot.vision != null)
+                {
+                    if (pressed && robot.vision.getLimelightVision() != null)
+                    {
+                        // Switch the Limelight to its other job (no-op if it has only one).
+                        VisionJob nextJob =
+                            robot.vision.getLimelightJob() == VisionJob.AprilTag?
+                                VisionJob.GameElement: VisionJob.AprilTag;
+                        if (robot.vision.hasVisionJob(Vision.limelightInfo, nextJob))
+                        {
+                            robot.vision.setVisionJobEnabled(Vision.limelightInfo, nextJob, true);
+                        }
+                        robot.globalTracer.traceInfo(
+                            moduleName, "Limelight job: " + robot.vision.getLimelightJob());
                     }
                     passToTeleOp = false;
                 }
@@ -889,42 +619,6 @@ public class FtcTest extends FtcTeleOp
                     }
                     passToTeleOp = false;
                 }
-                else if (testChoices.test == Test.TuneDriveBasePid)
-                {
-                    if (robot.robotBase != null && robot.robotBase.purePursuitDrive != null)
-                    {
-                        if (pressed)
-                        {
-                            if (!tuneDriveAtEndPoint)
-                            {
-                                // At starting point.
-                                robot.robotBase.driveBase.resetOdometry();
-                                tuneDriveStartPoint = robot.robotBase.driveBase.getFieldPosition();
-                                tuneDriveEndPoint = tuneDriveStartPoint.addRelativePose(
-                                    new TrcPose2D(
-                                        Dashboard.TuneDrivePid.xTarget,
-                                        Dashboard.TuneDrivePid.yTarget,
-                                        Dashboard.TuneDrivePid.turnTarget));
-                            }
-                            // In FTC, the PID controllers used by PurePursuit are accessible in Dashboard.
-                            // So there is no need to update PurePursuit with new PID coefficients from Dashboard.
-                            TrcPose2D drivePoint = tuneDriveAtEndPoint? tuneDriveStartPoint: tuneDriveEndPoint;
-                            robot.robotBase.purePursuitDrive.start(
-                                false,
-                                Dashboard.SubsystemDrivebase.driveBaseParams.profiledMaxDriveVelocity,
-                                Dashboard.SubsystemDrivebase.driveBaseParams.profiledMaxDriveAcceleration,
-                                Dashboard.SubsystemDrivebase.driveBaseParams.profiledMaxDriveDeceleration,
-                                null, drivePoint);
-                            robot.globalTracer.traceInfo(moduleName, ">>>>> Pid Drive to ", drivePoint);
-                            tuneDriveAtEndPoint = !tuneDriveAtEndPoint;
-                        }
-                        else
-                        {
-                            robot.robotBase.purePursuitDrive.cancel();
-                        }
-                        passToTeleOp = false;
-                    }
-                }
                 else if (testChoices.test == Test.VisionTest)
                 {
                     if (robot.vision != null)
@@ -950,9 +644,6 @@ public class FtcTest extends FtcTeleOp
                                 robot.globalTracer.traceInfo(
                                     moduleName,
                                     ">>>>> Toggle alliance: alliance=" + Dashboard.DashboardParams.alliance);
-//                                fpsMeterEnabled = !fpsMeterEnabled;
-//                                robot.vision.setFpsMeterEnabled(fpsMeterEnabled);
-//                                robot.globalTracer.traceInfo(moduleName, "fpsMeterEnabled = %s", fpsMeterEnabled);
                             }
                         }
                         passToTeleOp = false;

@@ -32,6 +32,7 @@ import java.util.Arrays;
 
 import teamcode.subsystems.DriveBase;
 import teamcode.subsystems.DriveBase.RobotType;
+import trclib.drivebase.TrcDriveBase;
 import trclib.pathdrive.TrcPose2D;
 import trclib.pathdrive.TrcPose3D;
 
@@ -68,14 +69,12 @@ public class RobotParams
         public static boolean useLimelightVision                = false;
         public static boolean useCameraStreamProcessor          = !inCompetition && debugVision;
         public static boolean useWebCam                         = true;
-        public static boolean useWebcamAprilTagVision           = true;
         public static boolean lockWebcamFocus                   = false;
         public static boolean useManualExposure                 = true;
-        public static boolean useWebcamColorBlobVision          = false;
         public static boolean useSolvePnp                       = false;
-        public static boolean showVisionView                    = !inCompetition && debugVision;    // For both HDMI
-        // and Dashboard
-        public static boolean showVisionStat                    = !inCompetition && debugVision;    // For HDMI
+        // Vision view for both HDMI and Dashboard, vision stat for HDMI.
+        public static boolean showVisionView                    = !inCompetition && debugVision;
+        public static boolean showVisionStat                    = !inCompetition && debugVision;
         public static boolean streamWebcamToDashboard           = !inCompetition && debugVision;
         // Subsystem Switches
         public static boolean useSubsystems                     = true;
@@ -83,9 +82,10 @@ public class RobotParams
         public static boolean useDriveBase                      = true;
         public static boolean debugDriveBase                    = true;
         public static boolean showDriveBaseStatus               = !inCompetition && debugDriveBase;
-        public static boolean showPidDrive                      = false;
+        public static boolean showDrivePid                      = false;
         public static boolean showDriveBaseGraph                = false;
-        // Check the Pinpoint heading against the Control Hub IMU, log drift, and optionally correct it.
+        // goBILDA Pinpoint odometry only: check the Pinpoint heading against the Control Hub IMU, log drift, and
+        // optionally correct it.
         public static boolean usePinpointHeadingCheck           = true;
         public static boolean correctPinpointHeading            = false;
         // Arm a OneShot vision relocalization when the Pinpoint heading drifts or the Pinpoint resets.
@@ -116,38 +116,36 @@ public class RobotParams
         public static final String purePursuitPathFile1         = teamFolderPath + "/PurePursuitPath1.csv";
         public static final String purePursuitPathFile2         = teamFolderPath + "/PurePursuitPath2.csv";
         public static final String steerZeroCalFile             = teamFolderPath + "/SteerZeroCalibration.txt";
-        private static final double[] robotDimensions           = getRobotDimensions();
-        public static final double robotLength                  = robotDimensions[0];
-        public static final double robotWidth                   = robotDimensions[1];
+        public static final TrcDriveBase.BaseParams baseParams  = getRobotBaseParams();
 
         /**
-         * This method is called to fetch the selected robot length and width.
+         * This method is called to fetch the robot base params according to RobotType.
          *
-         * @return selected robot length and width.
+         * @return selected robot base params
          */
-        private static double[] getRobotDimensions()
+        private static TrcDriveBase.BaseParams getRobotBaseParams()
         {
-            double[] dimensions = null;
+            TrcDriveBase.BaseParams baseParams;
 
             switch (RobotParams.Preferences.robotType)
             {
                 case BioBuzzRobot:
-                    dimensions = new double[]
-                        {DriveBase.BioBuzzRobotInfo.ROBOT_LENGTH, DriveBase.BioBuzzRobotInfo.ROBOT_WIDTH};
+                    baseParams = DriveBase.BioBuzzRobotInfo.baseParams;
                     break;
 
                 case DecodeRobot:
-                    dimensions = new double[]
-                        {DriveBase.DecodeRobotInfo.ROBOT_LENGTH, DriveBase.DecodeRobotInfo.ROBOT_WIDTH};
+                    baseParams = DriveBase.DecodeRobotInfo.baseParams;
                     break;
 
                 case VisionOnly:
-                    dimensions = new double[] {0.0, 0.0};
+                default:
+                    // Creates an empty BaseParams so that code that access it won't get a null pointer.
+                    baseParams = new TrcDriveBase.BaseParams();
                     break;
             }
 
-            return dimensions;
-        }   //getRobotDimensions
+            return baseParams;
+        }   //getRobotBaseParams
     }   //class Robot
 
     /**
@@ -160,6 +158,8 @@ public class RobotParams
         //
         public static final double AUTO_PERIOD                  = 30.0;     // 30 seconds auto period
         public static final double TELEOP_PERIOD                = 120.0;    // 2 minutes teleop period
+        public static final double PARKING_TIME                 = 10.0;
+        public static final double ENDGAME_THRESHOLD            = TELEOP_PERIOD - PARKING_TIME;
         public static final double MIN_TIME_TO_PARK             = 0.0;      // min time left to cycle instead of park
         public static final double TIP_WAIT_TIMEOUT             = 0.0;      // max time to wait for tipping
         public static final int AUTO_BALLS_TO_SHOOT             = 4;        // balls to shoot per auto scoring
@@ -236,6 +236,10 @@ public class RobotParams
                     -APRILTAG_CLUSTER_X, APRILTAG_CLUSTER_Y, APRILTAG_CLUSTER_Z,
                     APRILTAG_PITCH_UP, 0.0, APRILTAG_YAW_SCORING),
                 new int[] {42, 43, 44, 45});
+        // What vision localization looks for: single AprilTags (null for any) or AprilTag clusters (null for any).
+        public static final boolean LOCALIZE_ON_CLUSTERS        = true;
+        public static final int[] localizationAprilTagIds       = null;
+        public static final String[] localizationClusterNames   = null;
 
         /**
          * This method returns the cluster 3D field pose matching the given cluster name.
@@ -266,57 +270,6 @@ public class RobotParams
 
             return hiveCluster != null? hiveCluster.trcPose3d: null;
         }   //getClusterPose
-
-        /**
-         * This method checks if the given AprilTag ID is part of the given Hive cluster.
-         *
-         * @param hiveCluster specifies the hive cluster.
-         * @param aprilTagId specifies the AprilTags to match.
-         * @return hive cluster name if it has a match, null if no match.
-         */
-        private static String matchHiveCluster(HiveCluster hiveCluster, int aprilTagId)
-        {
-            String clusterName = null;
-
-            for (int i = 0; i < hiveCluster.aprilTagIds.length; i++)
-            {
-                if (aprilTagId == hiveCluster.aprilTagIds[i])
-                {
-                    clusterName = hiveCluster.name;
-                    break;
-                }
-            }
-
-            return clusterName;
-        }   //matchHiveCluster
-
-        /**
-         * This method matches the give AprilTag ID to the AprilTag clusters and return the corresponding cluster name.
-         *
-         * @param aprilTagId specifies the AprilTag ID to match.
-         * @return name of the matching AprilTag cluster.
-         */
-        public static String getClusterName(int aprilTagId)
-        {
-            String clusterName = matchHiveCluster(redScoringCluster, aprilTagId);
-
-            if (clusterName == null)
-            {
-                clusterName = matchHiveCluster(redAudienceCluster, aprilTagId);
-            }
-
-            if (clusterName == null)
-            {
-                clusterName = matchHiveCluster(blueAudienceCluster, aprilTagId);
-            }
-
-            if (clusterName == null)
-            {
-                clusterName = matchHiveCluster(blueScoringCluster, aprilTagId);
-            }
-
-            return clusterName;
-        }   //getClusterName
         //
         // Field grid zones.
         //
@@ -366,86 +319,77 @@ public class RobotParams
         //
         // Robot starting locations.
         //
-        public static final double STARTPOS_BLUE_LEFT_X         = Field.halfFieldInches - Robot.robotLength/2.0;//61.62
-        public static final double STARTPOS_BLUE_RIGHT_X        = -Field.halfFieldInches + Robot.robotWidth/2.0;//-61.87
+        public static final double STARTPOS_BLUE_LEFT_X         =
+            Field.halfFieldInches - Robot.baseParams.robotLength/2.0;                           //61.62
+        public static final double STARTPOS_BLUE_RIGHT_X        =
+            -Field.halfFieldInches + Robot.baseParams.robotWidth/2.0;                           //-61.87
         public static final double STARTPOS_BLUE_Y              = 0.5*Field.fullTileInches;     //11.77
         public static final TrcPose2D STARTPOSE_BLUE_LEFT       =
-            new TrcPose2D(STARTPOS_BLUE_LEFT_X, STARTPOS_BLUE_Y, -90.0);    //(61.62, 11.77, -90.0)
+            new TrcPose2D(STARTPOS_BLUE_LEFT_X, STARTPOS_BLUE_Y, -90.0);                        //(61.62, 11.77, -90.0)
         public static final TrcPose2D STARTPOSE_BLUE_RIGHT      =
-            new TrcPose2D(STARTPOS_BLUE_RIGHT_X, STARTPOS_BLUE_Y, 0.0);     //(-61.87, 11.77, 0.0)
-        //
-        // Corner relocalization poses: robot pushed square into an alliance-wall corner, back against the
-        // alliance wall, facing the field (heading 180). Left/right are from the Blue driver's perspective.
-        //
-        public static final double CORNER_RELOCALIZE_HEADING    = 180.0;
-        public static final TrcPose2D CORNER_POSE_BLUE_LEFT     =                         // (61.87, 61.62, 180.0)
-            new TrcPose2D(Field.halfFieldInches - Robot.robotWidth/2.0,
-                          Field.halfFieldInches - Robot.robotLength/2.0, CORNER_RELOCALIZE_HEADING);
-        public static final TrcPose2D CORNER_POSE_BLUE_RIGHT    =                         // (-61.87, 61.62, 180.0)
-            new TrcPose2D(-Field.halfFieldInches + Robot.robotWidth/2.0,
-                          Field.halfFieldInches - Robot.robotLength/2.0, CORNER_RELOCALIZE_HEADING);
+            new TrcPose2D(STARTPOS_BLUE_RIGHT_X, STARTPOS_BLUE_Y, 0.0);                         //(-61.87, 11.77, 0.0)
         //
         // Game element locations.
         //
         public static final TrcPose2D BLUE_LEFT_FLOWER_APPROACH =
-            new TrcPose2D(46.5, Field.fullTileInches, 90.0);                // (46.5, 23.54, 90.0)
-        public static final TrcPose2D BLUE_LEFT_FLOWER_PICKUP   =   // (58.85, 23.54, 90.0)
+            new TrcPose2D(46.5, Field.fullTileInches, 90.0);                                    //(46.5, 23.54, 90.0)
+        public static final TrcPose2D BLUE_LEFT_FLOWER_PICKUP   =                               //(58.85, 23.54, 90.0)
             new TrcPose2D(Field.halfFieldInches - 0.5*Field.fullTileInches, Field.fullTileInches, 90.0);
         public static final TrcPose2D BLUE_MIDDLE_FLOWER_APPROACH=
-            new TrcPose2D(30.0, 42.0, 90.0);                                  // (30.0, 42.0, 90.0)
-        public static final TrcPose2D BLUE_MIDDLE_FLOWER_PICKUP =   // (-23.54, 58.85, 0.0)
+            new TrcPose2D(30.0, 42.0, 90.0);                                                    //(30.0, 42.0, 90.0)
+        public static final TrcPose2D BLUE_MIDDLE_FLOWER_PICKUP =                               // (-23.54, 58.85, 0.0)
             new TrcPose2D(-Field.fullTileInches, Field.halfFieldInches - 0.5*Field.fullTileInches, 0.0);
 
         public static final TrcPose2D BLUE_GARDEN_PICKUP        =
-            new TrcPose2D(-Field.halfFieldInches + 0.5*Robot.robotLength,
-                          Field.halfFieldInches - 0.5*Robot.robotLength, 0.0); // (-61.62, 61.62, 0.0)
+            new TrcPose2D(-Field.halfFieldInches + 0.5*Robot.baseParams.robotLength,
+                          Field.halfFieldInches - 0.5*Robot.baseParams.robotLength, 0.0);       //(-61.62, 61.62, 0.0)
         // Garden balls laid out horizontally along the wall: robot turned to face -X (the far wall) straight on.
         // Same corner position as BLUE_GARDEN_PICKUP, only the heading is different. NEEDS TUNING ON THE FIELD.
         public static final TrcPose2D BLUE_GARDEN_HORIZONTAL_PICKUP =
-            new TrcPose2D(BLUE_GARDEN_PICKUP.x, BLUE_GARDEN_PICKUP.y, -90.0);   // (-61.62, 61.62, -90.0)
+            new TrcPose2D(BLUE_GARDEN_PICKUP.x, BLUE_GARDEN_PICKUP.y, -90.0);                   //(-61.62, 61.62, -90.0)
         // Setup waypoint for the horizontal garden pickup: 20 inches out from the wall so the robot can turn and line
         // up with the balls before driving in. NEEDS TUNING ON THE FIELD.
         public static final TrcPose2D BLUE_GARDEN_HORIZONTAL_SETUP =
-            new TrcPose2D(BLUE_GARDEN_PICKUP.x + 20.0, BLUE_GARDEN_PICKUP.y, -90.0);    // (-41.62, 61.62, -90.0)
+            new TrcPose2D(BLUE_GARDEN_PICKUP.x + 20.0, BLUE_GARDEN_PICKUP.y, -90.0);            //(-41.62, 61.62, -90.0)
         // Vertical garden pickup: waypoint about halfway along the wall where the robot slows down for the pickup.
         // NEEDS TUNING ON THE FIELD.
         public static final TrcPose2D BLUE_GARDEN_VERTICAL_SLOWDOWN =
-            new TrcPose2D(BLUE_GARDEN_PICKUP.x, 36.0, 0.0);                     // (-61.62, 36.0, 0.0)
+            new TrcPose2D(BLUE_GARDEN_PICKUP.x, 36.0, 0.0);                                     //(-61.62, 36.0, 0.0)
         public static final TrcPose2D BLUE_LOOK_BACK            =
             new TrcPose2D(
-                -Field.halfFieldInches + 0.5*Robot.robotWidth + 24,
-                Field.halfFieldInches - 0.5*Robot.robotLength - 48, 0.0);       // (-37.62, 13.62, 0.0)
+                -Field.halfFieldInches + 0.5*Robot.baseParams.robotWidth + 24,
+                Field.halfFieldInches - 0.5*Robot.baseParams.robotLength - 48, 0.0);            //(-37.62, 13.62, 0.0)
 
         public static final TrcPose2D BLUE_LEFT_CLOSE_SCORE_POS =
-            new TrcPose2D(34.5, 0.5*Field.fullTileInches, 90.0);                // (34.5, 11.77, 90.0)
+            new TrcPose2D(34.5, 0.5*Field.fullTileInches, 90.0);                                //(34.5, 11.77, 90.0)
         public static final TrcPose2D BLUE_LEFT_MIDDLE_SCORE_POS=
-            new TrcPose2D(46.5, 0.5*Field.fullTileInches, 90.0);                // (46.5, 11.77, 90.0)
+            new TrcPose2D(46.5, 0.5*Field.fullTileInches, 90.0);                                //(46.5, 11.77, 90.0)
         public static final TrcPose2D BLUE_LEFT_FAR_SCORE_POS   =
-            new TrcPose2D(58.5, 0.5*Field.fullTileInches, 90.0);                // (58.5, 11.77, 90.0)
+            new TrcPose2D(58.5, 0.5*Field.fullTileInches, 90.0);                                //(58.5, 11.77, 90.0)
 
         public static final TrcPose2D BLUE_RIGHT_CLOSE_SCORE_POS=
-            new TrcPose2D(-34.5, 0.5*Field.fullTileInches, 0.0);                // (-34.5, 11.77, 0.0)
+            new TrcPose2D(-34.5, 0.5*Field.fullTileInches, 0.0);                                //(-34.5, 11.77, 0.0)
         public static final TrcPose2D BLUE_RIGHT_MIDDLE_SCORE_POS=
-            new TrcPose2D(-46.5, 0.5*Field.fullTileInches, 0.0);                // (-46.5, 11.77, 0.0)
+            new TrcPose2D(-46.5, 0.5*Field.fullTileInches, 0.0);                                //(-46.5, 11.77, 0.0)
         public static final TrcPose2D BLUE_RIGHT_FAR_SCORE_POS  =
-            new TrcPose2D(-58.5, 0.5*Field.fullTileInches, 0.0);                // (-58.5, 11.77, 0.0)
+            new TrcPose2D(-58.5, 0.5*Field.fullTileInches, 0.0);                                //(-58.5, 11.77, 0.0)
 
         public static final TrcPose2D BLUE_LEFT_PARK_POS        =
-            new TrcPose2D(Field.halfFieldInches - 24.0, Field.halfFieldInches - 17.0, 90.0);    // (46.62, 53.62, 90.0)
+            new TrcPose2D(Field.halfFieldInches - 24.0, Field.halfFieldInches - 17.0, 90.0);    //(46.62, 53.62, 90.0)
         public static final TrcPose2D BLUE_RIGHT_PARK_POS       =
-            new TrcPose2D(Field.halfFieldInches - 41.5, Field.halfFieldInches - 17.0, 90.0); // (29.12, 53.62, 90.0)
+            new TrcPose2D(Field.halfFieldInches - 41.5, Field.halfFieldInches - 17.0, 90.0);    //(29.12, 53.62, 90.0)
 
         public static final TrcPose2D[] BLUE_SIDE_DRIVE_TO_LEFT_SIDE_PATH =
         {
-            new TrcPose2D(-35.0, 42.0, 90.0),                                 // (-35.0, 42.0, 90.0)
-            new TrcPose2D(-5.0, 42.0, 90.0),                                  // (-5.0, 42.0, 90.0)
-            new TrcPose2D(30.0, 42.0, 90.0)                                   // (30.0, 42.0, 90.0)
+            new TrcPose2D(-35.0, 42.0, 90.0),                                                   //(-35.0, 42.0, 90.0)
+            new TrcPose2D(-5.0, 42.0, 90.0),                                                    //(-5.0, 42.0, 90.0)
+            new TrcPose2D(30.0, 42.0, 90.0)                                                     //(30.0, 42.0, 90.0)
         };
         public static final TrcPose2D[] BLUE_HIVE_DRIVE_TO_LEFT_SIDE_PATH =
         {
-            new TrcPose2D(-42.0, 2.0, 90.0),                                 // (-42.0, 2.0, 90.0)
-            new TrcPose2D(0.0, 2.0, 90.0),                                   // (0.0, 2.0, 90.0)
-            new TrcPose2D(37.0, 2.0, 90.0)                                   // (37.0, 2.0, 90.0)
+            new TrcPose2D(-42.0, 2.0, 90.0),                                                    //(-42.0, 2.0, 90.0)
+            new TrcPose2D(0.0, 2.0, 90.0),                                                      //(0.0, 2.0, 90.0)
+            new TrcPose2D(37.0, 2.0, 90.0)                                                      //(37.0, 2.0, 90.0)
         };
 
     }   //class Game
@@ -486,10 +430,11 @@ public class RobotParams
         //https://www.gobilda.com/5203-series-yellow-jacket-planetary-gear-motor-5-2-1-ratio-24mm-length-8mm-rex-shaft-1150-rpm-3-3-5v-encoder/
         public static final double GOBILDA_1150_ENC_PPR         = ((1.0+(46.0/11.0))*28.0);
         public static final double GOBILDA_1150_MAX_RPM         = 1150.0;
+        public static final double GOBILDA_1150_MAX_VEL_PPS     = GOBILDA_1150_ENC_PPR*GOBILDA_1150_MAX_RPM/60.0;
         //https://www.gobilda.com/5000-series-12vdc-motor/
         public static final double GOBILDA_5000_ENC_PPR         = 28.0;
         public static final double GOBILDA_5000_MAX_RPM         = 5800.0;
-        public static final double GOBILDA_1150_MAX_VEL_PPS     = GOBILDA_1150_ENC_PPR*GOBILDA_1150_MAX_RPM/60.0;
+        public static final double GOBILDA_5000_MAX_VEL_PPS     = GOBILDA_5000_ENC_PPR*GOBILDA_5000_MAX_RPM/60.0;
         //https://www.revrobotics.com/rev-41-1300/
         public static final double REV_COREHEX_ENC_PPR          = 288.0;
         public static final double REV_COREHEX_MAX_RPM          = 125.0;

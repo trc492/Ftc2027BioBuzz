@@ -24,7 +24,6 @@ package teamcode.autotasks;
 
 import androidx.annotation.NonNull;
 
-import ftclib.vision.FtcLimelightVision;
 import teamcode.Robot;
 import teamcode.indicators.LEDIndicator;
 import teamcode.vision.Vision;
@@ -35,6 +34,7 @@ import trclib.robotcore.TrcOwnershipMgr;
 import trclib.robotcore.TrcRobot;
 import trclib.robotcore.TrcTaskMgr;
 import trclib.timer.TrcTimer;
+import trclib.vision.TrcVision;
 
 /**
  * This class implements auto-assist task.
@@ -205,16 +205,16 @@ public class TaskAutoPickup extends TrcAutoTask<TaskAutoPickup.State>
                     tracer.traceInfo(moduleName, "***** Not using Vision, manual pickup.");
                     sm.setState(State.PICKUP_OBJ);
                 }
-                else if (robot.vision != null && robot.vision.limelightVision != null)
+                else if (robot.vision != null && robot.vision.hasVisionJob(null, Vision.VisionJob.GameElement))
                 {
-                    tracer.traceInfo(moduleName, "***** Using Limelight ColorBlob Vision.");
-                    robot.vision.setLimelightVisionEnabled(Vision.LimelightPipelineType.ColorBlob);
+                    tracer.traceInfo(moduleName, "***** Using GameElement Vision.");
+                    robot.vision.setVisionJobEnabled(null, Vision.VisionJob.GameElement, true);
                     visionExpiredTime = null;
                     sm.setState(State.FIND_OBJ);
                 }
                 else
                 {
-                    tracer.traceInfo(moduleName, "***** Using ColorBlob Vision but Vision is not enabled.");
+                    tracer.traceInfo(moduleName, "***** Using GameElement Vision but Vision is not enabled.");
                     sm.setState(State.DONE);
                 }
                 break;
@@ -222,8 +222,8 @@ public class TaskAutoPickup extends TrcAutoTask<TaskAutoPickup.State>
             case FIND_OBJ:
                 // TODO: should we pick up Nectar as well???
                 // Use vision to determine the appropriate object location.
-                FtcLimelightVision.TargetInfo target = robot.vision.getLimelightDetectedTarget(
-                    FtcLimelightVision.ResultType.Python, LEDIndicator.YELLOW_POLLEN, null);
+                TrcVision.TargetInfo target =
+                    robot.vision.detectGameElement(null, null, Vision.GameElementType.YellowPollen);
                 if (target != null)
                 {
                     targetPose = target.getTargetPose();

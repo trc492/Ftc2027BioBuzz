@@ -263,7 +263,7 @@ public class CmdBioBuzzLeftAuto extends TrcCommand
                     robot.robotBase.purePursuitDrive.start(
                         event, 0.0, false, null,
                         robot.adjustPathByAlliance(
-                            Dashboard.DashboardParams.alliance, false, false, parkPath));
+                            Dashboard.DashboardParams.alliance, parkPath));
                     sm.waitForEvents(State.DONE, event);
                     break;
 

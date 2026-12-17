@@ -34,11 +34,11 @@ import ftclib.motor.FtcServoMotor;
 import ftclib.sensor.FtcAnalogEncoder;
 import ftclib.sensor.FtcMotorEncoder;
 import ftclib.subsystem.FtcShooter;
-import ftclib.vision.FtcVisionAprilTag;
 import teamcode.Dashboard;
 import teamcode.FtcAuto;
 import teamcode.Robot;
 import teamcode.RobotParams;
+import teamcode.vision.Vision;
 import trclib.dataprocessor.TrcDiscreteValue;
 import trclib.dataprocessor.TrcLookupTable;
 import trclib.motor.TrcMotor;
@@ -53,6 +53,7 @@ import trclib.subsystem.TrcShootSequencer;
 import trclib.subsystem.TrcShooterAimer;
 import trclib.subsystem.TrcSubsystem;
 import trclib.timer.TrcTimer;
+import trclib.vision.TrcVision;
 
 /**
  * This class implements a Shooter Subsystem. This implementation consists of one or two shooter motors. For
@@ -337,11 +338,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         SetManualTransfer,
         SetManualReverseTransfer,
         ToggleManualReverseTransfer,
-        ToggleTargetTracking,
-        IncShootVelocity,
-        DecShootVelocity,
-        IncShootVelIncrement,
-        DecShootVelIncrement
+        ToggleTargetTracking
     }   //enum Action
 
     /**
@@ -902,11 +899,11 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     {
         Double aimError = null;
 
-        if (robot.vision != null && robot.vision.isAprilTagWebcamVisionEnabled() &&
+        if (robot.vision != null && robot.vision.isVisionJobEnabled(null, Vision.VisionJob.AprilTag) &&
             robot.fieldZoneTrigger != null && robot.fieldZoneTrigger.targetHiveCluster != null)
         {
-            FtcVisionAprilTag.TargetInfo targetInfo = robot.vision.getWebcamDetectedCluster(
-                null, robot.fieldZoneTrigger.targetHiveCluster.name, null);
+            TrcVision.TargetInfo targetInfo =
+                robot.vision.detectAprilTag(null, null, robot.fieldZoneTrigger.targetHiveCluster.name);
             if (targetInfo != null)
             {
                 // Target position is relative to the camera. Shift it to the turret center so the bearing is
@@ -916,9 +913,9 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                     Math.atan2(targetPose.x, targetPose.y + PanMotorParams.CAM_DISTANCE_FROM_TURRET));
                 shooter.tracer.traceInfo(
                     instanceName,
-                    "AimCheck: aimError=%.2f, panAngle=%.2f, panTarget=%s, targetPose=%s, robotPose=%s, frameTime=%.3f",
+                    "AimCheck: aimError=%.2f, panAngle=%.2f, panTarget=%s, targetPose=%s, robotPose=%s, frameAge=%.3f",
                     aimError, shooter.getPanAngle(), shooter.getPanAngleTarget(), targetPose,
-                    robot.robotBase.driveBase.getFieldPosition(), targetInfo.timestampSec);
+                    robot.robotBase.driveBase.getFieldPosition(), targetInfo.getFrameAge());
             }
         }
 
@@ -934,11 +931,11 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     {
         TrcShooterAimer.VisionSample visionSample = null;
 
-        if (robot.vision != null && robot.vision.isAprilTagWebcamVisionEnabled() &&
+        if (robot.vision != null && robot.vision.isVisionJobEnabled(null, Vision.VisionJob.AprilTag) &&
             robot.fieldZoneTrigger != null && robot.fieldZoneTrigger.targetHiveCluster != null)
         {
-            FtcVisionAprilTag.TargetInfo targetInfo = robot.vision.getWebcamDetectedCluster(
-                null, robot.fieldZoneTrigger.targetHiveCluster.name, null);
+            TrcVision.TargetInfo targetInfo =
+                robot.vision.detectAprilTag(null, null, robot.fieldZoneTrigger.targetHiveCluster.name);
             if (targetInfo != null)
             {
                 visionSample = new TrcShooterAimer.VisionSample(targetInfo.getTargetPose(), targetInfo.getFrameAge());
@@ -1438,30 +1435,6 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                     enableTargetTracking(RobotParams.Preferences.defaultTrackFlywheelOn, true, true);
                 }
                 shooter.tracer.traceInfo(instanceName, ">>>>> TargetTracking=" + isTargetTrackingEnabled());
-                break;
-
-            case IncShootVelocity:
-                shootMotorVelocity.upValue();
-                Dashboard.TuneShootTable.shootMotor1Velocity = shootMotorVelocity.getValue();
-                dashboard.updateFtcDashboardConfig();
-                shooter.tracer.traceInfo(instanceName, ">>>>> Shooter velocity up");
-                break;
-
-            case DecShootVelocity:
-                shootMotorVelocity.downValue();
-                Dashboard.TuneShootTable.shootMotor1Velocity = shootMotorVelocity.getValue();
-                dashboard.updateFtcDashboardConfig();
-                shooter.tracer.traceInfo(instanceName, ">>>>> Shooter velocity down");
-                break;
-
-            case IncShootVelIncrement:
-                shootMotorVelocity.upIncrement();
-                shooter.tracer.traceInfo(instanceName, ">>>>> Shooter velocity increment up");
-                break;
-
-            case DecShootVelIncrement:
-                shootMotorVelocity.downIncrement();
-                shooter.tracer.traceInfo(instanceName, ">>>>> Shooter velocity increment down");
                 break;
 
             default:

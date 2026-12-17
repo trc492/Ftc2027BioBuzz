@@ -24,10 +24,9 @@ package teamcode;
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
-import java.util.Locale;
-
 import ftclib.driverio.FtcGamepad;
 import ftclib.robotcore.FtcOpMode;
+import teamcode.indicators.LEDIndicator;
 import teamcode.indicators.RumbleIndicator;
 import teamcode.subsystems.DriveBase;
 import teamcode.subsystems.Intake;
@@ -53,10 +52,11 @@ public class FtcTeleOp extends FtcOpMode
     protected RumbleIndicator driverRumble;
     protected RumbleIndicator operatorRumble;
     protected boolean driverAltFunc = false;
-    // True if the intake trigger started the transfer, so releasing it won't stop a transfer started by a shoot.
-    private boolean intakeTransferOn = false;
     protected boolean operatorAltFunc = false;
     protected boolean controlsEnabled = false;
+    private boolean endGameRumbleOn = false;
+    // True if the intake trigger started the transfer, so releasing it won't stop a transfer started by a shoot.
+    private boolean intakeTransferOn = false;
 
     //
     // Implements FtcOpMode abstract method.
@@ -73,9 +73,7 @@ public class FtcTeleOp extends FtcOpMode
         // is already known here.
         if (RobotParams.Preferences.useTraceLog)
         {
-            String filePrefix = Robot.matchInfo != null?
-                String.format(Locale.US, "%s%02d_TeleOp", Robot.matchInfo.matchType, Robot.matchInfo.matchNumber):
-                "Standalone_TeleOp";
+            String filePrefix = Robot.matchInfo != null? Robot.matchInfo.getLogName("TeleOp"): "Standalone_TeleOp";
             TrcDbgTrace.openTraceLog(RobotParams.Robot.logFolderPath, filePrefix);
             TrcDbgTrace.setTraceLogEnabled(true);
         }
@@ -150,10 +148,9 @@ public class FtcTeleOp extends FtcOpMode
             moduleName, "***** Stopping TeleOp: " + TrcTimer.getCurrentTimeString() + " *****");
         printPerformanceMetrics();
 
-        if (TrcDbgTrace.isTraceLogOpened())
-        {
-            TrcDbgTrace.closeTraceLog(null);
-        }
+        // Doesn't need renaming because the TeleOp log is already named with MatchInfo.
+        // Does nothing if the trace log isn't open (e.g. useTraceLog is off).
+        TrcDbgTrace.closeTraceLog(null);
     }   //stopMode
 
     /**
@@ -188,6 +185,22 @@ public class FtcTeleOp extends FtcOpMode
                     double[] inputs = driverGamepad.getDriveInputs(Dashboard.SubsystemDrivebase.driveMode, true);
 
                     robot.robotDriveBase.subsystemControl(driverAltFunc, inputs);
+                }
+                //
+                // EndGame warning (once).
+                //
+                if (!endGameRumbleOn && elapsedTime > RobotParams.Game.ENDGAME_THRESHOLD)
+                {
+                    endGameRumbleOn = true;
+                    if (driverRumble != null)
+                    {
+                        driverRumble.setRumblePattern(RumbleIndicator.ENDGAME_THRESHOLD);
+                    }
+
+                    if (operatorRumble != null)
+                    {
+                        operatorRumble.setRumblePattern(RumbleIndicator.ENDGAME_THRESHOLD);
+                    }
                 }
                 //
                 // Other subsystems.
@@ -352,55 +365,9 @@ public class FtcTeleOp extends FtcOpMode
                 break;
 
             case DpadUp:
-                // This is for testing/tuning Shooter subsystem, replace this code for competition control.
-                if (robot.shooterSubsystem != null)
-                {
-                    if (pressed)
-                    {
-                        robot.shooterSubsystem.subsystemAction(Shooter.Action.IncShootVelocity, null);
-                    }
-                }
-                break;
-
             case DpadDown:
-                // This is for testing/tuning Shooter subsystem, replace this code for competition control.
-                if (robot.shooterSubsystem != null)
-                {
-                    if (pressed)
-                    {
-                        robot.shooterSubsystem.subsystemAction(Shooter.Action.DecShootVelocity, null);
-                    }
-                }
-                break;
-
             case DpadLeft:
-                if (pressed)
-                {
-                    if (!driverAltFunc)
-                    {
-                        robot.relocalizeToPose(RobotParams.Game.CORNER_POSE_BLUE_LEFT);
-                    }
-                    else if (robot.shooterSubsystem != null)
-                    {
-                        // This is for testing/tuning Shooter subsystem.
-                        robot.shooterSubsystem.subsystemAction(Shooter.Action.DecShootVelIncrement, null);
-                    }
-                }
-                break;
-
             case DpadRight:
-                if (pressed)
-                {
-                    if (!driverAltFunc)
-                    {
-                        robot.relocalizeToPose(RobotParams.Game.CORNER_POSE_BLUE_RIGHT);
-                    }
-                    else if (robot.shooterSubsystem != null)
-                    {
-                        // This is for testing/tuning Shooter subsystem.
-                        robot.shooterSubsystem.subsystemAction(Shooter.Action.IncShootVelIncrement, null);
-                    }
-                }
                 break;
 
             case Back:
@@ -408,6 +375,7 @@ public class FtcTeleOp extends FtcOpMode
                 {
                     if (!driverAltFunc)
                     {
+                        // Localize by vision.
                         if (robot.visionLocalizer != null)
                         {
                             robot.visionLocalizer.setLocalizationMode(
@@ -416,7 +384,9 @@ public class FtcTeleOp extends FtcOpMode
                     }
                     else
                     {
-                        zeroCalibrate();
+                        // Manual override when vision can't localize: the robot is pushed square into a corner.
+                        robot.robotDriveBase.subsystemAction(
+                            DriveBase.Action.RelocalizeToCorner, (Runnable) this::cornerRelocalizeRefused);
                     }
                 }
                 break;
@@ -526,6 +496,23 @@ public class FtcTeleOp extends FtcOpMode
                 break;
         }
     }   //operatorButtonEvent
+
+    /**
+     * This method tells the driver that corner relocalization was refused: it rumbles the driver gamepad and flashes
+     * the status LED.
+     */
+    private void cornerRelocalizeRefused()
+    {
+        if (driverRumble != null)
+        {
+            driverRumble.setRumblePattern(RumbleIndicator.CORNER_RELOCALIZE_REFUSED);
+        }
+
+        if (robot.ledIndicator != null)
+        {
+            robot.ledIndicator.setStatusPattern(LEDIndicator.CORNER_RELOCALIZE_REFUSED, true);
+        }
+    }   //cornerRelocalizeRefused
 
     /**
      * This method is called to zero calibrate all subsystems.

@@ -276,7 +276,7 @@ public class CmdTuringRightAuto extends TrcCommand
                                 robot.setIntakeOn(false);
                             }
                         },
-                        robot.adjustPathByAlliance(Dashboard.DashboardParams.alliance, false, false, parkPath));
+                        robot.adjustPathByAlliance(Dashboard.DashboardParams.alliance, parkPath));
                     sm.waitForEvents(State.DONE, event);
                     break;
 

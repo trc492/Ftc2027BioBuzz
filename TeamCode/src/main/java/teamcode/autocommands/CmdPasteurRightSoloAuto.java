@@ -29,6 +29,7 @@ import teamcode.FtcAuto.AutoChoices;
 import teamcode.Robot;
 import teamcode.RobotParams;
 import teamcode.subsystems.Intake;
+import teamcode.vision.Vision;
 import trclib.pathdrive.TrcPose2D;
 import trclib.pathdrive.TrcPurePursuitDrive;
 import trclib.robotcore.TrcCommand;
@@ -221,7 +222,7 @@ public class CmdPasteurRightSoloAuto extends TrcCommand
                         event, 0.0, false, null,
                         robot.adjustPoseByAlliance(Dashboard.DashboardParams.alliance, TIP_CHECK_POS));
                     sm.waitForEvents(
-                        robot.vision != null && robot.vision.aprilTagWebcamVision != null?
+                        robot.vision != null && robot.vision.hasVisionJob(null, Vision.VisionJob.AprilTag)?
                             State.CHECK_IF_PRELOAD_TIPPED: State.DRIVE_TO_LEFT_SIDE,
                         event);
                     break;
@@ -257,7 +258,7 @@ public class CmdPasteurRightSoloAuto extends TrcCommand
                         TrcPose2D[] path = getCrossingPath(false, getLeftScorePos());
                         robot.robotBase.purePursuitDrive.start(
                             event, 0.0, false, null,
-                            robot.adjustPathByAlliance(Dashboard.DashboardParams.alliance, false, false, path));
+                            robot.adjustPathByAlliance(Dashboard.DashboardParams.alliance, path));
                         sm.waitForEvents(State.SCORE_GARDEN_POLLEN, event);
                     }
                     else
@@ -277,7 +278,7 @@ public class CmdPasteurRightSoloAuto extends TrcCommand
                                     robot.intakeSubsystem.extendFlowerIntake();
                                 }
                             },
-                            robot.adjustPathByAlliance(Dashboard.DashboardParams.alliance, false, false, path));
+                            robot.adjustPathByAlliance(Dashboard.DashboardParams.alliance, path));
                         sm.waitForEvents(State.WAIT_LEFT_FLOWER_INTAKE, event);
                     }
                     break;
@@ -385,12 +386,12 @@ public class CmdPasteurRightSoloAuto extends TrcCommand
                     TrcPose2D[] leftPath = getCrossingPath(false, getLeftScorePos());
                     robot.robotBase.purePursuitDrive.start(
                         event, 0.0, false, null,
-                        robot.adjustPathByAlliance(Dashboard.DashboardParams.alliance, false, false, leftPath));
+                        robot.adjustPathByAlliance(Dashboard.DashboardParams.alliance, leftPath));
                     sm.waitForEvents(State.CHECK_IF_HIVE_TIPPED, event);
                     break;
 
                 case CHECK_IF_HIVE_TIPPED:
-                    if (robot.vision == null || robot.vision.aprilTagWebcamVision == null)
+                    if (robot.vision == null || !robot.vision.hasVisionJob(null, Vision.VisionJob.AprilTag))
                     {
                         sm.setState(State.SCORE_MIDDLE_FLOWER);
                     }
@@ -429,7 +430,7 @@ public class CmdPasteurRightSoloAuto extends TrcCommand
                     TrcPose2D[] rightPath = getCrossingPath(true, getRightScorePos());
                     robot.robotBase.purePursuitDrive.start(
                         event, 0.0, false, null,
-                        robot.adjustPathByAlliance(Dashboard.DashboardParams.alliance, false, false, rightPath));
+                        robot.adjustPathByAlliance(Dashboard.DashboardParams.alliance, rightPath));
                     sm.waitForEvents(State.SCORE_MIDDLE_FLOWER, event);
                     break;
 
@@ -461,7 +462,7 @@ public class CmdPasteurRightSoloAuto extends TrcCommand
                         TrcPose2D[] path = getCrossingPath(false, parkPose);
                         robot.robotBase.purePursuitDrive.start(
                             event, 0.0, false, null,
-                            robot.adjustPathByAlliance(Dashboard.DashboardParams.alliance, false, false, path));
+                            robot.adjustPathByAlliance(Dashboard.DashboardParams.alliance, path));
                     }
                     else
                     {

@@ -30,6 +30,7 @@ import teamcode.FtcAuto.AutoChoices;
 import teamcode.Robot;
 import teamcode.RobotParams;
 import teamcode.subsystems.Intake;
+import teamcode.vision.Vision;
 import trclib.pathdrive.TrcPose2D;
 import trclib.robotcore.TrcCommand;
 import trclib.robotcore.TrcEvent;
@@ -196,7 +197,8 @@ public class CmdBioBuzzRightAuto extends TrcCommand
                         robot.setIntakeOn(false);
                     }
                     // HiveTippedTrigger is always enabled by Robot.subsystemsInit when vision is available, so just go.
-                    if (autoChoices.useTipVision && robot.vision != null && robot.vision.aprilTagWebcamVision != null)
+                    if (autoChoices.useTipVision && robot.vision != null &&
+                        robot.vision.hasVisionJob(null, Vision.VisionJob.AprilTag))
                     {
                         robot.robotBase.purePursuitDrive.start(
                             event, 0.0, false, null,
@@ -246,7 +248,7 @@ public class CmdBioBuzzRightAuto extends TrcCommand
                         path[lanePath.length] = scorePos;
                         robot.robotBase.purePursuitDrive.start(
                             event, 0.0, false, null,
-                            robot.adjustPathByAlliance(Dashboard.DashboardParams.alliance, false, false, path));
+                            robot.adjustPathByAlliance(Dashboard.DashboardParams.alliance, path));
                         sm.waitForEvents(State.SCORE_GARDEN_POLLEN, event);
                     }
                     else
@@ -254,7 +256,7 @@ public class CmdBioBuzzRightAuto extends TrcCommand
                         // Shooter is empty: just drive the lane, then go pick up a flower.
                         robot.robotBase.purePursuitDrive.start(
                             event, 0.0, false, null,
-                            robot.adjustPathByAlliance(Dashboard.DashboardParams.alliance, false, false, lanePath));
+                            robot.adjustPathByAlliance(Dashboard.DashboardParams.alliance, lanePath));
                         sm.waitForEvents(
                             autoChoices.partnerCanScore? State.PICKUP_MIDDLE_FLOWER:
                                                          State.PICKUP_LEFT_SIDE_FLOWER,
@@ -390,7 +392,7 @@ public class CmdBioBuzzRightAuto extends TrcCommand
                     robot.robotBase.purePursuitDrive.start(
                         event, 0.0, false, null,
                         robot.adjustPathByAlliance(
-                            Dashboard.DashboardParams.alliance, false, false, parkPath));
+                            Dashboard.DashboardParams.alliance, parkPath));
                     sm.waitForEvents(State.DONE, event);
                     break;
 

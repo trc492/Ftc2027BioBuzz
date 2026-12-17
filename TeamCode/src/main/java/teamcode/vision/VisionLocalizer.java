@@ -26,12 +26,11 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 
 import ftclib.sensor.FtcPinpointOdometry;
-import ftclib.vision.FtcLimelightVision;
-import ftclib.vision.FtcVisionAprilTag;
 import teamcode.Robot;
 import teamcode.RobotParams;
 import trclib.dataprocessor.TrcUtil;
 import trclib.pathdrive.TrcPose2D;
+import trclib.vision.TrcVision;
 import trclib.vision.TrcVisionLocalizer;
 
 /**
@@ -122,44 +121,38 @@ public class VisionLocalizer
     }   //initPeriodicLocalize
 
     /**
-     * This method returns the camera field pose from vision, by webcam AprilTag clusters or by Limelight MT2.
+     * This method returns the robot field pose from vision: the closest single AprilTag or AprilTag cluster (see
+     * RobotParams.Game localization targets) seen by any camera with the AprilTag job. If the camera is on a moving
+     * mechanism, it is the camera field pose and the robot pose converter turns it into the robot field pose.
      *
-     * @return camera field pose from vision, null if none this loop.
+     * @return robot (or camera) field pose from vision, null if none this loop.
      */
     private TrcVisionLocalizer.VisionPose getVisionPose()
     {
         TrcVisionLocalizer.VisionPose visionPose = null;
 
-        if (robot.vision.isAprilTagWebcamVisionEnabled())
+        if (robot.vision.getLimelightJob() == Vision.VisionJob.AprilTag)
         {
-            FtcVisionAprilTag.TargetInfo aprilTagInfo = robot.vision.getWebcamDetectedCluster(null, null, null);
-            if (aprilTagInfo != null)
-            {
-                if (aprilTagInfo.isPoseSolutionValid())
-                {
-                    visionPose = new TrcVisionLocalizer.VisionPose(
-                        aprilTagInfo.label, aprilTagInfo.getRobotPose(), aprilTagInfo.getFrameAge());
-                }
-                else
-                {
-                    robot.globalTracer.traceWarn(
-                        moduleName, "Rejected %s pose solution: targetPose3d=%s",
-                        aprilTagInfo.label, aprilTagInfo.getTargetPose3d());
-                }
-            }
-        }
-        else
-        {
-            // Using Limelight MT2 for localization.
-            robot.vision.limelightVision.updateRobotHeading(
+            // For Limelight MegaTag2 localization.
+            robot.vision.getLimelightVision().updateRobotHeading(
                 TrcUtil.normalizeAngle(-robot.robotBase.driveBase.getFieldPosition().angle));
-            FtcLimelightVision.TargetInfo aprilTagInfo =
-                robot.vision.getLimelightDetectedTarget(FtcLimelightVision.ResultType.Fiducial, null, null);
-            if (aprilTagInfo != null)
+        }
+
+        TrcVision.TargetInfo aprilTagInfo = RobotParams.Game.LOCALIZE_ON_CLUSTERS?
+            robot.vision.detectAprilTag(null, null, RobotParams.Game.localizationClusterNames):
+            robot.vision.detectAprilTag(null, null, RobotParams.Game.localizationAprilTagIds);
+        if (aprilTagInfo != null)
+        {
+            if (aprilTagInfo.isPoseSolutionValid())
             {
                 visionPose = new TrcVisionLocalizer.VisionPose(
-                    RobotParams.Game.getClusterName((int) aprilTagInfo.objId), aprilTagInfo.getRobotPose(),
-                    aprilTagInfo.getFrameAge());
+                    aprilTagInfo.label, aprilTagInfo.getRobotPose(), aprilTagInfo.getFrameAge());
+            }
+            else
+            {
+                robot.globalTracer.traceWarn(
+                    moduleName, "Rejected %s pose solution: targetPose3d=%s",
+                    aprilTagInfo.label, aprilTagInfo.getTargetPose3d());
             }
         }
 
