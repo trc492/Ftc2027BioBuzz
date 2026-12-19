@@ -467,6 +467,17 @@ public class FtcTest extends FtcTeleOp
             return;
         }
 
+        if (testChoices.test == Test.TuneSubsystem && robot.shooterSubsystem != null &&
+            robot.shooterSubsystem.isCharacterizationActive())
+        {
+            // A shooter characterization (flywheel or turret) runs by itself: any driver button stops it.
+            if (pressed)
+            {
+                robot.shooterSubsystem.cancel();
+            }
+            return;
+        }
+
         switch (button)
         {
             case A:

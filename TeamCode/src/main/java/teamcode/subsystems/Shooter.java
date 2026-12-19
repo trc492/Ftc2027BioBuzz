@@ -39,6 +39,9 @@ import teamcode.FtcAuto;
 import teamcode.Robot;
 import teamcode.RobotParams;
 import teamcode.vision.Vision;
+import trclib.command.CmdMechanismCharacterization;
+import trclib.controller.TrcMotorModel;
+import trclib.controller.TrcPidController;
 import trclib.dataprocessor.TrcDiscreteValue;
 import trclib.dataprocessor.TrcLookupTable;
 import trclib.motor.TrcMotor;
@@ -67,6 +70,11 @@ import trclib.vision.TrcVision;
 public class Shooter extends TrcSubsystem<Shooter.Action>
 {
     public static final String SUBSYSTEM_NAME = "Shooter";
+    // Tune items that characterize the flywheel and the turret (CmdMechanismCharacterization): the Start button runs
+    // it, the Back button stops it. A usable result is loaded into the Dashboard as the manual item (the flywheel or
+    // pan item) for fine-tuning: the Start button on it tries the fitted gains.
+    public static final String TUNE_FLYWHEEL_CHAR_NAME = SUBSYSTEM_NAME + ".ShootMotor1.Characterize";
+    public static final String TUNE_PAN_CHAR_NAME = SUBSYSTEM_NAME + ".PanCRServo.Characterize";
     private static final boolean NEED_ZERO_CAL = true;
     private static final double TURRET_DIAG_INTERVAL = 0.1;   // in seconds
 
@@ -202,14 +210,18 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final boolean USE_SOFTWARE_PID            = true;
         public static final boolean ENABLE_INTEGRAL_RESET       = true;
         public static final double HOLD_DEADBAND                = 3.0;  // in degrees
+        // Feedforward kS (in power: the CR servo runs without voltage gain), phased in over STATIC_FRICTION_RAMP
+        // past the hold deadband to overcome static friction near the target.
         public static final double STATIC_FRICTION_POWER        = 0.04;
         public static final double STATIC_FRICTION_RAMP         = 3.0;  // in degrees
         public static final TrcMotor.PidParams absEncPidParams  =
             new TrcMotor.PidParams()
                 .setPidCoefficients(PID_KP, PID_KI, PID_KD, PID_KF, PID_IZONE)
+                .setFFCoefficients(STATIC_FRICTION_POWER, 0.0, 0.0)
                 .setPidControlParams(PID_TOLERANCE, USE_SOFTWARE_PID)
                 .setIntegralResetEnabled(ENABLE_INTEGRAL_RESET)
-                .setHoldDeadband(HOLD_DEADBAND);
+                .setHoldDeadband(HOLD_DEADBAND)
+                .setStaticFrictionRamp(STATIC_FRICTION_RAMP);
         // The position servo runs its own position loop, so there are no PID coefficients.
         public static final TrcMotor.PidParams servoPidParams   =
             new TrcMotor.PidParams().setPidControlParams(PID_TOLERANCE, false);
@@ -223,9 +235,11 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final TrcMotor.PidParams melonboticsPidParams =
             new TrcMotor.PidParams()
                 .setPidCoefficients(MELONBOTICS_KP, MELONBOTICS_KI, MELONBOTICS_KD, MELONBOTICS_KF, MELONBOTICS_IZONE)
+                .setFFCoefficients(STATIC_FRICTION_POWER, 0.0, 0.0)
                 .setPidControlParams(PID_TOLERANCE, USE_SOFTWARE_PID)
                 .setIntegralResetEnabled(ENABLE_INTEGRAL_RESET)
-                .setHoldDeadband(HOLD_DEADBAND);
+                .setHoldDeadband(HOLD_DEADBAND)
+                .setStaticFrictionRamp(STATIC_FRICTION_RAMP);
 
         // HARD_STOP_OFFSET is the angle taken up by each hard stop (turret range is 360 - 2*HARD_STOP_OFFSET).
         // It is measured by(360 - (posAtMaxHardStop - posAtMinHardStop))/2
@@ -420,6 +434,11 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     private boolean triggerShoot = false;
     private boolean triggerManual = false;
     private double nextTurretDiagTime = 0.0;
+    // Characterization commands (null if the mechanism can't be characterized), the running one and its tune item.
+    private final CmdMechanismCharacterization flywheelChar;
+    private final CmdMechanismCharacterization panChar;
+    private CmdMechanismCharacterization activeChar = null;
+    private String activeCharName = null;
 
     /**
      * Constructor: Creates an instance of the object.
@@ -565,18 +584,6 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                     null);
             }
 
-            motor.setPositionPidPowerComp(
-                (m, currPower) ->
-                {
-                    double error = m.getPidTarget() - m.getPosition();
-                    double absErr = Math.abs(error);
-                    // Static friction compensation, ramped in over STATIC_FRICTION_RAMP degrees past the hold
-                    // deadband so it doesn't push while holding.
-                    return absErr <= PanMotorParams.HOLD_DEADBAND? 0.0:
-                        Math.signum(error)*PanMotorParams.STATIC_FRICTION_POWER*
-                        Math.min(1.0, (absErr - PanMotorParams.HOLD_DEADBAND)/PanMotorParams.STATIC_FRICTION_RAMP);
-                });
-
             if (PanMotorParams.USE_POS_SERVO_MODE)
             {
                 // Set the servo mode scale to convert degrees to servo logical position.
@@ -670,6 +677,11 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                 () -> shootSequencer != null && shootSequencer.isActive(),
                 logColumns.toArray(new TrcBufferLogger.Column[0]));
         }
+
+        flywheelChar = new CmdMechanismCharacterization(SUBSYSTEM_NAME + ".flywheelChar", shooter.getShootMotor1());
+        // A position servo runs its own position loop: only the CR servo turret can be characterized.
+        panChar = shooter.getPanMotor() != null && !PanMotorParams.USE_POS_SERVO_MODE?
+            new CmdMechanismCharacterization(SUBSYSTEM_NAME + ".panChar", shooter.getPanMotor()): null;
     }   //Shooter
 
     /**
@@ -1105,6 +1117,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     @Override
     public void cancel()
     {
+        stopCharacterization();
         triggerShoot = false;
         shooter.cancel();
         cancelShootAction();
@@ -1256,6 +1269,12 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     @Override
     public void subsystemControl(boolean altFunc, double... inputs)
     {
+        if (isCharacterizationActive())
+        {
+            // The characterization drives the motor by itself: ignore the gamepad.
+            return;
+        }
+
         double power = inputs[0];
         if (shooter.tiltMotor != null && power != prevTiltPower)
         {
@@ -1454,7 +1473,19 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     {
         Double target = null;
 
-        if (tuneItemName.equalsIgnoreCase(ShootMotorParams.MOTOR1_NAME))
+        if (tuneItemName.equalsIgnoreCase(TUNE_FLYWHEEL_CHAR_NAME) || tuneItemName.equalsIgnoreCase(TUNE_PAN_CHAR_NAME))
+        {
+            // GoToTarget (Start) runs the characterization, Stop (Back) stops it, DpadUp/DpadDown do nothing.
+            if (action == TuneAction.GoToTarget)
+            {
+                startCharacterization(tuneItemName);
+            }
+            else if (action == TuneAction.Stop)
+            {
+                stopCharacterization();
+            }
+        }
+        else if (tuneItemName.equalsIgnoreCase(ShootMotorParams.MOTOR1_NAME))
         {
             switch (action)
             {
@@ -1554,6 +1585,24 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     @Override
     public int updateStatus(int lineNum, boolean slowLoop)
     {
+        if (activeChar != null && !activeChar.isActive())
+        {
+            finishCharacterization();
+        }
+
+        String tuneItemName = getTuneItemName();
+        if (slowLoop && tuneItemName != null)
+        {
+            if (tuneItemName.equalsIgnoreCase(TUNE_FLYWHEEL_CHAR_NAME) && flywheelChar != null)
+            {
+                lineNum = flywheelChar.displayStatus(lineNum);
+            }
+            else if (tuneItemName.equalsIgnoreCase(TUNE_PAN_CHAR_NAME) && panChar != null)
+            {
+                lineNum = panChar.displayStatus(lineNum);
+            }
+        }
+
         if (slowLoop)
         {
             TrcMotor motor;
@@ -1597,7 +1646,6 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             dashboard.putNumber(Dashboard.TUNE_INPUT, shooter.getShootMotor1RPM());
         }
         // The following entries need to be updated at fast rate for plotting graphs.
-        String tuneItemName = getTuneItemName();
         if (tuneItemName != null)
         {
             if (tuneItemName.equalsIgnoreCase(ShootMotorParams.MOTOR1_NAME))
@@ -1633,9 +1681,23 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     {
         boolean foundMatch = false;
 
-        if (tuneItemName.equalsIgnoreCase(ShootMotorParams.MOTOR1_NAME))
+        if (tuneItemName.equalsIgnoreCase(TUNE_FLYWHEEL_CHAR_NAME) || tuneItemName.equalsIgnoreCase(TUNE_PAN_CHAR_NAME))
         {
-            Dashboard.TuneSubsystem.pidCoeffs.setAs(ShootMotorParams.motorPidParams.pidCoeffs);
+            // No Dashboard parameters: the mechanism and its travel range are fixed.
+            if (tuneItemName.equalsIgnoreCase(TUNE_PAN_CHAR_NAME))
+            {
+                shooter.tracer.traceInfo(
+                    instanceName, "%s: turret between %.1f and %.1f deg, max power %.2f.",
+                    tuneItemName, PanMotorParams.MIN_POS, PanMotorParams.MAX_POS, PanMotorParams.POWER_LIMIT);
+            }
+            else
+            {
+                shooter.tracer.traceInfo(instanceName, "%s: flywheel, both directions.", tuneItemName);
+            }
+        }
+        else if (tuneItemName.equalsIgnoreCase(ShootMotorParams.MOTOR1_NAME))
+        {
+            setDashboardPidParams(ShootMotorParams.motorPidParams);
             Dashboard.TuneSubsystem.pidTolerance = ShootMotorParams.PID_TOLERANCE;
             Dashboard.TuneSubsystem.useSoftwarePid = ShootMotorParams.USE_SOFTWARE_PID;
             Dashboard.TuneSubsystem.target = shootMotorVelocity.getValue();
@@ -1643,14 +1705,8 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         }
         else if (shooter.panMotor != null && tuneItemName.equalsIgnoreCase(PanMotorParams.MOTOR_NAME))
         {
-            if (turretAbsEnc != null)
-            {
-                Dashboard.TuneSubsystem.pidCoeffs.setAs(PanMotorParams.melonboticsPidParams.pidCoeffs);
-            }
-            else
-            {
-                Dashboard.TuneSubsystem.pidCoeffs.setAs(PanMotorParams.absEncPidParams.pidCoeffs);
-            }
+            setDashboardPidParams(
+                turretAbsEnc != null? PanMotorParams.melonboticsPidParams: PanMotorParams.absEncPidParams);
             Dashboard.TuneSubsystem.pidTolerance = PanMotorParams.PID_TOLERANCE;
             // Position servo has internal position control only.
             Dashboard.TuneSubsystem.useSoftwarePid =
@@ -1660,7 +1716,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         }
         else if (shooter.tiltMotor != null && tuneItemName.equalsIgnoreCase(TiltMotorParams.MOTOR_NAME))
         {
-            Dashboard.TuneSubsystem.pidCoeffs.setAs(TiltMotorParams.motorPidParams.pidCoeffs);
+            setDashboardPidParams(TiltMotorParams.motorPidParams);
             Dashboard.TuneSubsystem.pidTolerance = TiltMotorParams.PID_TOLERANCE;
             Dashboard.TuneSubsystem.useSoftwarePid = TiltMotorParams.USE_SOFTWARE_PID;
             Dashboard.TuneSubsystem.target = TiltMotorParams.MIN_POS;
@@ -1674,8 +1730,10 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             dashboard.putNumber(Dashboard.TUNE_INPUT, 0.0);
             dashboard.updateFtcDashboardConfig();
             shooter.tracer.traceInfo(
-                instanceName, "%s: pidCoeffs=%s, pidTolerance=%.1f, useSoftwarePid=%s, target=%.3f",
-                tuneItemName, Dashboard.TuneSubsystem.pidCoeffs, Dashboard.TuneSubsystem.pidTolerance,
+                instanceName,
+                "%s: pidCoeffs=%s, ffCoeffs=%s, voltageGain=%s, pidTolerance=%.1f, useSoftwarePid=%s, target=%.3f",
+                tuneItemName, Dashboard.TuneSubsystem.pidCoeffs, Dashboard.TuneSubsystem.ffCoeffs,
+                Dashboard.TuneSubsystem.voltageGain, Dashboard.TuneSubsystem.pidTolerance,
                 Dashboard.TuneSubsystem.useSoftwarePid, Dashboard.TuneSubsystem.target);
         }
     }   //updateParamsToDashboard
@@ -1689,8 +1747,12 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     @Override
     public void updateParamsFromDashboard(String tuneItemName)
     {
+        TrcPidController.FFCoefficients dashFF = Dashboard.TuneSubsystem.ffCoeffs;
         TrcMotor.PidParams pidParams = new TrcMotor.PidParams()
             .setPidCoefficients(Dashboard.TuneSubsystem.pidCoeffs)
+            .setFFCoefficients(dashFF.kS, dashFF.kV, dashFF.kA)
+            .setVoltageGainEnabled(Dashboard.TuneSubsystem.voltageGain)
+            .setStaticFrictionRamp(Dashboard.TuneSubsystem.staticFrictionRamp)
             .setPidControlParams(
                 Dashboard.TuneSubsystem.pidTolerance, Dashboard.TuneSubsystem.useSoftwarePid);
         boolean foundMatch = false;
@@ -1736,5 +1798,144 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             shooter.tracer.traceInfo(instanceName, "Tune %s: pidParams=%s", tuneItemName, pidParams);
         }
     }   //updateParamsFromDashboard
+
+    /**
+     * This method copies the PID and feedforward parameters of a tune item to the Dashboard tune fields.
+     *
+     * @param pidParams specifies the configured PID parameters of the tune item.
+     */
+    private void setDashboardPidParams(TrcMotor.PidParams pidParams)
+    {
+        TrcPidController.FFCoefficients ffCoeffs = pidParams.ffCoeffs;
+
+        Dashboard.TuneSubsystem.pidCoeffs.setAs(pidParams.pidCoeffs);
+        if (ffCoeffs != null)
+        {
+            Dashboard.TuneSubsystem.ffCoeffs.kS = ffCoeffs.kS;
+            Dashboard.TuneSubsystem.ffCoeffs.kV = ffCoeffs.kV;
+            Dashboard.TuneSubsystem.ffCoeffs.kA = ffCoeffs.kA;
+        }
+        else
+        {
+            Dashboard.TuneSubsystem.ffCoeffs.kS = Dashboard.TuneSubsystem.ffCoeffs.kV
+                                                = Dashboard.TuneSubsystem.ffCoeffs.kA = 0.0;
+        }
+        Dashboard.TuneSubsystem.voltageGain = pidParams.voltageGainEnabled;
+        Dashboard.TuneSubsystem.staticFrictionRamp =
+            pidParams.staticFrictionRamp != null? pidParams.staticFrictionRamp: pidParams.pidTolerance;
+    }   //setDashboardPidParams
+
+    /**
+     * This method starts the characterization of a tune item (flywheel or turret).
+     *
+     * @param tuneItemName specifies the characterization tune item.
+     */
+    private void startCharacterization(String tuneItemName)
+    {
+        boolean isPan = tuneItemName.equalsIgnoreCase(TUNE_PAN_CHAR_NAME);
+        CmdMechanismCharacterization charCmd = isPan? panChar: flywheelChar;
+
+        if (charCmd == null)
+        {
+            shooter.tracer.traceWarn(instanceName, "Tune %s: not available on this robot.", tuneItemName);
+        }
+        else if (isCharacterizationActive())
+        {
+            shooter.tracer.traceInfo(instanceName, "Tune %s: %s is already running.", tuneItemName, activeCharName);
+        }
+        else if (isPan && !panZeroValid)
+        {
+            shooter.tracer.traceWarn(instanceName, "Pan zero is not valid, %s not started.", tuneItemName);
+        }
+        else
+        {
+            // The CR servo's power is a speed command to the servo, not a voltage: fit in power units.
+            charCmd.setParams(
+                isPan?
+                    CmdMechanismCharacterization.Params.forPosition(PanMotorParams.MIN_POS, PanMotorParams.MAX_POS)
+                        .setPowerModel(PanMotorParams.MOTOR_TYPE == MotorType.CRServo)
+                        .setMaxPower(PanMotorParams.POWER_LIMIT):
+                    CmdMechanismCharacterization.Params.forVelocity());
+            // Once started, TrcCommand runs it: nothing here drives it.
+            charCmd.start();
+            activeChar = charCmd;
+            activeCharName = tuneItemName;
+            shooter.tracer.traceInfo(instanceName, "Tune %s: started.", tuneItemName);
+        }
+    }   //startCharacterization
+
+    /**
+     * This method stops the characterization if one is running. It discards the samples, nothing is loaded.
+     */
+    private void stopCharacterization()
+    {
+        if (isCharacterizationActive())
+        {
+            activeChar.cancel();
+            shooter.tracer.traceInfo(instanceName, "Tune %s: stopped.", activeCharName);
+        }
+    }   //stopCharacterization
+
+    /**
+     * This method checks if a characterization is running.
+     *
+     * @return true if a characterization is running, false otherwise.
+     */
+    public boolean isCharacterizationActive()
+    {
+        return activeChar != null && activeChar.isActive();
+    }   //isCharacterizationActive
+
+    /**
+     * This method is called once a characterization has ended. With a usable result, it loads the manual tune item
+     * of the mechanism (the flywheel or pan item, as AltFunc+Start would) and replaces its Dashboard gains with the
+     * fitted ones, so the Start button on it tries them. AltFunc+Start on the manual item reloads the configured
+     * gains, discarding the fitted ones.
+     */
+    private void finishCharacterization()
+    {
+        CmdMechanismCharacterization charCmd = activeChar;
+        String charName = activeCharName;
+
+        activeChar = null;
+        activeCharName = null;
+        if (!charCmd.hasUsableResult())
+        {
+            shooter.tracer.traceWarn(
+                instanceName,
+                "Tune %s: no usable result (stopped, or poor fit: see the trace log), Dashboard unchanged.",
+                charName);
+        }
+        else
+        {
+            boolean isPan = charName.equalsIgnoreCase(TUNE_PAN_CHAR_NAME);
+            String manualName = isPan? PanMotorParams.MOTOR_NAME: ShootMotorParams.MOTOR1_NAME;
+            TrcMotorModel.Fit fit = charCmd.getFit();
+
+            TrcSubsystem.loadTuneParams(manualName);
+            Dashboard.TuneSubsystem.subsystemName = manualName;
+            if (isPan)
+            {
+                TrcMotorModel.PositionGains gains = charCmd.getPositionGains();
+                Dashboard.TuneSubsystem.pidCoeffs.setAs(
+                    new TrcPidController.PidCoefficients(gains.kP, 0.0, gains.kD, 0.0, 0.0));
+            }
+            else
+            {
+                Dashboard.TuneSubsystem.pidCoeffs.setAs(
+                    new TrcPidController.PidCoefficients(charCmd.getVelocityKp(), 0.0, 0.0, 0.0, 0.0));
+            }
+            Dashboard.TuneSubsystem.ffCoeffs.kS = fit.kS;
+            Dashboard.TuneSubsystem.ffCoeffs.kV = fit.kV;
+            Dashboard.TuneSubsystem.ffCoeffs.kA = fit.kA;
+            // Gains are in volts unless the fit used power (CR servo).
+            Dashboard.TuneSubsystem.voltageGain = !(isPan && PanMotorParams.MOTOR_TYPE == MotorType.CRServo);
+            dashboard.updateFtcDashboardConfig();
+            shooter.tracer.traceInfo(
+                instanceName, "Tune %s: loaded into %s: pidCoeffs=%s, ffCoeffs=%s, voltageGain=%s.",
+                charName, manualName, Dashboard.TuneSubsystem.pidCoeffs, Dashboard.TuneSubsystem.ffCoeffs,
+                Dashboard.TuneSubsystem.voltageGain);
+        }
+    }   //finishCharacterization
 
 }   //class Shooter
