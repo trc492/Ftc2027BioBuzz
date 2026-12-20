@@ -199,12 +199,13 @@ public class RobotParams
             BLUE_ALLIANCE_CLUSTER_PREFIX + AUDIENCE_CLUSTER_SUFFIX;
         public static final String BLUE_SCORING_CLUSTER         =
             BLUE_ALLIANCE_CLUSTER_PREFIX + SCORING_CLUSTER_SUFFIX;
-        private static final double APRILTAG_CLUSTER_X          = 16.050;
-        private static final double APRILTAG_CLUSTER_Y          = 12.75;
+        private static final double APRILTAG_CLUSTER_X          = 12.75;
+        private static final double APRILTAG_CLUSTER_Y          = 16.050;
         public static final double APRILTAG_CLUSTER_Z           = 59.064;
-        public static final double APRILTAG_PITCH_UP            = 60.0;
-        public static final double APRILTAG_YAW_AUDIENCE        = -90.0;
-        public static final double APRILTAG_YAW_SCORING         = 90.0;
+        // The tags tilt up 60 degrees (pitch is positive down, as WPILib).
+        public static final double APRILTAG_PITCH               = -60.0;
+        public static final double APRILTAG_YAW_AUDIENCE        = 90.0;
+        public static final double APRILTAG_YAW_SCORING         = -90.0;
         public static final double HIVE_HEIGHT_LOW_THRESHOLD    = 36.0;
         public static final double HIVE_HEIGHT_UP_THRESHOLD     = 54.0;
 
@@ -212,29 +213,29 @@ public class RobotParams
             new HiveCluster(
                 RED_SCORING_CLUSTER,
                 new TrcPose3D(
-                    -APRILTAG_CLUSTER_X, -APRILTAG_CLUSTER_Y, APRILTAG_CLUSTER_Z,
-                    APRILTAG_PITCH_UP, 0.0, APRILTAG_YAW_SCORING),
+                    -APRILTAG_CLUSTER_X, APRILTAG_CLUSTER_Y, APRILTAG_CLUSTER_Z,
+                    0.0, APRILTAG_PITCH, APRILTAG_YAW_SCORING),
                 new int[] {30, 31, 32, 33});
         public static final HiveCluster redAudienceCluster      =
             new HiveCluster(
                 RED_AUDIENCE_CLUSTER,
                 new TrcPose3D(
-                    APRILTAG_CLUSTER_X, -APRILTAG_CLUSTER_Y, APRILTAG_CLUSTER_Z,
-                    APRILTAG_PITCH_UP, 0.0, APRILTAG_YAW_AUDIENCE),
+                    -APRILTAG_CLUSTER_X, -APRILTAG_CLUSTER_Y, APRILTAG_CLUSTER_Z,
+                    0.0, APRILTAG_PITCH, APRILTAG_YAW_AUDIENCE),
                 new int[] {34, 35, 36, 37});
         public static final HiveCluster blueAudienceCluster     =
             new HiveCluster(
                 BLUE_AUDIENCE_CLUSTER,
                 new TrcPose3D(
-                    APRILTAG_CLUSTER_X, APRILTAG_CLUSTER_Y, APRILTAG_CLUSTER_Z,
-                    APRILTAG_PITCH_UP, 0.0, APRILTAG_YAW_AUDIENCE),
+                    APRILTAG_CLUSTER_X, -APRILTAG_CLUSTER_Y, APRILTAG_CLUSTER_Z,
+                    0.0, APRILTAG_PITCH, APRILTAG_YAW_AUDIENCE),
                 new int[] {38, 39, 40, 41});
         public static final HiveCluster blueScoringCluster      =
             new HiveCluster(
                 BLUE_SCORING_CLUSTER,
                 new TrcPose3D(
-                    -APRILTAG_CLUSTER_X, APRILTAG_CLUSTER_Y, APRILTAG_CLUSTER_Z,
-                    APRILTAG_PITCH_UP, 0.0, APRILTAG_YAW_SCORING),
+                    APRILTAG_CLUSTER_X, APRILTAG_CLUSTER_Y, APRILTAG_CLUSTER_Z,
+                    0.0, APRILTAG_PITCH, APRILTAG_YAW_SCORING),
                 new int[] {42, 43, 44, 45});
         // What vision localization looks for: single AprilTags (null for any) or AprilTag clusters (null for any).
         public static final boolean LOCALIZE_ON_CLUSTERS        = true;
@@ -281,6 +282,8 @@ public class RobotParams
         {
             -2*Field.fullTileInches, -1*Field.fullTileInches, 1*Field.fullTileInches, 2*Field.fullTileInches
         };
+        // Rows go along X (index 0 at the red alliance wall, -X), columns along Y (index 0 at +Y, the left of a red
+        // driver facing blue). FieldZoneTrigger indexes the maps this way.
         //          RED ALLIANCE
         //  +===+===+===+===+===+===+
         //  |R  |   |   |   |   |R  |
@@ -319,77 +322,77 @@ public class RobotParams
         //
         // Robot starting locations.
         //
-        public static final double STARTPOS_BLUE_LEFT_X         =
-            Field.halfFieldInches - Robot.baseParams.robotLength/2.0;                           //61.62
-        public static final double STARTPOS_BLUE_RIGHT_X        =
-            -Field.halfFieldInches + Robot.baseParams.robotWidth/2.0;                           //-61.87
-        public static final double STARTPOS_BLUE_Y              = 0.5*Field.fullTileInches;     //11.77
+        public static final double STARTPOS_BLUE_X              = 0.5*Field.fullTileInches;     //11.77
+        public static final double STARTPOS_BLUE_LEFT_Y         =
+            -Field.halfFieldInches + Robot.baseParams.robotLength/2.0;                          //-61.62
+        public static final double STARTPOS_BLUE_RIGHT_Y        =
+            Field.halfFieldInches - Robot.baseParams.robotWidth/2.0;                            //61.87
         public static final TrcPose2D STARTPOSE_BLUE_LEFT       =
-            new TrcPose2D(STARTPOS_BLUE_LEFT_X, STARTPOS_BLUE_Y, -90.0);                        //(61.62, 11.77, -90.0)
+            new TrcPose2D(STARTPOS_BLUE_X, STARTPOS_BLUE_LEFT_Y, 90.0);                         //(11.77, -61.62, 90.0)
         public static final TrcPose2D STARTPOSE_BLUE_RIGHT      =
-            new TrcPose2D(STARTPOS_BLUE_RIGHT_X, STARTPOS_BLUE_Y, 0.0);                         //(-61.87, 11.77, 0.0)
+            new TrcPose2D(STARTPOS_BLUE_X, STARTPOS_BLUE_RIGHT_Y, 0.0);                         //(11.77, 61.87, 0.0)
         //
         // Game element locations.
         //
         public static final TrcPose2D BLUE_LEFT_FLOWER_APPROACH =
-            new TrcPose2D(46.5, Field.fullTileInches, 90.0);                                    //(46.5, 23.54, 90.0)
-        public static final TrcPose2D BLUE_LEFT_FLOWER_PICKUP   =                               //(58.85, 23.54, 90.0)
-            new TrcPose2D(Field.halfFieldInches - 0.5*Field.fullTileInches, Field.fullTileInches, 90.0);
+            new TrcPose2D(Field.fullTileInches, -46.5, -90.0);                                  //(23.54, -46.5, -90.0)
+        public static final TrcPose2D BLUE_LEFT_FLOWER_PICKUP   =                               //(23.54, -58.85, -90.0)
+            new TrcPose2D(Field.fullTileInches, -Field.halfFieldInches + 0.5*Field.fullTileInches, -90.0);
         public static final TrcPose2D BLUE_MIDDLE_FLOWER_APPROACH=
-            new TrcPose2D(30.0, 42.0, 90.0);                                                    //(30.0, 42.0, 90.0)
-        public static final TrcPose2D BLUE_MIDDLE_FLOWER_PICKUP =                               // (-23.54, 58.85, 0.0)
-            new TrcPose2D(-Field.fullTileInches, Field.halfFieldInches - 0.5*Field.fullTileInches, 0.0);
+            new TrcPose2D(42.0, -30.0, -90.0);                                                  //(42.0, -30.0, -90.0)
+        public static final TrcPose2D BLUE_MIDDLE_FLOWER_PICKUP =                               //(58.85, 23.54, 0.0)
+            new TrcPose2D(Field.halfFieldInches - 0.5*Field.fullTileInches, Field.fullTileInches, 0.0);
 
         public static final TrcPose2D BLUE_GARDEN_PICKUP        =
-            new TrcPose2D(-Field.halfFieldInches + 0.5*Robot.baseParams.robotLength,
-                          Field.halfFieldInches - 0.5*Robot.baseParams.robotLength, 0.0);       //(-61.62, 61.62, 0.0)
-        // Garden balls laid out horizontally along the wall: robot turned to face -X (the far wall) straight on.
+            new TrcPose2D(Field.halfFieldInches - 0.5*Robot.baseParams.robotLength,
+                          Field.halfFieldInches - 0.5*Robot.baseParams.robotLength, 0.0);       //(61.62, 61.62, 0.0)
+        // Garden balls laid out horizontally along the wall: robot turned to face +Y (the far wall) straight on.
         // Same corner position as BLUE_GARDEN_PICKUP, only the heading is different. NEEDS TUNING ON THE FIELD.
         public static final TrcPose2D BLUE_GARDEN_HORIZONTAL_PICKUP =
-            new TrcPose2D(BLUE_GARDEN_PICKUP.x, BLUE_GARDEN_PICKUP.y, -90.0);                   //(-61.62, 61.62, -90.0)
+            new TrcPose2D(BLUE_GARDEN_PICKUP.x, BLUE_GARDEN_PICKUP.y, 90.0);                    //(61.62, 61.62, 90.0)
         // Setup waypoint for the horizontal garden pickup: 20 inches out from the wall so the robot can turn and line
         // up with the balls before driving in. NEEDS TUNING ON THE FIELD.
         public static final TrcPose2D BLUE_GARDEN_HORIZONTAL_SETUP =
-            new TrcPose2D(BLUE_GARDEN_PICKUP.x + 20.0, BLUE_GARDEN_PICKUP.y, -90.0);            //(-41.62, 61.62, -90.0)
+            new TrcPose2D(BLUE_GARDEN_PICKUP.x, BLUE_GARDEN_PICKUP.y - 20.0, 90.0);             //(61.62, 41.62, 90.0)
         // Vertical garden pickup: waypoint about halfway along the wall where the robot slows down for the pickup.
         // NEEDS TUNING ON THE FIELD.
         public static final TrcPose2D BLUE_GARDEN_VERTICAL_SLOWDOWN =
-            new TrcPose2D(BLUE_GARDEN_PICKUP.x, 36.0, 0.0);                                     //(-61.62, 36.0, 0.0)
+            new TrcPose2D(36.0, BLUE_GARDEN_PICKUP.y, 0.0);                                     //(36.0, 61.62, 0.0)
         public static final TrcPose2D BLUE_LOOK_BACK            =
             new TrcPose2D(
-                -Field.halfFieldInches + 0.5*Robot.baseParams.robotWidth + 24,
-                Field.halfFieldInches - 0.5*Robot.baseParams.robotLength - 48, 0.0);            //(-37.62, 13.62, 0.0)
+                Field.halfFieldInches - 0.5*Robot.baseParams.robotLength - 48,
+                Field.halfFieldInches - 0.5*Robot.baseParams.robotWidth - 24, 0.0);             //(13.62, 37.87, 0.0)
 
         public static final TrcPose2D BLUE_LEFT_CLOSE_SCORE_POS =
-            new TrcPose2D(34.5, 0.5*Field.fullTileInches, 90.0);                                //(34.5, 11.77, 90.0)
+            new TrcPose2D(0.5*Field.fullTileInches, -34.5, -90.0);                              //(11.77, -34.5, -90.0)
         public static final TrcPose2D BLUE_LEFT_MIDDLE_SCORE_POS=
-            new TrcPose2D(46.5, 0.5*Field.fullTileInches, 90.0);                                //(46.5, 11.77, 90.0)
+            new TrcPose2D(0.5*Field.fullTileInches, -46.5, -90.0);                              //(11.77, -46.5, -90.0)
         public static final TrcPose2D BLUE_LEFT_FAR_SCORE_POS   =
-            new TrcPose2D(58.5, 0.5*Field.fullTileInches, 90.0);                                //(58.5, 11.77, 90.0)
+            new TrcPose2D(0.5*Field.fullTileInches, -58.5, -90.0);                              //(11.77, -58.5, -90.0)
 
         public static final TrcPose2D BLUE_RIGHT_CLOSE_SCORE_POS=
-            new TrcPose2D(-34.5, 0.5*Field.fullTileInches, 0.0);                                //(-34.5, 11.77, 0.0)
+            new TrcPose2D(0.5*Field.fullTileInches, 34.5, 0.0);                                 //(11.77, 34.5, 0.0)
         public static final TrcPose2D BLUE_RIGHT_MIDDLE_SCORE_POS=
-            new TrcPose2D(-46.5, 0.5*Field.fullTileInches, 0.0);                                //(-46.5, 11.77, 0.0)
+            new TrcPose2D(0.5*Field.fullTileInches, 46.5, 0.0);                                 //(11.77, 46.5, 0.0)
         public static final TrcPose2D BLUE_RIGHT_FAR_SCORE_POS  =
-            new TrcPose2D(-58.5, 0.5*Field.fullTileInches, 0.0);                                //(-58.5, 11.77, 0.0)
+            new TrcPose2D(0.5*Field.fullTileInches, 58.5, 0.0);                                 //(11.77, 58.5, 0.0)
 
         public static final TrcPose2D BLUE_LEFT_PARK_POS        =
-            new TrcPose2D(Field.halfFieldInches - 24.0, Field.halfFieldInches - 17.0, 90.0);    //(46.62, 53.62, 90.0)
+            new TrcPose2D(Field.halfFieldInches - 17.0, -Field.halfFieldInches + 24.0, -90.0);  //(53.62, -46.62, -90.0)
         public static final TrcPose2D BLUE_RIGHT_PARK_POS       =
-            new TrcPose2D(Field.halfFieldInches - 41.5, Field.halfFieldInches - 17.0, 90.0);    //(29.12, 53.62, 90.0)
+            new TrcPose2D(Field.halfFieldInches - 17.0, -Field.halfFieldInches + 41.5, -90.0);  //(53.62, -29.12, -90.0)
 
         public static final TrcPose2D[] BLUE_SIDE_DRIVE_TO_LEFT_SIDE_PATH =
         {
-            new TrcPose2D(-35.0, 42.0, 90.0),                                                   //(-35.0, 42.0, 90.0)
-            new TrcPose2D(-5.0, 42.0, 90.0),                                                    //(-5.0, 42.0, 90.0)
-            new TrcPose2D(30.0, 42.0, 90.0)                                                     //(30.0, 42.0, 90.0)
+            new TrcPose2D(42.0, 35.0, -90.0),                                                   //(42.0, 35.0, -90.0)
+            new TrcPose2D(42.0, 5.0, -90.0),                                                    //(42.0, 5.0, -90.0)
+            new TrcPose2D(42.0, -30.0, -90.0)                                                   //(42.0, -30.0, -90.0)
         };
         public static final TrcPose2D[] BLUE_HIVE_DRIVE_TO_LEFT_SIDE_PATH =
         {
-            new TrcPose2D(-42.0, 2.0, 90.0),                                                    //(-42.0, 2.0, 90.0)
-            new TrcPose2D(0.0, 2.0, 90.0),                                                      //(0.0, 2.0, 90.0)
-            new TrcPose2D(37.0, 2.0, 90.0)                                                      //(37.0, 2.0, 90.0)
+            new TrcPose2D(2.0, 42.0, -90.0),                                                    //(2.0, 42.0, -90.0)
+            new TrcPose2D(2.0, 0.0, -90.0),                                                     //(2.0, 0.0, -90.0)
+            new TrcPose2D(2.0, -37.0, -90.0)                                                    //(2.0, -37.0, -90.0)
         };
 
     }   //class Game

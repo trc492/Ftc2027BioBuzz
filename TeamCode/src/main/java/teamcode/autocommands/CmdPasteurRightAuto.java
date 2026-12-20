@@ -56,36 +56,36 @@ import trclib.timer.TrcTimer;
 public class CmdPasteurRightAuto extends TrcCommand
 {
     private static final String moduleName = CmdPasteurRightAuto.class.getSimpleName();
-    // Y of the lane under our hive. It is the same Y as the start and score positions so the lane is a straight line.
-    private static final double LANE_Y = RobotParams.Game.STARTPOS_BLUE_Y;
-    // Tip check position: same spot as the start position but facing the hive (+X) straight on.
+    // X of the lane under our hive. It is the same X as the start and score positions so the lane is a straight line.
+    private static final double LANE_X = RobotParams.Game.STARTPOS_BLUE_X;
+    // Tip check position: same spot as the start position but facing the hive (-Y) straight on.
     private static final TrcPose2D TIP_CHECK_POS = new TrcPose2D(
-        RobotParams.Game.STARTPOS_BLUE_RIGHT_X, LANE_Y, 90.0);
-    // Waypoint under the middle of the hive so the (big) robot doesn't clip the hive side. Facing the hive (heading 90)
-    // our right side is toward the center line (Y = 0), so we shift right until the robot's right edge touches the
-    // center line (Y = half the robot width). Tune this Y if it still clips.
+        LANE_X, RobotParams.Game.STARTPOS_BLUE_RIGHT_Y, -90.0);
+    // Waypoint under the middle of the hive so the (big) robot doesn't clip the hive side. Facing the hive (heading
+    // -90) our right side is toward the center line (X = 0), so we shift right until the robot's right edge touches
+    // the center line (X = half the robot width). Tune this X if it still clips.
     private static final TrcPose2D HIVE_PASS_POS =
-        new TrcPose2D(0.0, 0.5*RobotParams.Robot.baseParams.robotWidth, 90.0);
+        new TrcPose2D(0.5*RobotParams.Robot.baseParams.robotWidth, 0.0, -90.0);
     // Testing: set to false to cross to the left side without the hive pass waypoint (a straight drive), to see if the
     // robot stops at that waypoint. The robot may clip the hive without it.
     private static final boolean USE_HIVE_PASS_WAYPOINT = false;
     // Only used when continuing to the left flower: it is clear of the hive (hive edge 19.5 plus half the robot
     // length) so the flower approach doesn't cut the hive corner and it is safe to turn the intake on there.
-    private static final TrcPose2D HIVE_EXIT_POS = new TrcPose2D(32.0, LANE_Y, 90.0);
+    private static final TrcPose2D HIVE_EXIT_POS = new TrcPose2D(LANE_X, -32.0, -90.0);
     // Middle flower: via point beside the hive on our side where the robot turns to face the flower (heading 0), then
     // an approach point lined up straight in front of the flower pickup (same distance as the left flower approach).
-    private static final TrcPose2D MIDDLE_FLOWER_VIA_POS = new TrcPose2D(30.0, 42.0, 0.0);
+    private static final TrcPose2D MIDDLE_FLOWER_VIA_POS = new TrcPose2D(42.0, -30.0, 0.0);
     private static final TrcPose2D MIDDLE_FLOWER_APPROACH_POS = new TrcPose2D(
-        RobotParams.Game.BLUE_MIDDLE_FLOWER_PICKUP.x, RobotParams.Game.BLUE_MIDDLE_FLOWER_PICKUP.y - 12.35, 0.0);
-    // Coming back from the middle flower we turn back to face the score position (heading 90) at the same via point.
-    private static final TrcPose2D MIDDLE_RETURN_VIA_POS = new TrcPose2D(30.0, 42.0, 90.0);
-    // Far score position: next to the wall. The start x is where the robot touches the wall, so back off this far (in
+        RobotParams.Game.BLUE_MIDDLE_FLOWER_PICKUP.x - 12.35, RobotParams.Game.BLUE_MIDDLE_FLOWER_PICKUP.y, 0.0);
+    // Coming back from the middle flower we turn back to face the score position (heading -90) at the same via point.
+    private static final TrcPose2D MIDDLE_RETURN_VIA_POS = new TrcPose2D(42.0, -30.0, -90.0);
+    // Far score position: next to the wall. The start y is where the robot touches the wall, so back off this far (in
     // inches) from it. A negative margin aims past the wall. The robot has been ending about 1.5 inches short of the
     // target, so aiming a bit past the wall gets it right up against it without waiting on stall detection. Tune on
     // the field.
     private static final double FAR_SCORE_WALL_MARGIN = -1.0;
     private static final TrcPose2D FAR_SCORE_POS = new TrcPose2D(
-        RobotParams.Game.STARTPOS_BLUE_LEFT_X - FAR_SCORE_WALL_MARGIN, RobotParams.Game.BLUE_LEFT_FAR_SCORE_POS.y,
+        RobotParams.Game.BLUE_LEFT_FAR_SCORE_POS.x, RobotParams.Game.STARTPOS_BLUE_LEFT_Y + FAR_SCORE_WALL_MARGIN,
         RobotParams.Game.BLUE_LEFT_FAR_SCORE_POS.angle);
     // Time for the intake to pick up the pollen after reaching a flower (in seconds). Tune on the field.
     private static final double FLOWER_INTAKE_DELAY = 0.5;
@@ -96,27 +96,30 @@ public class CmdPasteurRightAuto extends TrcCommand
     // deployed on the way to it, then we drive in to the flower. Tune on the field.
     private static final double LEFT_FLOWER_APPROACH_DISTANCE = 17.0;
     private static final TrcPose2D LEFT_FLOWER_APPROACH_POS = new TrcPose2D(
-        RobotParams.Game.BLUE_LEFT_FLOWER_PICKUP.x - LEFT_FLOWER_APPROACH_DISTANCE,
-        RobotParams.Game.BLUE_LEFT_FLOWER_PICKUP.y, RobotParams.Game.BLUE_LEFT_FLOWER_PICKUP.angle);
+        RobotParams.Game.BLUE_LEFT_FLOWER_PICKUP.x,
+        RobotParams.Game.BLUE_LEFT_FLOWER_PICKUP.y + LEFT_FLOWER_APPROACH_DISTANCE,
+        RobotParams.Game.BLUE_LEFT_FLOWER_PICKUP.angle);
     // Flower pickup goes this far (in inches) forward of the shared pickup pose to get further into the flower. The
     // wall limits the robot center to about 2.7 inches if the robot is 18 inches long. Tune on the field.
     private static final double FLOWER_PICKUP_EXTRA_DISTANCE = 5.0;
     private static final TrcPose2D LEFT_FLOWER_PICKUP_POS = new TrcPose2D(
-        RobotParams.Game.BLUE_LEFT_FLOWER_PICKUP.x + FLOWER_PICKUP_EXTRA_DISTANCE,
-        RobotParams.Game.BLUE_LEFT_FLOWER_PICKUP.y, RobotParams.Game.BLUE_LEFT_FLOWER_PICKUP.angle);
+        RobotParams.Game.BLUE_LEFT_FLOWER_PICKUP.x,
+        RobotParams.Game.BLUE_LEFT_FLOWER_PICKUP.y - FLOWER_PICKUP_EXTRA_DISTANCE,
+        RobotParams.Game.BLUE_LEFT_FLOWER_PICKUP.angle);
     // After picking up the flower, back off this far (in inches) straight back from the pickup pose, and this far (in
     // inches) to the robot's right (facing the flower) so the flower intake that doesn't fully retract slides clear of
     // the flower. The poses are mirrored for Red, so the robot's right stays its right on both alliances. Tune on the
     // field.
     private static final double LEFT_FLOWER_BACKOFF_DISTANCE = 14.0;
     private static final double LEFT_FLOWER_BACKOFF_SIDE_DISTANCE = 6.0;
+    // Straight back is -(cos, sin) of the heading, the robot's right is (sin, -cos).
     private static final TrcPose2D LEFT_FLOWER_BACKOFF_POS = new TrcPose2D(
         LEFT_FLOWER_PICKUP_POS.x -
-        LEFT_FLOWER_BACKOFF_DISTANCE*Math.sin(Math.toRadians(LEFT_FLOWER_PICKUP_POS.angle)) +
-        LEFT_FLOWER_BACKOFF_SIDE_DISTANCE*Math.cos(Math.toRadians(LEFT_FLOWER_PICKUP_POS.angle)),
-        LEFT_FLOWER_PICKUP_POS.y -
-        LEFT_FLOWER_BACKOFF_DISTANCE*Math.cos(Math.toRadians(LEFT_FLOWER_PICKUP_POS.angle)) -
+        LEFT_FLOWER_BACKOFF_DISTANCE*Math.cos(Math.toRadians(LEFT_FLOWER_PICKUP_POS.angle)) +
         LEFT_FLOWER_BACKOFF_SIDE_DISTANCE*Math.sin(Math.toRadians(LEFT_FLOWER_PICKUP_POS.angle)),
+        LEFT_FLOWER_PICKUP_POS.y -
+        LEFT_FLOWER_BACKOFF_DISTANCE*Math.sin(Math.toRadians(LEFT_FLOWER_PICKUP_POS.angle)) -
+        LEFT_FLOWER_BACKOFF_SIDE_DISTANCE*Math.cos(Math.toRadians(LEFT_FLOWER_PICKUP_POS.angle)),
         LEFT_FLOWER_PICKUP_POS.angle);
     // Deploy the flower intake once the robot is within this distance (in inches) of the flower approach waypoint. If
     // that never happens (the drive stalls or times out short), it is deployed when the drive in starts. Tune on the
@@ -129,8 +132,8 @@ public class CmdPasteurRightAuto extends TrcCommand
     // retract happens when the drive to the score position starts. Tune on the field.
     private static final double LEFT_FLOWER_RETRACT_DISTANCE = 2.0;
     private static final TrcPose2D MIDDLE_FLOWER_PICKUP_POS = new TrcPose2D(
-        RobotParams.Game.BLUE_MIDDLE_FLOWER_PICKUP.x,
-        RobotParams.Game.BLUE_MIDDLE_FLOWER_PICKUP.y + FLOWER_PICKUP_EXTRA_DISTANCE,
+        RobotParams.Game.BLUE_MIDDLE_FLOWER_PICKUP.x + FLOWER_PICKUP_EXTRA_DISTANCE,
+        RobotParams.Game.BLUE_MIDDLE_FLOWER_PICKUP.y,
         RobotParams.Game.BLUE_MIDDLE_FLOWER_PICKUP.angle);
     // Intake jitter after reaching a pickup pose: back off a bit and drive in again so the intake gets another pass at
     // the balls. All tunable on the field. Enabled by RobotParams.Preferences.useRightIntakeJitter, or set
@@ -341,8 +344,8 @@ public class CmdPasteurRightAuto extends TrcCommand
                             RobotParams.Game.BLUE_GARDEN_HORIZONTAL_PICKUP: RobotParams.Game.BLUE_GARDEN_PICKUP;
                     double gardenHeadingRad = Math.toRadians(gardenBasePose.angle);
                     TrcPose2D gardenPickupPose = new TrcPose2D(
-                        gardenBasePose.x + GARDEN_PICKUP_EXTRA_DISTANCE*Math.sin(gardenHeadingRad),
-                        gardenBasePose.y + GARDEN_PICKUP_EXTRA_DISTANCE*Math.cos(gardenHeadingRad),
+                        gardenBasePose.x + GARDEN_PICKUP_EXTRA_DISTANCE*Math.cos(gardenHeadingRad),
+                        gardenBasePose.y + GARDEN_PICKUP_EXTRA_DISTANCE*Math.sin(gardenHeadingRad),
                         gardenBasePose.angle);
                     robot.globalTracer.traceInfo(
                         moduleName, "***** Pickup garden (%s balls) at %s.", autoChoices.gardenPickupType,
@@ -706,7 +709,7 @@ public class CmdPasteurRightAuto extends TrcCommand
                 //     break;
 
                 // case RETURN_TO_LEFT_SCORE_POS:
-                //     // Back out via the via point (staying on our side of the field, turning back to face +X
+                //     // Back out via the via point (staying on our side of the field, turning back to face -Y
                 //     // there) and
                 //     // shoot the middle flower pollen from the left side score position.
                 //     robot.robotBase.purePursuitDrive.start(
@@ -879,7 +882,7 @@ public class CmdPasteurRightAuto extends TrcCommand
 
     /**
      * This method returns the Blue alliance pose JITTER_BACKOFF_DISTANCE inches straight behind the pickup pose
-     * (opposite to its heading, where heading 0 is +Y and 90 is +X).
+     * (opposite to its heading, where heading 0 is +X and 90 is +Y).
      *
      * @return jitter back off pose.
      */
@@ -888,8 +891,8 @@ public class CmdPasteurRightAuto extends TrcCommand
         double headingRad = Math.toRadians(jitterPickupPose.angle);
 
         return new TrcPose2D(
-            jitterPickupPose.x - JITTER_BACKOFF_DISTANCE*Math.sin(headingRad),
-            jitterPickupPose.y - JITTER_BACKOFF_DISTANCE*Math.cos(headingRad), jitterPickupPose.angle);
+            jitterPickupPose.x - JITTER_BACKOFF_DISTANCE*Math.cos(headingRad),
+            jitterPickupPose.y - JITTER_BACKOFF_DISTANCE*Math.sin(headingRad), jitterPickupPose.angle);
     }   //getJitterBackPose
 
 }   //class CmdPasteurRightAuto

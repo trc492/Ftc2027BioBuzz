@@ -164,7 +164,8 @@ public class Vision extends FtcVisionManager
         .setCameraInfo("Limelight3a", 640, 480)
         .setCameraFOV(54.505, 42.239)
         // TODO: Need to measure
-        .setCameraPose(0.0, 0.0, 16.361, 18.0, 10.0, 0.0);
+        // (x forward, y left, z up, roll, pitch (positive down), yaw (CCW)), converted from pitch 18, roll 10.
+        .setCameraPose(0.0, 0.0, 16.361, 10.503440664, -17.717398423, -3.229302209);
     public static final VisionJob[] limelightJobs = {VisionJob.GameElement};
     public static final GameElementMethod limelightGameElementMethod = GameElementMethod.Python;
     // Limelight pipeline indices set up on the BioBuzz Limelight (AprilTag uses the default index 0).
@@ -174,7 +175,7 @@ public class Vision extends FtcVisionManager
     // AprilTag webcam properties
     public static final TrcVision.CameraInfo aprilTagWebcamInfo = new TrcVision.CameraInfo()
         .setCameraInfo("Webcam 1", 640, 480)
-        .setCameraPose(0.0, 0.0, 13.793, 40.0, 0.0, 0.0);
+        .setCameraPose(0.0, 0.0, 13.793, 0.0, -40.0, 0.0);
     public static final VisionJob[] aprilTagWebcamJobs = {VisionJob.AprilTag};
     // Fixed focus length for the webcams (camera specific units, see the lock trace for the range), used if
     // Preferences.lockWebcamFocus is true. The lens calibration assumes a fixed focus; autofocus changes the effective
@@ -189,18 +190,19 @@ public class Vision extends FtcVisionManager
     // ColorBlob webcam properties
     public static final TrcVision.CameraInfo colorBlobWebcamInfo = new TrcVision.CameraInfo()
         .setCameraInfo("Webcam 2", 640, 480)
-        .setCameraPose(0.0, 2.0, 9.75, 0.0, 15.0, 0.0)
+        .setCameraPose(2.0, 0.0, 9.75, 15.0, 0.0, 0.0)
         .setHomographyParams(
             new TrcHomographyMapper.Rectangle(
                 0.0, 120.0,                     // Camera Top Left
                 639.0, 120.0,                   // Camera Top Right
                 0.0, 479.0,                     // Camera Bottom Left
                 639.0, 479.0),                  // Camera Bottom Right
+            // World points are (x forward, y left) from robot center.
             new TrcHomographyMapper.Rectangle(
-                -12.5626, 48.0 - RobotParams.Robot.baseParams.robotLength/2.0 - 2.0,    // World Top Left
-                11.4375, 44.75 - RobotParams.Robot.baseParams.robotLength/2.0 - 2.0,    // World Top Right
-                -2.5625, 21.0 - RobotParams.Robot.baseParams.robotLength/2.0 - 2.0,     // World Bottom Left
-                2.5626, 21.0 - RobotParams.Robot.baseParams.robotLength/2.0 - 2.0));    // World Bottom Right
+                48.0 - RobotParams.Robot.baseParams.robotLength/2.0 - 2.0, 12.5626,     // World Top Left
+                44.75 - RobotParams.Robot.baseParams.robotLength/2.0 - 2.0, -11.4375,   // World Top Right
+                21.0 - RobotParams.Robot.baseParams.robotLength/2.0 - 2.0, 2.5625,      // World Bottom Left
+                21.0 - RobotParams.Robot.baseParams.robotLength/2.0 - 2.0, -2.5626));   // World Bottom Right
     public static final VisionJob[] colorBlobWebcamJobs = {};
 
     public static final double POLLEN_DIAMETER = 2.8;   // in inches

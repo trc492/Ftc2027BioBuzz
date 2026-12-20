@@ -44,18 +44,19 @@ public class CmdTuringRightAuto extends TrcCommand
     private static final String moduleName = CmdTuringRightAuto.class.getSimpleName();
     // Shoot one tile sideways from the start position, closer to the hive (Blue alliance).
     private static final TrcPose2D SHOOT_POS = new TrcPose2D(
-        RobotParams.Game.STARTPOSE_BLUE_RIGHT.x + RobotParams.Field.fullTileInches - 6.0,
-        RobotParams.Game.STARTPOSE_BLUE_RIGHT.y, RobotParams.Game.STARTPOSE_BLUE_RIGHT.angle);
+        RobotParams.Game.STARTPOSE_BLUE_RIGHT.x,
+        RobotParams.Game.STARTPOSE_BLUE_RIGHT.y - RobotParams.Field.fullTileInches + 6.0,
+        RobotParams.Game.STARTPOSE_BLUE_RIGHT.angle);
     // Garden pickup position (Blue alliance). Adjust x/y here if it needs tuning.
     private static final TrcPose2D GARDEN_PICKUP_POS = new TrcPose2D(
         RobotParams.Game.BLUE_GARDEN_PICKUP.x, RobotParams.Game.BLUE_GARDEN_PICKUP.y,
         RobotParams.Game.BLUE_GARDEN_PICKUP.angle);
     // Side lane point between the garden and the park position (Blue alliance), clear of the flower.
-    private static final TrcPose2D PARK_VIA_POS = new TrcPose2D(-5.0, 42.0, 0.0);
+    private static final TrcPose2D PARK_VIA_POS = new TrcPose2D(42.0, 5.0, 0.0);
     // Straight out from the shoot position, 6 inches further from the wall than the side lane point so we don't clip
     // the hive corner or the flower when leaving it.
     private static final TrcPose2D LOOK_BACK_EXIT_POS =
-        new TrcPose2D(SHOOT_POS.x, PARK_VIA_POS.y - 6.0, PARK_VIA_POS.angle);
+        new TrcPose2D(PARK_VIA_POS.x - 6.0, SHOOT_POS.y, PARK_VIA_POS.angle);
     // Time for the turret to aim and vision to see the hive after returning to the shoot position (in seconds).
     private static final double LOOK_BACK_SETTLE_TIME = 1.0;
 

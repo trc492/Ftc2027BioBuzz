@@ -55,9 +55,9 @@ import trclib.timer.TrcTimer;
 public class CmdPasteurRightWithAllianceAuto extends TrcCommand
 {
     private static final String moduleName = CmdPasteurRightWithAllianceAuto.class.getSimpleName();
-    // Tip check position: same spot as the start position but facing the hive (+X) straight on.
+    // Tip check position: same spot as the start position but facing the hive (-Y) straight on.
     private static final TrcPose2D TIP_CHECK_POS = new TrcPose2D(
-        RobotParams.Game.STARTPOS_BLUE_RIGHT_X, RobotParams.Game.STARTPOS_BLUE_Y, 90.0);
+        RobotParams.Game.STARTPOS_BLUE_X, RobotParams.Game.STARTPOS_BLUE_RIGHT_Y, -90.0);
     // Time for the intake to pick up the pollen after reaching a flower (in seconds).
     private static final double FLOWER_INTAKE_DELAY = 1.0;
     private static final double MIN_TIME_AFTER_TIP_CHECK = 12.0;

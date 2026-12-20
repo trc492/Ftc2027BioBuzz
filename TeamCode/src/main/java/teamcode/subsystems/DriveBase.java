@@ -126,9 +126,9 @@ public class DriveBase extends TrcSubsystem<DriveBase.Action>
         private static final double ROBOT_WIDTH = 17.5;
 
         private static final TrcPidController.PidCoefficients xDrivePidCoeffs =
-            new TrcPidController.PidCoefficients(0.06, 0.0, 0.0001, 0.0, 0.0);
-        private static final TrcPidController.PidCoefficients yDrivePidCoeffs =
             new TrcPidController.PidCoefficients(0.025, 0.02, 0.003, 0.0, 5.0);
+        private static final TrcPidController.PidCoefficients yDrivePidCoeffs =
+            new TrcPidController.PidCoefficients(0.06, 0.0, 0.0001, 0.0, 0.0);
         private static final TrcPidController.PidCoefficients turnPidCoeffs =
             new TrcPidController.PidCoefficients(0.04, 0.0, 0.002, 0.0, 0.0);
         private static final TrcPidController.PidCoefficients pathVelPidCoeffs =
@@ -157,7 +157,7 @@ public class DriveBase extends TrcSubsystem<DriveBase.Action>
                     RevHubOrientationOnRobot.UsbFacingDirection.DOWN,
                     false)
                 .setPinpointOdometry(
-                    "pinpointOdo", -24.0*2, -24.0*6.5 - 20.6,   //offsets from robot (sizing box) center in mm
+                    "pinpointOdo", 24.0*2, -24.0*6.5 - 20.6,    //offsets from robot (sizing box) center in mm
                     GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD, true, true, -180.0, 180.0)
                 .setPidStallDetectionEnabled(true)
                 .setPidDriveParams(false)
@@ -179,9 +179,9 @@ public class DriveBase extends TrcSubsystem<DriveBase.Action>
         private static final double ROBOT_WIDTH = 15.5;
 
         private static final TrcPidController.PidCoefficients xDrivePidCoeffs =
-            new TrcPidController.PidCoefficients(0.06, 0.0, 0.0001, 0.0, 0.0);
-        private static final TrcPidController.PidCoefficients yDrivePidCoeffs =
             new TrcPidController.PidCoefficients(0.025, 0.02, 0.003, 0.0, 5.0);
+        private static final TrcPidController.PidCoefficients yDrivePidCoeffs =
+            new TrcPidController.PidCoefficients(0.06, 0.0, 0.0001, 0.0, 0.0);
         private static final TrcPidController.PidCoefficients turnPidCoeffs =
             new TrcPidController.PidCoefficients(0.04, 0.0, 0.002, 0.0, 0.0);
         private static final TrcPidController.PidCoefficients pathVelPidCoeffs =
@@ -421,7 +421,7 @@ public class DriveBase extends TrcSubsystem<DriveBase.Action>
         }
         else
         {
-            robotBase.driveBase.arcadeDrive(yPower, turnPower);
+            robotBase.driveBase.arcadeDrive(xPower, turnPower);
         }
 
         if (dashboard.isDashboardUpdateEnabled() && RobotParams.Preferences.showDriveBaseStatus)
@@ -525,14 +525,14 @@ public class DriveBase extends TrcSubsystem<DriveBase.Action>
         }
 
         TrcPose2D robotPose = robotBase.driveBase.getFieldPosition();
-        // The blue alliance wall is at +Y, the red one at -Y (on mirrored and rotated fields alike).
+        // The blue alliance wall is at +X, the red one at -X (on mirrored and rotated fields alike).
         double allianceWallSign = Dashboard.DashboardParams.alliance == Robot.Alliance.Blue? 1.0: -1.0;
         double snappedHeading = Math.round(robotPose.angle/90.0)*90.0;
         double headingError = robotPose.angle - snappedHeading;
         boolean success = false;
 
         if (Math.abs(robotPose.x) < CORNER_CENTER_MARGIN || Math.abs(robotPose.y) < CORNER_CENTER_MARGIN ||
-            !USE_OPPONENT_CORNERS && Math.signum(robotPose.y) != allianceWallSign ||
+            !USE_OPPONENT_CORNERS && Math.signum(robotPose.x) != allianceWallSign ||
             Math.abs(headingError) > CORNER_HEADING_TOLERANCE)
         {
             robot.globalTracer.traceWarn(
@@ -540,12 +540,12 @@ public class DriveBase extends TrcSubsystem<DriveBase.Action>
         }
         else
         {
-            // Facing +-90 degrees, the robot's length lies along X; facing 0 or 180, its width does.
+            // Facing 0 or 180 degrees, the robot's length lies along X; facing +-90, its width does.
             boolean sideways = Math.abs(TrcUtil.normalizeAngle(snappedHeading)) == 90.0;
             double halfX =
-                (sideways? RobotParams.Robot.baseParams.robotLength: RobotParams.Robot.baseParams.robotWidth)/2.0;
-            double halfY =
                 (sideways? RobotParams.Robot.baseParams.robotWidth: RobotParams.Robot.baseParams.robotLength)/2.0;
+            double halfY =
+                (sideways? RobotParams.Robot.baseParams.robotLength: RobotParams.Robot.baseParams.robotWidth)/2.0;
             TrcPose2D cornerPose = new TrcPose2D(
                 Math.signum(robotPose.x)*(RobotParams.Field.halfFieldInches - halfX),
                 Math.signum(robotPose.y)*(RobotParams.Field.halfFieldInches - halfY),

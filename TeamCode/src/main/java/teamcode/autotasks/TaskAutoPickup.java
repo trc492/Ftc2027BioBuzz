@@ -226,7 +226,9 @@ public class TaskAutoPickup extends TrcAutoTask<TaskAutoPickup.State>
                     robot.vision.detectGameElement(null, null, Vision.GameElementType.YellowPollen);
                 if (target != null)
                 {
-                    targetPose = target.getTargetPose();
+                    // Drive to the object, turned to face it.
+                    TrcPose2D objPose = target.getTargetPose();
+                    targetPose = objPose != null? new TrcPose2D(objPose.x, objPose.y, target.getTargetBearing()): null;
                     tracer.traceInfo(
                         moduleName, "***** Vision found object: objPose=" + targetPose);
                     sm.setState(State.PICKUP_OBJ);

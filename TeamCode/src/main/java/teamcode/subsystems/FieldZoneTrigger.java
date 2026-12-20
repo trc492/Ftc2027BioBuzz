@@ -104,7 +104,7 @@ public class FieldZoneTrigger
         {
             if (Dashboard.DashboardParams.alliance == Robot.Alliance.Red)
             {
-                if (gridTriggerInfo.xTriggerInfo.sensorValue < 0.0)
+                if (gridTriggerInfo.yTriggerInfo.sensorValue > 0.0)
                 {
                     targetHiveCluster = RobotParams.Game.redScoringCluster;
                     tracer.traceInfo(moduleName, "Set Target Hive to RED_SCORING.");
@@ -122,7 +122,7 @@ public class FieldZoneTrigger
             }
             else
             {
-                if (gridTriggerInfo.xTriggerInfo.sensorValue < 0.0)
+                if (gridTriggerInfo.yTriggerInfo.sensorValue > 0.0)
                 {
                     targetHiveCluster = RobotParams.Game.blueScoringCluster;
                     tracer.traceInfo(moduleName, "Set Target Hive to BLUE_SCORING.");
@@ -183,7 +183,8 @@ public class FieldZoneTrigger
         boolean isRedAlliance = Dashboard.DashboardParams.alliance == Robot.Alliance.Red;
         boolean[][] zoneMap = isRedAlliance? RobotParams.Game.redZoneMap: RobotParams.Game.blueZoneMap;
 
-        return zoneMap[yZone][xZone];
+        // Rows go along X, columns along Y with index 0 at +Y (see RobotParams.Game).
+        return zoneMap[xZone][zoneMap[xZone].length - 1 - yZone];
     }   //isInShootingZone
 
     /**

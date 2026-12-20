@@ -181,12 +181,15 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         // Each Axon has its own PWM and analog ports. The unused servo must be unplugged.
         public static final String MOTOR_NAME                   =
             SUBSYSTEM_NAME + (USE_POS_SERVO_MODE? ".PanPosServo": ".PanCRServo");
-        public static final boolean MOTOR_INVERTED              = false;
+        // Pan angles are counter-clockwise positive (as WPILib) while the encoders count clockwise: the motor is
+        // inverted and the encoder scales are negative, so the raw zero offsets and counts are the same as before.
+        public static final boolean MOTOR_INVERTED              = true;
         // Servo mode: logical position (0-1) to turret angle. Independent of the Melonbotics encoder map; the two
         // must agree within PID_TOLERANCE. Nominal values assume Axon range 500-2500 us (350 deg) with neutral at
-        // travel center (90 deg); measure and replace.
+        // travel center (-90 deg); measure and replace. The servo is inverted (MOTOR_INVERTED), so logical position
+        // increases counter-clockwise.
         public static final double SERVO_DEG_PER_LOGICAL        = 350.0;
-        public static final double SERVO_FRONT_LOGICAL          = 0.5 - 90.0/SERVO_DEG_PER_LOGICAL;  // ~0.242857
+        public static final double SERVO_FRONT_LOGICAL          = 0.5 + 90.0/SERVO_DEG_PER_LOGICAL;  // ~0.757143
         public static final double SERVO_MIN_PULSE_WIDTH        = 500.0;    // in microseconds
         public static final double SERVO_MAX_PULSE_WIDTH        = 2500.0;   // in microseconds
         // Initial guess: Axon MAX MK2 no-load speed at 6V is 0.12 sec/60 deg (500 deg/sec), derated to 80% for the
@@ -198,7 +201,8 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final double SERVO_CAL_MARGIN             = 20.0;     // in degrees
         public static final String ABS_ENCODER_NAME             =
             SUBSYSTEM_NAME + (USE_POS_SERVO_MODE? ".PanPosAbsEncoder": ".PanCRAbsEncoder");
-        public static final boolean ABS_ENCODER_INVERTED        = MOTOR_INVERTED;
+        // Not inverted: the negative ABS_ENC_DEG_PER_COUNT makes the angle counter-clockwise positive.
+        public static final boolean ABS_ENCODER_INVERTED        = false;
         public static final boolean ABS_ENCODER_WRAPPED         = false;
 
         public static final double PID_KP                       = 0.015;
@@ -243,10 +247,14 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
 
         // HARD_STOP_OFFSET is the angle taken up by each hard stop (turret range is 360 - 2*HARD_STOP_OFFSET).
         // It is measured by(360 - (posAtMaxHardStop - posAtMinHardStop))/2
-        public static final double ABS_ENC_DEG_PER_COUNT        = 360.0;
+        // Negative: the encoders count clockwise, pan angles are counter-clockwise positive.
+        public static final double ABS_ENC_DEG_PER_COUNT        = -360.0;
         public static final double HARD_STOP_OFFSET             = 4.2625;
-        public static final double POS_OFFSET                   = -90.0 + HARD_STOP_OFFSET;
-        // Raw reading at the min hard stop. Each servo has its own because its spline engages the gear differently.
+        // Angle of the zero calibration hard stop (the clockwise one, at the raw zero offset), which is the max hard
+        // stop.
+        public static final double POS_OFFSET                   = 90.0 - HARD_STOP_OFFSET;
+        // Raw reading at the zero calibration (max) hard stop. Each servo has its own because its spline engages the
+        // gear differently.
         public static final double CR_ABS_ENC_ZERO_OFFSET       = 0.705152;
         public static final double POS_ABS_ENC_ZERO_OFFSET      = 0.703346; // TODO: measure for the position servo
         public static final double ABS_ENC_ZERO_OFFSET          =
@@ -254,26 +262,28 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         // Melonbotics encoder Scale
         public static final double MELONBOTICS_CPR              = 4096.0;
         public static final double MELONBOTICS_GEAR_RATIO       = 2.0;
-        public static final double MELONBOTICS_DEG_PER_COUNT    = 360.0/(MELONBOTICS_CPR*MELONBOTICS_GEAR_RATIO);
+        // Negative: the encoder counts clockwise, pan angles are counter-clockwise positive.
+        public static final double MELONBOTICS_DEG_PER_COUNT    = -360.0/(MELONBOTICS_CPR*MELONBOTICS_GEAR_RATIO);
         public static final double SOFT_LIMIT_MARGIN            = 2.0;
-        public static final double MIN_POS                      = POS_OFFSET + SOFT_LIMIT_MARGIN;
-        // POS_OFFSET is the min hard stop position. The max hard stop is 360.0 - 2.0*HARD_STOP_OFFSET degrees from it.
+        // POS_OFFSET is the max hard stop position. The min hard stop is 360.0 - 2.0*HARD_STOP_OFFSET degrees from it.
         // Each soft limit is SOFT_LIMIT_MARGIN inside its hard stop.
-        public static final double MAX_POS                      =
-            POS_OFFSET + 360.0 - 2.0*HARD_STOP_OFFSET - SOFT_LIMIT_MARGIN;
+        public static final double MIN_POS                      =
+            POS_OFFSET - 360.0 + 2.0*HARD_STOP_OFFSET + SOFT_LIMIT_MARGIN;
+        public static final double MAX_POS                      = POS_OFFSET - SOFT_LIMIT_MARGIN;
         public static final double FRONT_POS                    = 0.0;
         // Turret angles facing the hive at the Auto start positions (same for both alliances).
         public static final double START_POS_LEFT               = 0.0;
-        public static final double START_POS_RIGHT              = 90.0;
+        public static final double START_POS_RIGHT              = -90.0;
         // The turret can't be inside the hard stop, so put the encoder wrap point at its center. Every absolute
         // reading then maps to a unique angle in [ABS_SYNC_MIN, ABS_SYNC_MIN + 360).
-        public static final double ABS_SYNC_MIN                 = POS_OFFSET - HARD_STOP_OFFSET;   // = -90.0
+        public static final double ABS_SYNC_MIN                 = POS_OFFSET + HARD_STOP_OFFSET - 360.0;   // = -270.0
         public static final double POS_PRESET_TOLERANCE         = 10.0;
         public static final double[] posPresets                 =
-            {MIN_POS, -45.0, 0.0, 45.0, 90.0, 135.0, 180.0, 225.0, MAX_POS};
+            {MIN_POS, -225.0, -180.0, -135.0, -90.0, -45.0, 0.0, 45.0, MAX_POS};
 
         public static final double POWER_LIMIT                  = 0.5;
-        public static final double ZERO_CAL_POWER               = -0.3;
+        // Positive (counter-clockwise) into the max hard stop.
+        public static final double ZERO_CAL_POWER               = 0.3;
         public static final double ZERO_CAL_ABS_TOLERANCE       = 6.0;  // in degrees
         public static final double ZERO_CAL_TIMEOUT             = 10.0; // in sec, tune to ~1.5x worst-case travel time
         public static final double STALL_MIN_POWER              = Math.abs(ZERO_CAL_POWER);
@@ -281,11 +291,13 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         public static final double STALL_TIMEOUT                = 0.25;         // in seconds
         public static final double STALL_RESET_TIMEOUT          = 0.0;          // not used
         // Offsets are distances from robot center in inches
-        public static double TURRET_X_OFFSET                    = 0.0;          // inches
-        public static double TURRET_Y_OFFSET                    = -3.2;         // inches
+        // (x forward, y left)
+        public static double TURRET_X_OFFSET                    = -3.2;         // inches
+        public static double TURRET_Y_OFFSET                    = 0.0;          // inches
+        // Along the turret aim line, positive forward.
         public static double CAM_DISTANCE_FROM_TURRET           = -2.769732478; // inches from turret center
         public static TrcPose2D camPoseOnTurret                 =
-            new TrcPose2D(0.0, CAM_DISTANCE_FROM_TURRET, 0.0);
+            new TrcPose2D(CAM_DISTANCE_FROM_TURRET, 0.0, 0.0);
         public static TrcPose2D shooterPoseOnRobot              =
             new TrcPose2D(TURRET_X_OFFSET, TURRET_Y_OFFSET, 0.0);
     }   //class PanMotorParams
@@ -414,7 +426,8 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
 
     public static final ManualShootParams wallShotParams =
         new ManualShootParams(WALL_SHOT, 0.0, 4, 5.0);
-    // Melonbotics raw count at the min hard stop from the last pan zero calibration, survives Auto -> TeleOp.
+    // Melonbotics raw count at the zero calibration hard stop from the last pan zero calibration, survives Auto ->
+    // TeleOp.
     private static Double panZeroCalRawCount = null;
 
     private final Robot robot;
@@ -778,7 +791,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         // Axon servo encoders read 0 V until the servo is powered and ramp up after power is applied.
         TrcMotor.SyncParams panSyncParams = new TrcMotor.SyncParams()
             .setSettling(
-                ABS_ENC_SETTLE_TOLERANCE*PanMotorParams.ABS_ENC_DEG_PER_COUNT, ABS_ENC_SETTLE_TIME,
+                ABS_ENC_SETTLE_TOLERANCE*Math.abs(PanMotorParams.ABS_ENC_DEG_PER_COUNT), ABS_ENC_SETTLE_TIME,
                 ABS_ENC_WAIT_TIMEOUT)
             .setMinValidRawReading(ABS_ENC_MIN_VALID_READING);
         if (panMotor != null)
@@ -922,7 +935,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                 // measured along the turret's aim line.
                 TrcPose2D targetPose = targetInfo.getTargetPose();
                 aimError = Math.toDegrees(
-                    Math.atan2(targetPose.x, targetPose.y + PanMotorParams.CAM_DISTANCE_FROM_TURRET));
+                    Math.atan2(targetPose.y, targetPose.x + PanMotorParams.CAM_DISTANCE_FROM_TURRET));
                 shooter.tracer.traceInfo(
                     instanceName,
                     "AimCheck: aimError=%.2f, panAngle=%.2f, panTarget=%s, targetPose=%s, robotPose=%s, frameAge=%.3f",
@@ -1155,8 +1168,9 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                         shooter.tracer.traceInfo(
                             instanceName, "Pan zero cal: quadAngle=%.2f, rawCount=%.0f, absAngle=%.2f, absRaw=%f",
                             shooter.panMotor.getPosition(), rawCount, absAngle, absRaw);
-                        // Sanity check: the Axon should also read the min hard stop. A mismatch means the zero cal
-                        // stalled somewhere else (e.g. pigtail snag or obstruction) or the Axon zero offset is stale.
+                        // Sanity check: the Axon should also read the zero calibration hard stop. A mismatch means the
+                        // zero cal stalled somewhere else (e.g. pigtail snag or obstruction) or the Axon zero offset is
+                        // stale.
                         // Disable the pan rather than aim with a wrong zero; fix it and rerun zero calibration.
                         boolean axonValid = absRaw > ABS_ENC_MIN_VALID_READING;
                         boolean axonAgrees =

@@ -42,8 +42,9 @@ public class CmdTuringLeftAuto extends TrcCommand
     private static final String moduleName = CmdTuringLeftAuto.class.getSimpleName();
     // Shoot one tile sideways from the start position, closer to the hive (Blue alliance).
     private static final TrcPose2D SHOOT_POS = new TrcPose2D(
-        RobotParams.Game.STARTPOSE_BLUE_LEFT.x - RobotParams.Field.fullTileInches,
-        RobotParams.Game.STARTPOSE_BLUE_LEFT.y, RobotParams.Game.STARTPOSE_BLUE_LEFT.angle);
+        RobotParams.Game.STARTPOSE_BLUE_LEFT.x,
+        RobotParams.Game.STARTPOSE_BLUE_LEFT.y + RobotParams.Field.fullTileInches,
+        RobotParams.Game.STARTPOSE_BLUE_LEFT.angle);
 
     private enum State
     {
@@ -163,12 +164,12 @@ public class CmdTuringLeftAuto extends TrcCommand
                     {
                         robot.autoShootTask.cancel();
                     }
-                    // Drive out toward the hive first, to the park x position, so we don't run into the flower.
-                    double parkX =
+                    // Drive out toward the hive first, to the park y position, so we don't run into the flower.
+                    double parkY =
                         autoChoices.parkPos == FtcAuto.ParkPos.Left?
-                            RobotParams.Game.BLUE_LEFT_PARK_POS.x: RobotParams.Game.BLUE_RIGHT_PARK_POS.x;
+                            RobotParams.Game.BLUE_LEFT_PARK_POS.y: RobotParams.Game.BLUE_RIGHT_PARK_POS.y;
                     TrcPose2D parkViaPose = new TrcPose2D(
-                        parkX, RobotParams.Game.STARTPOSE_BLUE_LEFT.y, RobotParams.Game.STARTPOSE_BLUE_LEFT.angle);
+                        RobotParams.Game.STARTPOSE_BLUE_LEFT.x, parkY, RobotParams.Game.STARTPOSE_BLUE_LEFT.angle);
                     TrcPose2D parkPos =
                         autoChoices.parkPos == FtcAuto.ParkPos.Left?
                             RobotParams.Game.BLUE_LEFT_PARK_POS: RobotParams.Game.BLUE_RIGHT_PARK_POS;

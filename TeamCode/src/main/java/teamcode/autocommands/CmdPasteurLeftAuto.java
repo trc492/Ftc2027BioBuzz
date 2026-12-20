@@ -62,13 +62,14 @@ public class CmdPasteurLeftAuto extends TrcCommand
     // deployed when we reach it, then we drive in slowly. Tune on the field.
     private static final double LEFT_FLOWER_APPROACH_DISTANCE = 17.0;
     private static final TrcPose2D LEFT_FLOWER_APPROACH_POS = new TrcPose2D(
-        RobotParams.Game.BLUE_LEFT_FLOWER_PICKUP.x - LEFT_FLOWER_APPROACH_DISTANCE,
-        RobotParams.Game.BLUE_LEFT_FLOWER_PICKUP.y, RobotParams.Game.BLUE_LEFT_FLOWER_PICKUP.angle);
-    // Shoot position after the flower: next to the wall. The start x is where the robot touches the wall, so back off
+        RobotParams.Game.BLUE_LEFT_FLOWER_PICKUP.x,
+        RobotParams.Game.BLUE_LEFT_FLOWER_PICKUP.y + LEFT_FLOWER_APPROACH_DISTANCE,
+        RobotParams.Game.BLUE_LEFT_FLOWER_PICKUP.angle);
+    // Shoot position after the flower: next to the wall. The start y is where the robot touches the wall, so back off
     // this far (in inches) from it. Tune on the field.
     private static final double LEFT_SHOOT_WALL_MARGIN = 1.0;
     private static final TrcPose2D LEFT_SHOOT_POS = new TrcPose2D(
-        RobotParams.Game.STARTPOS_BLUE_LEFT_X - LEFT_SHOOT_WALL_MARGIN, RobotParams.Game.BLUE_LEFT_FAR_SCORE_POS.y,
+        RobotParams.Game.BLUE_LEFT_FAR_SCORE_POS.x, RobotParams.Game.STARTPOS_BLUE_LEFT_Y + LEFT_SHOOT_WALL_MARGIN,
         RobotParams.Game.BLUE_LEFT_FAR_SCORE_POS.angle);
     // After picking up the flower, back off this far (in inches) straight back from the pickup pose before going to
     // the score position (the flower intake is retracted after the back-off). Tune on the field.
@@ -85,13 +86,14 @@ public class CmdPasteurLeftAuto extends TrcCommand
     // happens as the robot settles at the end of the back-off. If that never happens (the drive stalls or times out
     // short), the retract happens when the drive to the shoot position starts. Tune on the field.
     private static final double LEFT_FLOWER_RETRACT_DISTANCE = 2.0;
+    // Straight back is -(cos, sin) of the heading, the robot's right is (sin, -cos).
     private static final TrcPose2D LEFT_FLOWER_BACKOFF_POS = new TrcPose2D(
         RobotParams.Game.BLUE_LEFT_FLOWER_PICKUP.x -
-        LEFT_FLOWER_BACKOFF_DISTANCE*Math.sin(Math.toRadians(RobotParams.Game.BLUE_LEFT_FLOWER_PICKUP.angle)) +
-        LEFT_FLOWER_BACKOFF_SIDE_DISTANCE*Math.cos(Math.toRadians(RobotParams.Game.BLUE_LEFT_FLOWER_PICKUP.angle)),
-        RobotParams.Game.BLUE_LEFT_FLOWER_PICKUP.y -
-        LEFT_FLOWER_BACKOFF_DISTANCE*Math.cos(Math.toRadians(RobotParams.Game.BLUE_LEFT_FLOWER_PICKUP.angle)) -
+        LEFT_FLOWER_BACKOFF_DISTANCE*Math.cos(Math.toRadians(RobotParams.Game.BLUE_LEFT_FLOWER_PICKUP.angle)) +
         LEFT_FLOWER_BACKOFF_SIDE_DISTANCE*Math.sin(Math.toRadians(RobotParams.Game.BLUE_LEFT_FLOWER_PICKUP.angle)),
+        RobotParams.Game.BLUE_LEFT_FLOWER_PICKUP.y -
+        LEFT_FLOWER_BACKOFF_DISTANCE*Math.sin(Math.toRadians(RobotParams.Game.BLUE_LEFT_FLOWER_PICKUP.angle)) -
+        LEFT_FLOWER_BACKOFF_SIDE_DISTANCE*Math.cos(Math.toRadians(RobotParams.Game.BLUE_LEFT_FLOWER_PICKUP.angle)),
         RobotParams.Game.BLUE_LEFT_FLOWER_PICKUP.angle);
     // Intake jitter after reaching a pickup pose: back off a bit and drive in again so the intake gets another pass at
     // the balls. All tunable on the field. Enabled by RobotParams.Preferences.useLeftIntakeJitter, or set
@@ -404,12 +406,12 @@ public class CmdPasteurLeftAuto extends TrcCommand
                     {
                         robot.setIntakeOn(false);
                     }
-                    // Drive out toward the hive first, to the park x position, so we don't run into the flower.
+                    // Drive out toward the hive first, to the park y position, so we don't run into the flower.
                     TrcPose2D parkPos =
                         autoChoices.parkPos == FtcAuto.ParkPos.Left?
                             RobotParams.Game.BLUE_LEFT_PARK_POS: RobotParams.Game.BLUE_RIGHT_PARK_POS;
                     TrcPose2D parkViaPose = new TrcPose2D(
-                        parkPos.x, RobotParams.Game.STARTPOSE_BLUE_LEFT.y,
+                        RobotParams.Game.STARTPOSE_BLUE_LEFT.x, parkPos.y,
                         leftFlowerAuto?
                             LEFT_SHOOT_POS.angle: RobotParams.Game.STARTPOSE_BLUE_LEFT.angle);
                     // Keep the heading we have (start heading, or the score heading for the flower auto), don't turn
@@ -461,7 +463,7 @@ public class CmdPasteurLeftAuto extends TrcCommand
 
     /**
      * This method returns the Blue alliance pose JITTER_BACKOFF_DISTANCE inches straight behind the pickup pose
-     * (opposite to its heading, where heading 0 is +Y and 90 is +X).
+     * (opposite to its heading, where heading 0 is +X and 90 is +Y).
      *
      * @return jitter back off pose.
      */
@@ -470,8 +472,8 @@ public class CmdPasteurLeftAuto extends TrcCommand
         double headingRad = Math.toRadians(jitterPickupPose.angle);
 
         return new TrcPose2D(
-            jitterPickupPose.x - JITTER_BACKOFF_DISTANCE*Math.sin(headingRad),
-            jitterPickupPose.y - JITTER_BACKOFF_DISTANCE*Math.cos(headingRad), jitterPickupPose.angle);
+            jitterPickupPose.x - JITTER_BACKOFF_DISTANCE*Math.cos(headingRad),
+            jitterPickupPose.y - JITTER_BACKOFF_DISTANCE*Math.sin(headingRad), jitterPickupPose.angle);
     }   //getJitterBackPose
 
     /**
