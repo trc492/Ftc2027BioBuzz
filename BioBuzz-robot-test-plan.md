@@ -17,7 +17,7 @@ This version also tests the new coordinate system (see below). The code now uses
 - **Do the tests in order.** Later tests rely on earlier ones (for example, vision localization relies on the turret, because the camera is on the turret, and shooting relies on odometry and vision localization).
 - **One student drives, one records.** The recorder fills in the results sheet as you go: Pass, Fail or Not run, plus notes.
 - **On a failure:** write down what you saw, keep the robot as it is if you can, and save the trace log. Then move on to the next test unless the failure makes it unsafe or impossible.
-- **Save the trace logs.** After each OpMode, note the trace log file name next to the test in the results sheet. Copy all logs of the session from the Control Hub's trace log folder and give them to the mentor.
+- **Save the trace logs.** After each OpMode, note the trace log file name next to the test in the results sheet. Copy all logs of the session from the Control Hub's trace log folder and give them to the mentor. Each OpMode also writes a data log with the same name and the extension `.wpilog` (see T12): copy those too.
 - **Look for \_ERR and \_FATAL lines.** Unless a step says to expect one, any \_ERR or \_FATAL line in a trace log is a failure to report.
 - **Safety:** keep hands clear of the robot whenever an OpMode is running. The turret test (T3), the drive PID tuning (T7), the Auto runs (T9) and the drive characterization (T10) move the robot by themselves: stay out of its path and keep the Driver Station ready to stop it. **If anything moves the wrong way, press Stop first, then write it down.**
 
@@ -29,7 +29,8 @@ This version also tests the new coordinate system (see below). The code now uses
 4. **Battery:** bring at least two fully charged batteries (12.8 V or more at rest). Swap when the resting voltage drops below 12.0 V.
 5. **Driver Station clock:** check that the Driver Hub's date and time are correct. Trace log names use the Control Hub's clock, which comes from the Driver Hub.
 6. **FTC Dashboard:** connect a laptop to the robot's Wi-Fi and open FTC Dashboard. Several tests read values or graphs there.
-7. **Field:** use the practice field with the AprilTags in place, plus tape to mark a start position and a measured 48 in line (T2 and T10 Part A). Mark the field center with a small piece of tape. For T10 Part B, also find a clear rectangle of floor at least 54 in long and 30 in wide (about 12 ft by 4 ft is better) and measure it.
+7. **AdvantageScope** (for T12): install it on the laptop (free, from its GitHub releases page). In its preferences, set **Coordinate System** to **Center/Red (Systemcore)**, the robot's field coordinates.
+8. **Field:** use the practice field with the AprilTags in place, plus tape to mark a start position and a measured 48 in line (T2 and T10 Part A). Mark the field center with a small piece of tape. For T10 Part B, also find a clear rectangle of floor at least 54 in long and 30 in wide (about 12 ft by 4 ft is better) and measure it.
 
 ## Tests
 
@@ -189,6 +190,22 @@ The AprilTag and Limelight libraries can also compute the robot pose themselves,
 
 Pass: the mentor records which path matches the normal localization; the other one gets fixed.
 
+## T12. Data log in AdvantageScope
+
+Every OpMode now writes a data log next to its trace log, with the same name and the extension `.wpilog` (`RobotParams.Preferences.useDataLog`, on by default). It holds the robot's numbers over time: robot pose, drive targets, motor powers, encoders and currents, shooter and intake values. AdvantageScope graphs it and replays the robot on the field.
+
+1. Run **FtcTeleOp**: drive around the field for about a minute, spin up the flywheel and shoot a few balls, run the intake. Press Stop.
+2. In the trace log folder, find the new `.wpilog` file. Its name must match the trace log's name except for the extension.
+3. Open it in AdvantageScope.
+   - **Field:** open a 2D Field tab and add `DriveBase/pose`. The robot must move on the field the way it really drove, starting where it started. Play it back with the timeline.
+   - **Graphs:** open a Line Graph tab. Add `Shooter/flywheelRpm` and `Shooter/flywheelTargetRpm`: the axis is labeled rpm, and the rpm dips at each shot and recovers. Add `Shooter/panAngle` (deg) and `Intake/current` (A). The current values change about 5 times a second; the others change every loop.
+   - **Trace log match:** put the timeline cursor on one shot, read `modeTime` at that moment, and find the trace log lines near that time. They should describe that shot.
+4. Open the `.wpilog` of a T9 Auto run. While the robot follows a path, add `DriveBase/targetPose` and `DriveBase/followingPoint` to the 2D Field tab: they show as extra robots, the path target and the point the robot is steering toward just ahead of it.
+5. At the end of the T12 trace log, copy the performance lines (the task timing lines and the "Main robot thread average elapsed times" block) into the notes. The mentor checks that the data log doesn't slow the loops.
+6. Mentor only: set `useDataLog` to false, run FtcTeleOp with the Dashboard status on, and check that the subsystem status lines and graphs still update (no NaN values). No `.wpilog` file is written. Set it back to true.
+
+Pass: the `.wpilog` exists with the trace log's name; the robot replays its real path on the field; the graphs show values with units; `modeTime` leads to the matching trace log lines; the targets show during the Auto path; the Dashboard works with `useDataLog` off.
+
 ## Results sheet
 
 Fill in one row per test as you go. Use the notes for anything unexpected, even on a pass.
@@ -206,5 +223,6 @@ Fill in one row per test as you go. Use the notes for anything unexpected, even 
 | T9. Full Auto runs |  |  |  |  |
 | T10. Drive characterization |  |  |  |  |
 | T11. Vision pose without the field pose table |  |  |  |  |
+| T12. Data log in AdvantageScope |  |  |  |  |
 
 T10 also needs the wheel position scale from Part A: \_\_\_\_\_\_ inches per count.
