@@ -29,6 +29,7 @@ import ftclib.subsystem.FtcRollerIntake;
 import teamcode.Dashboard;
 import teamcode.Robot;
 import trclib.motor.TrcServo;
+import trclib.robotcore.TrcDataLog;
 import trclib.robotcore.TrcEvent;
 import trclib.subsystem.TrcRollerIntake;
 import trclib.subsystem.TrcSubsystem;
@@ -90,6 +91,11 @@ public class Intake extends TrcSubsystem<Intake.Action>
     private boolean flowerIntakeExtended = false;
     private boolean manualIntakeOn = false;
     private boolean manualEjectOn = false;
+    // Data log entries (see updateDataLog). updateStatus displays their last values instead of reading the hardware.
+    private final TrcDataLog.DoubleEntry powerEntry = new TrcDataLog.DoubleEntry(SUBSYSTEM_NAME + "/power", null);
+    private final TrcDataLog.DoubleEntry currentEntry = new TrcDataLog.DoubleEntry(SUBSYSTEM_NAME + "/current", "A");
+    private final TrcDataLog.BooleanEntry flowerExtendedEntry =
+        new TrcDataLog.BooleanEntry(SUBSYSTEM_NAME + "/flowerExtended");
 
     /**
      * Constructor: Creates an instance of the object.
@@ -366,7 +372,24 @@ public class Intake extends TrcSubsystem<Intake.Action>
     }   //publishToDashboard
 
     /**
-     * This method update the dashboard with the subsystem status.
+     * This method appends the intake state to its data log entries. The current costs a hardware read (not in the
+     * bulk cache), so it is logged only on the slow loop.
+     *
+     * @param slowLoop specifies true if this is a slow loop, false otherwise.
+     */
+    @Override
+    public void updateDataLog(boolean slowLoop)
+    {
+        powerEntry.append(intake.getPower());
+        if (slowLoop)
+        {
+            currentEntry.append(intake.getCurrent());
+        }
+        flowerExtendedEntry.append(isFlowerIntakeExtended());
+    }   //updateDataLog
+
+    /**
+     * This method update the dashboard with the subsystem status, from the data log entries (updateDataLog).
      *
      * @param lineNum specifies the starting line number to print the subsystem status.
      * @param slowLoop specifies true if this is a slow loop, false otherwise.
@@ -379,7 +402,8 @@ public class Intake extends TrcSubsystem<Intake.Action>
         {
             dashboard.displayPrintf(
                 lineNum++, "%s: power=%.3f, current=%.3f, flowerExtended=%s",
-                SUBSYSTEM_NAME, intake.getPower(), intake.getCurrent(), isFlowerIntakeExtended());
+                SUBSYSTEM_NAME, powerEntry.getLastValue(), currentEntry.getLastValue(),
+                flowerExtendedEntry.getLastValue());
         }
 
         return lineNum;

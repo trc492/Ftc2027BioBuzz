@@ -201,7 +201,7 @@ public class FtcTest extends FtcTeleOp
         // Call TeleOp startMode.
         //
         super.startMode(prevMode, nextMode);
-        robot.globalTracer.logInfo(moduleName, "TestChoices", "%s", testChoices);
+        robot.globalTracer.traceInfo(moduleName, "TestChoices: " + testChoices);
 
         switch (testChoices.test)
         {

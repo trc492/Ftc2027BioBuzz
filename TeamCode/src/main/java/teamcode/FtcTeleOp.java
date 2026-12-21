@@ -31,6 +31,7 @@ import teamcode.indicators.RumbleIndicator;
 import teamcode.subsystems.DriveBase;
 import teamcode.subsystems.Intake;
 import teamcode.subsystems.Shooter;
+import trclib.robotcore.TrcDataLog;
 import trclib.robotcore.TrcDbgTrace;
 import trclib.robotcore.TrcRobot;
 import trclib.timer.TrcTimer;
@@ -71,11 +72,17 @@ public class FtcTeleOp extends FtcOpMode
     {
         // Open trace log first so Init is logged too. The match info comes from the preceding Auto, so the final name
         // is already known here.
+        String filePrefix = Robot.matchInfo != null? Robot.matchInfo.getLogName("TeleOp"): "Standalone_TeleOp";
         if (RobotParams.Preferences.useTraceLog)
         {
-            String filePrefix = Robot.matchInfo != null? Robot.matchInfo.getLogName("TeleOp"): "Standalone_TeleOp";
             TrcDbgTrace.openTraceLog(RobotParams.Robot.logFolderPath, filePrefix);
             TrcDbgTrace.setTraceLogEnabled(true);
+        }
+        // Open the data log next to the trace log with the same name: the numbers of this mode (subsystem state,
+        // poses) go into a wpilog file for AdvantageScope.
+        if (RobotParams.Preferences.useDataLog)
+        {
+            TrcDataLog.open(RobotParams.Robot.logFolderPath, filePrefix);
         }
         // Create and initialize robot object.
         robot = new Robot(TrcRobot.getRunMode());
@@ -154,6 +161,8 @@ public class FtcTeleOp extends FtcOpMode
         // Doesn't need renaming because the TeleOp log is already named with MatchInfo.
         // Does nothing if the trace log isn't open (e.g. useTraceLog is off).
         TrcDbgTrace.closeTraceLog(null);
+        // Same for the data log. Closing it also writes out its last data.
+        TrcDataLog.close(null);
     }   //stopMode
 
     /**

@@ -48,6 +48,7 @@ import trclib.motor.TrcMotor;
 import trclib.motor.TrcServoMotor;
 import trclib.pathdrive.TrcPose2D;
 import trclib.robotcore.TrcBufferLogger;
+import trclib.robotcore.TrcDataLog;
 import trclib.robotcore.TrcEvent;
 import trclib.robotcore.TrcRobot;
 import trclib.sensor.TrcEncoder;
@@ -441,6 +442,32 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     public final TrcDiscreteValue shootMotorVelocity;
     private final TrcMotor transfer;
     private final TrcShootSequencer shootSequencer;
+    // Data log entries (see updateDataLog). updateStatus displays their last values instead of reading the hardware.
+    private final TrcDataLog.DoubleEntry flywheelRpmEntry =
+        new TrcDataLog.DoubleEntry(SUBSYSTEM_NAME + "/flywheelRpm", "rpm");
+    private final TrcDataLog.DoubleEntry flywheelTargetRpmEntry =
+        new TrcDataLog.DoubleEntry(SUBSYSTEM_NAME + "/flywheelTargetRpm", "rpm");
+    private final TrcDataLog.DoubleEntry flywheelPowerEntry =
+        new TrcDataLog.DoubleEntry(SUBSYSTEM_NAME + "/flywheelPower", null);
+    private final TrcDataLog.DoubleEntry flywheelCurrentEntry =
+        new TrcDataLog.DoubleEntry(SUBSYSTEM_NAME + "/flywheelCurrent", "A");
+    private final TrcDataLog.DoubleEntry panAngleEntry =
+        new TrcDataLog.DoubleEntry(SUBSYSTEM_NAME + "/panAngle", "deg");
+    private final TrcDataLog.DoubleEntry panTargetEntry =
+        new TrcDataLog.DoubleEntry(SUBSYSTEM_NAME + "/panTarget", "deg");
+    private final TrcDataLog.DoubleEntry panPowerEntry =
+        new TrcDataLog.DoubleEntry(SUBSYSTEM_NAME + "/panPower", null);
+    private final TrcDataLog.DoubleEntry tiltAngleEntry =
+        new TrcDataLog.DoubleEntry(SUBSYSTEM_NAME + "/tiltAngle", "deg");
+    private final TrcDataLog.DoubleEntry tiltTargetEntry =
+        new TrcDataLog.DoubleEntry(SUBSYSTEM_NAME + "/tiltTarget", "deg");
+    private final TrcDataLog.DoubleEntry tiltPowerEntry =
+        new TrcDataLog.DoubleEntry(SUBSYSTEM_NAME + "/tiltPower", null);
+    private final TrcDataLog.DoubleEntry transferPowerEntry =
+        new TrcDataLog.DoubleEntry(SUBSYSTEM_NAME + "/transferPower", null);
+    private final TrcDataLog.DoubleEntry transferCurrentEntry =
+        new TrcDataLog.DoubleEntry(SUBSYSTEM_NAME + "/transferCurrent", "A");
+    private final TrcDataLog.DoubleEntry ballsEntry = new TrcDataLog.DoubleEntry(SUBSYSTEM_NAME + "/balls", null);
 
     private double prevTiltPower = 0.0;
     private double prevPanPower = 0.0;
@@ -1590,7 +1617,58 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
     }   //publishToDashboard
 
     /**
-     * This method update the dashboard with the subsystem status.
+     * This method appends the shooter state to its data log entries: flywheel, pan, tilt, transfer and the balls
+     * remaining. The currents cost a hardware read (not in the bulk cache), so they are logged only on the slow loop.
+     *
+     * @param slowLoop specifies true if this is a slow loop, false otherwise.
+     */
+    @Override
+    public void updateDataLog(boolean slowLoop)
+    {
+        TrcMotor motor = shooter.getShootMotor1();
+
+        flywheelRpmEntry.append(shooter.getShootMotor1RPM());
+        flywheelTargetRpmEntry.append(shooter.getShootMotor1TargetRPM());
+        flywheelPowerEntry.append(motor.getPower());
+        if (slowLoop)
+        {
+            flywheelCurrentEntry.append(motor.getCurrent());
+        }
+
+        motor = shooter.getPanMotor();
+        if (motor != null)
+        {
+            panAngleEntry.append(motor.getPosition());
+            panTargetEntry.append(motor.getPidTarget());
+            panPowerEntry.append(motor.getPower());
+        }
+
+        motor = shooter.getTiltMotor();
+        if (motor != null)
+        {
+            tiltAngleEntry.append(motor.getPosition());
+            tiltTargetEntry.append(motor.getPidTarget());
+            tiltPowerEntry.append(motor.getPower());
+        }
+
+        if (transfer != null)
+        {
+            transferPowerEntry.append(transfer.getPower());
+            if (slowLoop)
+            {
+                transferCurrentEntry.append(transfer.getCurrent());
+            }
+        }
+
+        if (shootSequencer != null)
+        {
+            ballsEntry.append(shootSequencer.getBallsRemaining());
+        }
+    }   //updateDataLog
+
+    /**
+     * This method update the dashboard with the subsystem status. Logged values come from the data log entries
+     * (updateDataLog); only the raw encoder readings, which are not logged, are read here.
      *
      * @param lineNum specifies the starting line number to print the subsystem status.
      * @param slowLoop specifies true if this is a slow loop, false otherwise.
@@ -1621,18 +1699,18 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         {
             TrcMotor motor;
 
-            motor = shooter.getShootMotor1();
             dashboard.displayPrintf(
                 lineNum++, "%sMotor1: power=%.3f, current=%.3f, vel=%.3f, target=%.3f",
-                SUBSYSTEM_NAME, motor.getPower(), motor.getCurrent(),
-                shooter.getShootMotor1RPM(), shooter.getShootMotor1TargetRPM());
+                SUBSYSTEM_NAME, flywheelPowerEntry.getLastValue(), flywheelCurrentEntry.getLastValue(),
+                flywheelRpmEntry.getLastValue(), flywheelTargetRpmEntry.getLastValue());
 
             motor = shooter.getPanMotor();
             if (motor != null)
             {
                 dashboard.displayPrintf(
                     lineNum++, "%sPanMotor: power=%.3f, pos=%.3f/%.3f (rawEnc=%f)",
-                    SUBSYSTEM_NAME, motor.getPower(), motor.getPosition(), motor.getPidTarget(),
+                    SUBSYSTEM_NAME, panPowerEntry.getLastValue(), panAngleEntry.getLastValue(),
+                    panTargetEntry.getLastValue(),
                     turretAbsEnc != null? turretAbsEnc.getRawPosition(): motor.getEncoderRawPosition());
             }
 
@@ -1641,23 +1719,23 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             {
                 dashboard.displayPrintf(
                     lineNum++, "%sTiltMotor: power=%.3f, pos=%.3f/%.3f (rawEnc=%f)",
-                    SUBSYSTEM_NAME, motor.getPower(), motor.getPosition(), motor.getPidTarget(),
-                    motor.getEncoderRawPosition());
+                    SUBSYSTEM_NAME, tiltPowerEntry.getLastValue(), tiltAngleEntry.getLastValue(),
+                    tiltTargetEntry.getLastValue(), motor.getEncoderRawPosition());
             }
 
             if (transfer != null)
             {
                 dashboard.displayPrintf(
                     lineNum++, "%sTransfer: power=%.3f, current=%.3f",
-                    SUBSYSTEM_NAME, transfer.getPower(), transfer.getCurrent());
+                    SUBSYSTEM_NAME, transferPowerEntry.getLastValue(), transferCurrentEntry.getLastValue());
             }
         }
 
         if (RobotParams.Preferences.debugFlywheel)
         {
             dashboard.putNumber(Dashboard.INPUT_RANGE_LOW, 0.0);
-            dashboard.putNumber(Dashboard.TUNE_TARGET, shooter.getShootMotor1TargetRPM());
-            dashboard.putNumber(Dashboard.TUNE_INPUT, shooter.getShootMotor1RPM());
+            dashboard.putNumber(Dashboard.TUNE_TARGET, flywheelTargetRpmEntry.getLastValue());
+            dashboard.putNumber(Dashboard.TUNE_INPUT, flywheelRpmEntry.getLastValue());
         }
         // The following entries need to be updated at fast rate for plotting graphs.
         if (tuneItemName != null)
@@ -1666,19 +1744,19 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             {
                 dashboard.putNumber(Dashboard.INPUT_RANGE_LOW, 0.0);
                 dashboard.putNumber(Dashboard.TUNE_TARGET, Dashboard.TuneSubsystem.target);
-                dashboard.putNumber(Dashboard.TUNE_INPUT, shooter.getShootMotor1RPM());
+                dashboard.putNumber(Dashboard.TUNE_INPUT, flywheelRpmEntry.getLastValue());
             }
             else if (shooter.panMotor != null && tuneItemName.equalsIgnoreCase(PanMotorParams.MOTOR_NAME))
             {
                 dashboard.putNumber(Dashboard.INPUT_RANGE_LOW, PanMotorParams.MIN_POS);
                 dashboard.putNumber(Dashboard.TUNE_TARGET, Dashboard.TuneSubsystem.target);
-                dashboard.putNumber(Dashboard.TUNE_INPUT, shooter.getPanAngle());
+                dashboard.putNumber(Dashboard.TUNE_INPUT, panAngleEntry.getLastValue());
             }
             else if (shooter.tiltMotor != null && tuneItemName.equalsIgnoreCase(TiltMotorParams.MOTOR_NAME))
             {
                 dashboard.putNumber(Dashboard.INPUT_RANGE_LOW, TiltMotorParams.MIN_POS);
                 dashboard.putNumber(Dashboard.TUNE_TARGET, Dashboard.TuneSubsystem.target);
-                dashboard.putNumber(Dashboard.TUNE_INPUT, shooter.getTiltAngle());
+                dashboard.putNumber(Dashboard.TUNE_INPUT, tiltAngleEntry.getLastValue());
             }
         }
 
