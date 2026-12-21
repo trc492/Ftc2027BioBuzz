@@ -117,7 +117,7 @@ public class FtcTeleOp extends FtcOpMode
     public void startMode(TrcRobot.RunMode prevMode, TrcRobot.RunMode nextMode)
     {
         robot.globalTracer.traceInfo(
-            moduleName, "***** Starting TeleOp: " + TrcTimer.getCurrentTimeString() + " *****");
+            moduleName, "***** Starting TeleOp: " + TrcTimer.getEpochTimeString() + " *****");
         robot.dashboard.clearDisplay();
         //
         // Tell robot object opmode is about to start so it can do the necessary start initialization for the mode.
@@ -148,7 +148,7 @@ public class FtcTeleOp extends FtcOpMode
         //
         robot.stopMode(prevMode);
         robot.globalTracer.traceInfo(
-            moduleName, "***** Stopping TeleOp: " + TrcTimer.getCurrentTimeString() + " *****");
+            moduleName, "***** Stopping TeleOp: " + TrcTimer.getEpochTimeString() + " *****");
         printPerformanceMetrics();
 
         // Doesn't need renaming because the TeleOp log is already named with MatchInfo.
