@@ -36,6 +36,7 @@ import ftclib.driverio.FtcValueMenu;
 import ftclib.vision.FtcVisionManager.VisionJob;
 import teamcode.subsystems.DriveBase;
 import teamcode.subsystems.Intake;
+import teamcode.subsystems.TuneHelper;
 import teamcode.vision.Vision;
 import trclib.command.CmdDriveMotorsTest;
 import trclib.command.CmdDriveSpeedTest;
@@ -467,13 +468,13 @@ public class FtcTest extends FtcTeleOp
             return;
         }
 
-        if (testChoices.test == Test.TuneSubsystem && robot.shooterSubsystem != null &&
-            robot.shooterSubsystem.isCharacterizationActive())
+        if (testChoices.test == Test.TuneSubsystem && TuneHelper.CharacterizationItem.isAnyActive())
         {
-            // A shooter characterization (flywheel or turret) runs by itself: any driver button stops it.
+            // Same for a subsystem's characterization (TuneHelper, e.g. the shooter's flywheel or turret): any driver
+            // button stops it.
             if (pressed)
             {
-                robot.shooterSubsystem.cancel();
+                TuneHelper.CharacterizationItem.stopActive();
             }
             return;
         }
