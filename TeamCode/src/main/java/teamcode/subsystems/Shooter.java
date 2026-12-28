@@ -469,6 +469,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
 
     private double prevTiltPower = 0.0;
     private double prevPanPower = 0.0;
+    private boolean prevAltFunc = false;
     private boolean triggerShoot = false;
     private boolean triggerManual = false;
     private double nextTurretDiagTime = 0.0;
@@ -1325,7 +1326,8 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         }
 
         double power = inputs[0];
-        if (shooter.tiltMotor != null && power != prevTiltPower)
+        // Also when AltFunc changes while the stick is held, or the motor keeps running without position limits.
+        if (shooter.tiltMotor != null && (power != prevTiltPower || power != 0.0 && altFunc != prevAltFunc))
         {
             if (altFunc)
             {
@@ -1341,7 +1343,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
         }
 
         power = inputs[1];
-        if (shooter.panMotor != null && power != prevPanPower)
+        if (shooter.panMotor != null && (power != prevPanPower || power != 0.0 && altFunc != prevAltFunc))
         {
             if (altFunc)
             {
@@ -1353,8 +1355,14 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
                 shooter.panMotor.setPidPower(
                     power, PanMotorParams.POWER_LIMIT, PanMotorParams.MIN_POS, PanMotorParams.MAX_POS, true);
             }
+            else if (prevAltFunc)
+            {
+                // AltFunc released without a valid position: there are no limits, so stop.
+                shooter.panMotor.setPower(0.0);
+            }
             prevPanPower = power;
         }
+        prevAltFunc = altFunc;
     }   //subsystemControl
 
     /**
