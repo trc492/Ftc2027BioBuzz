@@ -584,13 +584,23 @@ public class FtcAuto extends FtcOpMode
         {
             if (autoChoices.strategy == AutoStrategy.PurePursuitDrive)
             {
-                ((CmdPurePursuitDrive) autoCommand).setPath(
-                    0.0, false,
-                    robot.robotInfo.baseParams.profiledMaxDriveVelocity,
-                    robot.robotInfo.baseParams.profiledMaxDriveAcceleration,
-                    robot.robotInfo.baseParams.profiledMaxDriveDeceleration,
-                    autoChoices.drivePower, autoChoices.turnPower,
-                    autoChoices.purePursuitPathFile, false);
+                try
+                {
+                    ((CmdPurePursuitDrive) autoCommand).setPath(
+                        0.0, false,
+                        robot.robotInfo.baseParams.profiledMaxDriveVelocity,
+                        robot.robotInfo.baseParams.profiledMaxDriveAcceleration,
+                        robot.robotInfo.baseParams.profiledMaxDriveDeceleration,
+                        autoChoices.drivePower, autoChoices.turnPower,
+                        autoChoices.purePursuitPathFile, false);
+                }
+                catch (RuntimeException e)
+                {
+                    // The path file is missing or bad: don't move.
+                    robot.globalTracer.traceErr(
+                        moduleName, "Can't read the path file %s: %s", autoChoices.purePursuitPathFile, e.getMessage());
+                    autoCommand = null;
+                }
             }
             else if (autoChoices.strategy == AutoStrategy.PidDrive)
             {
@@ -602,7 +612,10 @@ public class FtcAuto extends FtcOpMode
                         autoChoices.turnAngle));
             }
 
-            autoCommand.start();
+            if (autoCommand != null)
+            {
+                autoCommand.start();
+            }
         }
     }   //startMode
 
