@@ -1325,13 +1325,14 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             return;
         }
 
-        double power = inputs[0];
-        // Also when AltFunc changes while the stick is held, or the motor keeps running without position limits.
+        // The power limit protects the mechanism from a strong motor, with and without PID control.
+        double power = inputs[0]*TiltMotorParams.POWER_LIMIT;
+        // Also when AltFunc changes while the stick is held, or the motor keeps running without PID control.
         if (shooter.tiltMotor != null && (power != prevTiltPower || power != 0.0 && altFunc != prevAltFunc))
         {
             if (altFunc)
             {
-                // Manual override.
+                // Manual override: no PID control.
                 shooter.tiltMotor.setPower(power);
             }
             else
@@ -1342,12 +1343,12 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             prevTiltPower = power;
         }
 
-        power = inputs[1];
+        power = inputs[1]*PanMotorParams.POWER_LIMIT;
         if (shooter.panMotor != null && (power != prevPanPower || power != 0.0 && altFunc != prevAltFunc))
         {
             if (altFunc)
             {
-                // Manual override.
+                // Manual override: no PID control.
                 shooter.panMotor.setPower(power);
             }
             else if (panZeroValid)
@@ -1357,7 +1358,7 @@ public class Shooter extends TrcSubsystem<Shooter.Action>
             }
             else if (prevAltFunc)
             {
-                // AltFunc released without a valid position: there are no limits, so stop.
+                // AltFunc released without a valid position: PID control is not possible, so stop.
                 shooter.panMotor.setPower(0.0);
             }
             prevPanPower = power;
